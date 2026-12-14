@@ -4,9 +4,9 @@
 
 **0.1.0 Alpha · 64-bit Windows · 376 MB ZIP**
 
-Wilder Worlds is a LifeGen mod created by **Sharkrok**, under **Kelpclaw Studios**.
+Wilder Worlds is a LifeGen mod created by **Sharkrok**, dba **Kelpclaw Studios**.
 
-This is an early alpha. There is still a lot to finish before 1.0, and you may run into bugs or unfinished content.
+This is an early alpha. There is still a lot to finish before 1.0, and you will likely run into bugs and unifinished content.
 
 Use the download link above for the playable game. GitHub's **Source code** downloads and the green **Code** button do not contain the playable game.
 
@@ -24,15 +24,20 @@ The download includes Core and all eight expansions. **QUICK_START.txt** explain
 
 Save and close the game before updating. Back up your Clan, then extract the complete new build into a new folder. Do not merge files from different builds.
 
-Saves and logs are under `%LOCALAPPDATA%\Wilder Worlds`, in the profile for your expansion selection. The alpha uses its own `alpha-0.1` profile. First launch starts fresh; after creating a Clan, use Continue to return to your alpha saves. A same-selection alpha update keeps that profile.
+Saves and logs are under `%LOCALAPPDATA%\Wilder Worlds`, in the profile for your expansion selection. The alpha uses its own `alpha-0.1` profile. First launch starts fresh; after creating a Clan, use Continue to return to your alpha saves. 
 
-Old base-LifeGen saves and changing an existing Clan's expansion selection are not supported by this alpha. Keep your backup until you have checked your Clan in the update.
 
 ## Report a problem
 
-Use the **Sharkrok's LifeGen: Wilder Worlds** thread in the LifeGen Discord, where WW updates are posted. Include your build, the steps you took, what went wrong, and a screenshot or relevant log if available.
+Report WW-specific issues in the official Kelpclaw Studios Discord (https://discord.gg/26ccZuJUK) in the relevant Wilder Worlds channel, or in the "Sharkrok's LifeGen: Wilder Worlds" thread
+in the LifeGen Discord. 
+Include the WW build, steps, screenshot and relevant
+information or notes. 
+Include your build, the steps you took, what went wrong, and a screenshot or relevant log if available.
 
-For this release, the build is **WW-0.1.0-ALPHA-2026.12.13**.
+For this release, the build is **LIFEGEN WILDER WORLDS 0.1.0 ALPHA | LifeGen v0.7.7.5
+
+**.
 
 ## Credits and licenses
 
