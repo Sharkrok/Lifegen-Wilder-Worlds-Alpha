@@ -35,9 +35,7 @@ Include the WW build, steps, screenshot and relevant
 information or notes. 
 Include your build, the steps you took, what went wrong, and a screenshot or relevant log if available.
 
-For this release, the build is **LIFEGEN WILDER WORLDS 0.1.0 ALPHA | LifeGen v0.7.7.5
-
-**.
+For this release, the build is **LIFEGEN WILDER WORLDS 0.1.0 ALPHA | LifeGen v0.7.7.5**.
 
 ## Credits and licenses
 
