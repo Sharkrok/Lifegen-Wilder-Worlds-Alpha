@@ -1,0 +1,10 @@
+*.zip
+*.exe
+*.dll
+*.pyd
+*.bak
+*.tmp
+Alpha Release/
+_internal/
+saves/
+logs/
