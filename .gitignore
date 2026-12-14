@@ -1,4 +1,6 @@
 *.zip
+*.sha256
+SHA256SUMS.txt
 *.exe
 *.dll
 *.pyd
