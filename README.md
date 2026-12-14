@@ -1,8 +1,8 @@
 # Lifegen Wilder Worlds
 
-## [⬇ Download Wilder Worlds for Windows](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/releases/download/v0.1.0-alpha/Lifegen-Wilder-Worlds-0.1.0-Alpha-Windows-x64.zip)
+## [⬇ Download Wilder Worlds for Windows](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/releases/download/hotfix-0.1.01/Lifegen-Wilder-Worlds-Hotfix-0.1.01-Windows-x64.zip)
 
-**0.1.0 Alpha · 64-bit Windows · 376 MB ZIP**
+**Hotfix 0.1.01 · 64-bit Windows · 376 MB ZIP**
 
 Wilder Worlds is a LifeGen mod created by **Sharkrok**, dba **Kelpclaw Studios**.
 
@@ -35,7 +35,7 @@ Include the WW build, steps, screenshot and relevant
 information or notes. 
 Include your build, the steps you took, what went wrong, and a screenshot or relevant log if available.
 
-For this release, the build is **LIFEGEN WILDER WORLDS 0.1.0 ALPHA | LifeGen v0.7.7.5**.
+For this release, the build is **Hotfix 0.1.01 | LifeGen v0.7.7.5**.
 
 ## Credits and licenses
 
