@@ -10,7 +10,9 @@ This is an early alpha. There is still a lot to finish before 1.0, and you will 
 
 [What changed in Alpha v0.1.02](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/releases/tag/v0.1.02-alpha) · [Browse the game source](source/)
 
-To play, use the Windows ZIP above. The green **Code** button and GitHub’s **Source code** downloads are for reading the code.
+For the ready-to-play game, use the Windows ZIP above.
+
+To run or edit the game with Python 3.12, use **Code → Download ZIP** on the main branch. Extract it and follow the [setup instructions in the source folder](source/README.md). The original v0.1.02 tag only includes the Python files.
 
 ## Play
 

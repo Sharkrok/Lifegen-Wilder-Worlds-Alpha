@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "components": [
+    {
+      "distribution": "certifi",
+      "version": "2025.04.26",
+      "source_url": "https://files.pythonhosted.org/packages/e8/9e/c05b3920a3b7d20d3d3310465f50348e5b3694f4f88c6daf736eef3024c4/certifi-2025.4.26.tar.gz",
+      "source_sha256": "0a816057ea3cdefcef70270d2c515e4506bbc954f417fa5ade2021213bb8f0c6",
+      "metadata_url": "https://pypi.org/pypi/certifi/2025.04.26/json"
+    },
+    {
+      "distribution": "charset-normalizer",
+      "version": "3.4.2",
+      "source_url": "https://files.pythonhosted.org/packages/e4/33/89c2ced2b67d1c2a61c19c6751aa8902d46ce3dacb23600a283619f5a12d/charset_normalizer-3.4.2.tar.gz",
+      "source_sha256": "5baececa9ecba31eff645232d59845c07aa030f0c81ee70184a90d35099a0e63",
+      "metadata_url": "https://pypi.org/pypi/charset-normalizer/3.4.2/json"
+    },
+    {
+      "distribution": "cryptography",
+      "version": "42.0.8",
+      "source_url": "https://files.pythonhosted.org/packages/93/a7/1498799a2ea06148463a9a2c10ab2f6a921a74fb19e231b27dc412a748e2/cryptography-42.0.8.tar.gz",
+      "source_sha256": "8d09d05439ce7baa8e9e95b07ec5b6c886f548deb7e0f69ef25f64b3bce842f2",
+      "metadata_url": "https://pypi.org/pypi/cryptography/42.0.8/json"
+    },
+    {
+      "distribution": "idna",
+      "version": "3.10",
+      "source_url": "https://files.pythonhosted.org/packages/f1/70/7703c29685631f5a7590aa73f1f1d3fa9a380e654b86af429e0934a32f7d/idna-3.10.tar.gz",
+      "source_sha256": "12f65c9b470abda6dc35cf8e63cc574b1c52b11df2c86030af0ac09b01b13ea9",
+      "metadata_url": "https://pypi.org/pypi/idna/3.10/json"
+    },
+    {
+      "distribution": "platformdirs",
+      "version": "3.11.0",
+      "source_url": "https://files.pythonhosted.org/packages/d3/e3/aa14d6b2c379fbb005993514988d956f1b9fdccd9cbe78ec0dbe5fb79bf5/platformdirs-3.11.0.tar.gz",
+      "source_sha256": "cf8ee52a3afdb965072dcc652433e0c7e3e40cf5ea1477cd4b3b1d2eb75495b3",
+      "metadata_url": "https://pypi.org/pypi/platformdirs/3.11.0/json"
+    },
+    {
+      "distribution": "pyasn1",
+      "version": "0.6.1",
+      "source_url": "https://files.pythonhosted.org/packages/ba/e9/01f1a64245b89f039897cb0130016d79f77d52669aae6ee7b159a6c4c018/pyasn1-0.6.1.tar.gz",
+      "source_sha256": "6f580d2bdd84365380830acf45550f2511469f673cb4a5ae3857a3170128b034",
+      "metadata_url": "https://pypi.org/pypi/pyasn1/0.6.1/json"
+    },
+    {
+      "distribution": "pypresence",
+      "version": "4.3.0",
+      "source_url": "https://files.pythonhosted.org/packages/f4/2e/d110f862720b5e3ba1b0b719657385fc4151929befa2c6981f48360aa480/pypresence-4.3.0.tar.gz",
+      "source_sha256": "a6191a3af33a9667f2a4ef0185577c86b962ee70aa82643c472768a6fed1fbf3",
+      "metadata_url": "https://pypi.org/pypi/pypresence/4.3.0/json"
+    },
+    {
+      "distribution": "requests",
+      "version": "2.32.3",
+      "source_url": "https://files.pythonhosted.org/packages/63/70/2bf7780ad2d390a8d301ad0b550f1581eadbd9a20f896afe06353c2a2913/requests-2.32.3.tar.gz",
+      "source_sha256": "55365417734eb18255590a9ff9eb97e9e1da868d4ccd6402399eaf68af20a760",
+      "metadata_url": "https://pypi.org/pypi/requests/2.32.3/json"
+    },
+    {
+      "distribution": "urllib3",
+      "version": "2.4.0",
+      "source_url": "https://files.pythonhosted.org/packages/8a/78/16493d9c386d8e60e442a35feac5e00f0913c0f4b7c217c11e8ec2ff53e0/urllib3-2.4.0.tar.gz",
+      "source_sha256": "414bc6535b787febd7567804cc015fee39daab8ad86268f1310a9250697de466",
+      "metadata_url": "https://pypi.org/pypi/urllib3/2.4.0/json"
+    },
+    {
+      "distribution": "python-i18n",
+      "source_url": "https://files.pythonhosted.org/packages/fe/32/d9ba976458c9503ec22db4eb677a5d919edaecd73d893effeaa92a67b84b/python-i18n-0.3.9.tar.gz",
+      "source_sha256": "df97f3d2364bf3a7ebfbd6cbefe8e45483468e52a9e30b909c6078f5f471e4e8",
+      "metadata_url": "https://pypi.org/pypi/python-i18n/0.3.9/json"
+    },
+    {
+      "distribution": "PGPy",
+      "source_url": "https://files.pythonhosted.org/packages/f8/68/5e285ba9465550a48e837b08b27fa99ef238618f6085a1464afaa4dc8426/PGPy-0.6.0.tar.gz",
+      "source_sha256": "279c2e353f4c3a319f00bd9bd582456e420f8a3ac6de2b4e9731444746828383",
+      "metadata_url": "https://pypi.org/pypi/PGPy/0.6.0/json"
+    },
+    {
+      "distribution": "pygame-ce",
+      "source_url": "https://files.pythonhosted.org/packages/aa/4b/c08d748c8b082cee786e09b65a126d391c39b28dc75e3cea036b4b47b9dd/pygame_ce-2.5.3.tar.gz",
+      "source_sha256": "dc04f0bf1a270a84eb371556298a9902b9c4ab08137c9dd10ef03fa4e7fcbfed",
+      "metadata_url": "https://pypi.org/pypi/pygame-ce/2.5.3/json"
+    },
+    {
+      "distribution": "StrEnum",
+      "source_url": "https://files.pythonhosted.org/packages/85/ad/430fb60d90e1d112a62ff57bdd1f286ec73a2a0331272febfddd21f330e1/StrEnum-0.4.15.tar.gz",
+      "source_sha256": "878fb5ab705442070e4dd1929bb5e2249511c0bcf2b0eeacf3bcd80875c82eff",
+      "metadata_url": "https://pypi.org/pypi/StrEnum/0.4.15/json"
+    },
+    {
+      "distribution": "pygame-gui",
+      "source_url": "https://files.pythonhosted.org/packages/b4/25/dc290e969137649e372c6940ce23e793e15f976fd6629c77fb5bae8ec4c3/pygame_gui-0.6.13-py3-none-any.whl",
+      "source_sha256": "278ddcccf9238e5c2001a706adc918e38836f0ecf5e0d07cea8474615c216028",
+      "metadata_url": "https://pypi.org/pypi/pygame-gui/0.6.13/json"
+    },
+    {
+      "distribution": "typing-extensions",
+      "source_url": "https://files.pythonhosted.org/packages/72/94/1a15dd82efb362ac84269196e94cf00f187f7ed21c242792a923cdb1c61f/typing_extensions-4.15.0.tar.gz",
+      "source_sha256": "0cea48d173cc12fa28ecabc3b837ea3cf6f38c6d1136f85cbaaf598984861466",
+      "metadata_url": "https://pypi.org/pypi/typing-extensions/4.15.0/json"
+    }
+  ]
+}

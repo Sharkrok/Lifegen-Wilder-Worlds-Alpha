@@ -1,0 +1,27 @@
+{
+  "Newleaf": {
+    "running nose": 6,
+    "stomachache": 3,
+    "tick fever": 1
+  },
+  "Greenleaf": {
+    "fleas": 6,
+    "stomachache": 3,
+    "heat exhaustion": 9,
+    "heat stroke": 3,
+    "tick fever": 1
+  },
+  "Leaf-fall": {
+    "stomachache": 1,
+    "greencough": 1,
+    "kittencough": 4,
+    "running nose": 3
+  },
+  "Leaf-bare": {
+    "stomachache": 1,
+    "greencough": 3,
+    "running nose": 1,
+    "kittencough": 4,
+    "yellowcough": 3
+  }
+}
