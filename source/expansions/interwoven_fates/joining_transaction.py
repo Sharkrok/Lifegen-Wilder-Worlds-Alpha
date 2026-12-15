@@ -1,0 +1,1 @@
+from wilder_worlds_core.native_action_transaction import atomic

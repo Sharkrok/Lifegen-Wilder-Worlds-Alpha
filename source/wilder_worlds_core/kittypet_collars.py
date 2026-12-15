@@ -1,0 +1,154 @@
+from functools import wraps
+import random
+
+from .accessory_milestones import book, atomic, log
+from .life_events import brook_record_life
+
+
+def pet(cat):
+    return str(getattr(cat.status, "social", "")) == "kittypet"
+
+
+def collars(cat):
+    return set(cat.pelt.collar_accessories)
+
+
+def prepare(cat):
+    if cat.dead or cat.faded or not getattr(cat, "pelt", None):
+        return
+    history = book(cat)
+    pool = collars(cat)
+    worn = pool & set(cat.pelt.accessory)
+    if not history.get("brook_kittypet_collar_checked"):
+        history["brook_kittypet_collar_checked"] = True
+        if not worn and pool and random.random() < 0.95:
+            item = random.choice(sorted(pool))
+            cat.pelt.accessory = (*cat.pelt.accessory, item)
+            cat.pelt.rebuild_sprite = True
+            worn.add(item)
+    for item in sorted(worn):
+        if item not in cat.pelt.inventory:
+            cat.pelt.inventory.append(item)
+
+
+def keep_chance(cat):
+    trait = str(cat.personality.trait).lower()
+    if trait in ("rebellious", "shameless", "arrogant", "flamboyant", "stubborn"):
+        return 0.15
+    if trait in ("loving", "loyal", "faithful", "sentimental", "confident", "childish"):
+        return 0.08
+    if trait in (
+        "strict",
+        "righteous",
+        "responsible",
+        "disciplined",
+        "methodical",
+        "ambitious",
+    ):
+        return 0.01
+    return 0.03
+
+
+def joined(cat, game):
+    if (
+        getattr(game, "clan", None) is None
+        or cat.dead
+        or cat.faded
+        or not cat.status.group.is_any_clan_group()
+    ):
+        return False
+
+    def decide():
+        pool = collars(cat)
+        worn = sorted(pool & set(cat.pelt.accessory))
+        prior = book(cat).get("brook_collar_join_decision")
+        if prior and prior.get("group_id") == str(cat.status.group_ID):
+            for item in worn:
+                if item not in cat.pelt.inventory:
+                    cat.pelt.inventory.append(item)
+            if not prior["kept_wearing"]:
+                cat.pelt.accessory = tuple(
+                    item for item in cat.pelt.accessory if item not in pool
+                )
+                cat.pelt.rebuild_sprite = True
+            return bool(worn)
+        if not worn:
+            return False
+        chance = keep_chance(cat)
+        keep = random.random() < chance
+        for item in worn:
+            if item not in cat.pelt.inventory:
+                cat.pelt.inventory.append(item)
+        if not keep:
+            cat.pelt.accessory = tuple(
+                item for item in cat.pelt.accessory if item not in pool
+            )
+            cat.pelt.rebuild_sprite = True
+        data = dict(
+            moon=game.clan.age,
+            collars=worn,
+            kept_wearing=keep,
+            keep_chance=chance,
+            trait=str(cat.personality.trait),
+            group_id=str(cat.status.group_ID),
+        )
+        book(cat)["brook_collar_join_decision"] = data
+        text = f"{cat.name} joins a Clan and " + (
+            "chooses to keep wearing their kittypet collar, holding onto a part of their former life."
+            if keep
+            else "takes off their kittypet collar, keeping it in their inventory as a reminder of their former life."
+        )
+        brook_record_life(
+            [cat],
+            game.clan.age,
+            game.clan.name,
+            "kittypet_collar_clan_choice",
+            text,
+            data,
+        )
+        from scripts.event_class import Single_Event
+
+        game.cur_events_list.append(Single_Event(text, ["misc"], [cat.ID]))
+        return True
+
+    return atomic(game, [cat], decide)
+
+
+def install_status(cls):
+    native = cls.add_to_group
+
+    @wraps(native)
+    def add(status, *args, **kwargs):
+        from scripts.cat.cats import Cat
+        from scripts.game_structure import game
+
+        was_pet = str(status.social) == "kittypet"
+        cat = (
+            next((cat for cat in Cat.all_cats.values() if cat.status is status), None)
+            if was_pet
+            else None
+        )
+        if cat is not None and pet(cat):
+            prepare(cat)
+        result = native(status, *args, **kwargs)
+        if cat is not None and not pet(cat) and status.group.is_any_clan_group():
+            joined(cat, game)
+        return result
+
+    cls.add_to_group = add
+
+
+def created(cats, original_social, game):
+    if str(original_social) != "kittypet":
+        return
+    for cat in cats:
+        prepare(cat)
+        joined(cat, game)
+
+
+def after_turn(game):
+    from scripts.cat.cats import Cat
+
+    for cat in list(Cat.all_cats.values()):
+        if pet(cat):
+            prepare(cat)

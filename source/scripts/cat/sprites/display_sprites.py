@@ -1,0 +1,269 @@
+from expansions.colors_of_the_clans.coat_effects import coat_layer as _ww_coat_layer
+import logging
+import traceback
+import pygame
+from scripts.cat.enums import CatAge, CatGroup
+from scripts.cat.sprites.load_sprites import sprites
+from scripts.clan_package.settings import get_clan_setting
+from scripts.game_structure import constants, image_cache
+from scripts.game_structure.game import game_setting_get
+from scripts.ui.scale import ui_scale_dimensions
+from scripts.cat.pelts import Pelt
+logger = logging.getLogger(__name__)
+
+def generate_sprite(cat, life_state=None, scars_hidden=False, acc_hidden=False, always_living=False, disable_sick_sprite=False, only_accessory=False, accessory_to_render=None) -> pygame.Surface:
+    """
+    Generates the sprite for a cat, with optional arguments that will override certain things.
+
+    :param life_state: sets the age life_stage of the cat, overriding the one set by its age. Set to string.
+    :param scars_hidden: If True, doesn't display the cat's scars. If False, display cat scars.
+    :param acc_hidden: If True, hide the accessory. If false, show the accessory.
+    :param always_living: If True, always show the cat with living lineart
+    :param disable_sick_sprite: If true, never use the not_working lineart.
+                    If false, use the cat.not_working() to determine the no_working art.
+    """
+    poses: list = sprites.POSE_DATA['poses']
+    sprite_poses = {x: str(poses.index(x)) for x in poses}
+    if life_state is not None:
+        age = life_state
+    else:
+        age = cat.age
+    if always_living:
+        dead = False
+    else:
+        dead = cat.dead
+    if not disable_sick_sprite and cat.not_working() and (age != CatAge.NEWBORN) and constants.CONFIG['cat_sprites']['sick_sprites']:
+        if age in (CatAge.KITTEN, CatAge.ADOLESCENT):
+            cat_sprite = sprite_poses['sick_young0']
+        else:
+            cat_sprite = sprite_poses['sick_adult0']
+    elif cat.pelt.paralyzed and age != CatAge.NEWBORN:
+        if age in (CatAge.KITTEN, CatAge.ADOLESCENT):
+            cat_sprite = sprite_poses['para_young0']
+        else:
+            cat_sprite = sprite_poses[cat.pelt.cat_sprites['para_adult']]
+    elif constants.CONFIG['fun']['all_cats_are_newborn']:
+        cat_sprite = sprite_poses[cat.pelt.cat_sprites['newborn']]
+    else:
+        cat_sprite = sprite_poses[cat.pelt.cat_sprites[age]]
+    new_sprite = pygame.Surface((sprites.size, sprites.size), pygame.HWSURFACE | pygame.SRCALPHA)
+    try:
+        if cat.pelt.name not in ['Tortie', 'Calico']:
+            new_sprite.blit(_ww_coat_layer(sprites, cat, cat.pelt.get_sprites_name() + cat.pelt.colour + cat_sprite), (0, 0))
+        else:
+            sprite_name = f'colours_{cat.pelt.tortie_base}{cat.pelt.colour}{cat_sprite}'
+            new_sprite.blit(_ww_coat_layer(sprites, cat, sprite_name), (0, 0))
+            if cat.pelt.tortie_pattern == 'Single':
+                tortie_pattern = 'SingleColour'
+            else:
+                tortie_pattern = cat.pelt.tortie_pattern
+            sprite_name = f'colours_{tortie_pattern}{cat.pelt.tortie_colour}{cat_sprite}'
+            patches = _ww_coat_layer(sprites, cat, sprite_name).copy()
+            sprite_name = f"{sprites.TORTIE_DATA['spritesheet']}{cat.pelt.tortie_marking}{cat_sprite}"
+            patches.blit(sprites.sprites[sprite_name], (0, 0), special_flags=pygame.BLEND_RGBA_MULT)
+            new_sprite.blit(patches, (0, 0))
+        if cat.pelt.tint is not None and cat.pelt.tint in sprites.cat_tints['tint_colours']:
+            tint = pygame.Surface((sprites.size, sprites.size)).convert_alpha()
+            tint.fill(tuple(sprites.cat_tints['tint_colours'][cat.pelt.tint]))
+            new_sprite.blit(tint, (0, 0), special_flags=pygame.BLEND_RGB_MULT)
+        if cat.pelt.tint is not None and cat.pelt.tint in sprites.cat_tints['dilute_tint_colours']:
+            tint = pygame.Surface((sprites.size, sprites.size)).convert_alpha()
+            tint.fill(tuple(sprites.cat_tints['dilute_tint_colours'][cat.pelt.tint]))
+            new_sprite.blit(tint, (0, 0), special_flags=pygame.BLEND_RGB_ADD)
+        if cat.pelt.white_patches is not None:
+            patch = cat.pelt.white_patches
+            if patch in cat.pelt.mostly_white or patch == 'FULLWHITE':
+                spritesheet = sprites.WHITE_MOSTLY_DATA['spritesheet']
+            elif patch in cat.pelt.high_white:
+                spritesheet = sprites.WHITE_HIGH_DATA['spritesheet']
+            elif patch in cat.pelt.mid_white:
+                spritesheet = sprites.WHITE_MID_DATA['spritesheet']
+            else:
+                spritesheet = sprites.WHITE_LITTLE_DATA['spritesheet']
+            sprite_name = f'{spritesheet}{patch}{cat_sprite}'
+            white_patches = sprites.sprites[sprite_name].copy()
+            if cat.pelt.white_patches_tint is not None and cat.pelt.white_patches_tint in sprites.white_patches_tints['tint_colours']:
+                tint = pygame.Surface((sprites.size, sprites.size)).convert_alpha()
+                tint.fill(tuple(sprites.white_patches_tints['tint_colours'][cat.pelt.white_patches_tint]))
+                white_patches.blit(tint, (0, 0), special_flags=pygame.BLEND_RGB_MULT)
+            new_sprite.blit(white_patches, (0, 0))
+        if cat.pelt.points:
+            sprite_name = f"{sprites.WHITE_POINT_DATA['spritesheet']}{cat.pelt.points}{cat_sprite}"
+            points = sprites.sprites[sprite_name].copy()
+            if cat.pelt.white_patches_tint is not None and cat.pelt.white_patches_tint in sprites.white_patches_tints['tint_colours']:
+                tint = pygame.Surface((sprites.size, sprites.size)).convert_alpha()
+                tint.fill(tuple(sprites.white_patches_tints['tint_colours'][cat.pelt.white_patches_tint]))
+                points.blit(tint, (0, 0), special_flags=pygame.BLEND_RGB_MULT)
+            new_sprite.blit(points, (0, 0))
+        if cat.pelt.vitiligo:
+            sprite_name = f"{sprites.WHITE_VITILIGO_DATA['spritesheet']}{cat.pelt.vitiligo}{cat_sprite}"
+            new_sprite.blit(sprites.sprites[sprite_name], (0, 0))
+        sprite_name = f"{sprites.EYE_DATA['spritesheet'][0]}{cat.pelt.eye_colour}{cat_sprite}"
+        eyes = sprites.sprites[sprite_name].copy()
+        new_sprite.blit(eyes, (0, 0))
+        if cat.pelt.eye_colour2 != None:
+            heterochromia_name = f"{sprites.EYE_DATA['spritesheet'][0]}{cat.pelt.eye_colour2}{cat_sprite}"
+            eyes2 = sprites.sprites[heterochromia_name].copy()
+            eyes2.blit(sprites.sprites['heterochromiamask' + cat_sprite], (0, 0), special_flags=pygame.BLEND_RGBA_MULT)
+            new_sprite.blit(eyes2, (0, 0))
+        if not scars_hidden:
+            for scar in cat.pelt.scars:
+                if scar in cat.pelt.general_scars:
+                    sprite_name = f"{sprites.SCAR_DATA['spritesheet']}{scar}{cat_sprite}"
+                    new_sprite.blit(sprites.sprites[sprite_name], (0, 0))
+        lineart_color = pygame.Color(constants.CONFIG['cat_sprites']['lineart_color_sc'] if cat.status.group == CatGroup.STARCLAN else constants.CONFIG['cat_sprites']['lineart_color_df']) if cat.status.group != CatGroup.UNKNOWN_RESIDENCE else None
+        gradient_surface = sprites.sprites['line_ur_gradient' + cat_sprite] if dead and cat.status.group == CatGroup.UNKNOWN_RESIDENCE else None
+
+        def _recolor_lineart(sprite, color=None, source: pygame.Surface=None) -> pygame.Surface:
+            """
+            Helper function to set the appropriate lineart color for the living status of the cat
+            :param sprite: lineart to recolor
+            :param color: color to apply to all pixels
+            :param source: source surface of same size as sprite to use instead of color
+            :return:
+            """
+            if not dead:
+                return sprite
+            if color is None and source is None:
+                raise ValueError('Must provide either `color` or `source` for _recolor_lineart')
+            out = sprite.copy()
+            if color:
+                pixel_array = pygame.PixelArray(out)
+                pixel_array.replace((0, 0, 0), color, distance=0)
+                del pixel_array
+                return out
+            width, height = sprite.get_size()
+            for x in range(width):
+                for y in range(height):
+                    if sprite.get_at((x, y)) == pygame.Color(0, 0, 0):
+                        color = source.get_at((x, y))
+                        sprite.set_at((x, y), color)
+            return out
+        if game_setting_get('shaders') and (not dead):
+            new_sprite.blit(sprites.sprites['shader_mask' + cat_sprite], (0, 0), special_flags=pygame.BLEND_RGB_MULT)
+            new_sprite.blit(sprites.sprites['shader_lighting' + cat_sprite], (0, 0))
+        if not dead:
+            new_sprite.blit(sprites.sprites['lineart' + cat_sprite], (0, 0))
+        elif cat.status.group == CatGroup.UNKNOWN_RESIDENCE:
+            if game_setting_get('lifegen_sprite_changes'):
+                new_sprite.blit(sprites.sprites['lifegen_lineart_ur' + cat_sprite], (0, 0))
+            else:
+                new_sprite.blit(sprites.sprites['lineart_ur' + cat_sprite], (0, 0))
+        elif cat.status.group == CatGroup.DARK_FOREST:
+            new_sprite.blit(sprites.sprites['lineart_df' + cat_sprite], (0, 0))
+        elif dead:
+            new_sprite.blit(sprites.sprites['lineart_sc' + cat_sprite], (0, 0))
+        blendmode = pygame.BLEND_RGBA_MIN
+        sprite_name = f"{sprites.SKIN_DATA['spritesheet']}{cat.pelt.skin}{cat_sprite}"
+        new_sprite.blit(sprites.sprites[sprite_name], (0, 0))
+        if not scars_hidden:
+            for scar in cat.pelt.scars:
+                if scar in cat.pelt.missing_part_scars:
+                    sprite_name = f"{sprites.SCAR_MISSING_PART_DATA['spritesheet']}{scar}{cat_sprite}"
+                    new_sprite.blit(_recolor_lineart(sprites.sprites[sprite_name], lineart_color, gradient_surface), (0, 0), special_flags=blendmode)
+        from scripts.cat.pelts import Pelt
+        if only_accessory:
+            proceed = not acc_hidden
+        else:
+            proceed = not acc_hidden and cat.pelt.inventory
+        if proceed:
+            if only_accessory:
+                new_sprite = pygame.Surface((sprites.size, sprites.size), pygame.HWSURFACE | pygame.SRCALPHA)
+                cat_accessories = [accessory_to_render]
+            else:
+                cat_accessories = cat.pelt.accessory
+            categories = ['collar_accessories', 'tail_accessories', 'body_accessories', 'head_accessories', 'paw_accessories']
+            for category in categories:
+                for accessory in cat_accessories:
+                    if accessory in getattr(Pelt, category):
+                        if accessory in cat.pelt.plant_accessories:
+                            sprite_name = f"{sprites.PLANT_DATA['spritesheet']}{accessory}{cat_sprite}"
+                            new_sprite.blit(_recolor_lineart(sprites.sprites[sprite_name], lineart_color, gradient_surface), (0, 0))
+                        elif accessory in cat.pelt.wild_accessories:
+                            sprite_name = f"{sprites.WILD_DATA['spritesheet']}{accessory}{cat_sprite}"
+                            new_sprite.blit(_recolor_lineart(sprites.sprites[sprite_name], lineart_color, gradient_surface), (0, 0))
+                        elif accessory in cat.pelt.collar_accessories:
+                            sprite_name = f"{sprites.COLLAR_DATA['spritesheet']}{accessory}{cat_sprite}"
+                            new_sprite.blit(_recolor_lineart(sprites.sprites[sprite_name], lineart_color, gradient_surface), (0, 0))
+                        elif game_setting_get('lifegen_sprite_changes'):
+                            for acc_list in Pelt.acc_list_of_lists:
+                                if accessory in acc_list:
+                                    sprite_name = f"{Pelt.acc_data_list[Pelt.acc_list_of_lists.index(acc_list)]['spritesheet']}{accessory}{cat_sprite}"
+                                    new_sprite.blit(_recolor_lineart(sprites.sprites[sprite_name], lineart_color, gradient_surface), (0, 0))
+        if only_accessory:
+            return new_sprite
+        if cat.pelt.opacity <= 97 and (not cat.prevent_fading) and get_clan_setting('fading') and dead:
+            stage = '0'
+            if 80 >= cat.pelt.opacity > 45:
+                stage = '1'
+            elif cat.pelt.opacity <= 45:
+                stage = '2'
+            new_sprite.blit(sprites.sprites['fademask' + stage + cat_sprite], (0, 0), special_flags=pygame.BLEND_RGBA_MULT)
+            if cat.status.group == CatGroup.STARCLAN:
+                temp = sprites.sprites['fadestarclan' + stage + cat_sprite].copy()
+                temp.blit(new_sprite, (0, 0))
+                new_sprite = temp
+            elif cat.status.group == CatGroup.UNKNOWN_RESIDENCE:
+                if game_setting_get('lifegen_sprite_changes'):
+                    temp = sprites.sprites['fadestarclan' + stage + cat_sprite].copy()
+                else:
+                    temp = sprites.sprites['fadeur' + stage + cat_sprite].copy()
+                temp.blit(new_sprite, (0, 0))
+                new_sprite = temp
+            else:
+                temp = sprites.sprites['fadedf' + stage + cat_sprite].copy()
+                temp.blit(new_sprite, (0, 0))
+                new_sprite = temp
+        if dead:
+            temp_sprite = pygame.Surface((sprites.size, sprites.size), pygame.HWSURFACE | pygame.SRCALPHA)
+            if cat.status.group == CatGroup.STARCLAN:
+                temp_sprite.blit(new_sprite, (0, 0))
+                temp_sprite.blit(sprites.sprites['line_sc_overlay' + cat_sprite], (0, 0))
+            elif cat.status.group == CatGroup.UNKNOWN_RESIDENCE:
+                if not game_setting_get('lifegen_sprite_changes'):
+                    temp_sprite.blit(sprites.sprites['line_ur_underlay' + cat_sprite], (0, 0))
+                    temp_sprite.blit(new_sprite, (0, 0))
+                    temp_sprite.blit(sprites.sprites['line_ur_overlay' + cat_sprite], (0, 0))
+                else:
+                    temp_sprite.blit(new_sprite, (0, 0))
+            elif cat.status.group == CatGroup.DARK_FOREST:
+                temp_sprite.blit(new_sprite, (0, 0))
+            new_sprite = temp_sprite
+        if cat.pelt.reverse:
+            new_sprite = pygame.transform.flip(new_sprite, True, False)
+    except (TypeError, KeyError):
+        traceback.print_exc()
+        logger.exception('Failed to load sprite')
+        new_sprite = image_cache.load_image(f'sprites/error_placeholder.png').convert_alpha()
+    return new_sprite
+
+def update_sprite(cat):
+    if cat.faded:
+        return
+    cat.sprite = generate_sprite(cat)
+    cat.all_cats[cat.ID] = cat
+
+def update_mask(cat):
+    if cat.faded or cat.dead:
+        cat.sprite_mask = None
+        return
+    val = pygame.mask.from_surface(pygame.transform.scale(cat.sprite, ui_scale_dimensions((50, 50))), threshold=250)
+    inflated_mask = pygame.Mask((val.get_size()[0] + 10, val.get_size()[1] + 10))
+    inflated_mask.draw(val, (5, 5))
+    for _ in range(3):
+        outline = inflated_mask.outline()
+        for point in outline:
+            for dx in range(-1, 2):
+                for dy in range(-1, 2):
+                    try:
+                        inflated_mask.set_at((point[0] + dx, point[1] + dy), 1)
+                    except IndexError:
+                        continue
+    cat.sprite_mask = inflated_mask
+from wilder_worlds_core.cosmetics import compatible_renderer
+generate_sprite = compatible_renderer(generate_sprite, Pelt.all_pelt_colours, {'white_patches': Pelt.little_white + Pelt.mid_white + Pelt.high_white + Pelt.mostly_white + ['FULLWHITE'], 'points': Pelt.point_markings, 'vitiligo': Pelt.vitiligo_markings})
+from expansions.beneath_silverpelt.availability import sprite as _ww_prophecy_sprite
+generate_sprite = _ww_prophecy_sprite(generate_sprite)
+
+from expansions.echoes_and_embers.vengeance_aid_presence import sprite as _ww_aid_sprite
+generate_sprite=_ww_aid_sprite(generate_sprite)

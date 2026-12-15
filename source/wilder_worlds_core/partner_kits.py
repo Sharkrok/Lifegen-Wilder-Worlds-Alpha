@@ -1,0 +1,445 @@
+from copy import deepcopy
+import random
+
+from .hearing_jurisdiction import current_group
+from .services import history_beginning
+from .young_parenthood import tick, present, adjust, record
+
+KEY = "ww_partner_kits"
+
+
+def state(cat):
+    return history_beginning(cat).setdefault(KEY, dict(attempts={}, intent=None))
+
+
+def direct(first, second):
+    return second.ID in first.mate and first.ID in second.mate
+
+
+def living_mates(cat):
+    from scripts.cat.cats import Cat
+
+    return [
+        mate
+        for identifier in cat.mate
+        if (mate := Cat.all_cats.get(identifier)) is not None
+        and not mate.dead
+        and not mate.faded
+        and cat.ID in mate.mate
+    ]
+
+
+def affair(first, second):
+    if direct(first, second):
+        return False
+    return any(
+        mate is not partner
+        for cat, partner in ((first, second), (second, first))
+        for mate in living_mates(cat)
+    )
+
+
+def established(first, second):
+    for cat, partner in ((first, second), (second, first)):
+        if partner.ID in (cat.history.beginning or {}).get("brook_affair_partners", {}):
+            return True
+        rel = cat.relationships.get(partner.ID)
+        if any(
+            " shared a secret meeting with " + str(partner.name) + "." in str(line)
+            for line in getattr(rel, "log", ())
+        ):
+            return True
+    return False
+
+
+def active_intent(game):
+    actor = game.clan.your_cat
+    intent = (actor.history.beginning or {}).get(KEY, {}).get("intent")
+    if (
+        not intent
+        or intent.get("resolved")
+        or not intent["created_tick"] <= tick(game) <= intent["due_tick"]
+    ):
+        return None
+    from scripts.cat.cats import Cat
+
+    partner = Cat.all_cats.get(intent["partner"])
+    group = current_group(actor, game.clan)
+    if (
+        group != intent["group"]
+        or not partner
+        or not direct(actor, partner)
+        or current_group(partner, game.clan) != group
+    ):
+        return None
+    return intent, partner
+
+
+def refresh_intent(game):
+    from scripts.game_structure.game.switches import Switch, switch_set_value
+
+    current = active_intent(game)
+    if current is not None:
+        switch_set_value(Switch.have_kits, True)
+    else:
+        intent = (game.clan.your_cat.history.beginning or {}).get(KEY, {}).get("intent")
+        if intent and not intent.get("resolved"):
+            intent["resolved"] = True
+            switch_set_value(Switch.have_kits, False)
+
+
+def reason(first, second, game, pregnancy, settings):
+    if (
+        first is None
+        or second is None
+        or first is second
+        or min(first.moons, second.moons) < 14
+    ):
+        return "Both cats must be at least fourteen moons old."
+    group = current_group(first, game.clan)
+    if (
+        group is None
+        or not present(game, first, group)
+        or not present(game, second, group)
+    ):
+        return "Both cats must be available in the same camp."
+    if not (
+        first.is_dateable(second, age_restriction=False)
+        and second.is_dateable(first, age_restriction=False)
+    ):
+        return "These cats cannot pursue this relationship."
+    if any(cat.ID in game.clan.pregnancy_data for cat in (first, second)):
+        return "One of these cats is already expecting kits."
+    if direct(first, second):
+        from scripts.game_structure.game.switches import Switch, switch_get_value
+
+        if switch_get_value(Switch.have_kits) or active_intent(game):
+            return "You have already chosen to try for kits."
+        single, allow_affair = settings("single parentage"), settings("affair")
+    else:
+        if affair(first, second) and not settings("affair"):
+            return "Affairs are disabled in this Clan’s settings."
+        if first.gender == second.gender and not settings("same sex birth"):
+            return "This pair cannot have biological kits with the current settings."
+        for cat, partner in ((first, second), (second, first)):
+            tier = getattr(cat.relationships.get(partner.ID), "romance_tier", None)
+            if str(getattr(tier, "name", tier)).upper() not in (
+                "FANCIES",
+                "ADORES",
+                "LOVES",
+            ):
+                return "Both cats need a stronger romantic bond."
+        if any(mate is not first for mate in living_mates(second)) and not established(
+            first, second
+        ):
+            return "This cat has not agreed to an affair with you."
+        if (first.history.beginning or {}).get(KEY, {}).get("attempts", {}).get(
+            second.ID, {}
+        ).get("tick") == tick(game):
+            return "You have already invited this cat this week."
+        single, allow_affair = False, True
+    if not pregnancy.check_if_can_have_kits(first, single, True, allow_affair):
+        return "You cannot try for kits at the moment."
+    allowed, adopted = pregnancy.check_second_parent(
+        first,
+        second,
+        single,
+        True,
+        allow_affair,
+        settings("same sex birth"),
+        settings("same sex adoption") if direct(first, second) else False,
+    )
+    return "" if allowed else "This pair cannot try for kits at the moment."
+
+
+def acceptance(second, first):
+    rel = second.relationships.get(first.ID)
+    bond = (
+        sum(
+            max(0, getattr(rel, key, 0))
+            for key in ("romance", "like", "trust", "comfort")
+        )
+        / 4
+    )
+    trait = str(second.personality.trait).lower()
+    chance = max(0.20, min(0.96, 0.30 + bond * 0.006))
+    if trait in ("nervous", "insecure", "reserved", "careful"):
+        chance -= 0.08
+    if affair(first, second) and trait in (
+        "loyal",
+        "responsible",
+        "righteous",
+        "strict",
+    ):
+        chance -= 0.15
+    return chance, bond, trait
+
+
+def refusal(first, second, bond, trait, severe):
+    if severe:
+        reply = "“You cannot assume I want this!” The refusal turns into a sharp argument before they part to cool down."
+    elif affair(first, second) and trait in (
+        "loyal",
+        "responsible",
+        "righteous",
+        "strict",
+    ):
+        reply = "“I care about you, but I cannot ignore who this could hurt.” They refuse the secret meeting."
+    elif trait in ("nervous", "insecure", "reserved", "careful"):
+        reply = "“I am not ready. Please give me some time.” They draw back, uneasy about the suggestion."
+    elif bond >= 65:
+        reply = "“I care about you, but not tonight.” They gently decline and ask for understanding."
+    elif trait in ("bloodthirsty", "obnoxious", "abrasive", "vengeful", "strict"):
+        reply = "“Do not rush me into this.” Their answer is curt, leaving an awkward silence."
+    else:
+        reply = "“I like spending time with you, but I am not comfortable with that yet.” They decline the invitation."
+    return f"{second.name} refuses {first.name}’s invitation. " + reply
+
+
+def fertility(first, second, pregnancy, game, rng):
+    mother = (
+        first
+        if first.gender == "female"
+        else second
+        if second.gender == "female"
+        else first
+    )
+    father = second if mother is first else first
+    inverse = max(
+        1,
+        int(
+            pregnancy.get_balanced_kit_chance(
+                mother, father, affair(first, second), game.clan
+            )
+        ),
+    )
+    rolled = rng.randint(1, inverse) == 1
+    before = set(game.clan.pregnancy_data)
+    if rolled:
+        pregnancy.handle_zero_moon_pregnant(mother, father, game.clan)
+    return dict(
+        inverse_chance=inverse,
+        conception_roll=rolled,
+        pregnancy_created=bool(set(game.clan.pregnancy_data) - before),
+    )
+
+
+def note_affair(game, first, second, discovered):
+
+    from .clan_relations import groups
+
+    resident = groups(game.clan).get(current_group(first, game.clan))
+    for cat, partner in ((first, second), (second, first)):
+        history_beginning(cat).setdefault("brook_affair_partners", {})[partner.ID] = (
+            dict(tick=tick(game), discovered=discovered)
+        )
+    record(
+        [first, second],
+        game,
+        "Affair meeting",
+        f"{first.name} shared a secret meeting with {second.name}.",
+        dict(discovered=discovered),
+        f"affair:{first.ID}:{second.ID}:{tick(game)}",
+        private=True,
+        clan_name=resident.name if resident is not None else game.clan.name,
+    )
+
+
+def native_affair_result(game, second, success):
+    from scripts.game_structure.game.switches import Switch, switch_set_value
+
+    note_affair(game, game.clan.your_cat, second, not success)
+    switch_set_value(Switch.saved_clan, False)
+
+
+def local_affair(first, second, game, pregnancy, rng):
+
+    from scripts.screens.AffairScreen import AffairScreen
+
+    action = AffairScreen.__new__(AffairScreen)
+    success = action.is_success(second)
+    game.clan.affair = True
+    for cat, partner in ((first, second), (second, first)):
+        adjust(
+            cat,
+            partner,
+            dict(like=3, romance=3, comfort=2),
+            f"{first.name} and {second.name} share a private meeting.",
+        )
+    note_affair(game, first, second, not success)
+    if success:
+        result = fertility(first, second, pregnancy, game, rng)
+        return (
+            f"{second.name} accepts a private meeting with {first.name}. Their meeting remains secret.",
+            result,
+        )
+    betrayed = [
+        (mate, cat, partner)
+        for cat, partner in ((first, second), (second, first))
+        for mate in living_mates(cat)
+        if mate is not partner
+    ]
+    breakup = action.get_fail_consequence() == 0
+    for mate, partner, other in betrayed:
+        adjust(
+            mate,
+            partner,
+            dict(like=-15, trust=-25, romance=-20),
+            f"{mate.name} discovers {partner.name}’s affair with {other.name}.",
+        )
+        adjust(
+            mate,
+            other,
+            dict(like=-15, trust=-20, respect=-15),
+            f"{mate.name} learns of {other.name}’s involvement in the affair.",
+        )
+        if breakup:
+            mate.unset_mate(partner)
+    names = ", ".join(dict.fromkeys(str(cat.name) for cat, _, _ in betrayed))
+    verb = "discover" if len(betrayed) > 1 else "discovers"
+    text = f"{second.name} accepts a private meeting with {first.name}, but {names} {verb} their affair."
+    if breakup:
+        text += " The betrayed cats end their relationships."
+    return text, dict(
+        discovered=True, betrayed=[cat.ID for cat, _, _ in betrayed], breakup=breakup
+    )
+
+
+def attempt(
+    first, second, game, pregnancy, settings, *, rng=random, native_affair=None
+):
+    from scripts.event_class import Single_Event
+    from scripts.game_structure.game.switches import Switch, switch_set_value
+
+    blocked = reason(first, second, game, pregnancy, settings)
+    if blocked:
+        raise ValueError(blocked)
+    value = state(first)
+    if direct(first, second):
+        first.no_kits = False
+        value["intent"] = dict(
+            partner=second.ID,
+            group=current_group(first, game.clan),
+            created_tick=tick(game),
+            due_tick=(tick(game) // 4 + 1) * 4,
+            resolved=False,
+        )
+        switch_set_value(Switch.have_kits, True)
+        switch_set_value(Switch.saved_clan, False)
+        return dict(
+            outcome="planned",
+            text=f"You and {second.name} have chosen to try for kits at the next moon. "
+            "This improves the chance of kits; it does not guarantee a pregnancy.",
+        )
+    from . import affair_replies
+
+    speech_context = affair_replies.context(first, second, game)
+    chance, bond, trait = acceptance(second, first)
+    receipt = dict(tick=tick(game), target=second.ID, acceptance_chance=chance)
+    value["attempts"][second.ID] = receipt
+    if rng.randint(1, 100) > round(chance * 100):
+        severe = rng.randint(1, 100) <= (
+            6 if trait in ("bloodthirsty", "obnoxious", "abrasive", "vengeful") else 2
+        )
+        text = refusal(first, second, bond, trait, severe)
+        text, dialogue_id = affair_replies.invitation(
+            first, second, game, speech_context, text, accepted=False, severe=severe
+        )
+        if dialogue_id is not None:
+            receipt["dialogue_id"] = dialogue_id
+        changes = adjust(
+            second,
+            first,
+            dict(trust=-3, comfort=-4) if severe else dict(comfort=-1),
+            text,
+        )
+        receipt.update(outcome="refused", severe=severe, changes=changes)
+        game.cur_events_list.append(
+            Single_Event(text, ["relation"], [first.ID, second.ID])
+        )
+    elif affair(first, second):
+        if living_mates(first) and current_group(first, game.clan) == "1":
+            before = {id(e) for e in game.cur_events_list}
+            native_affair(second)
+            lines = [str(e.text) for e in game.cur_events_list if id(e) not in before]
+            text = (
+                "\n\n".join(lines)
+                or f"{first.name} and {second.name} share a private meeting."
+            )
+            receipt.update(outcome="accepted_affair")
+        else:
+            text, result = local_affair(first, second, game, pregnancy, rng)
+            text, dialogue_id = affair_replies.invitation(
+                first, second, game, speech_context, text, accepted=True
+            )
+            if dialogue_id is not None:
+                receipt["dialogue_id"] = dialogue_id
+            receipt.update(outcome="accepted_affair", **result)
+            game.cur_events_list.append(
+                Single_Event(text, ["relation"], [first.ID, second.ID])
+            )
+    else:
+        text = f"{second.name} accepts {first.name}’s invitation. They spend a private evening together, hoping for kits."
+        changes = {
+            cat.ID: adjust(cat, partner, dict(like=2, romance=3, comfort=2), text)
+            for cat, partner in ((first, second), (second, first))
+        }
+        receipt.update(
+            outcome="accepted",
+            changes=changes,
+            **fertility(first, second, pregnancy, game, rng),
+        )
+        game.cur_events_list.append(
+            Single_Event(text, ["relation"], [first.ID, second.ID])
+        )
+    receipt["text"] = text
+    record(
+        [first, second],
+        game,
+        "Partner invitation",
+        text,
+        deepcopy(receipt),
+        f"partner-invitation:{first.ID}:{second.ID}:{tick(game)}",
+        private=True,
+    )
+    switch_set_value(Switch.saved_clan, False)
+    return deepcopy(receipt)
+
+
+def preferred_parent(cat, game):
+    current = active_intent(game)
+    return current[1] if current and cat is game.clan.your_cat else None
+
+
+def fertility_chance(native, first, second, is_affair, clan, game):
+    from scripts.game_structure.game.switches import (
+        Switch,
+        switch_get_value,
+        switch_set_value,
+    )
+
+    refresh_intent(game)
+    old = switch_get_value(Switch.have_kits)
+    current = active_intent(game)
+    if current:
+        planned = {game.clan.your_cat.ID, current[1].ID}
+        pair = {cat.ID for cat in (first, second) if cat is not None}
+        switch_set_value(Switch.have_kits, pair == planned)
+    try:
+        return native(first, second, is_affair, clan)
+    finally:
+        switch_set_value(Switch.have_kits, old)
+
+
+def after_turn(game):
+    from scripts.game_structure.game.switches import Switch, switch_set_value
+
+    actor = game.clan.your_cat
+    intent = (actor.history.beginning or {}).get(KEY, {}).get("intent")
+    if (
+        intent
+        and not intent.get("resolved")
+        and (tick(game) >= intent["due_tick"] or active_intent(game) is None)
+    ):
+        intent["resolved"] = True
+        switch_set_value(Switch.have_kits, False)

@@ -1,2 +1,5 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Preserve the exact files shipped in the Windows build.
+source/**/*.py -text diff=python

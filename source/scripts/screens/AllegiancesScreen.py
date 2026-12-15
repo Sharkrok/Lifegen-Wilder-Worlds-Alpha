@@ -1,0 +1,207 @@
+from html import escape
+import i18n
+import pygame
+import pygame_gui
+from scripts.cat.cats import Cat
+from scripts.game_structure import game
+from scripts.game_structure.screen_settings import MANAGER
+from ..ui.theme import get_text_box_theme
+from ..events_module.text_adjust import event_text_adjust, adjust_list_text
+from ..ui.scale import ui_scale, ui_scale_offset
+from ..clan_package.get_clan_cats import get_alive_clan_queens
+from .Screens import Screens
+from ..cat.enums import CatRank
+from ..ui.elements.modified_scrolling_container import UIModifiedScrollingContainer
+
+class AllegiancesScreen(Screens):
+    allegiance_list = []
+
+    def __init__(self, name=None):
+        super().__init__(name)
+        self.names_boxes = None
+        self.ranks_boxes = None
+        self.scroll_container = None
+        self.heading = None
+
+    def handle_event(self, event):
+        if _ww_clan_records.handle(self, event):
+            return
+        if event.type == pygame_gui.UI_BUTTON_START_PRESS:
+            self.menu_button_pressed(event)
+            self.mute_button_pressed(event)
+
+    def on_use(self):
+        super().on_use()
+
+    def screen_switches(self):
+        super().screen_switches()
+        player = game.clan.your_cat
+        current_name = game.clan.displayname
+        if player is not None and (not player.dead) and player.status.group.is_any_clan_group():
+            resident_clan = next((clan for clan in game.clan.all_other_clans if clan.group_ID == player.status.group_ID), None)
+            if resident_clan is not None:
+                current_name = str(resident_clan.name).removesuffix('Clan')
+        self.heading = pygame_gui.elements.UITextBox('screens.allegiances.heading', ui_scale(pygame.Rect((0, 115), (400, 40))), text_kwargs={'clan_name': current_name}, object_id=get_text_box_theme('#text_box_34_horizcenter_vertcenter'), manager=MANAGER, anchors={'centerx': 'centerx'})
+        self.show_menu_buttons()
+        self.show_mute_buttons()
+        self.set_disabled_menu_buttons(['allegiances'])
+        self.update_heading_text(game.clan.your_cat.status.get_group_heading_text())
+        allegiance_list = self.get_allegiances_text()
+        self.scroll_container = UIModifiedScrollingContainer(ui_scale(pygame.Rect((50, 165), (715, 470))), allow_scroll_x=False, allow_scroll_y=True, manager=MANAGER)
+        self.ranks_boxes = []
+        self.names_boxes = []
+        allegiances_height = 0
+        for x in allegiance_list:
+            self.ranks_boxes.append(pygame_gui.elements.UITextBox(x[0], ui_scale(pygame.Rect((0, 0), (150, -1))), object_id=get_text_box_theme('#text_box_30_horizleft'), container=self.scroll_container, manager=MANAGER, anchors={'top_target': self.names_boxes[-1]} if len(self.names_boxes) > 0 else None))
+            self.ranks_boxes[-1].disable()
+            self.names_boxes.append(pygame_gui.elements.UITextBox(x[1], pygame.Rect((0, -self.ranks_boxes[-1].get_relative_rect()[3]), ui_scale_offset((565, -1))), object_id=get_text_box_theme('#text_box_30_horizleft'), container=self.scroll_container, manager=MANAGER, anchors={'top_target': self.ranks_boxes[-1], 'left_target': self.ranks_boxes[-1], 'left': 'left', 'right': 'right'}))
+            self.names_boxes[-1].disable()
+            allegiances_height += 1
+        self.scroll_container.set_scrollable_area_dimensions((715, 470 + allegiances_height * 20))
+        _ww_clan_records.attach(self)
+
+    def display_change_prepare_rebuild(self, state):
+        rail = self.scroll_container.vert_scroll_bar
+        if rail is not None and rail.visible_percentage < 1:
+            state['allegiances_scroll'] = rail.start_percentage / (1 - rail.visible_percentage)
+        state['clan_records'] = _ww_clan_records.capture_display(self)
+
+    def display_change_finalize_rebuild(self, state):
+        position = state.get('allegiances_scroll')
+        if position is None:
+            _ww_clan_records.restore_display(self, state.get('clan_records'))
+            return
+        MANAGER.update(0)
+        for names in self.names_boxes:
+            if names.should_trigger_full_rebuild:
+                names.rebuild()
+        panel = self.scroll_container
+        panel.scrollable_container.update_containing_rect_position()
+        panel.scrollable_container.update(0)
+        panel.update(0)
+        rail = panel.vert_scroll_bar
+        if rail is not None and rail.visible_percentage < 1:
+            rail.set_scroll_from_start_percentage(position * (1 - rail.visible_percentage))
+            panel.update(0)
+        _ww_clan_records.restore_display(self, state.get('clan_records'))
+
+    def exit_screen(self):
+        _ww_clan_records.close(self)
+        for x in self.ranks_boxes:
+            x.kill()
+        del self.ranks_boxes
+        for x in self.names_boxes:
+            x.kill()
+        del self.names_boxes
+        self.scroll_container.kill()
+        del self.scroll_container
+        self.heading.kill()
+        del self.heading
+
+    @staticmethod
+    def generate_one_entry(cat, extra_details=''):
+        """Extra Details will be placed after the cat description, but before the apprentice (if they have one)."""
+        output = f'{escape(str(cat.name).upper())} - {cat.describe_cat()} {extra_details}'
+        if len(cat.apprentice) == 0:
+            return event_text_adjust(Cat, output, main_cat=cat)
+        output += f"\n      {i18n.t('general.apprentice', count=len(cat.apprentice)).upper()}: "
+        apprentice_names = [str(Cat.fetch_cat(i).name) for i in cat.apprentice if Cat.fetch_cat(i)]
+        output += escape(adjust_list_text(apprentice_names).upper())
+        return event_text_adjust(Cat, output, main_cat=cat)
+
+    def get_allegiances_text(self):
+        """Determine Text. Ouputs list of tuples."""
+        living_cats = [i for i in Cat.all_cats.values() if not i.dead and i.status.alive_in_your_cat_group and (i.moons >= 0)]
+        living_meds = []
+        living_mediators = []
+        living_warriors = []
+        living_apprentices = []
+        living_queens = []
+        living_kits = []
+        living_elders = []
+        for cat in living_cats:
+            if cat.status.rank == CatRank.MEDICINE_CAT:
+                living_meds.append(cat)
+            elif cat.status.rank == CatRank.WARRIOR:
+                living_warriors.append(cat)
+            elif cat.status.rank == CatRank.MEDIATOR:
+                living_mediators.append(cat)
+            elif cat.status.rank == CatRank.QUEEN:
+                living_queens.append(cat)
+            elif cat.status.rank.is_any_apprentice_rank():
+                living_apprentices.append(cat)
+            elif cat.status.rank.is_baby():
+                living_kits.append(cat)
+            elif cat.status.rank == CatRank.ELDER:
+                living_elders.append(cat)
+        resident_ids = {cat.ID for cat in living_cats}
+        queen_dict, living_kits = get_alive_clan_queens(living_cats, resident=lambda cat: cat.ID in resident_ids)
+        for q in queen_dict:
+            queen = Cat.fetch_cat(q)
+            if not queen:
+                continue
+            if queen in living_warriors:
+                living_warriors.remove(queen)
+            elif queen in living_elders:
+                living_elders.remove(queen)
+        outputs = []
+        player = game.clan.your_cat
+        if player is None or player.dead or player.status.alive_in_player_clan:
+            leader, deputy = (game.clan.leader, game.clan.deputy)
+        else:
+            leader = next((cat for cat in living_cats if cat.status.is_leader), None)
+            deputy = next((cat for cat in living_cats if cat.status.rank == CatRank.DEPUTY), None)
+        if leader in living_cats:
+            outputs.append([f"<b><u>{i18n.t('general.leader', count=1).upper()}</u></b>", self.generate_one_entry(leader)])
+        if deputy in living_cats:
+            outputs.append([f"<b><u>{i18n.t('general.deputy', count=1).upper()}</u></b>", self.generate_one_entry(deputy)])
+        if living_meds:
+            _box = ['', '']
+            _box[0] = f"<b><u>{i18n.t('general.medicine cat', count=len(living_meds)).upper()}</u></b>"
+            _box[1] = '\n'.join([self.generate_one_entry(i) for i in living_meds])
+            outputs.append(_box)
+        if living_mediators:
+            _box = ['', '']
+            _box[0] = f"<b><u>{i18n.t('general.mediator', count=len(living_mediators)).upper()}</u></b>"
+            _box[1] = '\n'.join([self.generate_one_entry(i) for i in living_mediators])
+            outputs.append(_box)
+        if living_warriors:
+            _box = ['', '']
+            _box[0] = f"<b><u>{i18n.t('general.warrior', count=len(living_warriors)).upper()}</u></b>"
+            _box[1] = '\n'.join([self.generate_one_entry(i) for i in living_warriors])
+            outputs.append(_box)
+        if living_apprentices:
+            _box = ['', '']
+            _box[0] = f"<b><u>{i18n.t('general.apprentice', count=2).upper()}</u></b>"
+            _box[1] = '\n'.join([self.generate_one_entry(i) for i in living_apprentices])
+            outputs.append(_box)
+        if queen_dict or living_kits or living_queens:
+            _box = ['', '']
+            _box[0] = f"<b><u>{i18n.t('general.queen', count=2).upper()} AND {i18n.t('general.kit', count=2).upper()}</u></b>"
+            all_entries = []
+            for q in queen_dict:
+                queen = Cat.fetch_cat(q)
+                if not queen:
+                    continue
+                kittens = []
+                for k in queen_dict[q]:
+                    kittens += [event_text_adjust(Cat, f'{escape(str(k.name))} - {k.describe_cat(short=True)}', main_cat=k)]
+                if len(kittens) == 1:
+                    kittens = i18n.t('screens.allegiances.caring_for', kitten=kittens[0], count=len(kittens))
+                else:
+                    kittens = i18n.t('screens.allegiances.caring_for', kitten_list=', '.join(kittens[:-1]), last_kitten=kittens[-1], count=len(kittens))
+                all_entries.append(self.generate_one_entry(queen, kittens))
+            for k in living_queens:
+                if k.ID not in queen_dict.keys():
+                    all_entries.append(self.generate_one_entry(k))
+            for k in living_kits:
+                all_entries.append(event_text_adjust(Cat, f'{escape(str(k.name).upper())} - {k.describe_cat()}', main_cat=k))
+            _box[1] = '\n'.join(all_entries)
+            outputs.append(_box)
+        if living_elders:
+            _box = ['', '']
+            _box[0] = f"<b><u>{i18n.t('general.elder', count=2).upper()}</u></b>"
+            _box[1] = '\n'.join([self.generate_one_entry(i) for i in living_elders])
+            outputs.append(_box)
+        return outputs
+from integration.core_features import clan_ui as _ww_clan_records

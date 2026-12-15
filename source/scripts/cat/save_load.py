@@ -1,0 +1,135 @@
+import os
+from pathlib import Path
+from typing import TYPE_CHECKING, Type, List
+import ujson
+from scripts.game_structure.game.save_load import safe_save
+from scripts.game_structure.game.settings.settings import game_setting_get
+from scripts.housekeeping.datadir import get_save_dir
+if TYPE_CHECKING:
+    from scripts.cat.cats import Cat
+    from scripts.game_structure import game
+faded_ids = []
+'List of IDs of faded cats'
+cat_to_fade = []
+'Cats who have been faded since the last save'
+
+def save_cats(clanname, cat_class: Type['Cat'], game: 'Game'):
+    """Save the cat data."""
+    from wilder_worlds_core.dream_dates import before_save
+    before_save(game)
+    from expansions.echoes_and_embers.vengeance_weekly import ensure_idle as _ww_vengeance_idle
+    from scripts.game_structure import game as _ww_vengeance_game
+    _ww_vengeance_idle(_ww_vengeance_game)
+    from expansions.echoes_and_embers.encounters import ensure as _ww_embers_encounter_check
+    from scripts.game_structure import game as _ww_embers_game
+    _ww_embers_encounter_check(_ww_embers_game)
+    from expansions.beyond_the_borders.patrol_execution import save_scope as _ww_borders_save_scope
+    with _ww_borders_save_scope(game):
+        _ww_flush_rescues(game)
+        directory = Path(get_save_dir()) / clanname
+        history_dir = directory / 'history'
+        relationships_dir = directory / 'relationships'
+        if not directory.exists():
+            directory.mkdir(parents=True)
+        from wilder_worlds_core.nutrition_records import preflight as preflight_nutrition
+        preflight_nutrition(directory)
+        from wilder_worlds_core.event_records import preflight as preflight_events
+        preflight_events(directory)
+        from integration.core_features.relationship_persistence import saving
+        from wilder_worlds_core.condition_records import read_unknown as read_condition_unknown
+        for actor in cat_class.all_cats.values():
+            saving(actor, [relation.to_dict() for relation in actor.relationships.values()])
+            read_condition_unknown(directory / 'conditions' / (actor.ID + '_conditions.json'))
+        if not relationships_dir.exists():
+            relationships_dir.mkdir()
+        save_faded_cats(clanname, cat_class, game)
+        for f in relationships_dir.glob('*.json'):
+            f.unlink()
+        clan_cats = []
+        for inter_cat in cat_class.all_cats.values():
+            cat_data = inter_cat.get_save_dict()
+            clan_cats.append(cat_data)
+            inter_cat.save_condition()
+            if inter_cat.history:
+                inter_cat.save_history(history_dir)
+                inter_cat.history = None
+            inter_cat.save_relationship_of_cat(relationships_dir)
+        safe_save(f'{get_save_dir()}/{clanname}/clan_cats.json', clan_cats)
+
+def save_faded_cats(clanname, cat_class: Type['Cat'], game: 'Game'):
+    """Deals with fades cats, if needed, adding them as faded"""
+    global cat_to_fade
+    fade_cat_dir = Path(get_save_dir()) / clanname / 'faded_cats'
+    if cat_to_fade:
+        if not fade_cat_dir.exists():
+            fade_cat_dir.mkdir()
+    copy_of_info = ''
+    for cat in cat_to_fade:
+        if cat in cat_class.all_cats:
+            inter_cat = cat_class.all_cats[cat]
+            _ww_preserve_faded_history(inter_cat, clanname, get_save_dir(), safe_save, known_fields=_ww_faded_history_fields['history'])
+            faded_ids.append(cat)
+            if inter_cat.mate:
+                for mate_id in inter_cat.mate:
+                    if mate_id in cat_class.all_cats:
+                        cat_class.all_cats[mate_id].unset_mate(inter_cat)
+            for x in inter_cat.get_parents():
+                if x in cat_class.all_cats:
+                    cat_class.all_cats[x].faded_offspring.append(cat)
+                else:
+                    parent_faded = add_faded_offspring_to_faded_cat(clanname, x, cat)
+                    if not parent_faded:
+                        print(f"WARNING: Can't find parent {x} of {cat}")
+            if game_setting_get('save_faded_copy'):
+                copy_of_info += ujson.dumps(inter_cat.get_save_dict(), indent=4) + '\n--------------------------------------------------------------------------\n'
+            cat_data = inter_cat.get_save_dict(faded=True)
+            cat_path = fade_cat_dir / f'{cat}.json'
+            safe_save(cat_path, cat_data)
+            game.clan.remove_cat(cat)
+    cat_to_fade = []
+    if game_setting_get('save_faded_copy'):
+        faded_info_copy_path = Path(get_save_dir()) / clanname / 'faded_cats_info_copy.txt'
+        if not faded_info_copy_path.exists():
+            with open(faded_info_copy_path, 'w', encoding='utf-8'):
+                pass
+        with open(faded_info_copy_path, 'a', encoding='utf-8') as write_file:
+            write_file.write(copy_of_info)
+            write_file.flush()
+            os.fsync(write_file.fileno())
+
+def add_faded_offspring_to_faded_cat(clanname, parent: str, offspring: str):
+    """In order to siblings to work correctly, and not to lose relation info on fading, we have to keep track of
+    both active and faded cat's faded offpsring. This will add a faded offspring to a faded parents file.
+    """
+    faded_parent_path = Path(get_save_dir()) / clanname / 'faded_cats' / (parent + '.json')
+    try:
+        with open(faded_parent_path, 'r', encoding='utf-8') as read_file:
+            cat_info = ujson.loads(read_file.read())
+    except IOError:
+        print('ERROR loading faded cat (file read error)')
+        return False
+    except ujson.JSONDecodeError:
+        print('ERROR: loading faded cat (invalid JSON)')
+        return False
+    cat_info['faded_offspring'].append(offspring)
+    safe_save(faded_parent_path, cat_info)
+    return True
+
+def add_cat_to_fade_id(cat_id):
+    cat_to_fade.append(cat_id)
+
+def get_faded_ids():
+    return _ww_order_archived_ids(faded_ids + cat_to_fade)
+
+def load_faded_cat_ids(clanname):
+    global faded_ids
+    fade_cat_dir = Path(get_save_dir()) / clanname / 'faded_cats'
+    if not fade_cat_dir.exists():
+        faded_ids = []
+        return
+    faded_ids = [f.stem for f in fade_cat_dir.glob('*.json')]
+    return
+from wilder_worlds_core.faded_records import ordered_ids as _ww_order_archived_ids
+from wilder_worlds_core.faded_history import preserve as _ww_preserve_faded_history
+from wilder_worlds_core.opaque_records import KNOWN as _ww_faded_history_fields
+from wilder_worlds_core.rescue_events import flush_pending as _ww_flush_rescues

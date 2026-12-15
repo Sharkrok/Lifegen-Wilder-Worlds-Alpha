@@ -1,0 +1,201 @@
+from copy import deepcopy
+
+from wilder_worlds_core.herb_habitats import rarity
+from wilder_worlds_core.wildlife_habitats import profile, fishing, site_water
+from .herbs import habitat_herbs
+from .patrol_locations import site_fits
+
+
+DESCRIPTIONS = {
+    "camp": "Familiar paths around the current camp and its shelters.",
+    "training": "A place for supervised lessons and practice with an apprentice.",
+    "water": "A waterside route. The recorded water source determines whether fishing is possible.",
+    "scenic": "Open ground for local outings, observation and suitable hunting.",
+    "landmark": "A recognizable landmark used to orient local patrols.",
+    "refuge": "Sheltered ground that offers a stopping place on local routes.",
+    "cave": "A cave route. Plants grow at the lit entrance, rather than deep underground.",
+    "moonplace": "A ceremonial route for medicine cats and leaders visiting the ancestors.",
+    "border": "A boundary route used for scent marking and checking neighboring ground.",
+    "outside": "Paths around the current residence.",
+}
+SEASON_NOTES = {
+    "newleaf": "New growth returns. Herb gathering still depends on the plants and habitat here.",
+    "greenleaf": "Growing-season resources are available where the local habitat supports them.",
+    "leaf-fall": "Herb availability changes as plants die back; river salmon are seasonal.",
+    "leaf-bare": "Prey can be harder to find. Only herbs supported by the winter gathering rules are listed.",
+}
+LANDMARKS = {
+    "fourtrees": "A familiar landmark where several woodland paths meet.",
+    "hugeboulder": "An exposed boulder that gives patrols a recognizable point to navigate by.",
+    "batcaves": "A dark cave with a sheltered entrance. Herb collecting stays near the daylight.",
+    "well": "A well used as a local water landmark. Its steep edge needs care.",
+    "spring": "A local spring and the vegetation around its freshwater seep.",
+    "meadow": "Open hunting ground with low vegetation and seasonal herb patches.",
+    "secret_hollow": "A secluded hollow away from the busiest camp paths.",
+}
+
+
+def build(world, state, site, herb_info, *, weather=None, warnings=()):
+
+    if state.get("sites", {}).get(site["id"]) != site or not site.get("discovered"):
+        raise ValueError("Choose a known location from the current territory.")
+    scope = state.get("residence_scope") or {}
+    group = (
+        scope.get("group", "1")
+        if scope.get("kind", "home") in ("home", "foreign")
+        else None
+    )
+    territory = (
+        world
+        if group == "1"
+        else next((c for c in world.all_other_clans if str(c.group_ID) == group), None)
+    )
+    if scope.get("kind") == "foreign" and territory is None:
+        raise ValueError("The location owner is no longer registered.")
+    owner = str(
+        getattr(territory, "displayname", None)
+        or getattr(territory, "name", "")
+        or scope.get("group_type", "Current residence").replace("_", " ").title()
+    )
+    if territory is not None and not owner.endswith("Clan"):
+        owner += "Clan"
+    biome = site["biome"].casefold()
+    camp = str(getattr(territory, "camp_bg", "") or "")
+    if str(getattr(territory, "biome", "")).casefold() != biome:
+        camp = ""
+    season = str(world.current_season).casefold()
+    local = profile(biome, camp)
+    body = site_water(site, local)
+    prey = list(local["prey"]) if local and site_fits(site, "hunting") else []
+    if site_fits(site, "hunting"):
+        prey.extend(fishing(body, season))
+    herbs = [
+        name
+        for name in habitat_herbs(site, herb_info)
+        if isinstance(herb_info.get(name), dict)
+        and rarity(herb_info[name], biome, season) > 0
+    ]
+    terrain = []
+    if site["category"] == "cave":
+        terrain.append(
+            "Dark passages and uneven footing; the entrance is the herb-gathering area."
+        )
+    if body in ("river", "stream", "sea", "ocean", "channel"):
+        terrain.append(
+            "Moving water: avoid entering without a suitable route and swimming ability."
+        )
+    if site["id"] == "well":
+        terrain.append("The well edge is a fall hazard; a well is not a fishing river.")
+    if site.get("neighbor"):
+        neighbor = next(
+            (c for c in world.all_other_clans if str(c.group_ID) == site["neighbor"]),
+            world if site["neighbor"] == "1" else None,
+        )
+        if neighbor is None:
+            raise ValueError("The neighboring territory is no longer registered.")
+        name = str(getattr(neighbor, "displayname", None) or neighbor.name)
+        terrain.append(
+            "The far side belongs to "
+            + name.removesuffix("Clan")
+            + "Clan; this route does not grant entry."
+        )
+    weather_text = "No current weather observation is recorded for this residence."
+    if weather is not None:
+        from wilder_worlds_core.weekly_weather import TEXT
+
+        weather_text = TEXT[weather["kind"]]
+        if weather["kind"] == "rain":
+            terrain.append("Rain has left exposed ground slippery.")
+        elif weather["kind"] in ("snow", "freeze"):
+            terrain.append(
+                "Frozen ground needs care. Ice is not proof of a safe crossing."
+            )
+    reports = [dict(animal=row["animal"], tick=row["tick"]) for row in warnings]
+    art = None
+
+    if biome in ("forest", "plains", "mountainous", "beach"):
+        from .territory_overview import scenery
+
+        art = scenery(dict(biome=biome, camp=camp or "camp1"), season)
+    return dict(
+        owner=owner,
+        group=group,
+        biome=biome,
+        season=season,
+        water=body,
+        description=LANDMARKS.get(
+            site["id"],
+            DESCRIPTIONS.get(
+                site["category"], "A recorded route in the current residence."
+            ),
+        ),
+        access="Open for suitable activities."
+        if site["available"]
+        else "Currently closed to activities.",
+        seasonal_note=SEASON_NOTES.get(season, ""),
+        weather=weather_text,
+        prey=sorted(set(prey)),
+        herbs=herbs,
+        terrain=terrain,
+        reports=reports,
+        art=art,
+        notes=deepcopy(site["visits"]),
+    )
+
+
+def read(owner, game, state, site):
+    from scripts.clan_resources.herb.herb import HERBS
+    from wilder_worlds_core.hearing_jurisdiction import current_group
+    from wilder_worlds_core.weekly_weather import current
+    from wilder_worlds_core.wildlife_sightings import ANIMALS, warning
+
+    actor = game.clan.your_cat
+    group = current_group(actor, game.clan)
+    reports = []
+    if group is not None:
+        for animal in ANIMALS:
+            found = warning(animal, actor, owner, game, border=site.get("neighbor"))
+            if found:
+                reports.append(dict(animal=animal, tick=found["tick"]))
+    return build(
+        game.clan,
+        state,
+        site,
+        HERBS,
+        weather=current(game, group) if group is not None else None,
+        warnings=reports,
+    )
+
+
+def resource_text(details):
+    names = lambda rows: (
+        ", ".join(name.replace("_", " ") for name in rows) or "None listed."
+    )
+    return (
+        "Potential prey\n"
+        + names(details["prey"])
+        + "\n\nGatherable this season\n"
+        + names(details["herbs"])
+        + "\n\n"
+        + details["seasonal_note"]
+        + "\n\nThese are habitat pools, not guaranteed catches or counted herb patches."
+    )
+
+
+def survey_text(details):
+    risks = (
+        "\n".join(details["terrain"]) or "No additional terrain warning is recorded."
+    )
+    reports = ", ".join(row["animal"] for row in details["reports"])
+    return (
+        details["weather"]
+        + "\n\nTerrain\n"
+        + risks
+        + "\n\nRecent territory reports\n"
+        + (
+            reports
+            + ". These reports concern the territory, not a confirmed animal at this exact site."
+            if reports
+            else "No recent unresolved predator report. This does not guarantee safety."
+        )
+    )

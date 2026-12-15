@@ -1,0 +1,885 @@
+import re
+from itertools import combinations
+from random import choice, randint
+from typing import List, Optional
+from scripts.cat.constants import BACKSTORIES
+from scripts.cat.personality import Personality
+from scripts.cat_relations.enums import RelType, rel_type_tiers, RelTier
+from scripts.cat.enums import CatRank, CatAge, CatCompatibility
+from scripts.special_dates import get_special_date, contains_special_date_tag
+from scripts.clan_package.get_clan_cats import find_alive_cats_with_rank, get_possible_mates
+from scripts.game_structure import game
+from scripts.lifegen_utility import get_cluster
+ALL_BACKSTORIES_LIST = set([story for s in BACKSTORIES['backstory_categories'].values() for story in s])
+ALL_TRAITS_LIST = set([trait for t in Personality.trait_ranges.values() for trait in t])
+
+def get_frequency() -> int:
+    """
+    Chooses an event frequency and returns it as an int. This is used by short and patrol events to determine what frequency of event to pull.
+    """
+    return _companion_frequency(randint(1, 10))
+
+def find_new_frequency(used_frequencies: set) -> int:
+    """
+    Finds and returns the next most common unused frequency.
+    """
+    possible_frequencies = (1, 2, 3, 4)
+    sorted_f = sorted(list(used_frequencies), reverse=True)
+    new_freq = sorted_f[0] + 1
+    if new_freq in possible_frequencies and new_freq not in used_frequencies:
+        return new_freq
+    new_freq = sorted_f[-1] - 1
+    if new_freq in possible_frequencies and new_freq not in used_frequencies:
+        return new_freq
+    else:
+        return 4
+
+def event_for_location(locations: list, *, terrain=None) -> bool:
+    """
+    Checks if the clan is within the allowed locations.
+    """
+    if terrain is not None:
+        if 'any' in locations:
+            return True
+        if not terrain.biome:
+            return False
+        is_exclusionary = _check_for_exclusionary_value(locations)
+        for place in locations:
+            biome, separator, camps = place.removeprefix('-').partition(':')
+            if biome == terrain.biome and (not separator or {terrain.camp, 'any'}.intersection(camps.split('_'))):
+                return not is_exclusionary
+        return is_exclusionary
+    if 'any' in locations:
+        return True
+    if not game.clan:
+        return False
+    is_exclusionary = _check_for_exclusionary_value(locations)
+    for place in locations:
+        if is_exclusionary:
+            place = place.replace('-', '')
+        if ':' in place:
+            info = place.split(':')
+            req_biome = info[0]
+            req_camps = info[1].split('_')
+        else:
+            req_biome = place
+            req_camps = ['any']
+        if game.clan.override_biome:
+            if req_biome == game.clan.override_biome:
+                if 'any' in req_camps or game.clan.camp_bg in req_camps:
+                    return not is_exclusionary
+        elif req_biome == game.clan.biome.lower():
+            if 'any' in req_camps or game.clan.camp_bg in req_camps:
+                return not is_exclusionary
+    return is_exclusionary
+
+def event_for_season(seasons: list) -> bool:
+    """
+    Checks if the clan is within the given seasons.
+    """
+    if not seasons:
+        return True
+    if 'any' in seasons:
+        return True
+    if not game.clan:
+        return False
+    is_exclusionary = _check_for_exclusionary_value(seasons)
+    if is_exclusionary:
+        seasons = [x.replace('-', '') for x in seasons]
+    if game.clan.current_season.lower() in seasons:
+        return not is_exclusionary
+    return is_exclusionary
+
+def clan_rank_tags(tags, cat, *, clan_group=None, clan_members=None):
+    for _tag in tags:
+        rank_match = re.match('clan:(.+)', _tag)
+        if not rank_match:
+            continue
+        ranks = [x for x in rank_match.group(1).split(',')]
+        for rank in ranks:
+            if rank == 'apps':
+                if not (find_alive_cats_with_rank(cat, [CatRank.APPRENTICE, CatRank.MEDIATOR_APPRENTICE, CatRank.MEDICINE_APPRENTICE, CatRank.QUEENS_APPRENTICE], clan_group=clan_group) if clan_members is None else [member for member in clan_members if member.status.rank in [CatRank.APPRENTICE, CatRank.MEDIATOR_APPRENTICE, CatRank.MEDICINE_APPRENTICE, CatRank.QUEENS_APPRENTICE]]):
+                    return False
+                else:
+                    continue
+            if rank in [CatRank.LEADER, CatRank.DEPUTY] and (not (find_alive_cats_with_rank(cat, [rank], clan_group=clan_group) if clan_members is None else [member for member in clan_members if member.status.rank in [rank]])):
+                return False
+            if rank not in [CatRank.LEADER, CatRank.DEPUTY] and (not len(find_alive_cats_with_rank(cat, [rank], clan_group=clan_group) if clan_members is None else [member for member in clan_members if member.status.rank in [rank]]) >= 2):
+                return False
+    return True
+
+def event_for_tags(tags: list, cat, other_cat=None, mentor_tags_fulfilled: dict=None, *, clan_group=None, clan_members=None) -> bool:
+    """
+    Checks if current tags disqualify the event.
+    :param tags: Tags to check validity for.
+    :param cat: Main cat to compare against tags.
+    :param other_cat: Secondary cat to compare against tags.
+    :param mentor_tags_fulfilled: Dict of mentor values used to validate mentor tags. Only utilized by patrols.
+    """
+    if not tags:
+        return True
+    mode = game.clan.game_mode
+    possible_modes = ['classic', 'expanded', 'cruel_season']
+    for _poss in possible_modes:
+        if _poss in tags and mode != _poss:
+            return False
+    if 'romance' in tags and other_cat and (other_cat not in get_possible_mates(cat)):
+        return False
+    if hasattr(cat, 'ID'):
+        if cat.status.is_leader:
+            leader_lives = _ww_leader_counter(cat, game).remaining
+            life_lookup = {'some_lives': (4, 9), 'lives_remain': (2, 9), 'high_lives': (7, 9), 'mid_lives': (4, 6), 'low_lives': (1, 3)}
+            for _con, _val in life_lookup.items():
+                if _con in tags and (not _val[0] <= leader_lives <= _val[1]):
+                    return False
+        if 'adoption' in tags:
+            if cat.no_kits:
+                return False
+            if cat.moons <= 14 + cat.age_moons['kitten'][1]:
+                return False
+            if any((cat.fetch_cat(i).no_kits for i in cat.mate)):
+                return False
+        if other_cat and RelType.ROMANCE in tags and (not other_cat.is_potential_mate(cat)):
+            return False
+    if not clan_rank_tags(tags, cat, clan_group=clan_group, clan_members=clan_members):
+        return False
+    special_date = get_special_date()
+    if contains_special_date_tag(tags):
+        if not special_date or special_date.patrol_tag not in tags:
+            return False
+    if 'all_mentored' in tags:
+        return mentor_tags_fulfilled.get('general', False)
+    for _tag in tags:
+        if re.match('app[1-6]_mentored', _tag) and (not mentor_tags_fulfilled.get(_tag, False)):
+            return False
+    return True
+
+def event_for_reputation(required_rep: list, *, reputation=None) -> bool:
+    """
+    checks if the clan has reputation matching required_rep
+    """
+    if 'any' in required_rep:
+        return True
+    clan_rep = game.clan.reputation if reputation is None else reputation
+    if 'hostile' in required_rep and 0 <= clan_rep <= 30:
+        return True
+    elif 'neutral' in required_rep and 31 <= clan_rep <= 70:
+        return True
+    elif 'welcoming' in required_rep and 71 <= clan_rep:
+        return True
+    return False
+
+def event_for_clan_relations(required_rel: list, other_clan) -> bool:
+    """
+    checks if the clan has clan relations matching required_rel
+    """
+    if not required_rel or 'any' in required_rel:
+        return True
+    current_standing = other_clan.get_standing()
+    return current_standing in required_rel
+
+def event_for_freshkill_supply(pile, trigger, factor, clan_size) -> bool:
+    """
+    checks if clan has the correct amount of freshkill for event
+    """
+    if game.clan.game_mode == 'classic':
+        return False
+    needed_amount = pile.amount_food_needed()
+    half_amount = needed_amount / 2
+    clan_supply = pile.total_amount
+    if 'always' in trigger:
+        return True
+    if 'low' in trigger and half_amount > clan_supply:
+        return True
+    if 'adequate' in trigger and half_amount < clan_supply < needed_amount:
+        return True
+    divider = 35 if game.clan.game_mode == 'expanded' else 20
+    factor = factor - round(pow(clan_size / divider, 2))
+    if factor < 2 and game.clan.game_mode == 'expanded':
+        factor = 2
+    trigger_value = round(factor * needed_amount, 2)
+    if 'full' in trigger and needed_amount < clan_supply < trigger_value:
+        return True
+    if 'excess' in trigger and clan_supply > trigger_value:
+        return True
+    return False
+
+def event_for_herb_supply(trigger, supply_type, clan_size) -> bool:
+    """
+    checks if clan's herb supply qualifies for event
+    """
+    if 'always' in trigger:
+        return True
+    herb_supply = game.clan.herb_supply
+    if herb_supply.total <= 0 and 'empty' in trigger:
+        return True
+    if supply_type == 'all_herb':
+        if herb_supply.get_overall_rating() in trigger:
+            return True
+        return False
+    if supply_type == 'any_herb':
+        for herb in herb_supply.entire_supply:
+            if herb_supply.get_herb_rating(herb) in trigger:
+                return True
+        return False
+    else:
+        possible_herbs = herb_supply.base_herb_list
+        chosen_herb = supply_type
+        if chosen_herb not in possible_herbs.keys():
+            print(f'WARNING: possible typo in supply constraint: {chosen_herb}')
+            return False
+        if herb_supply.get_herb_rating(chosen_herb) in trigger:
+            return True
+        return False
+
+def event_for_cat(cat_info: dict, cat, cat_group: list=None, event_id: str=None, p_l=None, injuries: list=None, *, clan_group=None) -> bool:
+    """
+    checks if a cat is suitable for the event
+    :param cat_info: cat's dict of constraints
+    :param cat: the cat object of the cat being checked
+    :param cat_group: the group of cats being included within the event
+    :param event_id: if event comes with an id, include it here
+    :param p_l: if event is a patrol, include patrol leader object here
+    :param injuries: list of injuries that the event may give this cat
+    """
+    func_lookup = {'age': _check_cat_age, 'status': _check_cat_status, 'status_history': _check_cat_status_history, 'trait': _check_cat_trait, 'skill': _check_cat_skills, 'backstory': _check_cat_backstory, 'gender': _check_cat_gender, 'min_max_faith': _check_cat_faith, 'cluster': _check_cat_cluster}
+    for param, func in func_lookup.items():
+        try:
+            if param == 'status' and clan_group is not None:
+                if param in cat_info and (not func(cat, cat_info[param], clan_group)):
+                    return False
+                continue
+            if param in cat_info and (not func(cat, cat_info[param])):
+                return False
+        except ValueError as e:
+            raise ValueError(f'Input contains invalid data, check traceback!\ncat_info: {cat_info}\nevent_id: {event_id}') from e
+        except KeyError as e:
+            raise KeyError(f'Input contains invalid data, check traceback!\ncat_info: {cat_info}\nevent_id: {event_id}') from e
+        except TypeError as e:
+            raise TypeError(f'Input contains invalid data, check traceback!\ncat_info: {cat_info}\nevent_id: {event_id}') from e
+    if injuries:
+        if 'mangled tail' in injuries and ('NOTAIL' in cat.pelt.scars or 'HALFTAIL' in cat.pelt.scars):
+            return False
+        if 'torn ear' in injuries and 'NOEAR' in cat.pelt.scars:
+            return False
+    if cat_info.get('relationship_status', []):
+        for status in cat_info.get('relationship_status', []):
+            if status == 'siblings' and (not cat.get_siblings()):
+                return False
+            elif status == 'mates' and (not cat.mate):
+                return False
+            elif status == 'mates_with_pl' and p_l.ID not in cat.mate:
+                return False
+            elif status == 'parent/child' and (not cat.get_children()):
+                return False
+            elif status == 'child/parent' and (not cat.get_parents()):
+                return False
+            elif status == 'mentor/app' and (not cat.apprentice):
+                return False
+            elif status == 'app/mentor' and (not cat.mentor):
+                return False
+        if cat_group and (not filter_relationship_type(group=cat_group, filter_types=cat_info['relationship_status'], patrol_leader=p_l)):
+            return False
+    return True
+
+def _check_cat_age(cat, ages: list) -> bool:
+    """
+    Checks if a cat's age is within ages list.
+    """
+    if cat.age == CatAge.NEWBORN and (not ages or CatAge.NEWBORN not in ages):
+        return False
+    if not ages or 'any' in ages:
+        return True
+    is_exclusionary = _check_for_exclusionary_value(ages)
+    if is_exclusionary:
+        ages = [x.replace('-', '') for x in ages]
+    try:
+        enum_ages = [CatAge(age) for age in ages]
+    except ValueError as e:
+        raise ValueError('One or more ages provided are invalid CatAges - double-check spelling') from e
+    if cat.age.value in enum_ages:
+        return not is_exclusionary
+    return is_exclusionary
+
+def _check_cat_status(cat, statuses: list, group='1') -> bool:
+    """
+    Checks if cat's status is within statuses list.
+    """
+    if not statuses or 'any' in statuses:
+        return True
+    if cat.status.rank in statuses or ('lost' in statuses and cat.status.is_lost(group)):
+        return True
+    is_exclusionary = _check_for_exclusionary_value(statuses)
+    if is_exclusionary:
+        statuses = [x.replace('-', '') for x in statuses]
+    if cat.status.rank in statuses or ('lost' in statuses and cat.status.is_lost(group)):
+        return False
+    return is_exclusionary
+
+def _check_cat_status_history(cat, statuses: list) -> bool:
+    """
+    Checks if cat's group_history contains any status within statuses list.
+    """
+    if not statuses or 'any' in statuses:
+        return True
+    is_exclusionary = _check_for_exclusionary_value(statuses)
+    if is_exclusionary:
+        statuses = [x.replace('-', '') for x in statuses]
+    for _rank in cat.status.all_ranks.keys():
+        if _rank in statuses and _rank != cat.status.rank:
+            if is_exclusionary:
+                return False
+            else:
+                return True
+    return is_exclusionary
+
+def _check_cat_trait(cat, traits: list) -> bool:
+    """
+    Checks if cat has required trait.
+    """
+    if not traits or 'any' in traits:
+        return True
+    is_exclusionary = _check_for_exclusionary_value(traits)
+    if is_exclusionary:
+        traits = [x.replace('-', '') for x in traits]
+    for trait in traits:
+        if trait not in ALL_TRAITS_LIST:
+            raise ValueError(f'Unrecognized trait: {trait}')
+    if cat.personality.trait in traits:
+        return not is_exclusionary
+    return is_exclusionary
+
+def _check_cat_skills(cat, skills: list[str]) -> bool:
+    """
+    Checks if the cat has all required skills.
+    :param cat: Cat to check
+    :param skills: List of skills to check against
+
+    :raises TypeError: Inputs must be strings
+    :raises ValueError: Inputs must be split by one comma
+    """
+    if not skills or 'any' in skills:
+        return True
+    for s in skills:
+        if not isinstance(s, str):
+            raise TypeError(f'Skill malformed: expected str, got {type(s)}')
+    is_exclusionary = _check_for_exclusionary_value(skills)
+    if is_exclusionary:
+        skills = [x.replace('-', '') for x in skills]
+    for _skill in skills:
+        skill_info = _skill.split(',')
+        if len(skill_info) != 2:
+            raise ValueError(f'Incorrectly formatted skill: {_skill}')
+        if cat.skills.meets_skill_requirement(skill_info[0], int(skill_info[1])):
+            return not is_exclusionary
+    return is_exclusionary
+
+def _check_cat_backstory(cat, backstories: list) -> bool:
+    """
+    Checks if cat has the correct backstory.
+    """
+    if not backstories:
+        return True
+    is_exclusionary = _check_for_exclusionary_value(backstories)
+    if is_exclusionary:
+        backstories = [x.replace('-', '') for x in backstories]
+    if cat.backstory in backstories:
+        return not is_exclusionary
+    allowed_stories = []
+    for story in backstories:
+        if story in BACKSTORIES['backstory_categories'].keys():
+            allowed_stories.extend(BACKSTORIES['backstory_categories'][story])
+        elif story in ALL_BACKSTORIES_LIST:
+            allowed_stories.append(story)
+        else:
+            raise ValueError(f'Unknown backstory/category: {story}')
+    if cat.backstory in allowed_stories:
+        return not is_exclusionary
+    return is_exclusionary
+
+def _check_cat_faith(cat, min_max_faith: list) -> bool:
+    if cat.faith < min_max_faith[0] or cat.faith > min_max_faith[1]:
+        return False
+    return True
+
+def _check_cat_cluster(cat, clusters: list) -> bool:
+    if any((cluster in get_cluster(cat.personality.trait) for cluster in clusters)):
+        return True
+    return False
+
+def _check_cat_gender(cat, genders: list) -> bool:
+    """
+    Checks if cat has the correct gender.
+    """
+    if not genders:
+        return True
+    for gender in genders:
+        if gender not in ['male', 'female']:
+            raise ValueError(f"Gender must be one of 'male', 'female'. Got {gender}")
+    if cat.gender in genders:
+        return True
+    return False
+
+def cat_for_event(constraint_dict: dict, possible_cats: list, tags: list, comparison_cat=None, comparison_cat_rel_status: list=None, injuries: list=None, return_id: bool=True):
+    """
+    Checks the given cat list against constraint_dict to find any eligible cats.
+    Returns a single cat ID chosen from eligible cats.
+    :param constraint_dict: Can include age, status, skill, not_skill, trait, not_trait, relationship_status, and backstory lists
+    :param possible_cats: List of possible cat objects
+    :param comparison_cat: If you need to search for cats with a specific relationship status, then include a comparison
+     cat. Keep in mind that this will search for a possible cat with the given relationship toward comparison cat.
+    :param comparison_cat_rel_status: The relationship_status dict for the comparison cat
+    :param injuries: List of injuries a cat may get from the event
+    :param return_id: If true, return cat ID instead of object
+    :param tags: List of event tags
+    """
+    func_dict = {'age': _get_cats_with_age, 'status': _get_cats_with_status, 'skill': _get_cats_with_skill, 'trait': _get_cats_with_trait, 'backstory': _get_cats_with_backstory}
+    allowed_cats = possible_cats
+    for param in func_dict:
+        if param not in constraint_dict:
+            continue
+        allowed_cats = func_dict[param](allowed_cats, tuple(constraint_dict.get(param)))
+        if not allowed_cats:
+            return None
+    if injuries:
+        for cat in allowed_cats.copy():
+            if 'mangled tail' in injuries and ('NOTAIL' in cat.pelt.scars or 'HALFTAIL' in cat.pelt.scars):
+                allowed_cats.remove(cat)
+            if 'torn ear' in injuries and 'NOEAR' in cat.pelt.scars:
+                allowed_cats.remove(cat)
+        if not allowed_cats:
+            return None
+    if 'romance' in tags:
+        allowed_cats = list(set(allowed_cats).intersection(set(get_possible_mates(comparison_cat)[0])))
+    if comparison_cat_rel_status or constraint_dict.get('relationship_status'):
+        allowed_cats, comparison_cat_rel_status = _get_cats_with_rel_status(allowed_cats, comparison_cat, comparison_cat_rel_status)
+        for cat in allowed_cats.copy():
+            if comparison_cat_rel_status:
+                if not filter_relationship_type(group=[comparison_cat, cat], filter_types=comparison_cat_rel_status):
+                    allowed_cats.remove(cat)
+                    continue
+            if constraint_dict.get('relationship_status'):
+                if not filter_relationship_type(group=[cat, comparison_cat], filter_types=constraint_dict['relationship_status']):
+                    allowed_cats.remove(cat)
+    if not allowed_cats:
+        return None
+    cat = choice(allowed_cats)
+    if return_id:
+        return cat.ID
+    else:
+        return cat
+
+def _get_cats_with_rel_status(cat_list: list, cat, rel_status_list: list) -> tuple[list, list]:
+    is_exclusionary = _check_for_exclusionary_value(rel_status_list)
+    rel_status_list = [x.replace('-', ' ') for x in rel_status_list]
+    if 'siblings' in rel_status_list:
+        if is_exclusionary:
+            cat_list = [c for c in cat_list if c.ID not in cat.get_siblings()]
+        else:
+            cat_list = [c for c in cat_list if c.ID in cat.get_siblings()]
+        rel_status_list.remove('siblings')
+    if 'mates' in rel_status_list:
+        if is_exclusionary:
+            cat_list = [c for c in cat_list if c.ID not in cat.mate]
+        else:
+            cat_list = [c for c in cat_list if c.ID in cat.mate]
+        rel_status_list.remove('mates')
+    if 'parent/child' in rel_status_list:
+        if is_exclusionary:
+            cat_list = [c for c in cat_list if c.ID not in cat.get_children()]
+        else:
+            cat_list = [c for c in cat_list if c.ID in cat.get_children()]
+        rel_status_list.remove('parent/child')
+    if 'child/parent' in rel_status_list:
+        if is_exclusionary:
+            cat_list = [c for c in cat_list if c.ID not in cat.get_parents()]
+        else:
+            cat_list = [c for c in cat_list if c.ID in cat.get_parents()]
+        rel_status_list.remove('child/parent')
+    if 'mentor/app' in rel_status_list:
+        if is_exclusionary:
+            cat_list = [c for c in cat_list if c.ID not in cat.apprentice]
+        else:
+            cat_list = [c for c in cat_list if c.ID in cat.apprentice]
+        rel_status_list.remove('mentor/app')
+    if 'app/mentor' in rel_status_list:
+        if is_exclusionary:
+            cat_list = [c for c in cat_list if c.ID != cat.mentor]
+        else:
+            cat_list = [c for c in cat_list if c.ID == cat.mentor]
+        rel_status_list.remove('app/mentor')
+    if is_exclusionary:
+        rel_status_list = [f'-{x}' for x in rel_status_list]
+    return (cat_list, rel_status_list)
+
+def _get_cats_with_age(cat_list: list, ages: tuple) -> list:
+    """
+    Checks cat_list against required ages and returns qualifying cats.
+    """
+    if not ages or 'any' in ages:
+        return cat_list
+    is_exclusionary = _check_for_exclusionary_value(ages)
+    if is_exclusionary:
+        ages = [x.replace('-', '') for x in ages]
+        return [kitty for kitty in cat_list if kitty.age not in ages]
+    else:
+        return [kitty for kitty in cat_list if kitty.age in ages]
+
+def _get_cats_with_status(cat_list: list, statuses: tuple) -> list:
+    """
+    Checks cat_list against required statuses and returns qualifying cats.
+    """
+    if not statuses or 'any' in statuses:
+        return cat_list
+    is_exclusionary = _check_for_exclusionary_value(statuses)
+    if is_exclusionary:
+        statuses = [x.replace('-', '') for x in statuses]
+        return [kitty for kitty in cat_list if kitty.status.rank not in statuses]
+    else:
+        return [kitty for kitty in cat_list if kitty.status.rank in statuses]
+
+def _get_cats_with_skill(cat_list: list, skills: tuple) -> list:
+    """
+    Checks cat_list against required skills and returns qualifying cats.
+    """
+    if not skills:
+        return cat_list
+    is_exclusionary = _check_for_exclusionary_value(skills)
+    if is_exclusionary:
+        skills = [x.replace('-', '') for x in skills]
+    result = []
+    for kitty in cat_list:
+        has_skill = False
+        for _skill in skills:
+            split_skill = _skill.split(',')
+            if len(split_skill) < 2:
+                print('Cat skill incorrectly formatted', _skill)
+                continue
+            if kitty.skills.meets_skill_requirement(split_skill[0], int(split_skill[1])):
+                has_skill = True
+        if has_skill != is_exclusionary:
+            result.append(kitty)
+    return result
+
+def _get_cats_with_trait(cat_list: list, traits: tuple) -> list:
+    """
+    Checks cat_list against required traits and returns qualifying cats.
+    """
+    if not traits:
+        return cat_list
+    is_exclusionary = _check_for_exclusionary_value(traits)
+    if is_exclusionary:
+        traits = [x.replace('-', '') for x in traits]
+        return [kitty for kitty in cat_list if kitty.personality.trait not in traits]
+    else:
+        return [kitty for kitty in cat_list if kitty.personality.trait in traits]
+
+def _get_cats_with_backstory(cat_list: list, backstories: tuple) -> list:
+    """
+    Checks cat_list against required backstories and returns qualifying cats.
+    """
+    if not backstories:
+        return cat_list
+    is_exclusionary = _check_for_exclusionary_value(backstories)
+    backstories = [x.replace('-', '') for x in backstories]
+    allowed_stories = []
+    for story in backstories:
+        if story in BACKSTORIES['backstory_categories'].keys():
+            allowed_stories.extend(BACKSTORIES['backstory_categories'][story])
+        else:
+            allowed_stories.append(story)
+    if is_exclusionary:
+        return [kitty for kitty in cat_list if kitty.backstory not in allowed_stories]
+    else:
+        return [kitty for kitty in cat_list if kitty.backstory in allowed_stories]
+
+def _check_for_exclusionary_value(possible_values: List[str]) -> bool:
+    """
+    Checks the given list for an exclusionary value and returns True or False
+    """
+    return any((value.find('-') == 0 for value in possible_values))
+
+def filter_relationship_type(group: list, filter_types: List[str], patrol_leader=None):
+    """
+    filters for specific types of relationships between groups of cat objects, returns bool
+    :param group: the group of cats to be tested (make sure they're in the correct order (i.e. if testing for
+    parent/child, the cat being tested as parent must be index 0)
+    :param filter_types: the relationship types to check for.
+    :param patrol_leader: if you are testing a patrol, ensure you include the self.patrol_leader here
+    """
+    if not filter_types:
+        return True
+    if len(group) == 1:
+        return False
+    exclusionary_values = []
+    inclusionary_values = []
+    for value in filter_types:
+        if '-' in value:
+            exclusionary_values.append(value.replace('-', ''))
+        else:
+            inclusionary_values.append(value)
+    filter_types = exclusionary_values + inclusionary_values
+    if patrol_leader:
+        if patrol_leader in group:
+            group.remove(patrol_leader)
+        group.insert(0, patrol_leader)
+    test_cat = group[0]
+    testing_cats = [cat for cat in group if cat.ID != test_cat.ID]
+    qualifies = False
+    if 'strangers' in filter_types:
+        qualifies = False
+        if any([inter_cat.ID in test_cat.relationships for inter_cat in testing_cats]):
+            if 'strangers' in exclusionary_values:
+                qualifies = True
+            else:
+                return False
+        if 'strangers' in exclusionary_values and (not qualifies):
+            return False
+        filter_types.remove('strangers')
+    if 'siblings' in filter_types:
+        qualifies = False
+        if not all([test_cat.is_sibling(inter_cat) for inter_cat in testing_cats]):
+            if 'siblings' in exclusionary_values:
+                qualifies = True
+            else:
+                return False
+        if 'siblings' in exclusionary_values and (not qualifies):
+            return False
+        filter_types.remove('siblings')
+    if 'littermates' in filter_types:
+        qualifies = False
+        if not all([test_cat.is_littermate(inter_cat) for inter_cat in testing_cats]):
+            if 'littermates' in exclusionary_values:
+                qualifies = True
+            else:
+                return False
+        if 'littermates' in exclusionary_values and (not qualifies):
+            return False
+        filter_types.remove('littermates')
+    if 'mates' in filter_types:
+        if len(group) == 1:
+            return False
+        qualifies = False
+        if not all((len(i.mate) >= len(group) - 1 for i in group)):
+            if 'mates' in exclusionary_values:
+                qualifies = True
+            else:
+                return False
+        else:
+            for x in combinations(group, 2):
+                if x[0].ID not in x[1].mate:
+                    if 'mates' in exclusionary_values:
+                        qualifies = True
+                    else:
+                        return False
+                if 'mates' in exclusionary_values and (not qualifies):
+                    return False
+        filter_types.remove('mates')
+    if 'not_mates' in filter_types:
+        if not all([test_cat.ID in inter_cat.mate for inter_cat in testing_cats]):
+            if 'not_mates' in exclusionary_values:
+                qualifies = True
+            else:
+                return False
+        if 'not_mates' in exclusionary_values and (not qualifies):
+            return False
+        filter_types.remove('not_mates')
+    if 'mates_with_pl' in filter_types:
+        if len(group) == 1:
+            return False
+        qualifies = False
+        for cat in group:
+            if cat.ID == patrol_leader.ID:
+                continue
+            if cat.ID not in patrol_leader.mate:
+                if 'mates_with_pl' in exclusionary_values:
+                    qualifies = True
+                else:
+                    return False
+            if 'mates_with_pl' in exclusionary_values and (not qualifies):
+                return False
+        filter_types.remove('mates_with_pl')
+    if 'parent/child' in filter_types:
+        if len(group) != 2:
+            return False
+        qualifies = False
+        if not group[0].is_parent(group[1]):
+            if 'parent/child' in exclusionary_values:
+                qualifies = True
+            else:
+                return False
+        if 'parent/child' in exclusionary_values and (not qualifies):
+            return False
+        filter_types.remove('parent/child')
+    if 'child/parent' in filter_types:
+        if len(group) != 2:
+            return False
+        qualifies = False
+        if not group[1].is_parent(group[0]):
+            if 'child/parent' in exclusionary_values:
+                qualifies = True
+            else:
+                return False
+        if 'child/parent' in exclusionary_values and (not qualifies):
+            return False
+        filter_types.remove('child/parent')
+    if 'mentor/app' in filter_types:
+        qualifies = False
+        if len(group) != 2:
+            return False
+        if not group[1].ID in group[0].apprentice:
+            if 'mentor/app' in exclusionary_values:
+                qualifies = True
+            else:
+                return False
+        if 'mentor/app' in exclusionary_values and (not qualifies):
+            return False
+        filter_types.remove('mentor/app')
+    if 'app/mentor' in filter_types:
+        if len(group) != 2:
+            return False
+        qualifies = False
+        if not group[0].ID in group[1].apprentice:
+            if 'app/mentor' in exclusionary_values:
+                qualifies = True
+            else:
+                return False
+        if 'app/mentor' in exclusionary_values and (not qualifies):
+            return False
+        filter_types.remove('app/mentor')
+    if 'df_app/df_mentor' in filter_types:
+        if len(group) != 2:
+            return False
+        if not group[0].ID in group[1].df_apprentices:
+            return False
+        filter_types.remove('df_app/df_mentor')
+    if 'df_mentor/df_app' in filter_types:
+        if len(group) != 2:
+            return False
+        if not group[1].ID in group[0].df_apprentices:
+            return False
+        filter_types.remove('df_mentor/df_app')
+    if 'strangers' in filter_types and len(group) == 2:
+        relationship = group[0].relationships[group[1].ID]
+        if relationship and (relationship.like < 1 or relationship.romance < 1):
+            return False
+    elif 'strangers' in filter_types:
+        return False
+    if not filter_types:
+        return True
+    group_ids = [cat.ID for cat in group]
+    for tier in filter_types:
+        for inter_cat in group:
+            if len(group) == 2 and inter_cat == group[1]:
+                continue
+            relevant_relationships = [inter_cat.relationships[cat_id] for cat_id in group_ids if cat_id in inter_cat.relationships]
+            group_lists: list[RelTier] = [rel.get_reltype_tiers() for rel in relevant_relationships]
+            for tier_list in group_lists:
+                if tier in tier_list:
+                    continue
+                if '_only' in tier:
+                    tier = tier.replace('_only', '')
+                    if tier not in tier_list:
+                        return False
+                else:
+                    rel_tier: RelTier = RelTier(tier)
+                    rel_type: Optional[RelType] = None
+                    for rel_type_label in rel_type_tiers:
+                        if rel_tier in rel_type_tiers[rel_type_label]:
+                            rel_type = rel_type_label
+                            break
+                    if not rel_type:
+                        continue
+                    index = rel_type_tiers[rel_type].index(rel_tier)
+                    allowed_tiers = set()
+                    if rel_tier.is_any_pos:
+                        allowed_tiers = set(rel_type_tiers[rel_type][index:])
+                    elif rel_tier.is_any_neg:
+                        allowed_tiers = set(rel_type_tiers[rel_type][0:index + 1])
+                    discard = True
+                    tier_set = set(tier_list)
+                    if allowed_tiers.intersection(tier_set):
+                        discard = False
+                    if discard:
+                        return False
+    return True
+
+def get_highest_romantic_relation(relationships, exclude_mate=False, potential_mate=False):
+    """Returns the relationship with the highest romantic value."""
+    max_love_value = 0
+    current_max_relationship = None
+    for rel in relationships:
+        if rel.romance < 0:
+            continue
+        if exclude_mate and rel.cat_from.ID in rel.cat_to.mate:
+            continue
+        if potential_mate and (not rel.cat_to.is_potential_mate(rel.cat_from, for_love_interest=True)):
+            continue
+        if rel.romance > max_love_value:
+            current_max_relationship = rel
+            max_love_value = rel.romance
+    return current_max_relationship
+
+def check_relationship_value(cat_from, cat_to, rel_value=None):
+    """
+    returns the value of the rel_value param given
+    :param cat_from: the cat who is having the feelings
+    :param cat_to: the cat that the feelings are directed towards
+    :param rel_value: the relationship value that you're looking for,
+    options are: romance, like, respect, comfort, trust
+    """
+    if cat_to.ID in cat_from.relationships:
+        relationship = cat_from.relationships[cat_to.ID]
+    else:
+        relationship = cat_from.create_one_relationship(cat_to)
+    if rel_value == RelType.ROMANCE:
+        return relationship.romance
+    elif rel_value == RelType.LIKE:
+        return relationship.like
+    elif rel_value == RelType.RESPECT:
+        return relationship.respect
+    elif rel_value == RelType.COMFORT:
+        return relationship.comfort
+    elif rel_value == RelType.TRUST:
+        return relationship.trust
+    return None
+
+def get_personality_compatibility(cat1, cat2):
+    """
+    Returns matching CatCompatibility enum according to personalitiesof given cat objects.
+    :param cat1: Cat object of first cat
+    :param cat2: Cat object of second cat
+    """
+    personality1 = cat1.personality.trait
+    personality2 = cat2.personality.trait
+    if personality1 == personality2:
+        if personality1 is None:
+            return CatCompatibility.NEUTRAL
+        return CatCompatibility.POSITIVE
+    lawfulness_diff = abs(cat1.personality.lawfulness - cat2.personality.lawfulness)
+    sociability_diff = abs(cat1.personality.sociability - cat2.personality.sociability)
+    aggression_diff = abs(cat1.personality.aggression - cat2.personality.aggression)
+    stability_diff = abs(cat1.personality.stability - cat2.personality.stability)
+    list_of_differences = [lawfulness_diff, sociability_diff, aggression_diff, stability_diff]
+    running_total = 0
+    for x in list_of_differences:
+        if x <= 4:
+            running_total += 1
+        elif x >= 6:
+            running_total -= 1
+    if running_total >= 2:
+        return CatCompatibility.POSITIVE
+    if running_total <= -2:
+        return CatCompatibility.NEGATIVE
+    return CatCompatibility.NEUTRAL
+
+def _companion_frequency(frequency_roll):
+    if frequency_roll <= 4:
+        return 4
+    elif frequency_roll <= 7:
+        return 3
+    elif frequency_roll <= 9:
+        return 2
+    else:
+        return 1
+from wilder_worlds_core.leader_lives import counter as _ww_leader_counter, notice as _ww_leader_notice

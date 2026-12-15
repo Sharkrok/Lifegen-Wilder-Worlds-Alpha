@@ -1,0 +1,496 @@
+from html import escape
+from . import childhood, feature_ui as ui
+
+
+class NurseryLife:
+    def __init__(self, screen, owner, game):
+        import pygame
+        from scripts.ui.scale import ui_scale
+        from scripts.ui.windows.window_base_class import GameWindow
+        from scripts.game_structure.game.switches import Switch, switch_set_value
+
+        self.screen, self.owner, self.game = screen, owner, game
+        self.identity = (
+            game.clan,
+            game.clan.your_cat,
+            game._wilder_worlds_runtime,
+            childhood.tick(game),
+        )
+        self.notice = ""
+        self.past = False
+        self.opportunity = "ordinary"
+        controller = self
+
+        class NurseryWindow(GameWindow):
+            def process_event(window, event):
+                from scripts.game_structure.game.settings import game_setting_get
+
+                if (
+                    event.type == pygame.KEYDOWN
+                    and event.key == pygame.K_ESCAPE
+                    and game_setting_get("keybinds")
+                ):
+                    controller.close()
+                    return True
+                return super().process_event(event)
+
+            def kill(window):
+                alive = window.alive()
+                super().kill()
+                if alive:
+                    switch_set_value(Switch.window_open, False)
+                    control = getattr(screen, "_ww_childhood_button", None)
+                    if control is not None and control.alive():
+                        from scripts.game_structure.screen_settings import MANAGER
+
+                        MANAGER.set_focus_set(control.get_focus_set())
+
+        self.window = NurseryWindow(ui_scale(pygame.Rect(40, 25, 720, 650)))
+        self.window.set_blocking(True)
+        switch_set_value(Switch.window_open, True)
+        self.widgets, self.actions = [], {}
+        self.draw()
+
+    def close(self):
+        self.window.kill()
+
+    def button(self, rect, label, action, **kwargs):
+        control = ui.button(self.window, rect, label, **kwargs)
+        self.widgets.append(control)
+        self.actions[control] = action
+
+    def portrait(self, panel, cat, y, *, x=520, size=96, width=146):
+        import pygame
+        from pygame_gui.elements import UIImage
+        from scripts.ui.scale import ui_scale
+        from scripts.game_structure.screen_settings import MANAGER
+        from .name_cards import bind_sprite, set_context
+
+        rect = ui_scale(pygame.Rect(x, y, size, size))
+        image = UIImage(
+            rect,
+            pygame.transform.scale(cat.sprite, rect.size),
+            manager=MANAGER,
+            container=panel,
+        )
+        bind_sprite(image, cat)
+        self.widgets.append(image)
+        label = ui.text(
+            panel,
+            (x + (size - width) // 2, y + size + 1, width, 42),
+            escape(ui.fitted(cat.name, width - 3)),
+            small=True,
+            centered=True,
+        )
+        set_context(label, (cat,))
+        self.widgets.append(label)
+
+    def draw(self, focus=None):
+        from scripts.ui.generate_button import ButtonStyles
+
+        for widget in self.widgets:
+            widget.kill()
+        self.widgets, self.actions = [], {}
+        self.widgets.append(
+            ui.text(self.window, (22, 5, 650, 40), "<b>Nursery life</b>", heading=True)
+        )
+        self.button(
+            (20, 51, 225, 32),
+            "This week",
+            ("tab", False),
+            enabled=self.past,
+            style=ButtonStyles.MENU_LEFT,
+        )
+        self.button(
+            (245, 51, 225, 32),
+            "Memories",
+            ("tab", True),
+            enabled=not self.past,
+            style=ButtonStyles.MENU_RIGHT,
+        )
+        self.button((515, 51, 165, 32), "Save", ("save",))
+        panel = ui.panel(self.window, (20, 100, 660, 326))
+        self.widgets.append(panel)
+        self.proposal = None
+        self.options = []
+        try:
+            if self.past:
+                rows = childhood.read(self.game.clan.your_cat)["moments"]
+                body = "<b>Your childhood memories</b><br><br>"
+                for row in reversed(rows):
+                    age = divmod(row["age"], 4)
+                    body += f"<b>{escape(row['title'])} — {age[0]} moons, {age[1]} weeks</b><br>"
+                    body += (
+                        escape(row["text"])
+                        + "<br><i>"
+                        + escape(row["choice"])
+                        + "</i><br><br>"
+                    )
+                if not rows:
+                    body += "The moments you choose will be kept here and in your life history."
+            else:
+                self.options = childhood.opportunities(self.owner, self.game)
+                self.proposal = next(
+                    (
+                        row
+                        for row in self.options
+                        if row.get("opportunity") == self.opportunity
+                    ),
+                    self.options[0],
+                )
+                if not self.proposal["completed"]:
+                    self.opportunity = self.proposal["opportunity"]
+                if self.proposal["completed"]:
+                    row = self.proposal["memory"]
+                    body = (
+                        "<b>"
+                        + escape(row["title"])
+                        + "</b><br><br>"
+                        + escape(row["text"])
+                    )
+                    labels = {"like": "affection"}
+                    values = row["changes"].get(self.game.clan.your_cat.ID, {})
+                    if values and all(
+                        isinstance(value, dict) for value in values.values()
+                    ):
+                        edges = [
+                            (
+                                str(self.owner.all_cats[identifier].name)
+                                if identifier in self.owner.all_cats
+                                else row.get("company_names", {}).get(
+                                    identifier, "a remembered companion"
+                                ),
+                                fields,
+                            )
+                            for identifier, fields in values.items()
+                        ]
+                    else:
+                        edges = [(row["partner_name"], values)]
+                    for name, fields in edges:
+                        changes = [
+                            labels.get(field, field) + f" {amount:+g}"
+                            for field, amount in fields.items()
+                            if type(amount) in (int, float) and amount
+                        ]
+                        if changes:
+                            body += (
+                                "<br><br><b>Your bond with "
+                                + escape(name)
+                                + "</b><br>"
+                                + ", ".join(changes)
+                                + "."
+                            )
+                    body += "<br><br>This moment is saved in your childhood memories. There will be another opportunity next week."
+                else:
+                    index = self.options.index(self.proposal) + 1
+                    body = (
+                        "<b>Choose one moment this week"
+                        + (
+                            f" ({index} of {len(self.options)})"
+                            if len(self.options) > 1
+                            else ""
+                        )
+                        + "</b><br><br>"
+                        + "<b>"
+                        + escape(self.proposal["title"])
+                        + "</b><br><br>"
+                        + escape(self.proposal["opening"])
+                    )
+                    memory = self.proposal["remembered"]
+                    if memory:
+                        body += (
+                            "<br><br><b>A shared memory</b><br>"
+                            + escape(memory["title"] + ": " + memory["choice"])
+                            + "."
+                        )
+            if self.notice:
+                body += "<br><br>" + escape(self.notice)
+        except childhood.ChildhoodError as error:
+            body = escape(str(error))
+            self.proposal = None
+        width = 630
+        if self.proposal and not self.past:
+            width = 462
+            self.portrait(panel, self.game.clan.your_cat, 10)
+            source = (
+                self.proposal["memory"] if self.proposal["completed"] else self.proposal
+            )
+            company = source.get(
+                "company", ([source["partner"]] if source["partner"] else [])
+            )
+            company = [
+                self.owner.all_cats[identifier]
+                for identifier in company
+                if identifier in self.owner.all_cats
+            ]
+            if len(company) == 1:
+                self.portrait(panel, company[0], 163)
+            elif company:
+                size = min(66, 132 // len(company))
+                for index, cat in enumerate(company):
+                    self.portrait(
+                        panel, cat, 163, x=492 + index * size, size=size, width=size
+                    )
+        self.details = ui.text(panel, (14, 10, width, 303), body)
+        self.widgets.append(self.details)
+        if self.proposal:
+            from .name_cards import set_context
+
+            source = (
+                self.proposal["memory"] if self.proposal["completed"] else self.proposal
+            )
+            identifiers = [
+                self.game.clan.your_cat.ID,
+                *source.get(
+                    "company", ([source["partner"]] if source["partner"] else [])
+                ),
+            ]
+            if source.get("conversation"):
+                fact = source["source"]["proof"]["fact"]
+                identifiers.extend([*fact["actors"], *fact.get("chain", ())])
+            if source.get("remembrance"):
+                identifiers.append(source["remembrance"]["cause"])
+            set_context(
+                self.details,
+                [
+                    self.owner.all_cats[i]
+                    for i in dict.fromkeys(identifiers)
+                    if i in self.owner.all_cats
+                ],
+                whole=False,
+            )
+        if self.proposal and not self.proposal["completed"] and not self.past:
+            for index, choice in enumerate(self.proposal["choices"]):
+                self.button(
+                    (20, 440 + index * 44, 660, 36), choice["label"], ("choose", index)
+                )
+        else:
+            self.widgets.append(
+                ui.text(
+                    self.window,
+                    (22, 443, 650, 73),
+                    "You can spend time around camp or continue to the next week. Nursery moments are optional.",
+                )
+            )
+        callback = getattr(self.screen, "_ww_open_clan_activities", None)
+        if callback:
+            self.button((20, 538, 200, 32), "Clan plans", ("plans",))
+        if (
+            self.proposal
+            and not self.past
+            and not self.proposal["completed"]
+            and len(self.options) > 1
+        ):
+            x = 232 if callback else 20
+            self.button(
+                (x, 538, 200, 32),
+                "Another moment",
+                ("next",),
+                tooltip="See the other moments available now. You can spend one nursery moment this week.",
+            )
+            self.widgets.append(
+                ui.text(
+                    self.window,
+                    (445 if callback else 232, 534, 232 if callback else 445, 55),
+                    "Looking is free. Choose one moment to spend this week.",
+                    small=True,
+                )
+            )
+        else:
+            self.widgets.append(
+                ui.text(
+                    self.window,
+                    (232, 534, 445, 55),
+                    "No need to finish a task before resting. Your choices belong to your story.",
+                    small=True,
+                )
+            )
+        self.button((20, 606, 130, 32), "Close", ("close",))
+        if hasattr(self.screen, "_begin_time_advance"):
+            self.button((350, 606, 155, 32), "Skip week", ("advance",))
+            moon = getattr(self.screen, "_ww_moon_button", None)
+            if moon is not None and moon.alive():
+                self.button(
+                    (520, 606, 160, 32), moon.text, ("moon",),
+                    tooltip="Advance four weeks or finish a paused moon. Stops for your choices.",
+                )
+        if focus:
+            ui.focus(self.actions, focus, fallback=("close",))
+
+    def handle(self, event):
+        import pygame, pygame_gui
+        from scripts.game_structure.game.settings import game_setting_get
+
+        if self.identity != (
+            self.game.clan,
+            self.game.clan.your_cat,
+            self.game._wilder_worlds_runtime,
+            childhood.tick(self.game),
+        ):
+            self.close()
+            return True
+        if (
+            event.type == pygame.KEYDOWN
+            and event.key == pygame.K_ESCAPE
+            and game_setting_get("keybinds")
+        ):
+            self.close()
+            return True
+        if ui.page_details(event, self.details):
+            return True
+        action = ui.keyboard(event, self.actions)
+        control = getattr(event, "ui_element", None)
+        if action is None:
+            if control not in self.actions or not control.is_enabled:
+                return True
+            action = self.actions[control]
+            # Let the player drag off a skip button before releasing the mouse.
+            trigger = (
+                pygame_gui.UI_BUTTON_PRESSED
+                if action[0] in ("advance", "moon")
+                else pygame_gui.UI_BUTTON_START_PRESS
+            )
+            if event.type != trigger:
+                return True
+        if action[0] == "close":
+            self.close()
+            return True
+        if action[0] in ("advance", "moon"):
+            button = (
+                self.screen._ww_moon_button
+                if action[0] == "moon"
+                else self.screen.timeskip_button
+            )
+            if not button.is_enabled:
+                return True
+            self.close()
+            if action[0] == "advance":
+                self.screen._ww_moon_run = None
+            self.screen.handle_event(
+                pygame.event.Event(pygame_gui.UI_BUTTON_PRESSED, ui_element=button)
+            )
+            return True
+        if action[0] == "plans":
+            self.close()
+            self.screen._ww_open_clan_activities()
+            return True
+        if action[0] == "tab":
+            self.past = action[1]
+        elif action[0] == "next":
+            index = next(
+                (
+                    i
+                    for i, row in enumerate(self.options)
+                    if row.get("opportunity") == self.opportunity
+                ),
+                0,
+            )
+            self.opportunity = self.options[(index + 1) % len(self.options)][
+                "opportunity"
+            ]
+            self.notice = ""
+        elif action[0] == "save":
+            from scripts.game_structure.game.switches import Switch, switch_get_value
+
+            self.screen.save_button.save_game(self.screen)
+            self.notice = (
+                "Saved."
+                if switch_get_value(Switch.saved_clan)
+                else "The save did not complete. Check the save message."
+            )
+        elif action[0] == "choose":
+            try:
+                childhood.commit(self.owner, self.game, self.proposal, action[1])
+                self.screen.save_button.reset_save()
+                if hasattr(self.screen, "update_events_display"):
+                    self.screen.update_display_events_lists()
+                    self.screen.update_events_display()
+                self.notice = ""
+            except childhood.ChildhoodError as error:
+                self.notice = str(error)
+        self.draw(action)
+        return True
+
+
+def attach(screen, route):
+    from scripts.cat.cats import Cat
+    from scripts.game_structure import game
+    from .camp_spacing import shortcut_rects
+
+    detach(screen)
+    actor = game.clan.your_cat
+    if childhood.young(actor):
+        rect = (
+            shortcut_rects(game)["activities"]
+            if route == "camp"
+            else (30, 250, 150, 28)
+        )
+        screen._ww_childhood_button = ui.button(
+            None,
+            rect,
+            "Nursery life",
+            tooltip="Spend this week’s nursery moment or revisit your childhood memories.",
+        )
+
+
+def handle(screen, event):
+    from scripts.cat.cats import Cat
+    from scripts.game_structure import game
+    from scripts.game_structure.game.switches import Switch, switch_get_value
+    import pygame_gui
+
+    window = getattr(screen, "_ww_childhood_window", None)
+    if window is not None and window.window.alive():
+        return window.handle(event)
+    if (
+        event.type == pygame_gui.UI_BUTTON_START_PRESS
+        and getattr(event, "ui_element", None)
+        is getattr(screen, "_ww_childhood_button", None)
+        and not switch_get_value(Switch.window_open)
+    ):
+        worker = getattr(screen, "events_thread", None)
+        if worker is None or not worker.is_alive():
+            screen._ww_childhood_window = NurseryLife(screen, Cat, game)
+        return True
+    return False
+
+
+def detach(screen):
+    window = getattr(screen, "_ww_childhood_window", None)
+    if window is not None and window.window.alive():
+        window.close()
+    button = getattr(screen, "_ww_childhood_button", None)
+    if button is not None:
+        button.kill()
+    screen._ww_childhood_button = screen._ww_childhood_window = None
+
+
+def prepare(screen, state):
+    window = getattr(screen, "_ww_childhood_window", None)
+    if window is not None and window.window.alive():
+        state["ww_nursery_window"] = (
+            window.identity,
+            window.past,
+            window.notice,
+            window.opportunity,
+        )
+        window.close()
+
+
+def restore(screen, state):
+    from scripts.cat.cats import Cat
+    from scripts.game_structure import game
+
+    saved = state.pop("ww_nursery_window", None)
+    if saved and saved[0] == (
+        game.clan,
+        game.clan.your_cat,
+        game._wilder_worlds_runtime,
+        childhood.tick(game),
+    ):
+        window = NurseryLife(screen, Cat, game)
+        window.past, window.notice = saved[1:3]
+        if len(saved) > 3:
+            window.opportunity = saved[3]
+        window.draw()
+        screen._ww_childhood_window = window

@@ -1,0 +1,807 @@
+from functools import wraps
+from html import escape
+from math import ceil
+
+from integration.quarter_moon.clock import Calendar
+from wilder_worlds_core.services import rank
+from .patrol_locations import REALM_SITES
+from . import territory_surveys as surveys
+
+
+class TerritoryWindow:
+    def __init__(self, game, on_change=lambda: None):
+        from scripts.cat.cats import Cat
+
+        self.game, self.clan, self.owner = game, game.clan, Cat
+        self.player, self.runtime = self.clan.your_cat, game._wilder_worlds_runtime
+        self.residence = self.player_residence()
+        self.on_change = on_change
+        self.mode, self.page, self.site_id, self.actor_id = "map", 0, None, None
+        self.detail_tab = "location"
+        self.period = "daytime"
+        self.actor_id = self.player.ID if self.player is not None else None
+        self.map_page = 0
+        self.query, self.notice = "", ""
+        self.keyboard_choice = None
+        self.open_window()
+
+    def open_window(self, *, search_focused=False):
+        import pygame
+        from scripts.game_structure.screen_settings import MANAGER
+        from scripts.ui.scale import ui_scale
+        from scripts.ui.windows.window_base_class import GameWindow
+
+        self.widgets, self.actions = [], {}
+        self.window = GameWindow(ui_scale(pygame.Rect(6, 6, 788, 675)))
+        self.draw()
+        if search_focused and self.search is not None and self.window.alive():
+            MANAGER.set_focus_set(self.search.get_focus_set())
+
+    def player_residence(self):
+        if self.player is not None:
+            return (
+                self.player.dead,
+                self.player.status.group,
+                self.player.status.group_ID,
+            )
+        return None
+
+    def is_current(self):
+        return (
+            self.game.clan is self.clan
+            and self.clan.your_cat is self.player
+            and self.game._wilder_worlds_runtime is self.runtime
+            and self.player_residence() == self.residence
+        )
+
+    def provider(self, name):
+        return self.game._wilder_worlds_runtime.get("beyond-the-borders." + name)
+
+    def close(self):
+        if self.window.alive():
+            self.window.kill()
+
+    def button(self, rect, label, action, enabled=True, *, style=None, tooltip=None):
+        import pygame
+        from scripts.game_structure.screen_settings import MANAGER
+        from scripts.ui.scale import ui_scale
+        from scripts.ui.elements.surface_image_button import UISurfaceImageButton
+        from scripts.ui.generate_button import get_button_dict, ButtonStyles
+
+        style = style or ButtonStyles.SQUOVAL
+        images = dict(get_button_dict(style, rect[2:]))
+        images["selected"] = images["hovered"]
+        widget = UISurfaceImageButton(
+            ui_scale(pygame.Rect(rect)),
+            label,
+            images,
+            manager=MANAGER,
+            container=self.window,
+            object_id=f"@buttonstyles_{style.value}",
+            tool_tip_text=tooltip,
+        )
+        if not enabled:
+            widget.disable()
+        self.widgets.append(widget)
+        self.actions[widget] = action
+        return widget
+
+    def named_button(self, rect, text, action, enabled=True):
+        from scripts.events_module.text_adjust import shorten_text_to_fit
+
+        label = shorten_text_to_fit(
+            text, rect[2] - 20, font_size=16, font_type="clangen"
+        )
+        self.button(
+            rect,
+            label,
+            action,
+            enabled,
+            tooltip=escape(text) if label != text else None,
+        )
+
+    def text(self, rect, value, *, centered=False, bold=False):
+        import pygame
+        from scripts.game_structure.screen_settings import MANAGER
+        from scripts.ui.elements.text_box_tweaked import UITextBoxTweaked
+        from scripts.ui.scale import ui_scale
+
+        text = escape(value).replace("\n", "<br>")
+        if bold:
+            text = "<b>" + text + "</b>"
+        widget = UITextBoxTweaked(
+            text,
+            ui_scale(pygame.Rect(rect)),
+            manager=MANAGER,
+            container=self.window,
+            object_id="#text_box_30_horizcenter"
+            if centered
+            else "#text_box_30_horizleft",
+        )
+        self.widgets.append(widget)
+        return widget
+
+    def pagination(self, y, pages):
+        from scripts.ui.generate_button import ButtonStyles
+        from scripts.ui.icon import Icon
+
+        self.button(
+            (310, y, 34, 34),
+            Icon.ARROW_LEFT,
+            ("page", -1),
+            self.page > 0,
+            style=ButtonStyles.ICON,
+            tooltip="Previous page",
+        )
+        self.text((350, y, 100, 34), f"{self.page + 1} / {pages}", centered=True)
+        self.button(
+            (456, y, 34, 34),
+            Icon.ARROW_RIGHT,
+            ("page", 1),
+            self.page + 1 < pages,
+            style=ButtonStyles.ICON,
+            tooltip="Next page",
+        )
+
+    def actors(self, *, exact=False):
+        from integration.core_features.roster_search import matches
+
+        available = self.provider("territory-available")
+        clock = Calendar.load(self.clan.age, self.clan._ww_weekly_clock)
+        return sorted(
+            (
+                cat
+                for cat in self.owner.all_cats_list
+                if available(cat)
+                and not surveys.permission(self.owner, self.game, cat, self.period)
+                and not surveys.spent(self.snapshot, cat, clock, self.period, self.game)
+                and matches(cat, self.query, exact=exact)
+            ),
+            key=lambda cat: (str(cat.name).casefold(), cat.ID),
+        )
+
+    def draw_actor_choices(self):
+        for widget in self.actor_widgets:
+            self.actions.pop(widget, None)
+            self.widgets.remove(widget)
+            widget.kill()
+        first = len(self.widgets)
+        actors = self.actors()
+        pages = max(1, ceil(len(actors) / 5))
+        self.page = max(0, min(self.page, pages - 1))
+        for n, cat in enumerate(actors[self.page * 5 : self.page * 5 + 5]):
+            self.named_button(
+                (30, 135 + n * 52, 680, 40),
+                f"{cat.name} [{cat.ID}] - {rank(cat)}",
+                ("actor", cat.ID),
+            )
+        if not actors:
+            self.text((30, 150, 680, 90), "No available cats match this search.")
+        self.pagination(440, pages)
+        self.actor_widgets = self.widgets[first:]
+
+    def draw(self):
+        from scripts.game_structure.game.settings import game_setting_get
+
+        if not self.is_current():
+            self.close()
+            return
+        for widget in self.widgets:
+            widget.kill()
+        self.widgets, self.actions = [], {}
+        self.search = None
+        self.actor_widgets = []
+        self.text(
+            (30, 5, 708, 34),
+            "Territory overview" if self.mode == "overview" else "Territory",
+            centered=True,
+            bold=True,
+        )
+        try:
+            self.snapshot = self.provider("territory-read")()
+        except ValueError as error:
+            self.text(
+                (20, 45, 710, 200), "Territory records need review.\n" + str(error)
+            )
+            self.button((290, 560, 160, 35), "Close", ("close",))
+            self.focus_action(self.keyboard_choice)
+            return
+        if self.mode == "map":
+            sites = [
+                site
+                for site in self.snapshot["sites"].values()
+                if site["discovered"]
+                and site["category"] not in (*REALM_SITES, "meeting")
+            ]
+            pages = max(1, ceil(len(sites) / 4))
+            self.page = max(0, min(self.page, pages - 1))
+            self.text(
+                (20, 45, 710, 50),
+                f"{len(sites)} mapped places. Open a location for its habitat, resources and current reports.",
+            )
+            for n, site in enumerate(sites[self.page * 4 : self.page * 4 + 4]):
+                x, y = 20 + (n % 2) * 370, 100 + (n // 2) * 155
+                self.named_button((x, y, 345, 40), site["name"], ("site", site["id"]))
+                self.text(
+                    (x, y + 45, 345, 85),
+                    site["category"].replace("_", " ").title()
+                    + "\n"
+                    + (
+                        "Open for suitable activities"
+                        if site["available"]
+                        else "Closed to activities"
+                    )
+                    + f"\n{len(site['visits'])} recorded "
+                    + ("visit" if len(site["visits"]) == 1 else "visits"),
+                )
+            self.pagination(460, pages)
+            scope = self.snapshot.get("residence_scope")
+            if not self.player.dead and (
+                scope is None or scope.get("kind") == "foreign"
+            ):
+                self.button((390, 575, 220, 35), "Territory overview", ("overview",))
+        elif self.mode == "overview":
+            from .territory_overview import draw as draw_overview
+
+            try:
+                draw_overview(self, self.provider("territory-overview")())
+            except (ValueError, OSError):
+                self.text((30, 100, 680, 140), "The territory overview is unavailable.")
+        elif self.mode == "actors":
+            import pygame, pygame_gui
+            from scripts.game_structure import image_cache
+            from scripts.game_structure.screen_settings import MANAGER
+            from scripts.ui.scale import ui_scale
+
+            self.text(
+                (20, 45, 710, 38),
+                "Choose an available cat from this residence. Selecting a cat spends no activity.",
+            )
+            search_frame = pygame_gui.elements.UIImage(
+                ui_scale(pygame.Rect(30, 90, 138, 34)),
+                image_cache.load_image("resources/images/search_bar.png"),
+                manager=MANAGER,
+                container=self.window,
+                object_id="#search_bar",
+            )
+            self.search = pygame_gui.elements.UITextEntryLine(
+                ui_scale(pygame.Rect(39, 94, 122, 27)),
+                manager=MANAGER,
+                container=self.window,
+                object_id="#search_entry_box",
+                placeholder_text="general.name_search",
+                initial_text=self.query,
+            )
+            self.search.set_tooltip(
+                "Search by name or ID. Enter selects one exact match."
+            )
+            self.widgets.extend((search_frame, self.search))
+            self.draw_actor_choices()
+        else:
+            site = self.snapshot["sites"].get(self.site_id)
+            if site is None or not site["discovered"]:
+                self.mode, self.page = "map", self.map_page
+                self.draw()
+                return
+            self.draw_location(site)
+            actor = self.owner.all_cats.get(self.actor_id)
+            self.text(
+                (20, 380, 710, 40),
+                "Selected cat: " + (str(actor.name) if actor else "None"),
+            )
+            self.button((20, 425, 170, 35), "Choose cat", ("actors",))
+            for n, (period, label) in enumerate(
+                zip(surveys.PERIODS, ("Dawn", "Day", "Dusk", "Night"))
+            ):
+                self.button(
+                    (200 + n * 133, 425, 125, 35),
+                    label,
+                    ("period", period),
+                    self.period != period,
+                    tooltip="Choose a free time. Browsing spends nothing; an action uses this time slot.",
+                )
+            clock = Calendar.load(self.clan.age, self.clan._ww_weekly_clock)
+            reason = (
+                (
+                    surveys.permission(self.owner, self.game, actor, self.period)
+                    or surveys.spent(
+                        self.snapshot, actor, clock, self.period, self.game
+                    )
+                )
+                if actor
+                else "Choose an available adult cat."
+            )
+            ready = bool(
+                actor and self.provider("territory-available")(actor) and not reason
+            )
+            if reason and not self.notice:
+                self.notice = reason
+            names = [("Observe", "observe")]
+            if site["category"] == "water":
+                names.append(("Forage", "forage"))
+            if site["category"] == "moonplace":
+                names = [("Visit ancestors", "commune")]
+            unknown = any(
+                not row["discovered"]
+                and row["available"]
+                and not row.get("quest")
+                and row["category"] not in (*REALM_SITES, "meeting", "realm")
+                for row in self.snapshot["sites"].values()
+            )
+            names.append(("Scout new routes", "scout"))
+            for n, (label, action) in enumerate(names):
+                enabled = (
+                    ready
+                    and site["available"]
+                    and self.provider("territory-action-available")(
+                        actor, action, period=self.period
+                    )
+                )
+                if action == "scout":
+                    enabled = (
+                        enabled
+                        and unknown
+                        and self.snapshot.get("last_scout") != clock.moon
+                    )
+                if action == "commune":
+                    enabled = enabled and rank(actor) in (
+                        "leader",
+                        "medicine cat",
+                        "medicine cat apprentice",
+                    )
+                self.button(
+                    (20 + n * 235, 470, 215, 35),
+                    label,
+                    ("act", action),
+                    enabled,
+                    tooltip="One scouting attempt for this residence per moon; may reveal a nearby route."
+                    if action == "scout"
+                    else "Records current habitat and conditions; prepares this route for later field patrols this week."
+                    if action == "observe"
+                    else None,
+                )
+        self.text(
+            (
+                20,
+                515 if self.mode == "visit" else 495,
+                710,
+                50 if self.mode == "visit" else 70,
+            ),
+            "North is at the top. Territory sizes are not to scale.\n"
+            "Your Clan is shown in bold."
+            if self.mode == "overview"
+            else self.notice,
+        )
+        self.button(
+            (180, 575, 170, 35), "Back" if self.mode != "map" else "Close", ("back",)
+        )
+        if self.mode != "map":
+            self.button((390, 575, 170, 35), "Close", ("close",))
+        if game_setting_get("keybinds"):
+            self.text(
+                (20, 620, 710, 35),
+                "Tab or arrows to move. Enter to choose.",
+                centered=True,
+            )
+        self.focus_action(self.keyboard_choice)
+
+    def draw_location(self, site):
+        from .territory_details import read, resource_text, survey_text
+
+        self.text((20, 45, 710, 36), site["name"], bold=True)
+        for n, (key, label) in enumerate(
+            (
+                ("location", "Location"),
+                ("resources", "Resources"),
+                ("notes", "Survey notes"),
+            )
+        ):
+            self.button(
+                (20 + n * 235, 88, 220, 32),
+                label,
+                ("detail", key),
+                self.detail_tab != key,
+            )
+        try:
+            details = read(self.owner, self.game, self.snapshot, site)
+        except ValueError as error:
+            self.text(
+                (20, 135, 710, 210), "Location details need review.\n" + str(error)
+            )
+            return
+        caption = "No matching native scenery is available for this habitat."
+        if details["art"]:
+            import pygame, pygame_gui
+            from scripts.game_structure import image_cache
+            from scripts.game_structure.game.settings import game_setting_get
+            from scripts.game_structure.screen_settings import MANAGER
+            from scripts.ui.scale import ui_scale
+
+            path = (
+                details["art"].replace("_light.png", "_dark.png")
+                if game_setting_get("dark mode")
+                else details["art"]
+            )
+            try:
+                art = image_cache.load_image(path).convert_alpha()
+                frame = ui_scale(pygame.Rect(20, 135, 275, 210))
+                ratio = min(
+                    frame.width / art.get_width(), frame.height / art.get_height()
+                )
+                size = (
+                    max(1, round(art.get_width() * ratio)),
+                    max(1, round(art.get_height() * ratio)),
+                )
+                frame = pygame.Rect(
+                    frame.centerx - size[0] // 2, frame.centery - size[1] // 2, *size
+                )
+                widget = pygame_gui.elements.UIImage(
+                    frame,
+                    pygame.transform.scale(art, size),
+                    manager=MANAGER,
+                    container=self.window,
+                )
+                self.widgets.append(widget)
+                caption = (
+                    details["biome"].title()
+                    + " scenery in "
+                    + details["season"]
+                    + ". Habitat illustration."
+                )
+            except (OSError, pygame.error):
+                pass
+        self.text((20, 340, 275, 38), caption)
+        if self.detail_tab == "resources":
+            text = resource_text(details)
+            if (
+                self.snapshot.get("residence_scope", {}).get("group_type")
+                == "household"
+            ):
+                text += "\n\nHouseholds do not gather or store herbs."
+        elif self.detail_tab == "notes":
+            visits = details["notes"]
+            text = (
+                survey_text(details) + "\n\n" + str(len(visits)) + " recorded visits."
+            )
+            if visits:
+                last = visits[-1]
+                text += (
+                    "\nLast activity: "
+                    + last["action"].replace("_", " ")
+                    + ", moon "
+                    + str(last["moon"])
+                )
+                if "week" in last:
+                    text += ", week " + str(last["week"] + 1)
+            clock = Calendar.load(self.clan.age, self.clan._ww_weekly_clock)
+            survey = surveys.latest(self.snapshot, clock.tick, site["id"])
+            if survey is not None:
+                text += (
+                    "\n\nSurveyed at "
+                    + survey["period"].replace("daytime", "day")
+                    + ". Up to +5 chance for later hunting, border and herb patrols here this week; does not stack."
+                )
+        else:
+            origin = site.get("discovery_source") or site.get("source") or "exploration"
+            origin = {
+                "territory scouting": "scouting",
+                "current native residence": "familiar paths",
+                "Wilder Worlds generated residence ecology v1": "local exploration",
+            }.get(origin, origin)
+            text = (
+                details["owner"]
+                + " | "
+                + details["biome"].title()
+                + "\n"
+                + details["access"]
+                + "\n\n"
+                + details["description"]
+                + "\n\n"
+                + details["weather"]
+                + "\n\nKnown through "
+                + origin
+                + ".\n\n"
+                + details["seasonal_note"]
+            )
+        self.text((310, 130, 420, 245), text)
+
+    def keyboard_controls(self):
+        controls = {
+            action: widget
+            for widget, action in self.actions.items()
+            if widget.is_enabled and widget.visible
+        }
+        if self.search is not None:
+            controls[("search",)] = self.search
+        return controls
+
+    def focus_action(self, action):
+        from scripts.game_structure.game.settings import game_setting_get
+        from scripts.game_structure.screen_settings import MANAGER
+
+        controls = self.keyboard_controls()
+        previous = controls.get(self.keyboard_choice)
+        if previous is not None and previous is not self.search:
+            previous.unselect()
+        control = controls.get(action) if game_setting_get("keybinds") else None
+        self.keyboard_choice = action if control is not None else None
+        if control is not None:
+            MANAGER.set_focus_set(control.get_focus_set())
+            if control is not self.search:
+                control.select()
+
+    def handle_key(self, event):
+        import pygame
+        from scripts.game_structure.game.settings import game_setting_get
+
+        if event.key == pygame.K_ESCAPE:
+            return self.activate(("back",), keyboard=True)
+        modifiers = getattr(event, "mod", 0)
+        if not game_setting_get("keybinds") or modifiers & (
+            pygame.KMOD_CTRL | pygame.KMOD_ALT | pygame.KMOD_GUI
+        ):
+            return False
+        search_focused = self.search is not None and self.search.is_focused
+        if search_focused and event.key != pygame.K_TAB:
+            return False
+        controls = self.keyboard_controls()
+        if not controls:
+            return False
+        focused = ("search",) if search_focused else self.keyboard_choice
+        if event.key in (
+            pygame.K_TAB,
+            pygame.K_UP,
+            pygame.K_DOWN,
+            pygame.K_LEFT,
+            pygame.K_RIGHT,
+        ):
+
+            def position(action):
+                rect = controls[action].get_abs_rect()
+                return rect.y, rect.x
+
+            order = sorted(controls, key=position)
+            backwards = event.key in (pygame.K_UP, pygame.K_LEFT) or (
+                event.key == pygame.K_TAB and modifiers & pygame.KMOD_SHIFT
+            )
+            if focused in order:
+                index = (order.index(focused) + (-1 if backwards else 1)) % len(order)
+            else:
+                index = -1 if backwards else 0
+            self.focus_action(order[index])
+            return True
+        if event.key in (pygame.K_RETURN, pygame.K_KP_ENTER) and focused in controls:
+            return self.activate(focused, keyboard=True)
+        return False
+
+    def handle(self, event):
+        import pygame
+        import pygame_gui
+
+        if not self.is_current():
+            self.close()
+            return False
+        if (
+            event.type == pygame_gui.UI_TEXT_ENTRY_CHANGED
+            and event.ui_element is self.search
+        ):
+            self.query, self.page = self.search.get_text(), 0
+            self.draw_actor_choices()
+            return True
+        if (
+            event.type == pygame_gui.UI_TEXT_ENTRY_FINISHED
+            and event.ui_element is self.search
+        ):
+            self.query = self.search.get_text()
+            candidates = self.actors(exact=True)
+            if len(candidates) == 1:
+                return self.activate(("actor", candidates[0].ID), keyboard=True)
+            return True
+        if event.type == pygame.MOUSEBUTTONDOWN:
+            self.focus_action(None)
+        if event.type == pygame.KEYDOWN:
+            return self.handle_key(event)
+        if event.type == pygame_gui.UI_BUTTON_START_PRESS:
+            action = self.actions.get(event.ui_element)
+            if action is not None and event.ui_element.is_enabled:
+                return self.activate(action)
+        return False
+
+    def activate(self, action, *, keyboard=False):
+        self.focus_action(None)
+        focus = None
+        kind = action[0]
+        if kind == "close" or kind == "back" and self.mode == "map":
+            self.close()
+            return True
+        if kind == "back":
+            if self.mode == "overview":
+                self.mode, self.page = "map", self.map_page
+                focus = ("overview",)
+            elif self.mode == "actors":
+                self.mode, self.page = "visit", 0
+                focus = ("actors",)
+            else:
+                self.mode, self.page = "map", self.map_page
+                focus = ("site", self.site_id)
+        elif kind == "page":
+            self.page += action[1]
+            if self.mode == "actors":
+                self.draw_actor_choices()
+                if keyboard:
+                    self.focus_action(
+                        action if action in self.keyboard_controls() else ("search",)
+                    )
+                return True
+            focus = action
+        elif kind == "site":
+            self.map_page = self.page
+            self.site_id, self.mode, self.page, self.notice = action[1], "visit", 0, ""
+            self.detail_tab = "location"
+            focus = ("actors",)
+        elif kind == "detail":
+            self.detail_tab = action[1]
+            focus = next(
+                (
+                    ("detail", key)
+                    for key in ("location", "resources", "notes")
+                    if key != self.detail_tab
+                ),
+                None,
+            )
+        elif kind == "period":
+            self.period, self.notice = action[1], ""
+            focus = ("actors",)
+        elif kind == "overview":
+            self.map_page, self.mode, self.page = self.page, "overview", 0
+            focus = ("back",)
+        elif kind == "actors":
+            self.mode, self.page = "actors", 0
+            focus = ("search",)
+        elif kind == "actor":
+            self.actor_id, self.mode, self.notice = action[1], "visit", ""
+            focus = ("actors",)
+        elif kind == "act":
+            try:
+                ok, self.notice = self.provider("territory-action")(
+                    self.snapshot,
+                    self.site_id,
+                    self.owner.all_cats.get(self.actor_id),
+                    action[1],
+                    period=self.period,
+                )
+                if ok:
+                    self.on_change()
+            except ValueError as error:
+                self.notice = str(error)
+        if keyboard:
+            self.keyboard_choice = focus
+        self.draw()
+        return True
+
+
+def open_from_hub(screen):
+    from scripts.game_structure import game
+    from scripts.screens.enums import GameScreen
+
+    player = game.clan.your_cat
+    game._ww_territory_map_request = (
+        game.clan,
+        player,
+        game._wilder_worlds_runtime,
+        player.dead,
+        player.status.group,
+        player.status.group_ID,
+    )
+    screen.change_screen(GameScreen.CAMP)
+
+
+def install_camp(screen_class):
+    if screen_class.__dict__.get("_ww_territory_installed", False):
+        return
+    from scripts.game_structure import game
+
+    def close(screen):
+        for name in ("_ww_territory_window", "_ww_territory_button"):
+            value = getattr(screen, name, None)
+            if value is not None:
+                value.close() if name.endswith("window") else value.kill()
+                setattr(screen, name, None)
+
+    original_enter, original_handle, original_exit = (
+        screen_class.screen_switches,
+        screen_class.handle_event,
+        screen_class.exit_screen,
+    )
+
+    @wraps(original_enter)
+    def enter(screen, *args, **kwargs):
+        close(screen)
+        result = original_enter(screen, *args, **kwargs)
+        from wilder_worlds_core.camp_spacing import shortcut_rects
+
+        rect = shortcut_rects(game).get("territory")
+        if rect is not None:
+            import pygame
+            from scripts.ui.scale import ui_scale
+            from scripts.ui.elements.surface_image_button import UISurfaceImageButton
+            from scripts.ui.generate_button import ButtonStyles, get_button_dict
+
+            screen._ww_territory_button = UISurfaceImageButton(
+                ui_scale(pygame.Rect(rect)),
+                "Territory",
+                get_button_dict(ButtonStyles.SQUOVAL, (155, 28)),
+                object_id="@buttonstyles_squoval",
+            )
+        request = game.__dict__.pop("_ww_territory_map_request", None)
+        player = game.clan.your_cat
+        if request == (
+            game.clan,
+            player,
+            game._wilder_worlds_runtime,
+            player.dead,
+            player.status.group,
+            player.status.group_ID,
+        ):
+            screen._ww_territory_window = TerritoryWindow(
+                game, on_change=screen.save_button.reset_save
+            )
+        return result
+
+    @wraps(original_handle)
+    def handle(screen, event):
+        import pygame_gui
+
+        open_map = getattr(screen, "_ww_territory_window", None)
+        if open_map is not None:
+            if open_map.window.alive():
+                open_map.handle(event)
+                return
+            screen._ww_territory_window = None
+        if (
+            event.type == pygame_gui.UI_BUTTON_START_PRESS
+            and event.ui_element is getattr(screen, "_ww_territory_button", None)
+        ):
+            from wilder_worlds_core.territory_hub import open_window
+
+            open_window(screen, game)
+            return
+        return original_handle(screen, event)
+
+    @wraps(original_exit)
+    def exit_screen(screen, *args, **kwargs):
+        close(screen)
+        return original_exit(screen, *args, **kwargs)
+
+    original_prepare = getattr(screen_class, "display_change_prepare_rebuild", None)
+    original_rebuild = getattr(screen_class, "display_change_rebuild", None)
+
+    def prepare_rebuild(screen, state):
+        if original_prepare is not None:
+            original_prepare(screen, state)
+        view = getattr(screen, "_ww_territory_window", None)
+        if view is not None and view.window.alive() and view.is_current():
+            search_focused = view.search is not None and view.search.is_focused
+            state["ww_territory_window"] = view, search_focused
+
+    def rebuild(screen, state):
+        if original_rebuild is None:
+            screen.screen_switches()
+        else:
+            original_rebuild(screen, state)
+        saved = state.pop("ww_territory_window", None)
+        if saved is not None and screen._ww_territory_button is not None:
+            view, search_focused = saved
+            if view.is_current():
+                view.on_change = screen.save_button.reset_save
+                view.open_window(search_focused=search_focused)
+                screen._ww_territory_window = view
+
+    (
+        screen_class.screen_switches,
+        screen_class.handle_event,
+        screen_class.exit_screen,
+    ) = enter, handle, exit_screen
+    screen_class.display_change_prepare_rebuild = prepare_rebuild
+    screen_class.display_change_rebuild = rebuild
+    screen_class._ww_territory_installed = True
