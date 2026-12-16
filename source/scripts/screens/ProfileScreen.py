@@ -883,11 +883,11 @@ class ProfileScreen(Screens):
                         former_indicate = 'general.mate_living'
                     else:
                         former_indicate = 'general.mate_dead'
-                    mate_names.append(f'{escape(str(mate_ob.name))} {i18n.t(former_indicate)}')
+                    mate_names.append(f'{_ww_relationship_knowledge.mate_link(mate_ob)} {i18n.t(former_indicate)}')
                 elif mate_ob.status.group_ID != self.the_cat.status.group_ID:
-                    mate_names.append(f"{escape(str(mate_ob.name))} {i18n.t('general.mate_away')}")
+                    mate_names.append(f"{_ww_relationship_knowledge.mate_link(mate_ob)} {i18n.t('general.mate_away')}")
                 else:
-                    mate_names.append(escape(str(mate_ob.name)))
+                    mate_names.append(_ww_relationship_knowledge.mate_link(mate_ob))
             mate_block = ', '.join(mate_names)
             if len(_ww_known_mates) > 2:
                 mate_block = i18n.t('utility.items', count=2, item1=mate_block, item2=i18n.t('general.mate_extra', count=len(_ww_known_mates) - 2))

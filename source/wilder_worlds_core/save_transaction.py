@@ -5,6 +5,7 @@ import logging
 import os
 from pathlib import Path, PurePosixPath
 import shutil
+import stat
 import sys
 import threading
 import uuid
@@ -61,17 +62,38 @@ def checked(root, relative):
     return path
 
 
+def direct_path(value):
+    # A short Windows name and its full spelling can point at the same
+    # folder. Check the path for links before expanding the existing part.
+    path = Path(value).absolute()
+    if ".." in path.parts:
+        raise ValueError("Save migration scopes must be direct absolute paths")
+
+    existing = None
+    for entry in (path, *path.parents):
+        try:
+            info = io_path(entry).lstat()
+        except FileNotFoundError:
+            continue
+        if stat.S_ISLNK(info.st_mode) or (
+            os.name == "nt"
+            and getattr(info, "st_reparse_tag", 0) == stat.IO_REPARSE_TAG_MOUNT_POINT
+        ):
+            raise ValueError("Linked save paths require review")
+        if existing is None:
+            existing = entry
+
+    if existing is None:
+        raise ValueError("The drive containing your saves is unavailable.")
+    # The Clan folder and its metadata need not exist on the first save.
+    return existing.resolve(strict=True) / path.relative_to(existing)
+
+
 def scopes(values):
     result = []
     for value in values:
         name = plain_name(value["name"])
-        path = Path(value["path"]).absolute()
-        if (
-            path.resolve() != path
-            or path.is_symlink()
-            or getattr(path, "is_junction", lambda: False)()
-        ):
-            raise ValueError("Save migration scopes must be direct absolute paths")
+        path = direct_path(value["path"])
         result.append(
             dict(name=name, path=str(path), directory=bool(value["directory"]))
         )
@@ -296,7 +318,7 @@ def _open_snapshot(folder, values, rows):
 
 
 def restore(record_path, expected_scopes, *, reason="interrupted migration"):
-    record_path = Path(record_path).resolve()
+    record_path = direct_path(record_path)
     values = scopes(expected_scopes)
     record = json.loads(io_path(record_path).read_text(encoding="utf-8"))
     if record.get("schema") != 1 or record.get("scopes") != values:
@@ -377,9 +399,7 @@ def run(
     values, backup_parent, writer, *, label, before_write=None, retain_committed=True
 ):
     values = scopes(values)
-    backup_parent = Path(backup_parent).absolute()
-    if backup_parent.resolve() != backup_parent:
-        raise ValueError("Linked backup directory refused")
+    backup_parent = direct_path(backup_parent)
     if any(backup_parent.is_relative_to(Path(s["path"])) for s in values):
         raise ValueError("Migration backups must be outside all data scopes")
     with locked(backup_parent):

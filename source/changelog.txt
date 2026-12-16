@@ -1,26 +1,12 @@
-Lifegen Wilder Worlds | Alpha v0.1.03
+Lifegen Wilder Worlds | Alpha v0.1.04
 
-- Hover over a cat's name or click it to keep their card open.
-  From there you can open their profile or family tree.
-- Click Share on a profile to save a picture of your cat.
-- Want to tell the Clans apart? Turn on Clan name colors in Clan Settings.
-  Pick a Clan to change its color.
-- The pink and red favorite stars match the other three now.
-- Forgot something while making your cat? Back on the name screen takes
-  you straight to your cat with your changes still there.
-- Clan activities opens up at six moons.
-- In Clan Settings under Role settings, turn on Auto-train to let your
-  apprentice train with their mentor when you skip ahead.
-- Attend outing starts your assigned outing right away.
-- Training portraits are a little smaller.
-- Skip moon now shows one moon filling up over the four weeks.
-- Patrols are less likely to run into the same thing twice in a moon.
-- Some repeated events share a line in Events.
-- At a Gathering, invite a visiting cat to sit with you or listen in.
-  You'll see what happens as soon as you choose.
-- Clan news is sorted by Clan. A cat telling you about a patrol remembers
-  who told them, and how they talk to you depends on how close you are.
-- Expeditions shows up when there's a report to read. Check the report
-  to see who you can take back there.
-
-Start a new Clan for this build. Your earlier saves stay in their own folder.
+- Fixed an issue where some of you couldn't save a new Clan on Windows.
+- Cut down the wait when skipping a week.
+- The fresh-kill pile now shows how much prey your Clan needs each week and each moon.
+- The food log tells you how much your Clan ate that week.
+- Moved Another moment next to the prompt in Nursery life.
+- Clanmates who have the same reaction to an adoption now share one line in Events.
+- Warriors, apprentices and kits now show up by their own dens. If there's no room, they'll use the clearing.
+- Fixed cat cards getting in the way when switching Clans on the Cats screen.
+- Clicking a mate's name now brings up the right cat even if another cat has the same name.
+- If you're playing v0.1.03, you can keep your Clan! Just click Continue.

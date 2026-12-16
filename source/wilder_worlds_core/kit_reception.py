@@ -139,33 +139,46 @@ def personal_response(observer, carer, relation, unexplained, young, choose):
     ), {"like": 2, "comfort": 3}
 
 
-def community_response(observer, carer, kits, mood, unexplained):
+def community_response(observers, kits, mood, unexplained):
     from .litter_news import joined_names
 
-    name, brought = escape(str(observer.name)), escape(str(carer.name))
-    young = joined_names([escape(str(kit.name)) for kit in kits])
+    names = joined_names([escape(str(cat.name)) for cat in observers])
+    plural = len(observers) > 1
+    young = "the kit" if len(kits) == 1 else "the kits"
     if mood == "welcoming":
+        verb = "offer" if plural else "offers"
         return (
-            f"{name} welcomes {young} and offers to help {brought} with their care.",
+            f"{names} {verb} to help look after {young}.",
             {"like": 1, "trust": 1},
             {"trust": 1, "comfort": 1},
         )
     if mood == "hostile":
-        text = (
-            f"{name} questions {brought} sharply about bringing {young} into the Clan without explaining their origins."
-            if unexplained
-            else f"{name} tells {brought} they are worried about the extra care {young} will need from the Clan."
-        )
-        return text, {"trust": -2, "comfort": -1}, {"comfort": -1}
-    return (
-        f"{name} asks {brought} how {young} came to need the Clan’s care, leaving room for an answer.",
-        {"trust": -1},
-        {},
-    )
+        verb = "demand" if plural else "demands"
+        question = f"to know where {young} came from" if unexplained else f"to know who will feed {young}"
+        return f"{names} {verb} {question}.", {"trust": -2, "comfort": -1}, {"comfort": -1}
+    verb = "ask" if plural else "asks"
+    return f"{names} {verb} where {young} came from.", {"trust": -1}, {}
+
+
+def arrival_text(text, kits):
+    from .litter_news import joined_names
+
+    parents, found, ending = text.rpartition(" found a ")
+    if kits and found and parents and ending.endswith((
+        " and decide to adopt them.", " and decides to adopt them.",
+        " and decide to adopt it.", " and decides to adopt it.",
+    )):
+        names = joined_names([escape(str(kit.name)) for kit in kits])
+        if len(kits) == 1:
+            return f"{parents} adopted a kit they found and named them {names}."
+        numbers = ("", "", "two", "three", "four", "five", "six", "seven", "eight")
+        count = numbers[len(kits)] if len(kits) < len(numbers) else str(len(kits))
+        return f"{parents} adopted {count} kits they found and named them {names}."
+    return named_event(text, kits)
 
 
 def describe(text, kits, owner, game, choose, change, *, group=None, patrol=None):
-    text = named_event(text, kits)
+    text = arrival_text(text, kits)
     if not kits:
         return text
     info = (kits[0].history.beginning or {}).get("ww_litter_news")
@@ -248,15 +261,15 @@ def describe(text, kits, owner, game, choose, change, *, group=None, patrol=None
         observer = choose(matching or remaining)
         remaining.remove(observer)
         community.append(observer)
-        line, effects, answer = community_response(
-            observer, carer, kits, mood, unexplained
-        )
+    if community:
+        line, effects, answer = community_response(community, kits, mood, unexplained)
         lines.append(line)
-        changes.append((observer, carer, effects, line))
-        involved.append(observer.ID)
-        if answer:
-            changes.append((carer, observer, answer, line))
-    if not community:
+        for observer in community:
+            changes.append((observer, carer, effects, line))
+            involved.append(observer.ID)
+            if answer:
+                changes.append((carer, observer, answer, line))
+    else:
         mood = "quiet"
     outcome = {"text": " ".join(lines), "involved": involved, "changes": []}
     for observer, target, effects, line in changes:

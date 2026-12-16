@@ -209,6 +209,25 @@ def fixed_controls(screen):
         yield screens_core.version_number
 
 
+def _home_area(cat):
+    from scripts.cat.enums import CatRank
+
+    rank = cat.status.rank
+    if rank in (CatRank.NEWBORN, CatRank.KITTEN, CatRank.QUEEN):
+        return "nursery"
+    if rank.is_any_apprentice_rank():
+        return "apprentice"
+    if rank == CatRank.WARRIOR:
+        return "warrior"
+    if rank == CatRank.ELDER:
+        return "elder"
+    if rank.is_any_medicine_rank():
+        return "medicine"
+    if cat.status.is_leader:
+        return "leader"
+    return "clearing"
+
+
 def separate(screen, layout_name, den_labels):
     import pygame
     from scripts.game_structure import game, screen_settings
@@ -245,8 +264,13 @@ def separate(screen, layout_name, den_labels):
     all_overflow = set().union(*overflow.values())
 
     overflow_bounds = ui_scale(pygame.Rect(0, 95, 800, 545))
-    reserve_seats = None
-    wider_reserve_seats = None
+    reserve = {}
+    clan_camp = game.clan.your_cat.status.group.is_any_clan_group()
+    duty = None
+    if clan_camp:
+        from expansions.the_warriors_path.native_duty import _capability
+
+        _, duty = _capability("duty-active")
 
     def available(rect, mask, padding):
         return (
@@ -277,27 +301,36 @@ def separate(screen, layout_name, den_labels):
             mask = visible
 
         rect = ui_scale(pygame.Rect(preferred, SPRITE_SIZE))
-        if available(rect, mask, padding):
+        current = area_by_anchor.get(tuple(screen.taken_spaces[cat.ID]))
+        area = _home_area(cat) if clan_camp else current
+        if current == "medicine" and duty and duty(cat, game):
+            area = current
+        if current == area and available(rect, mask, padding):
             occupied.draw(mask, (rect.x - padding, rect.y - padding))
         else:
-            pending.append((cat, preferred, mask, padding))
+            pending.append((cat, preferred, mask, padding, area))
 
-    for cat, preferred, mask, padding in pending:
-        anchor = tuple(screen.taken_spaces[cat.ID])
-        area = area_by_anchor.get(anchor)
+    for cat, preferred, mask, padding, area in pending:
         local_seats = authored.get(area, set())
         local_overflow = overflow.get(area, set())
 
-        options = (
+        # A full den can spill into the clearing, but never into another den.
+        fallback = "clearing" if clan_camp else None
+        options = [
             (local_seats, bounds),
             (local_overflow, overflow_bounds),
-            (all_authored - local_seats, bounds),
-            (all_overflow - local_overflow, overflow_bounds),
-        )
+        ]
+        if area != "clearing" or not clan_camp:
+            options.extend((
+                (authored.get(fallback, all_authored), bounds),
+                (overflow.get(fallback, all_overflow), overflow_bounds),
+            ))
         placement = None
 
         def find(seats, limits):
             for candidate, candidate_anchor in _nearest(seats, preferred):
+                if clan_camp and area_by_anchor.get(candidate_anchor) not in (area, "clearing"):
+                    continue
                 candidate_rect = ui_scale(pygame.Rect(candidate, SPRITE_SIZE))
                 if limits.contains(candidate_rect) and available(
                     candidate_rect, mask, padding
@@ -309,14 +342,12 @@ def separate(screen, layout_name, den_labels):
             placement = find(seats, limits)
             if placement is not None:
                 break
-        if placement is None:
-            if reserve_seats is None:
-                reserve_seats = tuple(_overflow_seats(area_by_anchor))
-            placement = find(reserve_seats, overflow_bounds)
-        if placement is None:
-            if wider_reserve_seats is None:
-                wider_reserve_seats = tuple(_overflow_seats(area_by_anchor, radius=125))
-            placement = find(wider_reserve_seats, overflow_bounds)
+        for radius in (75, 125):
+            if placement is not None:
+                break
+            if radius not in reserve:
+                reserve[radius] = tuple(_overflow_seats(area_by_anchor, radius))
+            placement = find(reserve[radius], overflow_bounds)
         if placement is None:
             screen.taken_spaces.pop(cat.ID, None)
             continue

@@ -353,7 +353,7 @@ class StartScreen(Screens):
                     f"{get_cache_dir()}/changelog_popup_shown", encoding="utf-8"
                 ) as read_file:
                     lastCommit = read_file.readline()
-                    if lastCommit == 'WW-ALPHA-0.1.03-2026.12.18':
+                    if lastCommit == 'WW-ALPHA-0.1.04-2026.12.15':
                         show_changelog = False
 
             if show_changelog:
@@ -361,7 +361,7 @@ class StartScreen(Screens):
                 with open(
                     f"{get_cache_dir()}/changelog_popup_shown", "w", encoding="utf-8"
                 ) as write_file:
-                    write_file.write('WW-ALPHA-0.1.03-2026.12.18')
+                    write_file.write('WW-ALPHA-0.1.04-2026.12.15')
 
         self.warning_label_background = UISurfaceImageButton(
             ui_scale(pygame.Rect((50, 601), (700, 32))),

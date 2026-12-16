@@ -10,6 +10,7 @@ from wilder_worlds_core.hearing_jurisdiction import current_group
 from wilder_worlds_core.leadership_journey import change, savepoint
 from wilder_worlds_core.life_events import brook_record_life
 from wilder_worlds_core.object_graph import Graph
+from wilder_worlds_core.read_queries import weekly_patrols
 from . import activities, time_slots
 
 BOUND = "_ww_week_activity"
@@ -1593,6 +1594,7 @@ def category():
         switch_set_value(Switch.patrol_category, old)
 
 
+@weekly_patrols()
 def finish_week():
     owner, game = environment()
     value = ensure(game, owner)

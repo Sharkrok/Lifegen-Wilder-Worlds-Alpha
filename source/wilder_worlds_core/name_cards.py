@@ -12,6 +12,18 @@ def environment():
     return game, getattr(owner, "all_cats", {})
 
 
+def roster_menu_open():
+    game, _ = environment()
+    if getattr(game, "current_screen", None) != "list_screen":
+        return False
+    screens = sys.modules.get("scripts.screens.all_screens")
+    roster = getattr(screens, "screen_dict", {}).get("list_screen")
+    return any(
+        getattr(getattr(roster, key, None), "is_open", False)
+        for key in ("choose_group_dropdown", "sort_by_dropdown")
+    )
+
+
 def unregister(widget):
     widget._ww_name_links = {}
     widget._ww_name_placeholder = None
@@ -397,7 +409,7 @@ class Controller:
 
     def update(self, dt):
         game, _ = environment()
-        if getattr(getattr(game, "clan", None), "your_cat", None) is None:
+        if roster_menu_open() or getattr(getattr(game, "clan", None), "your_cat", None) is None:
             if self.source is not None:
                 self.close()
             return
@@ -454,6 +466,11 @@ class Controller:
 
     def event(self, event):
         import pygame, pygame_gui
+
+        if roster_menu_open():
+            if self.source is not None:
+                self.close()
+            return False
 
         if event.type == pygame_gui.UI_BUTTON_START_PRESS and self.panel is not None:
             if event.ui_element is self.close_button:

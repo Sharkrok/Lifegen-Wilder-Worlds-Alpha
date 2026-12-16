@@ -47,7 +47,7 @@ def advance(game, cats, *, age_prey=True):
         pile.timeskip_feed = False
     pile._update_needed_food(relevant)
     pile.update_total_amount()
-    game.freshkill_event_list.append(i18n.t('hardcoded.consumed_prey', count=round(before - pile.total_amount, 2)))
+    game.freshkill_event_list.append(i18n.t('hardcoded.consumed_prey', count=round(before - pile.total_amount, 3)))
 
 def install_condition(owner, game):
     original = owner.handle_nutrient

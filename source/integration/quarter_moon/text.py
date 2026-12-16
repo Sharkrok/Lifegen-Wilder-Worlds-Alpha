@@ -43,10 +43,24 @@ def install_condition(owner,game):
     owner.rebuild_strings=staticmethod(rebuild)
 
 
-def install_i18n(i18n,game):
-    original=i18n.t
+def install_i18n(i18n, game):
+    original = i18n.t
+
     @wraps(original)
-    def translate(key,*args,**kwargs):
-        if getattr(game,'_ww_weekly_loop_enabled',False):key=KEYS.get(key,key)
-        return original(key,*args,**kwargs)
-    i18n.t=translate
+    def translate(key, *args, **kwargs):
+        if getattr(game, "_ww_weekly_loop_enabled", False):
+            key = KEYS.get(key, key)
+            if key == "windows.freshkill_pile_tooltip" and i18n.config.get("locale") == "en":
+                pile = game.clan.freshkill_pile
+                need = pile.needed_prey or pile.amount_food_needed()
+                stock = f"{pile.total_amount:.3f}".rstrip("0").rstrip(".")
+                return (f"<b>Prey:</b> {stock} pieces"
+                        f"   <b>Need per week:</b> {need / 4:g}"
+                        f"   <b>Per moon:</b> {need:g}")
+            if key == "hardcoded.consumed_prey" and i18n.config.get("locale") == "en":
+                used = kwargs["count"]
+                unit = "piece" if used == 1 else "pieces"
+                return f"The Clan ate {used:g} {unit} of prey this week."
+        return original(key, *args, **kwargs)
+
+    i18n.t = translate

@@ -182,16 +182,8 @@ class NurseryLife:
                             )
                     body += "<br><br>This moment is saved in your childhood memories. There will be another opportunity next week."
                 else:
-                    index = self.options.index(self.proposal) + 1
                     body = (
-                        "<b>Choose one moment this week"
-                        + (
-                            f" ({index} of {len(self.options)})"
-                            if len(self.options) > 1
-                            else ""
-                        )
-                        + "</b><br><br>"
-                        + "<b>"
+                        "<b>"
                         + escape(self.proposal["title"])
                         + "</b><br><br>"
                         + escape(self.proposal["opening"])
@@ -231,7 +223,20 @@ class NurseryLife:
                     self.portrait(
                         panel, cat, 163, x=492 + index * size, size=size, width=size
                     )
-        self.details = ui.text(panel, (14, 10, width, 303), body)
+        top = 10
+        if self.proposal and not self.past and not self.proposal["completed"]:
+            count = len(self.options)
+            prompt = "Choose one moment this week"
+            if count > 1:
+                index = self.options.index(self.proposal) + 1
+                prompt = f"Choose a moment ({index} of {count})"
+                another = ui.button(panel, (284, 10, 192, 32), "Another moment",
+                                    tooltip="Look at the next moment without spending this week's choice.")
+                self.widgets.append(another)
+                self.actions[another] = ("next",)
+            self.widgets.append(ui.text(panel, (14, 10, 265 if count > 1 else width, 36), f"<b>{prompt}</b>"))
+            top = 52
+        self.details = ui.text(panel, (14, top, width, 313 - top), body)
         self.widgets.append(self.details)
         if self.proposal:
             from .name_cards import set_context
@@ -281,18 +286,11 @@ class NurseryLife:
             and not self.proposal["completed"]
             and len(self.options) > 1
         ):
-            x = 232 if callback else 20
-            self.button(
-                (x, 538, 200, 32),
-                "Another moment",
-                ("next",),
-                tooltip="See the other moments available now. You can spend one nursery moment this week.",
-            )
             self.widgets.append(
                 ui.text(
                     self.window,
-                    (445 if callback else 232, 534, 232 if callback else 445, 55),
-                    "Looking is free. Choose one moment to spend this week.",
+                    (232 if callback else 20, 534, 445 if callback else 650, 55),
+                    "You can look through the moments before choosing one for this week.",
                     small=True,
                 )
             )

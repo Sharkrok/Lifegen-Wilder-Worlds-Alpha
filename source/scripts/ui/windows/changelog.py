@@ -22,7 +22,7 @@ class ChangelogWindow(GameWindow):
         )
 
         self.changelog_popup_subtitle = UITextBoxTweaked(
-            'Alpha v0.1.03 | LifeGen v0.7.7.5',
+            'Alpha v0.1.04 | LifeGen v0.7.7.5',
             ui_scale(pygame.Rect((0, 35), (500, -1))),
             line_spacing=1,
             object_id="#changelog_popup_subtitle",
@@ -30,7 +30,7 @@ class ChangelogWindow(GameWindow):
             anchors={"centerx": "centerx"},
         )
 
-        file_cont = 'Lifegen Wilder Worlds | Alpha v0.1.03<br><br>- Hover over a cat&#x27;s name or click it to keep their card open.<br>  From there you can open their profile or family tree.<br>- Click Share on a profile to save a picture of your cat.<br>- Want to tell the Clans apart? Turn on Clan name colors in Clan Settings.<br>  Pick a Clan to change its color.<br>- The pink and red favorite stars match the other three now.<br>- Forgot something while making your cat? Back on the name screen takes<br>  you straight to your cat with your changes still there.<br>- Clan activities opens up at six moons.<br>- In Clan Settings under Role settings, turn on Auto-train to let your<br>  apprentice train with their mentor when you skip ahead.<br>- Attend outing starts your assigned outing right away.<br>- Training portraits are a little smaller.<br>- Skip moon now shows one moon filling up over the four weeks.<br>- Patrols are less likely to run into the same thing twice in a moon.<br>- Some repeated events share a line in Events.<br>- At a Gathering, invite a visiting cat to sit with you or listen in.<br>  You&#x27;ll see what happens as soon as you choose.<br>- Clan news is sorted by Clan. A cat telling you about a patrol remembers<br>  who told them, and how they talk to you depends on how close you are.<br>- Expeditions shows up when there&#x27;s a report to read. Check the report<br>  to see who you can take back there.<br><br>Start a new Clan for this build. Your earlier saves stay in their own folder.<br>'
+        file_cont = 'Lifegen Wilder Worlds | Alpha v0.1.04<br><br>- Fixed an issue where some of you couldn&#x27;t save a new Clan on Windows.<br>- Cut down the wait when skipping a week.<br>- The fresh-kill pile now shows how much prey your Clan needs each week and each moon.<br>- The food log tells you how much your Clan ate that week.<br>- Moved Another moment next to the prompt in Nursery life.<br>- Clanmates who have the same reaction to an adoption now share one line in Events.<br>- Warriors, apprentices and kits now show up by their own dens. If there&#x27;s no room, they&#x27;ll use the clearing.<br>- Fixed cat cards getting in the way when switching Clans on the Cats screen.<br>- Clicking a mate&#x27;s name now brings up the right cat even if another cat has the same name.<br>- If you&#x27;re playing v0.1.03, you can keep your Clan! Just click Continue.<br>'
 
         self.changelog_text = UITextBoxTweaked(
             file_cont,

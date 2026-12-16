@@ -1,6 +1,6 @@
 
 from types import SimpleNamespace
-from functools import cache, wraps
+from functools import cache, lru_cache, wraps
 from copy import copy
 import re
 from .water_event_eligibility import kind,fits
@@ -38,9 +38,14 @@ def texts(event):
 def required(event):
     if event.patrol_id in REVIEWED:
         return REVIEWED[event.patrol_id]
-    intro=event.intro_text.lower()
+    return _required(tuple(texts(event)))
+
+
+@lru_cache(maxsize=2048)
+def _required(lines):
+    intro=lines[0].lower()
     if re.search(r'begins? a story|tells? a tale|recalls? a legend',intro):return None
-    for text in texts(event):
+    for text in lines:
         if FLOOD.search(text) and RIVER.search(text):return 'river'
         value=kind(SimpleNamespace(text=text))
         if value:return value
@@ -48,7 +53,7 @@ def required(event):
     if RIVER.search(intro):return 'river'
     if re.search(r'\b(?:sea|ocean|tide|surf|shore|waves)\b',intro):return 'sea'
     if re.search(r'\blake\b',intro):return 'lake'
-    return 'any' if any('flash flood' in t.lower() or 'flashflood' in t.lower() for t in texts(event)) else None
+    return 'any' if any('flash flood' in t.lower() or 'flashflood' in t.lower() for t in lines) else None
 
 
 def accident_actors(event,patrol):

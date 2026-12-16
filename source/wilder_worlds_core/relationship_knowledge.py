@@ -71,6 +71,16 @@ def confided_mates(viewer, first, second, owner, game):
     return value is not None and value["claim"] == "cross_clan_mates"
 
 
+def mate_link(cat):
+    from . import name_mentions
+
+    label = escape(str(cat.name))
+    if not name_mentions.available(cat):
+        return name_mentions.bound(label, {})
+    href = name_mentions.target((str(cat.ID),))
+    return f'<a href="{href}">{label}</a>'
+
+
 def visible_mates(cat, game, owner):
     viewer = game.clan.your_cat
     runtime = getattr(game, "_wilder_worlds_runtime", None)
