@@ -1,3 +1,4 @@
+from contextvars import ContextVar
 from copy import deepcopy
 from functools import wraps
 from hashlib import sha256
@@ -692,10 +693,14 @@ def install_events(cls, owner=None, game=None):
     if getattr(cls, "_ww_remembrance_events", False):
         return
     native = cls.__init__
+    reading = ContextVar("reading_saved_event", default=False)
 
     @wraps(native)
     def create(event, *args, **kwargs):
         native(event, *args, **kwargs)
+        # Rebuilding an old event must never spend a pending memory.
+        if reading.get():
+            return
         active_game, active_owner = (
             (game, owner) if game is not None and owner is not None else environment()
         )
@@ -716,7 +721,11 @@ def install_events(cls, owner=None, game=None):
 
     @wraps(native_load)
     def load(record, Cat):
-        event = native_load(record, Cat)
+        token = reading.set(True)
+        try:
+            event = native_load(record, Cat)
+        finally:
+            reading.reset(token)
         if event is not None and EVENT_KEY in record:
             event._ww_short_remembrance = deepcopy(record[EVENT_KEY])
 

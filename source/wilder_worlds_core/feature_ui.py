@@ -25,6 +25,11 @@ def text(container, rect, value, *, heading=False, centered=False, small=False):
     )
 
 
+# The pixel font has a straight apostrophe. Keep the original punctuation
+# in names and stories and use the matching glyph only on buttons.
+_BUTTON_QUOTES = str.maketrans({"\u2018": "'", "\u2019": "'"})
+
+
 def button(
     container, rect, label, *, enabled=True, selected=False, style=None, tooltip=None
 ):
@@ -40,7 +45,7 @@ def button(
         images["selected"] = images["hovered"]
     value = UISurfaceImageButton(
         ui_scale(pygame.Rect(rect)),
-        label,
+        label.translate(_BUTTON_QUOTES) if isinstance(label, str) else label,
         images,
         manager=MANAGER,
         container=container,

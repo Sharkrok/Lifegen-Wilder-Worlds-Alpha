@@ -275,14 +275,30 @@ def status_label(row, owner, game, *, past=False):
 
 
 def needs_reminder(owner, game, value):
+    from wilder_worlds_core.play_options import auto_train
 
     player = game.clan.your_cat
     group = current_group(player, game.clan)
+    # The weekly simulation already runs assigned lessons. Don't stop the
+    # skip for an invitation to a different group when a lesson is booked.
+    training = auto_train() and any(
+        row["kind"] == "training" and row["status"] == "planned"
+        and row["group"] == group and player.ID in row["participants"]
+        and not row.get("mentor_lesson")
+        and (not row.get("optional") or time_slots.reserved(row))
+        and not activities.request_error(owner, game, row)
+        for row in value["plans"]
+    )
     for row in value["plans"]:
         if row["group"] != group or row["kind"] in ("rest", "camp"):
             continue
         if row["status"] == "active" and player.ID in row["participants"]:
             return True
+        if training and (
+            player.ID not in row["participants"]
+            or row["kind"] == "training" and not row.get("mentor_lesson")
+        ):
+            continue
         if row["status"] == "planned" and not activities.request_error(
             owner, game, row
         ):
@@ -293,25 +309,29 @@ def needs_reminder(owner, game, value):
 
 
 def refresh_entry(screen, route, owner, game):
-    from wilder_worlds_core.childhood import young
     from wilder_worlds_core.medicine_catalogue import button
     from wilder_worlds_core.camp_spacing import shortcut_rects
 
     control = getattr(screen, "_ww_activity_button", None)
     if control is not None:
         control.kill()
-    resident = current_group(game.clan.your_cat, game.clan) is not None
+    player = game.clan.your_cat
+    available = (
+        current_group(player, game.clan) is not None
+        and not player.dead and not player.faded
+        and not activities.outing_age_error(player)
+    )
     screen._ww_open_clan_activities = (
         (
             lambda: setattr(
                 screen, "_ww_activity_window", WeeklyActivities(screen, owner, game)
             )
         )
-        if resident
+        if available
         else None
     )
     screen._ww_activity_button = None
-    if resident and not young(game.clan.your_cat):
+    if available:
         rect = (
             shortcut_rects(game)["activities"]
             if route == "camp"
@@ -847,7 +867,7 @@ class WeeklyActivities:
                 if continuing
                 else "Do assigned duties"
                 if camp_duty
-                else "Join assigned outing"
+                else "Attend outing"
                 if assigned
                 else "Go with the group"
             )
@@ -1360,8 +1380,8 @@ def install(screen_class, route):
             return window.handle(event)
         if (
             event.type == pygame_gui.UI_BUTTON_START_PRESS
-            and getattr(event, "ui_element", None)
-            is getattr(screen, "_ww_activity_button", None)
+            and getattr(screen, "_ww_activity_button", None) is not None
+            and getattr(event, "ui_element", None) is screen._ww_activity_button
             and not switch_get_value(Switch.window_open)
         ):
             worker = getattr(screen, "events_thread", None)

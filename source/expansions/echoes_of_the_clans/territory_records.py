@@ -6,9 +6,25 @@ SPECIES = {
     "badger",
     "dog",
     "wolf",
+    "maned wolf",
     "bear",
     "snake",
+    "wolverine",
+    "owl",
+    "stoat",
+    "hyena",
+    "boar",
+    "rat",
+    "rat king",
     "raptor",
+    "eagle",
+    "hawk",
+    "buzzard",
+    "raccoon",
+    "weasel",
+    "seal",
+    "crab",
+    "wildcat",
     "other predator",
 }
 STATUSES = {
@@ -99,6 +115,22 @@ def review(value, current_moon):
                 and row.get("path") in ("proceed", "antag", "decline"),
                 "patrol_reports.patrol_types",
             )
+        if "border_site" in row or "border_kind" in row:
+            require(
+                text(row.get("border_site")) and row.get("border_kind") in ("outer", "inner", "clan"),
+                "patrol_reports.border_site",
+            )
+        if "border_group" in row:
+            require(
+                text(row["border_group"])
+                and row["border_group"] != row.get("group")
+                and "border" in row.get("patrol_types", ()),
+                "patrol_reports.border_group",
+            )
+        if "boundary" in row:
+            from .border_findings import valid_boundary
+
+            require(valid_boundary(row), "patrol_reports.boundary")
         participants = row.get("participants")
         require(
             isinstance(participants, list)
@@ -125,6 +157,15 @@ def review(value, current_moon):
             isinstance(row.get("effects"), dict) and json_value(row["effects"]),
             "patrol_reports.effects",
         )
+        if "gathered" in row["effects"]:
+            from wilder_worlds_core.patrol_evidence import valid_harvest
+
+            require(
+                row.get("public") is True and row.get("path") == "proceed"
+                and "public_outcome" not in row
+                and valid_harvest(row["effects"]["gathered"]),
+                "patrol_reports.effects.gathered",
+            )
         stamp = row.get("reported_at")
         require(
             stamp is None

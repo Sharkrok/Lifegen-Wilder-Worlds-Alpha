@@ -38,6 +38,7 @@ def complete(
                 owner,
                 game,
                 identifier,
+                automatic=True,
                 expected_clan=expected_clan,
                 expected_tick=expected_tick,
             )

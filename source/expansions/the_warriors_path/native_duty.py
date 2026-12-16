@@ -134,13 +134,15 @@ def guard_patrol(cats, patrol_type):
 
 
 def patrol_pools(patrol, pools):
+    from wilder_worlds_core.patrol_dispatch import varied_patrols
+
     game, active = _capability("duty-active")
     if active is not None and any(active(cat, game) for cat in patrol.patrol_cats):
-        return tuple(
+        pools = tuple(
             [event for event in pool if "herb_gathering" in event.types]
             for pool in pools
         )
-    return pools
+    return varied_patrols(game, patrol, pools)
 
 
 def patrol_selection(screen):

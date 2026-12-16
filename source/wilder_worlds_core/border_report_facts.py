@@ -103,6 +103,7 @@ def sources(cat, owner, game):
     for incident in hunts.read(cat)["accounts"]:
         if (
             incident["world"] == str(game.clan.name)
+            and cat.ID in hunts.witnesses(incident)
             and 0 <= news.tick(game) - incident["tick"] <= news.MAX_NEWS_AGE
         ):
             result.append(source(cat, incident))
@@ -136,7 +137,7 @@ def sources(cat, owner, game):
                 ),
                 None,
             )
-            if incident is not None:
+            if incident is not None and witness.ID in hunts.witnesses(incident):
                 result.append(
                     dict(
                         mode="confidence",
@@ -156,6 +157,8 @@ def sources(cat, owner, game):
             continue
         earlier = report["source"]
         root = earlier["basis"] if earlier["mode"] == "office" else earlier
+        if root["witness"] not in hunts.witnesses(root["incident"]):
+            continue
         relays = [*earlier.get("relays", []), cat.ID]
         if len(set(relays)) != len(relays):
             continue
@@ -232,31 +235,14 @@ def authority(cat, group, owner, game):
 
 
 def opening(source, reporter, owner):
-    incident = source["incident"]
+    name = str(reporter.name)
     if source["mode"] == "office":
-        return (
-            str(reporter.name)
-            + " relays an office report previously received from "
-            + str(owner.all_cats[source["previous"]["reporter"]].name)
-            + ". This is a relayed account, not a new eyewitness statement.\n\n"
-            + source["previous"]["text"]
-        )
+        previous = owner.all_cats[source["previous"]["reporter"]]
+        return f"{name} passes on what {previous.name} told them.\n\n" + source["previous"]["text"]
     if source["mode"] == "confidence":
         witness = owner.all_cats[source["witness"]]
-        return (
-            str(reporter.name)
-            + " recounts a private confidence from "
-            + str(witness.name)
-            + ". This is a secondhand account, not something "
-            + str(reporter.name)
-            + " witnessed.\n\n"
-            + source["confidence"]["statement"]
-        )
-    return (
-        str(reporter.name)
-        + " gives a firsthand account of the border hunt.\n\n"
-        + incident["account"]
-    )
+        return f'{name} repeats what {witness.name} said in private.\n\n"{source["confidence"]["statement"]}"'
+    return f'{name} saw what happened.\n\n{source["incident"]["account"]}'
 
 
 def context(actor, reporter, officer, source, group, owner, game):

@@ -633,44 +633,8 @@ POOLS = ({'action': 'flirt',
                 "You don't know what I have already been telling myself today. "
                 'I am choosing not to give your voice a place beside it.',
                 ()))},
- {'action': 'flirt',
-  'all': ('accept', 'scar_self_conscious', 'trust_high'),
-  'expansion': 'colors-of-the-clans',
-  'id': 'expansions.colors_flirt_scar',
-  'none': ('grieving', 'shunned', 'sick'),
-  'variants': (('expansions.colors_flirt_scar.1',
-                "You really mean that? Sorry. I wasn't trying to make you "
-                "repeat it. I've just had a harder time believing good things "
-                'about how I look lately.',
-                ()),
-               ('expansions.colors_flirt_scar.2',
-                "I like how you look at me. As though you're pleased to find "
-                "me here, rather than trying to work out which part you're "
-                'supposed to be kind about.',
-                ()),
-               ('expansions.colors_flirt_scar.3',
-                "You made me forget to be self-conscious for a moment. I'd "
-                "rather like another moment, if you've nowhere urgent to be.",
-                ()))},
- {'action': 'insult',
-  'all': ('close', 'scar_self_conscious'),
-  'expansion': 'colors-of-the-clans',
-  'id': 'expansions.colors_insult_scar',
-  'none': (),
-  'variants': (('expansions.colors_insult_scar.1',
-                "I'm already self-conscious about my scar. I didn't expect "
-                'talking to you to give me another reason to brace myself for '
-                'unkind words.',
-                ()),
-               ('expansions.colors_insult_scar.2',
-                "Don't look at my face to see whether you've hurt me. You know "
-                'me well enough to know you have.',
-                ()),
-               ('expansions.colors_insult_scar.3',
-                "I don't need you to say something lovely afterwards. I need a "
-                "little time without having to wonder which version of you I'm "
-                'going to hear.',
-                ()))},
+ 
+ 
  {'action': 'flirt',
   'all': ('accept', 'assessment_passed', 'both_adult'),
   'expansion': 'the-warriors-path',

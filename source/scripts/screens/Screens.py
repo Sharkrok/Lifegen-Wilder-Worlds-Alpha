@@ -199,8 +199,13 @@ class Screens:
 
             final_actions()
             switch_set_value(Switch.window_open, False)
+            pause = getattr(self, "_pause_for_calendar", None)
+            if pause is not None and pause():
+                return
 
         
+        if getattr(game, "_gathering_island_scene", None):
+            return
         if len(switch_get_value(Switch.windows_dict)) > 0:
             if 'name kits' in switch_get_value(Switch.windows_dict) and not switch_get_value(Switch.window_open):
                 NameKitsWindow('events screen')

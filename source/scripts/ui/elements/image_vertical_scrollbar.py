@@ -32,8 +32,6 @@ class UIImageVerticalScrollBar(pygame_gui.elements.UIVerticalScrollBar):
 
         self.scroll_wheel_speed = 100
         self.sliding_button.change_layer(starting_height)
-        self.button_height = 16
-        self.arrow_button_height = self.button_height
         self.top_button.kill()
         self.top_button = UIImageButton(
             ui_scale(pygame.Rect((0, 0), (16, 16))),
@@ -65,6 +63,12 @@ class UIImageVerticalScrollBar(pygame_gui.elements.UIVerticalScrollBar):
             },
         )
         del bottom_button_rect
+
+        # The arrows scale with the window. Reserve their full height before
+        # measuring the track so the thumb stops short of both buttons.
+        self.button_height = max(self.top_button.rect.height, self.bottom_button.rect.height) + ui_scale_value(2)
+        self.arrow_button_height = self.button_height
+        self.redraw_scrollbar()
 
         self.sliding_button.kill()
         scroll_bar_height = max(

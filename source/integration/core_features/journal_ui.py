@@ -81,25 +81,50 @@ def close(owner):
     if window is not None:
         window.kill()
 
-def attach_events(screen):
-    screen._ww_journal_entry = button((562, 223, 135, 30), 'Journal', screen.event_screen_container)
+def attach_profile(screen):
+    screen.profile_elements['ww_journal'] = button(
+        (25, 138, 105, 30), 'Journal', tooltip='Read the Clan journal'
+    )
 
-def events_handle(screen, event):
-    if event.type == pygame.KEYDOWN:
-        window = getattr(screen, '_ww_journal_window', None)
-        if window is not None and window.alive():
-            return True
-    if entry_pressed(event, getattr(screen, '_ww_journal_entry', None)):
-        open_journal(screen, entry_field='_ww_journal_entry')
-        return True
-    return False
 
-def events_close(screen):
-    close(screen)
-    entry = getattr(screen, '_ww_journal_entry', None)
-    if entry is not None:
-        entry.kill()
-        screen._ww_journal_entry = None
+def profile_handle(screen, event):
+    if not entry_pressed(event, screen.profile_elements.get('ww_journal')):
+        return False
+    # The main Journal includes the whole Clan. Only Gifts filters by cat.
+    open_journal(screen, entry_field='ww_journal')
+    return True
+
+
+def health_entry(record):
+    change = record.get('health_change')
+    if not isinstance(change, dict):
+        return None
+    before, after = change.get('before'), change.get('after')
+    condition = after or before
+    if not isinstance(condition, dict) or not condition.get('name'):
+        return None
+    # The name in the entry belongs to that week, even if the cat has
+    # since earned a new one.
+    name, separator, _ = record['text'].partition(': ')
+    if not separator:
+        return None
+    from .health import nursery_entry
+    entry = nursery_entry(name, before, after)
+    if entry:
+        return entry
+    label = condition['name']
+    if after is None:
+        return 'Health update', f"{name}'s health record no longer lists \"{label}\"."
+    if not isinstance(after, dict):
+        return None
+    severity = after.get('severity')
+    if not before:
+        detail = f" ({severity})" if severity else ""
+        return 'New health entry', f"{name} - {label}{detail}"
+    if isinstance(before, dict) and before.get('severity') and severity and before['severity'] != severity:
+        return 'Health update', f"{name} - {label} changed from {before['severity']} to {severity}."
+    return 'Health update', f"{name}'s entry for {label} was updated."
+
 
 def render_record(record, clan):
     if set(record.get('types', [])) & {'interaction_result', 'patrol_result', 'deputy_appointment', 'appearance_edit', 'body_edit', 'accessory_edit', 'personal_edit', 'kit_creation', 'revival', 'revival_reconciliation', 'legacy_queue_edit', 'legacy_queue_cancel', 'legacy_queue_repair', 'interaction_repair'}:
@@ -189,15 +214,16 @@ class JournalWindow(GameWindow):
         status = state.error or state.save_error if state is not None else ''
         noun = 'record' if len(self.rows) == 1 else 'records'
         top = 55 if self.gift_only else 100
-        self.text((20, top, 650, 45), status or f'{len(self.rows)} {noun} | Latest dates first')
+        self.text((20, top, 650, 45), status or f'{len(self.rows)} {noun} | Newest first')
         blocks = []
         for row in self.rows[self.page * 20:(self.page + 1) * 20]:
-            date = journal.date_label(row)
-            text = render_record(row, self.clan)
+            date = journal.date_label(row).replace('Observed at Moon ', 'Noted in Moon ', 1)
+            entry = health_entry(row)
+            category, text = entry or (row['category'], render_record(row, self.clan))
             selected = (f'<effect id="{FOCUSED_RECORD}">Selected record</effect><br>'
                         if row['uid'] == self.focus_uid else '')
-            blocks.append(selected + '<b>' + escape(date + ' - ' + row['category']) + '</b><br>' + escape(text).replace('\n', '<br>'))
-        empty = 'No deputy appointments have been recorded yet. Future appointments will appear here; older selections cannot be reconstructed from the current deputy.' if self.filter == 'Deputies' else 'No confirmed gift exchanges recorded for this cat yet.' if self.gift_only else 'No events recorded in this view yet.'
+            blocks.append(selected + '<b>' + escape(date + ' - ' + category) + '</b><br>' + escape(text).replace('\n', '<br>'))
+        empty = 'No deputy appointments recorded yet.' if self.filter == 'Deputies' else 'No confirmed gift exchanges recorded for this cat yet.' if self.gift_only else 'No events recorded in this view yet.'
         self.body = self.text((20, top + 50, 650, 385 - top), '<br><br>'.join(blocks) or empty, True)
         if reveal_focus:
             self.reveal_focused_record()
@@ -205,10 +231,10 @@ class JournalWindow(GameWindow):
         self.next = self.page_button(398, Icon.ARROW_RIGHT, 'Next page', self.page + 1 < pages)
         self.text((302, 449, 86, 35), f'{self.page + 1} / {pages}', style='#text_box_30_horizcenter')
         if self.body.scroll_bar is not None and game_setting_get('keybinds'):
-            self.text((20, 481, 280, 56), 'Dates may be observations.<br>PgUp/PgDn to read.', True,
+            self.text((20, 481, 280, 56), 'PgUp/PgDn to turn the page.', True,
                       '#text_box_22_horizleft')
         else:
-            self.text((20, 490, 280, 45), 'Dates may be observations.')
+            self.text((20, 490, 280, 45), 'Dates show when the Clan heard.')
         self.health_button = self.category_button((300, 490, 155, 30), 'Health records', ButtonStyles.SQUOVAL)
         self.close_button = button((535, 490, 110, 30), 'Close', self)
         self.widgets.append(self.close_button)
@@ -324,4 +350,6 @@ class JournalWindow(GameWindow):
             entry = getattr(owner, self.entry_field, None)
             if entry is None:
                 entry = getattr(owner, 'elements', {}).get(self.entry_field)
+            if entry is None:
+                entry = getattr(owner, 'profile_elements', {}).get(self.entry_field)
             restore_focus(entry)

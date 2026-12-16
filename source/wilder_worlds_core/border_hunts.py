@@ -152,9 +152,8 @@ def frame(outcome, patrol, game, owner):
         participants=[cat.ID for cat in people],
         contact=contact.ID if contact is not None else None,
         visible=list(dict.fromkeys(named)),
-        witnesses=[
-            cat.ID for cat in (*people, *((contact,) if contact is not None else ()))
-        ],
+        witnesses=[cat.ID for cat in people]
+        + ([contact.ID] if contact is not None and value["kind"] != "stop" else []),
     )
 
 
@@ -221,8 +220,10 @@ def valid(row):
             not isinstance(row["contact"], str) or row["contact"] in row["participants"]
         )
         or (row.get("contact") is not None) != (row["kind"] in CONTACT)
-        or row.get("witnesses")
-        != [*row["participants"], *([row["contact"]] if row.get("contact") else [])]
+        or (
+            row.get("witnesses") != [*row["participants"], *([row["contact"]] if row.get("contact") else [])]
+            and not (row["kind"] == "stop" and row.get("witnesses") == row["participants"])
+        )
     ):
         return False
     from .social_news import seal
@@ -232,7 +233,7 @@ def valid(row):
     )
     return (
         isinstance(visible, list)
-        and all(isinstance(i, str) and i in row["witnesses"] for i in visible)
+        and all(isinstance(i, str) and (i in row["participants"] or i == row["contact"]) for i in visible)
         and len(set(visible)) == len(visible)
         and row["id"] == seal({key: value for key, value in row.items() if key != "id"})
     )
@@ -288,6 +289,55 @@ def project_public(patrol, value):
     value[FIELD] = deepcopy(completed)
 
 
+def witnesses(row):
+    # Older saves counted the passing cat as a witness. They only came into
+    # view after the patrol had already decided to leave the rabbit alone.
+    return row["participants"] if row["kind"] == "stop" else row["witnesses"]
+
+
+def tell(row, speaker, owner):
+    hunter = owner.all_cats[row["hunter"]]
+    name = str(hunter.name)
+    kind = row["kind"]
+    if speaker.ID not in witnesses(row):
+        raise ValueError("This cat didn't see the hunt.")
+    if speaker.ID == row["contact"]:
+        return {
+            "return_rabbit": f"I caught {name} hunting on our side. I asked for the rabbit back and they gave it to me.",
+            "seen_miss": f"{name} came over the border after a rabbit. They missed it. I sent them back.",
+            "chased": f"I chased {name} back over the border. They dropped the rabbit as soon as I charged.",
+            "fatal_attack": f"I pinned {name} at the border. I bit down on their throat and they went still.",
+            "bitten": f"I bit {name} on the leg when I caught them hunting on our side. They dropped the rabbit and ran.",
+            "mocked": f"{name} stumbled right over our border after a rabbit. I couldn't resist teasing them about it.",
+        }[kind]
+
+    who = "I" if hunter is speaker else name
+    pronoun = "I" if hunter is speaker else "They"
+    if kind == "stop":
+        if hunter is speaker:
+            return "I nearly went over the border after a rabbit. Good thing I waited. A cat walked right past us on the other side."
+        if speaker.ID in row.get("visible", ()):
+            return f"I stopped {name} just before they sprang. A cat walked past on the other side of the border a heartbeat later."
+        return f"{name} nearly chased a rabbit over the border. We let it go. A cat walked by on the other side just after that."
+    if kind == "return_rabbit" and speaker is not hunter and speaker.ID in row.get("visible", ()):
+        return f"{name} caught a rabbit across the border. I offered to give it back, and the other cat let us go."
+    if kind == "fatal_attack":
+        if hunter is speaker:
+            return "I crossed the border after a rabbit. Another cat pinned me and bit down on my throat."
+        return f"{name} crossed the border after a rabbit. Another cat pinned them and bit down on their throat."
+    return {
+        "unseen_catch": f"{who} caught a rabbit on the wrong side of the border. We brought it back. I didn't see anyone else there.",
+        "miss": f"{who} tripped over a stone chasing a rabbit across the border. We came back without it.",
+        "return_rabbit": f"{who} caught a rabbit on the other side of the border. A cat there wanted it back, so we handed it over.",
+        "seen_miss": f"{who} missed a rabbit across the border. A cat on the other side saw and sent us back.",
+        "chased": f"{who} caught a rabbit across the border. {pronoun} had to drop it and run when another cat charged.",
+        "bitten": f"{who} caught a rabbit across the border. {pronoun} got bitten on the leg and had to leave the rabbit behind.",
+        "unseen_miss": f"{who} crossed the border after a rabbit. It got away and we slipped back. I didn't see any other cats.",
+        "leave_trace": f"{who} caught a rabbit across the border. We left fur and scuff marks behind. I don't know if anyone's found them.",
+        "mocked": f"{who} stumbled chasing a rabbit across the border. A cat on the other side called out, 'Was that meant to impress me?'",
+    }[kind]
+
+
 def confidences(speaker, player, owner, game):
 
     from . import social_news as news
@@ -313,19 +363,11 @@ def confidences(speaker, player, owner, game):
             row["world"] != str(game.clan.name)
             or not 0 <= tick(game) - row["tick"] <= news.MAX_NEWS_AGE
             or row["id"] in public
-            or player.ID in row["witnesses"]
-            or any(i not in owner.all_cats for i in row["witnesses"])
+            or speaker.ID not in witnesses(row)
+            or player.ID in witnesses(row)
+            or any(i not in owner.all_cats for i in witnesses(row))
         ):
             continue
-        subject = owner.all_cats[row["hunter"]]
-        owns_action = subject is speaker
-        opening = (
-            "I crossed the boundary after a rabbit. "
-            if owns_action
-            else "I saw " + str(subject.name) + " go after a rabbit at the border. "
-        )
-        if row["kind"] == "stop":
-            opening = "I was there when the patrol stopped short of chasing a rabbit across the border. "
         origin = dict(
             kind="border_hunt",
             incident=row["id"],
@@ -334,6 +376,10 @@ def confidences(speaker, player, owner, game):
             tick=row["tick"],
             source_contract=row["source_contract"],
         )
+        # Keep the speaker in the record so a confidence can be traced back
+        # to them, but don't offer it again through another patrol member.
+        if any(news.knows(player, news.seal(dict(origin, speaker=who))) for who in witnesses(row)):
+            continue
         from .border_report_facts import described
 
         named = list(
@@ -353,15 +399,21 @@ def confidences(speaker, player, owner, game):
             private=True,
             tick=row["tick"],
             actors=named,
-            title="A quiet account of the border hunt",
-            statement=opening
-            + row["account"]
-            + " I haven’t made this a public report.",
-            source_text="I witnessed this myself; this is a private account.",
+            title="A rabbit at the border",
+            statement=tell(row, speaker, owner),
+            source_text=(
+                "I was on the other side of the border when I saw them."
+                if speaker.ID == row["contact"]
+                else "I was right on the other side of the marks, after that rabbit."
+                if speaker.ID == row["hunter"] and row["kind"] != "stop"
+                else "I was right there with the patrol, at the marks."
+            ),
+            hunt_kind=row["kind"],
+            hunter=speaker.ID == row["hunter"],
             chain=[],
             firsthand=True,
             topic="border_hunt",
-            witnesses=list(row["witnesses"]),
+            witnesses=list(witnesses(row)),
         )
         if news.valid(fact, game, owner):
             result.append(fact)

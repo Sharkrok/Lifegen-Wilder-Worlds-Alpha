@@ -119,6 +119,18 @@ def install(owner, game):
         screen._ww_pending_milestone = None
         cat = game.clan.your_cat
         weekly = getattr(game, "_ww_weekly_loop_enabled", False)
+        before_advance = getattr(screen, "_before_time_advance", None)
+        if before_advance is not None and not cat.dead:
+            if screen.display_change_blocked or getattr(game, "_gathering_island_scene", None):
+                return
+            from scripts.game_structure.game.switches import Switch, switch_get_value
+
+            if switch_get_value(Switch.window_open) or before_advance():
+                return
+            # Leaving a Gathering posts another skip. Let the waiting window
+            # use this week before the worker replaces its events.
+            if switch_get_value(Switch.windows_dict):
+                return
         if cat.moons >= 4 and apprenticeship.in_clan(cat):
             from scripts.cat.cats import Cat
 
@@ -134,9 +146,6 @@ def install(owner, game):
             if (
                 birthday or conversation is not None
             ) and not apprenticeship.player_away(game):
-                before_advance = getattr(screen, "_before_time_advance", None)
-                if before_advance is not None and before_advance():
-                    return
                 from .apprenticeship_ui import ApprenticeshipWindow
 
                 window = ApprenticeshipWindow(

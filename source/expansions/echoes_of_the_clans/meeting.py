@@ -12,6 +12,7 @@ from .death_news import collect as collect_deaths
 from .territorial import (
     patrol_news as read_patrol_news,
     mark_reported,
+    share_warnings,
     ambient as ambient_rules,
 )
 from .leadership import record_absences
@@ -168,35 +169,9 @@ def _begin(owner, game, rng, *, auto, den_choice, duty_active, text_adjust):
     lines.extend(record_absences(owner, game, state, report))
     if str(mc.ID) not in selection.get(report["player_group"], {}).get("authority", []):
         social(owner, game, report, rng)
-    agreements = state.setdefault("agreements", [])
-    for row in state.get("patrol_reports", []):
-        if row.get("reported_at") != moon:
-            continue
-        for threat in row.get("threats", []):
-            key = row["id"] + "|" + threat["species"]
-            if "confirmed eliminated" != threat["status"] and (
-                not any((a["key"] == key for a in agreements))
-            ):
-                agreements.append(
-                    {
-                        "key": key,
-                        "species": threat["species"],
-                        "territory": row["territory"],
-                        "since": moon,
-                        "until": moon + 3,
-                        "groups": list(labels),
-                    }
-                )
-    active = [a for a in agreements if a["until"] >= moon]
-    if active:
-        lines.append(
-            "Diplomatic follow-through:<br>"
-            + html.escape(
-                "The Clans agree to exchange new sightings. Unresolved warnings remain open: "
-                + ", ".join((a["species"] + " in " + a["territory"] for a in active))
-                + ". No fresh sighting or elimination is implied."
-            )
-        )
+    warning = share_warnings(state, report)
+    if warning:
+        lines.append(warning)
     report["summary"] += "<br><br>".join(lines) or NO_PUBLIC_NEWS
     if attends:
         contacts = [

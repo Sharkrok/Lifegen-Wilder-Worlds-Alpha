@@ -268,11 +268,55 @@ def _switch_state():
     )
 
 
+def _patrol_week(game):
+    from integration.quarter_moon.clock import Calendar
+
+    clan = getattr(game, "clan", None)
+    if type(getattr(clan, "age", None)) is int:
+        return Calendar.load(clan.age, getattr(clan, "_ww_weekly_clock", None)).tick
+
+
+def _remember_patrol(game, patrol):
+    identifier = getattr(getattr(patrol, "patrol_event", None), "patrol_id", None)
+    if not identifier:
+        return
+    week = _patrol_week(game)
+    if week is None:
+        return
+    history = getattr(game.clan, "_ww_recent_patrols", {})
+    recent = {key: tick for key, tick in history.items() if 0 <= week - tick < 4}
+    recent[identifier] = week
+    game.clan._ww_recent_patrols = recent
+
+
+def varied_patrols(game, patrol, pools):
+    """Keep the original odds within each pool of equally recent patrols."""
+    recent = getattr(getattr(game, "clan", None), "_ww_recent_patrols", None)
+    if not recent or getattr(patrol, "debug_patrol", False):
+        return pools
+    week = _patrol_week(game)
+    if week is None:
+        return pools
+
+    def age(event):
+        elapsed = week - recent.get(getattr(event, "patrol_id", None), week - 4)
+        return elapsed if 0 <= elapsed < 4 else 4
+
+    def prefer(pool):
+        # When every route is familiar, the oldest one is still playable.
+        oldest = max(map(age, pool), default=0)
+        return [event for event in pool if age(event) == oldest]
+
+    return tuple(prefer(pool) for pool in pools)
+
+
 def setup(patrol, game, native, cats, kind):
 
     binding = checked(patrol, game, cats)
     if binding is None:
-        return native(cats, kind)
+        result = native(cats, kind)
+        _remember_patrol(game, patrol)
+        return result
     prepare(patrol, game, cats)
     attributes = dict(vars(patrol))
     containers = [
@@ -304,6 +348,7 @@ def setup(patrol, game, native, cats, kind):
             "NPC dispatch changed the player’s patrol opportunities.",
         )
         set_saved(False)
+        _remember_patrol(game, patrol)
         return result
     except BaseException:
         for value, original in (*containers, *external_snapshots):

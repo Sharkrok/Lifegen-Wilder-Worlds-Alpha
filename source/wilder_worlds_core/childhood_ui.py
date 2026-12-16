@@ -365,7 +365,8 @@ class NurseryLife:
                 return True
             self.close()
             if action[0] == "advance":
-                self.screen._ww_moon_run = None
+                from integration.quarter_moon.events_ui import _select_run
+                _select_run(self.screen, self.game, None)
             self.screen.handle_event(
                 pygame.event.Event(pygame_gui.UI_BUTTON_PRESSED, ui_element=button)
             )

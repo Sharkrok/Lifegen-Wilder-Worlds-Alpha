@@ -3,10 +3,14 @@ from html import escape
 from wilder_worlds_core.clan_relations import groups, score, change
 from wilder_worlds_core.hearing_jurisdiction import member
 from wilder_worlds_core.services import rank
+from wilder_worlds_core import border_accounts
+from wilder_worlds_core.patrol_evidence import PRIVATE_VISITS
+from .border_findings import OPEN as UNSETTLED, valid_boundary
 from .leaders import attending_officials
 from .selection import _guard, _authority, tick
 from .state import read, player_group
 from .transaction import changing
+from .territorial import border_warnings
 
 KEY = "patrol_agendas"
 KINDS = ("hunting", "border", "med")
@@ -21,11 +25,235 @@ SEASONS = {
     ),
     "Leaf-bare": ("Leaf-bare hunting", "Winter patrol routes", "Leaf-bare herbs"),
 }
-TASKS = {
-    "hunting": "bring a returning hunting patrol’s account of its outing and catch",
-    "border": "bring a returning border patrol’s account of its route and encounters",
-    "med": "ask the medicine cats for a returning herb-gathering patrol’s account of its search",
+PATROLS = {"hunting": "hunting patrol", "border": "border patrol", "med": "herb patrol"}
+
+# These are questions the Clans can ask before anyone has gone out.
+# Only the patrol journal can tell us what the cats actually found.
+QUESTIONS = {
+    "Newleaf": (
+        "Where is prey starting to return?",
+        "How have the border paths held up since leaf-bare?",
+        "Which herbs have started coming up?",
+    ),
+    "Greenleaf": (
+        "Where are the best hunting spots this greenleaf?",
+        "Which parts of the border need marking again?",
+        "Which herbs can the medicine cats gather for leaf-bare?",
+    ),
+    "Leaf-fall": (
+        "Where can the Clan still find prey before leaf-bare?",
+        "Which border paths might be hard to use in leaf-bare?",
+        "Which herbs can the medicine cats still find before the first frost?",
+    ),
+    "Leaf-bare": (
+        "Where can the Clan find prey in leaf-bare?",
+        "Which border paths can the patrols still use?",
+        "Which herbs can the medicine cats still find in leaf-bare?",
+    ),
 }
+
+
+TERRITORY_QUESTIONS = {
+    "Forest": (
+        "Where are the squirrels feeding this greenleaf?",
+        "Can patrols still follow the forest border under the fallen leaves?",
+        "Where are the first herbs coming up under the trees?",
+    ),
+    "Mountainous": (
+        "Where can we hunt on the slopes in greenleaf?",
+        "Which trails along the ridge can patrols use before the snow comes?",
+        "Are any herbs coming up on the sunny slopes yet?",
+    ),
+    "Plains": (
+        "Where can we find rabbits in the long grass?",
+        "Where can a patrol take shelter on the moor before leaf-bare?",
+        "Which herbs are coming up on the moor?",
+    ),
+    "Beach": (
+        "What can a patrol catch along the shore in greenleaf?",
+        "Which stretches of the border are safe to cross at high tide?",
+        "Which herbs are growing above the tide line?",
+    ),
+}
+
+
+def _outbreak(report):
+    return any(
+        row.get("key", "").startswith("outbreak|")
+        and row.get("group") == player_group(report)
+        for row in report.get("facts", ())
+    )
+
+
+def _empty_pile(report):
+    return any(
+        row.get("key", "").startswith("prey|") and row.get("group") == player_group(report)
+        for row in report.get("facts", ())
+    )
+
+
+def _missing_herbs(report):
+    # Herb keys end in the missing plants and the moon. A neighboring
+    # Clan also has its group ID in front of the plant names.
+    for row in report.get("facts", ()):
+        if row.get("group") != player_group(report):
+            continue
+        key = row.get("key", "")
+        if key.startswith("herb|") and key.count("|") >= 2:
+            return tuple(name for name in key.rsplit("|", 2)[1].split(",") if name)
+    return ()
+
+
+def _biome(game, group):
+    clan = groups(game.clan)[group]
+    return str(getattr(clan, "override_biome", None) or getattr(clan, "biome", "")).strip()
+
+
+def _warning(state, report, partner=None):
+    if not state.get("agreements"):
+        return None
+    home = player_group(report)
+    used = {plan.get("warning") for plan in state.get(KEY, ())}
+    for warning in border_warnings(state, home, report["moon"]):
+        if warning["key"] in used:
+            continue
+        if partner is None or _heard_warning(state, warning, home, partner):
+            return warning
+    return None
+
+
+def _heard_warning(state, warning, home, partner):
+    return any(
+        meeting.get("moon") == warning["since"]
+        and all(meeting.get("attendance", {}).get(g) for g in (home, partner))
+        for meeting in state["reports"]
+    )
+
+
+def _boundary(state, report, partners):
+    # Keep the two sides of a dispute together. An agreement on another
+    # stretch of the same border doesn't tell us where this line runs.
+    home = player_group(report)
+    latest = {}
+    for row in state.get("patrol_reports", ()):
+        other = row.get("border_group")
+        if (
+            row.get("boundary") not in (*UNSETTLED, "agreed")
+            or row.get("group") != home or other not in partners
+            or not valid_boundary(row)
+            or row.get("reported_at") != report["moon"]
+            or not row.get("public") or row.get("path") != "proceed"
+            or not all(report["attendance"].get(g) for g in (home, other))
+        ):
+            continue
+        site = (other, row["territory"])
+        # The journal records weeks, so a tie can't prove the dispute ended.
+        stamp = (row["moon"], row["week"], row["boundary"] in UNSETTLED)
+        if site not in latest or stamp > latest[site][0]:
+            latest[site] = stamp, row
+    pending = (item for item in latest.values() if item[1]["boundary"] in UNSETTLED)
+    return max(pending, key=lambda item: item[0], default=(None, None))[1]
+
+
+def _scouting_source(row, kind):
+    if (
+        not row.get("border_site")
+        or not isinstance(row.get("source_journal"), str) or not row["source_journal"]
+        or row.get("id") != "journal|" + row["source_journal"]
+        or type(row.get("week")) is not int or not 0 <= row["week"] < 4
+    ):
+        return False
+    finding = border_accounts.far_border(row)
+    if kind == "hunting":
+        # Only the outer border can be picked on the hunting screen.
+        return row.get("border_kind") == "outer" and finding in border_accounts.HUNTING_SIGNS
+    return kind == "border" and finding in border_accounts.UNFINISHED
+
+
+def _scouting(state, report, kind):
+    if not state.get("patrol_reports") or "moon" not in report:
+        return None
+    home = player_group(report)
+    used = {plan.get("scout_report") for plan in state.get(KEY, ())}
+    rows = state.get("patrol_reports", ())
+    candidates = []
+    for row in rows:
+        if (
+            row.get("group") != home or row.get("reported_at") != report["moon"]
+            or row["id"] in used or not _scouting_source(row, kind)
+            or not 0 <= report["moon"] - row["moon"] <= 2
+        ):
+            continue
+        # A second patrol might have finished the route before the Gathering.
+        if kind == "border" and any(
+            later.get("group") == home and later.get("border_site") == row["border_site"]
+            and border_accounts.far_border(later) in border_accounts.COVERED
+            and (later["moon"], later["week"]) > (row["moon"], row["week"])
+            for later in rows
+        ):
+            continue
+        candidates.append(row)
+    return max(candidates, key=lambda r: (r["moon"], r["week"], r["id"]), default=None)
+
+
+def _scouting_question(row, kind):
+    site = row["territory"]
+    if kind == "border":
+        return f"Can another patrol check the rest of the route at {site}?"
+    return {
+        "seed": f"Has the seed brought any prey to {site}?",
+        "fresh_grass": f"Is anything feeding on the new grass at {site}?",
+        "birds": f"Are the birds still feeding at {site}?",
+        "snow": f"Can your hunters pick up that prey scent again at {site}?",
+    }[border_accounts.far_border(row)]
+
+
+def question(game, report, kind, *, partner=None):
+    if kind in ("border", "hunting"):
+        state = read(game) or {}
+    if kind == "border":
+        warning = _warning(state, report, partner)
+        if warning:
+            animal = warning["species"]
+            return f"Has anyone seen signs of {animal} activity around {warning['territory']}?"
+
+        partners = report.get("labels", {}) if partner is None else (partner,)
+        boundary = _boundary(state, report, partners)
+        if boundary:
+            site = boundary["territory"]
+            if boundary["boundary"] == "unclear":
+                return f"Can your patrol still make out the old scent line at {site}?"
+            return f"Will you send a patrol to check the disputed marks at {site}?"
+    if kind in ("hunting", "border"):
+        scout = _scouting(state, report, kind)
+        if scout:
+            return _scouting_question(scout, kind)
+    if kind == "med":
+        if _outbreak(report):
+            return "With so many cats ill, which herbs can the medicine cats still gather?"
+        herbs = _missing_herbs(report)
+        if herbs:
+            if len(herbs) > 2:
+                return "Which of the missing herbs can the medicine cats bring back?"
+            names = " or ".join(name.replace("_", " ") for name in herbs)
+            return f"Where can the medicine cats find more {names}?"
+    if kind == "hunting" and _empty_pile(report):
+        return "The fresh-kill pile is empty. Where can we still catch prey?"
+    season = str(game.clan.current_season)
+    index = KINDS.index(kind)
+    local = TERRITORY_QUESTIONS.get(_biome(game, player_group(report)))
+    if local and season == ("Greenleaf", "Leaf-fall", "Newleaf")[index]:
+        return local[index]
+    return QUESTIONS[season][index]
+
+
+def deadline(plan):
+    route = ""
+    if "boundary_report" in plan:
+        route = f" to {plan['context']} on the border with {plan['partner_clan']}"
+    elif "warning" in plan or "scout_report" in plan:
+        route = f" to {plan['context']}"
+    return f"Send a {PATROLS[plan['kind']]}{route} by moon {plan['due_moon']}."
 
 
 def _matches(plan, patrol):
@@ -34,12 +262,31 @@ def _matches(plan, patrol):
     return (
         patrol.get("public") is True
         and patrol.get("path") == "proceed"
+        and patrol.get("patrol_id") not in PRIVATE_VISITS
+        and ("warning" not in plan or patrol.get("territory") == plan["context"])
+        and (
+            "scout_report" not in plan
+            or (
+                patrol.get("border_site") == plan["site_id"]
+                and patrol.get("id") != plan["scout_report"]
+                and (plan["kind"] != "hunting" or patrol.get("border_kind") == "outer")
+            )
+        )
+        and (
+            "boundary_report" not in plan
+            or (
+                patrol.get("territory") == plan["context"]
+                and patrol.get("border_group") == plan["partner"]
+            )
+        )
         and bool(set(expected).intersection(kinds))
         and patrol.get("group") == plan["group"]
         and isinstance(patrol.get("source_journal"), str)
+        and bool(patrol["source_journal"])
         and patrol.get("id") == "journal|" + patrol["source_journal"]
         and patrol["id"] not in plan["prior_patrols"]
         and type(patrol.get("week")) is int
+        and 0 <= patrol["week"] < 4
         and patrol["moon"] * 4 + patrol["week"] >= plan["created_tick"]
     )
 
@@ -67,6 +314,14 @@ def review(state, moon):
 
     require(isinstance(plans, list))
     seen = set()
+    used_warnings = set()
+    used_boundaries = set()
+    used_scouts = set()
+    agreements = {item["key"]: item for item in state.get("agreements", ())}
+    attendance = {
+        meeting["moon"]: meeting.get("attendance", {})
+        for meeting in reports.values() if "moon" in meeting
+    }
     for row in plans:
         require(
             isinstance(row, dict)
@@ -95,6 +350,8 @@ def review(state, moon):
             and row.get("kind") in KINDS
             and row.get("status") in ("open", "received", "unconfirmed")
         )
+        if "question" in row:
+            require(isinstance(row["question"], str) and row["question"].strip())
         seen.add(row["id"])
         origin = reports.get(row["gathering"])
         require(
@@ -108,6 +365,60 @@ def review(state, moon):
             and type(row.get("due_moon")) is int
             and row["due_moon"] == origin["moon"] + 2
         )
+        if "warning" in row:
+            key = row["warning"]
+            require(row["kind"] == "border" and isinstance(key, str) and key not in used_warnings)
+            warning = agreements.get(key)
+            source_id, _, animal = key.rpartition("|")
+            source = patrols.get(source_id)
+            require(
+                warning is not None
+                and source is not None
+                and warning["since"] <= origin["moon"] <= warning["until"]
+                and warning["territory"] == row["context"] == source["territory"]
+                and warning["species"] == animal
+                and source.get("group") == row["group"]
+                and source.get("reported_at") == warning["since"]
+                and source.get("public") is True
+                and source.get("patrol_id") not in PRIVATE_VISITS
+                and any(
+                    t["species"] == animal and t["status"] != "confirmed eliminated"
+                    for t in source["threats"]
+                )
+                and all(attendance.get(warning["since"], {}).get(g)
+                        for g in (row["group"], row["partner"]))
+            )
+            used_warnings.add(key)
+        if "boundary_report" in row:
+            key = row["boundary_report"]
+            require(isinstance(key, str) and key not in used_boundaries)
+            source = patrols.get(key)
+            require(
+                source is not None and row["kind"] == "border" and "warning" not in row
+                and source.get("boundary") in UNSETTLED
+                and valid_boundary(source)
+                and source.get("group") == row["group"]
+                and source.get("border_group") == row["partner"]
+                and source["territory"] == row["context"]
+                and source.get("reported_at") == origin["moon"]
+                and source.get("public") is True
+                and source.get("path") == "proceed"
+            )
+            used_boundaries.add(key)
+        if "scout_report" in row or "site_id" in row:
+            key = row.get("scout_report")
+            require(isinstance(key, str) and key not in used_scouts)
+            source = patrols.get(key)
+            require(
+                source is not None and _scouting_source(source, row["kind"])
+                and source["group"] == row["group"]
+                and source["territory"] == row["context"]
+                and source["border_site"] == row.get("site_id")
+                and source.get("reported_at") == origin["moon"]
+                and 0 <= origin["moon"] - source["moon"] <= 2
+                and not {"warning", "boundary_report"}.intersection(row)
+            )
+            used_scouts.add(key)
         prior = row.get("prior_patrols")
         require(
             isinstance(prior, list)
@@ -243,7 +554,19 @@ def _choices(owner, game, report):
             for cat in owner.all_cats_list
         ):
             continue
-        result.append((kind, SEASONS[season][index], partners[0][1]))
+        partner = partners[0][1]
+        if kind == "border":
+            warning = _warning(state, report)
+            willing = {group for _, group in partners}
+            boundary = _boundary(state, report, willing)
+            if boundary:
+                partner = boundary["border_group"]
+            if warning:
+                partner = next(
+                    (group for _, group in partners if _heard_warning(state, warning, home, group)),
+                    partner,
+                )
+        result.append((kind, SEASONS[season][index], partner))
     return result
 
 
@@ -288,16 +611,29 @@ def _create(owner, game, report, kind, *, actor=None):
         ),
         official,
     )
-    clan = groups(game.clan)[group]
-    biome = str(
-        getattr(clan, "override_biome", None) or getattr(clan, "biome", "")
-    ).strip()
+    biome = _biome(game, group)
     context = (
         biome.capitalize() + " territory"
         if biome
         else report["labels"][group] + " territory"
     )
     state = read(game)
+    warning = _warning(state, report, partner) if kind == "border" else None
+    boundary = None
+    if kind == "border" and not warning:
+        boundary = _boundary(state, report, (partner,))
+    scout = None
+    if kind in ("hunting", "border") and not warning and not boundary:
+        scout = _scouting(state, report, kind)
+        if scout:
+            context = scout["territory"]
+            title = "Check the hunting grounds" if kind == "hunting" else "Finish the border route"
+    if boundary:
+        context = boundary["territory"]
+        title = "Check the boundary"
+    if warning:
+        context = warning["territory"]
+        title = warning["species"].capitalize() + " watch"
     plan = dict(
         schema=1,
         id=report["id"] + "|" + group,
@@ -315,7 +651,8 @@ def _create(owner, game, report, kind, *, actor=None):
         context=context,
         kind=kind,
         title=title,
-        task=TASKS[kind],
+        task=f"bring back a report from a {PATROLS[kind]}",
+        question=question(game, report, kind, partner=partner),
         prior_patrols=[
             row["id"]
             for row in state.get("patrol_reports", ())
@@ -324,6 +661,13 @@ def _create(owner, game, report, kind, *, actor=None):
         ],
         status="open",
     )
+    if scout:
+        plan["scout_report"] = scout["id"]
+        plan["site_id"] = scout["border_site"]
+    if warning:
+        plan["warning"] = warning["key"]
+    if boundary:
+        plan["boundary_report"] = boundary["id"]
     state.setdefault(KEY, []).append(plan)
     from .social import relationship, log_exchange, effect_text
 
@@ -333,9 +677,10 @@ def _create(owner, game, report, kind, *, actor=None):
     ]
     plan["arrangement_changes"] = changes
     text = (
-        f"{saved['name']} and {requester['name']} agree to compare patrol reports. "
-        f"{plan['coordinator']['name']} will {plan['task']} from {context} to a later Gathering. "
-        "Each Clan has two moons to send a patrol on its own territory. They’ll share the news when they next meet. "
+        f"{requester['name']} asks {saved['name']}, “{plan['question']}” "
+        f"{plan['coordinator']['name']} will ask a {PATROLS[kind]} to report back "
+        f"by moon {plan['due_moon']}. {plan['clan']} will share what they find "
+        f"with {plan['partner_clan']} at the next Gathering. "
         + effect_text([saved["name"], requester["name"]], changes)
     )
     log_exchange(official, partner_cat, text)
@@ -357,7 +702,80 @@ def choose(owner, game, identifier, kind, *, expected_clan, expected_tick):
     return report
 
 
-def prepare(owner, game, report):
+def _preferred(game, report, official):
+    if _outbreak(report):
+        return "med"
+    if _empty_pile(report):
+        return "hunting"
+    if _missing_herbs(report):
+        return "med"
+    state = read(game) or {}
+    if _warning(state, report) or _boundary(state, report, report.get("labels", ())):
+        return "border"
+    for kind in ("hunting", "border"):
+        if _scouting(state, report, kind):
+            return kind
+    if str(game.clan.current_season) == "Leaf-bare":
+        return "hunting"
+    trait = str(getattr(getattr(official, "personality", None), "trait", "")).lower()
+    if trait in ("compassionate", "caring", "empathetic"):
+        return "med"
+    if trait in ("responsible", "thoughtful", "patient"):
+        return "hunting"
+    return "border"
+
+
+def _sighting(plan, patrol):
+    species = plan["warning"].rsplit("|", 1)[1]
+    return any(threat["species"] == species for threat in patrol["threats"])
+
+
+def _answer(plan, candidates, reports):
+    if plan["kind"] == "border":
+        if "warning" in plan:
+            # An unrelated patrol on this route can report back, but only
+            # a matching encounter tells the Clans more about the animal.
+            return max(
+                candidates,
+                key=lambda row: (_sighting(plan, row), row["moon"], row["week"]),
+            )
+        if "scout_report" in plan:
+            return max(candidates, key=lambda row: (
+                border_accounts.far_border(row) in border_accounts.COVERED,
+                border_accounts.far_border(row) in border_accounts.UNFINISHED,
+                row["moon"], row["week"],
+            ))
+        if "boundary_report" in plan:
+            # A patrol may renew the scent after the two sides met.
+            # Only their meeting tells us what they agreed to.
+            return max(
+                candidates,
+                key=lambda row: (
+                    row.get("boundary") in (*UNSETTLED, "agreed"),
+                    "boundary" in row, row["moon"], row["week"],
+                    row.get("boundary") in UNSETTLED,
+                ),
+            )
+        return min(candidates, key=lambda row: (row["moon"], row["week"], row["id"]))
+
+    origin = next(report for report in reports if report["id"] == plan["gathering"])
+    wanted = set(_missing_herbs(origin)) if not _outbreak(origin) else set()
+
+    def relevance(row):
+        # A later outing can answer a question the first patrol couldn't.
+        # If no one brought anything back, the last search still counts.
+        found = row["effects"].get("gathered", {})
+        if plan["kind"] == "hunting":
+            match = int(bool(found.get("prey")))
+        else:
+            plants = found.get("herbs", {})
+            match = len(wanted.intersection(plants)) if wanted else int(bool(plants))
+        return match, row["moon"], row["week"]
+
+    return max(candidates, key=relevance)
+
+
+def prepare(owner, game, report, *, automatic=False):
 
     if report.get("agenda_prepared") or report["moon"] != game.clan.age:
         return
@@ -370,7 +788,7 @@ def prepare(owner, game, report):
         if home is None or other is None:
             if report["moon"] >= plan["due_moon"]:
                 missing = [
-                    report["labels"][group]
+                    report["labels"].get(group, plan["clan"] if group == plan["group"] else plan["partner_clan"])
                     for group, official in (
                         (plan["group"], home),
                         (plan["partner"], other),
@@ -378,8 +796,8 @@ def prepare(owner, game, report):
                     if official is None
                 ]
                 text = (
-                    f"The request about {plan['title'].lower()} ends without a confirmed exchange. "
-                    f"There is no attending leader or deputy for {' and '.join(missing)} to complete the follow-up."
+                    f"The Clans couldn't share the {LABELS[plan['kind']].lower()}. "
+                    f"No leader or deputy came from {' or '.join(missing)}."
                 )
                 plan.update(
                     status="unconfirmed", closed_at=report["id"], closed_reason=text
@@ -389,29 +807,49 @@ def prepare(owner, game, report):
         candidates = [
             row
             for row in state.get("patrol_reports", ())
-            if _matches(plan, row) and _in_time(plan, row, report, state["reports"])
+            if not border_accounts.private(row)
+            and _matches(plan, row)
+            and _in_time(plan, row, report, state["reports"])
         ]
         if candidates:
             from .social import relationship, log_exchange, effect_text
 
-            patrol = min(
-                candidates, key=lambda row: (row["moon"], row["week"], row["id"])
-            )
+            patrol = _answer(plan, candidates, state["reports"])
             speaker, listener = home[0], other[0]
             changes = [
                 relationship(speaker, listener, {"trust": 1, "respect": 1}),
                 relationship(listener, speaker, {"trust": 1, "respect": 1}),
             ]
             clan_change = change(game, plan["group"], plan["partner"], 1)
-            party = ", ".join(cat["name"] for cat in patrol["participants"])
-            text = (
-                f"{speaker.name} follows up on {plan['title'].lower()} with {listener.name}. "
-                f"The patrol of {party} returned from {patrol['territory']} in moon {patrol['moon']}, "
-                f"week {patrol['week'] + 1}: {patrol['outcome']}"
+            from .territorial import patrol_account, published_patrols
+
+            shared = (
+                f"{speaker.name} shares the {LABELS[plan['kind']].lower()} "
+                f"with {listener.name}."
             )
-            text += " " + effect_text([str(speaker.name), str(listener.name)], changes)
+            if "warning" in plan and not _sighting(plan, patrol):
+                animal = plan["warning"].rsplit("|", 1)[1]
+                shared += f" The patrol had no news of {animal} activity around {plan['context']}."
+            if "boundary_report" in plan:
+                result = patrol.get("boundary")
+                if result in ("renewed", "flood"):
+                    shared += " The patrol renewed the marks without confirming the line with the other Clan."
+                elif result is None:
+                    shared += " The patrol brought back no word about the scent line."
+            if "scout_report" in plan:
+                if plan["kind"] == "hunting":
+                    if not patrol["effects"].get("gathered", {}).get("prey"):
+                        shared += f" The hunters didn't report adding any prey from {plan['context']} to the fresh-kill pile."
+                elif border_accounts.far_border(patrol) not in border_accounts.COVERED:
+                    shared += f" The patrol went to {plan['context']}. The rest of the route is still unconfirmed."
+            effect = effect_text([str(speaker.name), str(listener.name)], changes)
             if clan_change:
-                text += " Relations between their Clans improve."
+                effect += " Relations between their Clans improve."
+            # Keep the full account in Plans even when the same patrol has
+            # already given a warning in Clan news.
+            account = f"{speaker.name} reports {patrol_account(patrol)}".rstrip()
+            text = f"{shared} {account} {effect}"
+            announced = patrol["id"] in published_patrols(game, report)
             if patrol.get("reported_at") is None:
                 patrol["reported_at"] = report["moon"]
             plan.update(
@@ -427,6 +865,8 @@ def prepare(owner, game, report):
                 ),
             )
             log_exchange(speaker, listener, text)
+            if announced:
+                text = f"{shared} {effect}"
             report.setdefault("social", []).append(
                 dict(
                     ids=[str(speaker.ID), str(listener.ID)], changes=changes, text=text
@@ -434,16 +874,21 @@ def prepare(owner, game, report):
             )
         elif report["moon"] >= plan["due_moon"]:
             text = (
-                f"{home[0].name} has no returning {LABELS[plan['kind']].lower()} to share with "
-                f"{other[0].name}. Their request about {plan['title'].lower()} ends without a confirmed report."
+                f"{home[0].name} tells {other[0].name} that no {PATROLS[plan['kind']]} "
+                f"brought back a report by moon {plan['due_moon']}."
             )
+            if "warning" in plan or "boundary_report" in plan or "scout_report" in plan:
+                text = (
+                    f"{home[0].name} tells {other[0].name} that no {PATROLS[plan['kind']]} "
+                    f"reported back from {plan['context']} by moon {plan['due_moon']}."
+                )
             plan.update(
                 status="unconfirmed", closed_at=report["id"], closed_reason=text
             )
         else:
             text = (
-                f"{home[0].name} has not yet brought the requested {LABELS[plan['kind']].lower()} "
-                f"to {other[0].name}. They will ask again at the next Gathering."
+                f"{other[0].name} asks {home[0].name} about the {LABELS[plan['kind']].lower()}. "
+                f"{plan['clan']} still has until moon {plan['due_moon']} to send a patrol."
             )
         _note(report, plan, text)
     report["agenda_prepared"] = True
@@ -451,25 +896,17 @@ def prepare(owner, game, report):
     authority = (
         report.get("selection", {}).get(player_group(report), {}).get("authority", ())
     )
-    if choices and str(game.clan.your_cat.ID) not in authority:
-        preferred = (
-            "hunting"
-            if str(game.clan.current_season) == "Leaf-bare"
-            else (
-                "med"
-                if any(
-                    row.get("key", "").startswith("outbreak|")
-                    and row.get("group") == player_group(report)
-                    for row in report.get("facts", ())
-                )
-                else "border"
-            )
-        )
+    player_chooses = str(game.clan.your_cat.ID) in authority
+    if choices and (automatic or not player_chooses):
+        actor = game.clan.your_cat if player_chooses else None
+        official = actor or _official(owner, game, report, player_group(report))[0]
+        preferred = _preferred(game, report, official)
         _create(
             owner,
             game,
             report,
             next((kind for kind, _, _ in choices if kind == preferred), choices[0][0]),
+            actor=actor,
         )
     read(game)
 
@@ -487,7 +924,7 @@ def briefing(game, row):
         and plan["kind"] == row.get("kind")
     ]
     return " ".join(
-        f"{plan['coordinator']['name']} has asked for this kind of patrol’s report "
-        f"for a Gathering discussion with {plan['partner_clan']}."
+        f"{plan['coordinator']['name']} asked for this report by moon {plan['due_moon']} "
+        f"to share with {plan['partner_clan']}. {plan.get('question', '')}".rstrip()
         for plan in plans
     )

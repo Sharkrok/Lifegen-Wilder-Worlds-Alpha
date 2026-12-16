@@ -2,7 +2,7 @@ from html import escape
 
 from wilder_worlds_core import feature_ui as ui
 from .state import read
-from .patrol_agendas import KEY, LABELS, options
+from .patrol_agendas import KEY, LABELS, deadline, options, question
 
 FILTERS = {
     "open": "Open requests",
@@ -38,18 +38,18 @@ def draw(game, scene):
         scene["plan_filters"][id(button)] = key
         scene["plan_buttons"][key] = button
     choices = options(Cat, game, report)
-    ui.text(
-        left, (12, 206, 174, 64), "<b>Arrange a report</b><br>For a later Gathering"
-    )
-    for n, kind in enumerate(LABELS):
-        enabled = any(row[0] == kind for row in choices)
+    if choices:
+        ui.text(left, (12, 206, 174, 64), "<b>Arrange a report</b><br>For a later Gathering")
+    for n, (kind, _, partner) in enumerate(choices):
+        topic = question(game, report, kind, partner=partner)
         button = ui.button(
-            left, (10, 284 + n * 40, 178, 32), LABELS[kind], enabled=enabled
+            left, (10, 284 + n * 40, 178, 32), LABELS[kind],
+            tooltip=(
+                f"{report['labels'][partner]} asks: {topic} "
+                f"Send the patrol by moon {report['moon'] + 2}."
+            ),
         )
-        if enabled:
-            title = next(row[1] for row in choices if row[0] == kind)
-            button.set_tooltip(title)
-            scene["actions"][id(button)] = ("choose-patrol-agenda", (kind,))
+        scene["actions"][id(button)] = ("choose-patrol-agenda", (kind,))
         scene["plan_buttons"]["request_" + kind] = button
     ui.text(right, (14, 8, 492, 54), "<b>" + FILTERS[selected] + "</b>")
     rows = sorted(
@@ -63,10 +63,12 @@ def draw(game, scene):
         text += escape(
             row["clan"] + " and " + row["partner_clan"] + " • " + row["context"]
         )
-        text += "<br><br><b>Responsible official</b><br>" + escape(
-            row["coordinator"]["name"]
+        text += "<br><br>" + escape(
+            f"{row['requester']['name']} asked {row['official']['name']} "
+            f"in moon {row['created_tick'] // 4}."
         )
-        text += "<br><br><b>Request</b><br>" + escape("Please " + row["task"] + ".")
+        text += "<br>" + escape(row.get("question") or "Please " + row["task"] + ".")
+        text += "<br><br><b>Patrol contact</b><br>" + escape(row["coordinator"]["name"])
         if selected == "received":
             text += "<br><br><b>Report shared</b><br>" + escape(row["receipt"]["text"])
         elif selected == "unconfirmed":
@@ -77,15 +79,18 @@ def draw(game, scene):
                 )
             )
         else:
-            text += "<br><br><b>Next step</b><br>Bring a returning " + escape(
-                LABELS[row["kind"]].lower()
-            )
-            text += " to one of the next two Gatherings. "
-            text += (
-                "Your normal patrol can provide the report. You can review planned groups in This week."
-                if "the-warriors-path" in game._wilder_worlds_runtime.selected
-                else "Your normal patrol can provide the report."
-            )
+            text += "<br><br><b>Next step</b><br>"
+            if game.clan.age <= row["due_moon"]:
+                text += escape(deadline(row))
+                if "scout_report" in row:
+                    text += " Pick that spot on the patrol map."
+                else:
+                    text += " A regular patrol counts."
+                if "the-warriors-path" in game._wilder_worlds_runtime.selected:
+                    text += " Check This week to see who's going out."
+            else:
+                text += f"Only patrols sent by moon {row['due_moon']} count."
+            text += " The Clans will share any reports the next time they meet."
     if not rows:
         text = {
             "open": "No patrol reports are currently requested.",
@@ -93,8 +98,8 @@ def draw(game, scene):
             "unconfirmed": "No requests have ended without a confirmed report.",
         }[selected]
     if choices:
-        text += "<br><br>As a Clan official, choose a report to arrange with the other delegation. The responsible official will follow up at a later Gathering."
+        text += "<br><br>Choose a report to bring back. Hover over a button to see what the other Clan wants to know."
     elif not any(row["status"] == "open" for row in plans):
-        text += "<br><br>New requests need a Clan official from each delegation and a seasonal topic that has not been discussed recently."
+        text += "<br><br>Only attending leaders and deputies can make plans. Both Clans need someone there, and they won't ask the same question twice in a season."
     scene["body_rect"] = (238, 192, 492, 376)
     scene["body_text"] = ui.text(right, (14, 70, 492, 376), text)

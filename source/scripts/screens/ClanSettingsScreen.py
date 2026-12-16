@@ -358,3 +358,6 @@ ClanSettingsScreen.handle_event = _ww_handle_relationship_slider
 from wilder_worlds_core.relationship_options import register as _ww_register_relationship_options
 _ww_register_relationship_options(DISPLAY_SETTINGS)
 from wilder_worlds_core.conception_sources import setting_caption as _ww_parentage_setting_caption, setting_tooltip as _ww_parentage_setting_tooltip
+
+from wilder_worlds_core import clan_colors
+clan_colors.install(ClanSettingsScreen)

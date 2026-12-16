@@ -861,49 +861,49 @@
     ]
   },
   "assertive_trust": {
-    "frequency": 2,
-    "cats": {
-      "y_c": {
-        "age": [
-          "not_kitten"
-        ]
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "age": [
+                  "not_kitten"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "assertive",
+                  "sweet",
+                  "introspective",
+                  "neurotic"
+              ],
+              "age": [
+                  "not_kitten"
+              ]
+          }
       },
-      "t_c": {
-        "cluster": [
-          "assertive",
-          "sweet",
-          "introspective",
-          "neurotic"
-        ],
-        "age": [
-          "not_kitten"
-        ]
-      }
-    },
-    "relationships": [
-      {
-        "cats_from": [
-          "t_c"
-        ],
-        "cats_to": [
-          "y_c"
-        ],
-        "relationship": [
-          "min_trust_50",
-          "min_comfort_50",
-          "min_like_20"
-        ]
-      }
-    ],
-    "intro": [
-      "Oh, hey, y_c ... Can I talk to you about something?",
-      "I saw a rogue out on patrol today. I managed to chase her off the territory, but then I got carried away, and ... well, I kept following after her.",
-      "I don't know what I was trying to do. She just kept making me so angry! Calling me weak ... calling me a failure ... saying I was a disappointment to my Clan.",
-      "Eventually, I realized what I was doing, and I let her go. But I couldn't stop thinking about those things she said ...",
-      "Sorry. What am I doing? I'm being such a downer today ...",
-      "Thanks for being here for me, y_c.",
-      "[t_c presses {PRONOUN/t_c/poss} head into your shoulder, sighing into your fur.]"
-    ]
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "min_trust_50",
+                  "min_comfort_50",
+                  "min_like_20"
+              ]
+          }
+      ],
+      "intro": [
+          "Oh, hey, y_c ... Can I talk to you about something?",
+          "Sometimes I lie awake thinking about what I'd do if a rogue got past me on the border.",
+          "What if I froze? What if somebody got hurt because I just stood there?",
+          "[t_c pulls a loose tuft of moss apart.]",
+          "I hate even saying it out loud. You won't tell anyone, will you?",
+          "Thanks for being here for me, y_c.",
+          "[t_c presses {PRONOUN/t_c/poss} head into your shoulder, sighing into your fur.]"
+      ]
   },
   "assertive_jealous1_3_2": {
     "frequency": 2,
@@ -3402,32 +3402,32 @@
     ]
   },
   "upstanding_warrior4": {
-    "frequency": 2,
-    "cats": {
-      "y_c": {
-        "condition": [
-          "blind:any:false"
-        ],
-        "rank": [
-          "medicine cat",
-          "medicine cat apprentice"
-        ]
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "rank": [
+                  "medicine cat",
+                  "medicine cat apprentice"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "upstanding"
+              ],
+              "condition": [
+                  "blind:any:false",
+                  "hearing"
+              ]
+          }
       },
-      "t_c": {
-        "cluster": [
-          "upstanding"
-        ],
-        "condition": [
-          "blind:any:false",
-          "hearing"
-        ]
-      }
-    },
-    "intro": [
-      "Hey there! I heard that you were going to go on a herb gathering patrol soon and wondered if you needed any extra paws. I could use a bit of time out of camp.",
-      "Besides, I'm totally the right cat for the job. I could help carry so many herbs, and you would be able to help so many more cats. It's a win-win situation! You should definitely consider it.",
-      "Please?"
-    ]
+      "intro": [
+          "Going out for herbs anytime soon? Could I come?",
+          "I can carry a whole bundle without dropping a single leaf. And if I have to sit around camp much longer, I'll start growing roots.",
+          "Please?"
+      ]
   },
   "upstanding_warrior5": {
     "frequency": 2,

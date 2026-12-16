@@ -63,7 +63,51 @@ class MoonRun:
         return True
 
 
+    def saved_feed(self, clan):
+        if clan is not self.clan or self.player is not clan.your_cat:
+            return None
+        elapsed = Calendar.load(clan.age, clan._ww_weekly_clock).tick - self.start
+        # An autosave runs inside the turn, before timeskip_done records it.
+        # The last week already has its own live copy in events.json.
+        if not (1 <= elapsed <= WEEKS_PER_MOON and elapsed in (len(self.weeks), len(self.weeks) + 1)):
+            return None
+        from wilder_worlds_core.childhood import past_event
+
+        past = [
+            [past_event(event, self.player.ID, self.start + i).to_dict() for event in week]
+            for i, week in enumerate(self.weeks[:elapsed - 1], 1)
+        ]
+        return dict(schema=1, player=self.player.ID, clan=clan.name, start=self.start, past=past)
+
+
+def _select_run(screen, game, run):
+    from weakref import ref
+
+    screen._ww_moon_run = run
+    # The save writer can read this screen's progress without keeping the
+    # screen, its cats or the previous Clan alive.
+    game.clan._ww_moon_view = ref(run) if run else None
+    game.clan._ww_loaded_moon_feed = None
+
+
+def _resume(screen, game, feed):
+    from scripts.event_class import Single_Event
+    from wilder_worlds_core.event_records import _at_current_week
+
+    if not _at_current_week(feed, game.clan):
+        _select_run(screen, game, None)
+        return
+    run = MoonRun(game.clan, game.clan.your_cat, feed["start"])
+    for week in feed["past"]:
+        run.weeks.append(tuple(Single_Event.from_dict(row, game.cat_class) for row in week))
+    run.weeks.append(game.cur_events_list)
+    _select_run(screen, game, run)
+
+
 def _run(screen, game):
+    feed = getattr(game.clan, "_ww_loaded_moon_feed", None)
+    if feed is not None:
+        _resume(screen, game, feed)
     run = getattr(screen, "_ww_moon_run", None)
     if run and run.current(game):
         return run
@@ -108,13 +152,25 @@ def _buttons(screen, game):
     )
 
 
+def pause_for_calendar(screen, game):
+    run = _run(screen, game)
+    if run is None or not run.queued or run.player.dead:
+        return False
+    # This is the gap between two weeks of one skip. A visit can take
+    # several frames, so only its Finish button should request the next week.
+    if screen._before_time_advance():
+        run.queued = False
+        return True
+    return False
+
+
 def _request_week(screen):
     import pygame
     import pygame_gui
 
     # Go through the outermost handler so ceremonies and assignments get a turn.
     screen.handle_event(pygame.event.Event(
-        pygame_gui.UI_BUTTON_PRESSED, ui_element=screen.timeskip_button,
+        pygame_gui.UI_BUTTON_PRESSED, ui_element=screen.timeskip_button, _ww_from_moon=True,
     ))
 
 
@@ -129,7 +185,63 @@ def _blocked(screen):
     )
 
 
+def _clear_progress(screen):
+    window = getattr(screen, "_ww_moon_progress", None)
+    if window is not None:
+        screen._ww_moon_progress = None
+        window.kill()
+
+
+def _show_progress(screen, run, worker):
+    import pygame
+    import pygame_gui
+    from scripts.ui.scale import ui_scale
+    from scripts.ui.event_load_animation import EventLoadingAnimation
+    from scripts.ui.windows.window_base_class import GameWindow
+
+    window = getattr(screen, "_ww_moon_progress", None)
+    if window is None:
+        window = GameWindow(
+            ui_scale(pygame.Rect(350, 300, 100, 100)),
+            window_display_title="Skip moon", object_id="#loading_window", back_button=False,
+        )
+        screen._ww_moon_progress = window
+        window.frames = EventLoadingAnimation.load_images()
+        window.phase = 0
+        window.moon = pygame_gui.elements.UIImage(
+            ui_scale(pygame.Rect(0, 0, 100, 100)), window.frames[0], container=window
+        )
+    # Each week advances one quarter of the moon. A slow week holds
+    # its last frame until the next week actually starts.
+    quarter = len(window.frames) // WEEKS_PER_MOON
+    phase = len(run.weeks) * quarter + min(quarter - 1, int(worker.get_time_from_start() * 8))
+    if window.phase < phase < len(window.frames):
+        window.phase = phase
+        window.moon.set_image(window.frames[phase])
+
+
+def _install_loading(owner):
+    original = getattr(owner, "loading_screen_on_use", None)
+    if original is None:
+        return
+
+    @wraps(original)
+    def loading(screen, worker, finish, loading_screen_pos=None, delay=0.7):
+        run = getattr(screen, "_ww_moon_run", None)
+        if (
+            run and len(run.weeks) < WEEKS_PER_MOON
+            and worker is not None and worker is screen.events_thread
+        ):
+            if worker.is_alive():
+                _show_progress(screen, run, worker)
+            delay = float("inf")
+        return original(screen, worker, finish, loading_screen_pos, delay)
+
+    owner.loading_screen_on_use = loading
+
+
 def _install_skip(owner, game):
+    _install_loading(owner)
     original_handle = owner.handle_event
     original_done = owner.timeskip_done
     original_use = owner.on_use
@@ -148,41 +260,57 @@ def _install_skip(owner, game):
             if event.type == pygame_gui.UI_BUTTON_PRESSED and not _blocked(screen):
                 run = _run(screen, game)
                 if run is None or len(run.weeks) == WEEKS_PER_MOON:
-                    screen._ww_moon_run = MoonRun(game.clan, game.clan.your_cat, _tick(game))
+                    _select_run(screen, game, MoonRun(game.clan, game.clan.your_cat, _tick(game)))
                 else:
                     run.queued = False
                 _request_week(screen)
             return
-        if event.type == pygame_gui.UI_BUTTON_START_PRESS and element is screen.timeskip_button:
-            if not _blocked(screen):
-                screen._ww_moon_run = None
+        if (
+            event.type == pygame_gui.UI_BUTTON_PRESSED and element is screen.timeskip_button
+            and not getattr(event, "_ww_from_moon", False) and not _blocked(screen)
+        ):
+            _select_run(screen, game, None)
         return original_handle(screen, event)
 
     @wraps(original_lists)
     def lists(screen, *args, **kwargs):
         with _feed(screen, game):
-            return original_lists(screen, *args, **kwargs)
+            result = original_lists(screen, *args, **kwargs)
+        from .event_groups import group_visible
+
+        group_visible(screen, game)
+        return result
 
     @wraps(original_done)
     def done(screen):
         run = getattr(screen, "_ww_moon_run", None)
         if run and not run.record(game):
-            screen._ww_moon_run = None
+            _select_run(screen, game, None)
         return original_done(screen)
 
     @wraps(original_use)
     def use(screen):
         run = getattr(screen, "_ww_moon_run", None)
         queued = run is not None and run.queued
-        result = original_use(screen)
-        if queued and run.queued and run is _run(screen, game):
-            run.queued = False
-            if not _blocked(screen) and not run.player.dead:
-                _request_week(screen)
+        try:
+            result = original_use(screen)
+            if queued and run.queued and run is _run(screen, game):
+                run.queued = False
+                if not _blocked(screen) and not run.player.dead:
+                    _request_week(screen)
+        except Exception:
+            _clear_progress(screen)
+            raise
+        worker = getattr(screen, "events_thread", None)
+        if not (run and run.queued) and not (
+            worker and (worker.is_alive() or screen.work_done.get(worker.name))
+        ):
+            _clear_progress(screen)
         return result
 
     @wraps(original_exit)
     def leave(screen, *args, **kwargs):
+        _clear_progress(screen)
         run = getattr(screen, "_ww_moon_run", None)
         if run:
             run.queued = False
@@ -193,6 +321,40 @@ def _install_skip(owner, game):
     owner.timeskip_done = done
     owner.on_use = use
     owner.exit_screen = leave
+
+
+def _event_arrows(screen):
+    display = getattr(screen, "event_display", None)
+    bar = getattr(display, "vert_scroll_bar", None)
+    if bar is None:
+        return
+    import pygame
+
+    # The Events list rebuilds its scrollbar on each page. Keep its buttons
+    # so the same focus, click and hold behavior follows the new arrows.
+    for button, down in ((bar.top_button, False), (bar.bottom_button, True)):
+        for attr in ("normal_image", "hovered_image", "selected_image", "disabled_image"):
+            face = getattr(button, attr)
+            if face is None:
+                continue
+            width, height = face.get_size()
+            ink = face.get_at((width // 2, height // 2))
+            # Sample beside the tip. The wide end reaches the quarter mark.
+            tip = height * (10 if down else 5) // 16
+            background = face.get_at((width // 4, tip))
+            if ink == background:
+                continue
+            # Other screens share the theme's images. Only draw on a local copy.
+            frame = face.copy()
+            with pygame.PixelArray(frame) as pixels:
+                pixels.replace(ink, background)
+            arrow = pygame.Surface((16, 16), pygame.SRCALPHA)
+            for row in range(5):
+                y = 10 - row if down else 5 + row
+                arrow.fill(ink, (7 - row, y, 2 + row * 2, 1))
+            frame.blit(pygame.transform.scale(arrow, frame.get_size()), (0, 0))
+            setattr(button, attr, frame)
+        button.rebuild()
 
 
 def install(owner, game):
@@ -211,6 +373,7 @@ def install(owner, game):
             ensure_active(game)
         with _feed(screen, game):
             result = original(screen, *args, **kwargs)
+        _event_arrows(screen)
         if not getattr(game, "_ww_weekly_loop_enabled", False):
             return result
         import i18n

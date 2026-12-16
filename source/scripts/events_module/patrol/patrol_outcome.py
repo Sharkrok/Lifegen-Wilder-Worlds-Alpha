@@ -292,6 +292,8 @@ class PatrolOutcome:
         if gained_exp or app_exp:
             for cat in patrol.patrol_cats:
                 if cat.status.rank.is_any_apprentice_rank():
+                    if cat.ID in getattr(patrol.patrol_event, '_ww_lesson_preparations', ()):
+                        continue
                     _ww_week_reward_apply(game, cat, 'experience', app_exp)
                 else:
                     _ww_week_reward_apply(game, cat, 'experience', gained_exp)

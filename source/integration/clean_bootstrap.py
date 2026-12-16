@@ -9,7 +9,7 @@ def install(game, selected=()):
 
 def install_cat(owner, game):
     selected = game._wilder_worlds_build['expansions']
-    if not set(selected) <= {'the-warriors-path', 'colors-of-the-clans', 'interwoven-fates', 'beyond-the-borders', 'a-thousand-moons', 'echoes-of-the-clans', 'beneath-silverpelt', 'echoes-and-embers'}:
+    if not set(selected) <= {'the-warriors-path', 'interwoven-fates', 'beyond-the-borders', 'a-thousand-moons', 'echoes-of-the-clans', 'beneath-silverpelt', 'echoes-and-embers'}:
         raise RuntimeError('Unsupported native component preview')
     import random
     from scripts.event_class import Single_Event
@@ -26,16 +26,6 @@ def install_cat(owner, game):
         register_duty(core, owner=owner, event_factory=Single_Event)
         register_import_review(core)
         register_training(core, owner=owner, skill_factory=Skill, drills=(('Sparring', SkillPath.FIGHTER), ('Footwork', SkillPath.RUNNER), ('Ambush', SkillPath.AMBUSHER), ('Brawling', SkillPath.BRAWLER), ('Climbing', SkillPath.CLIMBER)), skill_labels=Skill.short_strings)
-
-    def colours(core):
-        from expansions.colors_of_the_clans.automatic import new_cat as newborn
-        from expansions.colors_of_the_clans import register_rules
-        from expansions.colors_of_the_clans.births import validate_parents
-        from expansions.colors_of_the_clans.finish_generation import assign
-        register_rules(core)
-        core.provide('colors-of-the-clans', 'colors-of-the-clans.native-birth', lambda cat, pelt_provided=False: newborn(cat, game, owner, pelt_provided=pelt_provided))
-        core.provide('colors-of-the-clans', 'colors-of-the-clans.validate-parents', lambda ids: validate_parents(ids, owner))
-        core.provide('colors-of-the-clans', 'colors-of-the-clans.new-coat-finish', lambda cat: assign(cat, game, owner))
 
     def interwoven(core):
         from expansions.interwoven_fates import register_rules
@@ -67,7 +57,7 @@ def install_cat(owner, game):
         register_lifespan(core, rng=random)
         register_save_policy(core, game=game, owner=owner)
         register_import_review(core, game=game)
-    game._wilder_worlds_runtime = build_runtime(selected, [Expansion(key) for key in selected], {'the-warriors-path': training, 'colors-of-the-clans': colours, 'interwoven-fates': interwoven, 'beyond-the-borders': territory, 'a-thousand-moons': lifespan, 'echoes-of-the-clans': echoes, 'beneath-silverpelt': silverpelt, 'echoes-and-embers': embers})
+    game._wilder_worlds_runtime = build_runtime(selected, [Expansion(key) for key in selected], {'the-warriors-path': training, 'interwoven-fates': interwoven, 'beyond-the-borders': territory, 'a-thousand-moons': lifespan, 'echoes-of-the-clans': echoes, 'beneath-silverpelt': silverpelt, 'echoes-and-embers': embers})
     if 'beneath-silverpelt' in game._wilder_worlds_runtime.selected:
         from expansions.beneath_silverpelt.medical import install as install_physical_care
         install_physical_care(owner, game)
@@ -86,16 +76,6 @@ def install_cat(owner, game):
         from expansions.interwoven_fates.native import install as install_partnerships
         install_partnerships()
 
-def new_cat(cat, game, loading_cat=False, *, pelt_provided=False):
-    if loading_cat:
-        return
-    capability = 'colors-of-the-clans.native-birth'
-    if getattr(game, 'clan', None) and capability in game._wilder_worlds_runtime.capabilities:
-        game._wilder_worlds_runtime.get(capability)(cat, pelt_provided=pelt_provided)
-    capability = 'colors-of-the-clans.new-coat-finish'
-    if not pelt_provided and (not getattr(cat, 'faded', False)) and (not getattr(cat, 'example', False)) and (capability in game._wilder_worlds_runtime.capabilities):
-        game._wilder_worlds_runtime.get(capability)(cat)
-
 def install_health_presentation(cls, game):
     selected = game._wilder_worlds_runtime.selected
     if 'a-thousand-moons' not in selected:
@@ -112,13 +92,6 @@ def install_health_presentation(cls, game):
         known_loss = lambda cat, row: True
     from integration.quarter_moon.clock import Calendar
     install(cls, owner=Cat, known_episode=known, event_factory=Single_Event, known_loss=known_loss, current_tick=lambda: Calendar.load(game.clan.age, getattr(game.clan, '_ww_weekly_clock', None)).tick)
-
-def pre_new_cat(game, parent1, parent2, loading_cat=False):
-    if loading_cat or not getattr(game, 'clan', None):
-        return
-    capability = 'colors-of-the-clans.validate-parents'
-    if capability in game._wilder_worlds_runtime.capabilities:
-        game._wilder_worlds_runtime.get(capability)([parent1, parent2])
 
 def can_promote(cat, new_rank, game, *, background=False):
     if not _ww_specialist_permitted(cat, new_rank, game):

@@ -79,6 +79,10 @@ def options(owner, game, report):
     ) != player_group(report):
         return []
     choices = [("listen", "Listen", None)]
+    pending = (read(game) or {}).get("pending") or {}
+    visitor = delegate(owner, game, report, pending.get("contact_id"))
+    if visitor is not None and str(visitor.status.group_ID) != player_group(report):
+        choices.append(("listen", f"Invite {visitor.name} to sit with you", "sit|" + str(visitor.ID)))
     for row in disputes(owner, game, report):
         choices.append(
             (
@@ -209,25 +213,45 @@ def _resolve(action, owner, game, rng, *, context=None):
             - getattr(mc.personality, "aggression", 8) / 100,
         ),
     )
+    invited = action == "listen" and context is not None
     if action == "listen":
-        text = f"{mc.name} listens to the reports."
+        text = f"{mc.name} finds a spot near the front and listens as the Clans speak."
         if target is not None:
-            text = f"{mc.name} listens to the reports and exchanges news with {target.name}."
+            bond = target.relationships.get(mc.ID)
+            close = getattr(bond, "trust", 0) >= 35 and getattr(bond, "like", 0) >= 25
+            wary = getattr(bond, "trust", 0) < 0 or getattr(bond, "like", 0) < 0
+            if invited:
+                answer = (
+                    "I was hoping you'd ask. Scoot over!" if close
+                    else "Just until the leaders finish speaking." if wary
+                    else "Thanks. I couldn't see a thing from back there."
+                )
+                text = f'{mc.name} shifts over. "Want to sit here?" {target.name} settles beside them. "{answer}"'
+            else:
+                answer = (
+                    "Save me a spot next time, will you?" if close
+                    else "Quiet. I'm trying to listen." if wary
+                    else "Can you hear from here?"
+                )
+                text = f'{mc.name} listens to the leaders. {target.name} leans over and whispers, "{answer}"'
+                if not wary:
+                    text += ' "Of course," ' + str(mc.name) + ' whispers back.'
+
     elif action == "mediate":
         other = dispute["other"]
         text = f"{mc.name} approaches {target.name} after the border argument with {other.name} and asks them to let the matter rest for the Gathering. "
         text += (
-            f"{target.name} agrees to stop arguing for the night."
+            f'"Fine," {target.name} mutters. "It can wait until morning."'
             if success
-            else f"{target.name} refuses to let the disagreement go, so {mc.name} steps back. The truce holds."
+            else f'"You didn\'t hear what they said," {target.name} snaps. {mc.name} steps back.'
         )
     else:
         text = f"{mc.name} speaks for the Clan. "
         if target is not None:
             text += (
-                f"{target.name} responds with respect."
+                f'{target.name} dips their head. "I\'ll remember what you said."'
                 if success
-                else f"{target.name} receives the account coolly."
+                else f'{target.name} flicks an ear. "Is that how your Clan sees it?"'
             )
         else:
             text += (
@@ -238,7 +262,9 @@ def _resolve(action, owner, game, rng, *, context=None):
     actual = []
     if target is not None:
         changes = (
-            {"like": 4, "trust": 3, "respect": 2}
+            {"like": 3, "trust": 2, "comfort": 4}
+            if invited
+            else {"like": 4, "trust": 3, "respect": 2}
             if action == "listen" or success
             else {"like": -2, "trust": -1}
         )

@@ -61,7 +61,7 @@ def rebuild_core(*, should_rebuild_bgs=True):
 
     version_number = pygame_gui.elements.UILabel(
         ui_scale(pygame.Rect((0, 0), (-1, -1))),
-        'WW Alpha v0.1.02',
+        'WW Alpha v0.1.03',
         object_id="#dev_watermark",
         anchors={"bottom": "bottom", "right": "right"},
     )

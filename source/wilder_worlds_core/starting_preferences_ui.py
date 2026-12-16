@@ -178,9 +178,53 @@ class StartingPreferences:
         return True
 
 
+def _keep_custom_cat(cls):
+    customize = cls.handle_customize_cat_event
+    name_cat = cls.handle_choose_name_event
+
+    @wraps(customize)
+    def edit_cat(screen, event):
+        next_step = event.ui_element is screen.elements.get("next_step")
+        preview, skill = screen.custom_cat, screen.skill
+        result = customize(screen, event)
+        if next_step and screen.sub_screen == "choose name":
+            # The preview has all the poses. The newborn on the name page
+            # only has the choices that made it into the finished pelt.
+            screen._ww_editor = (screen.your_cat, preview, skill)
+            typed = getattr(screen, "_ww_kit_name", None)
+            if typed is not None:
+                screen.elements["name_entry"].set_text(typed)
+        elif screen.sub_screen == "choose leader":
+            screen._ww_editor = screen._ww_kit_name = None
+        return result
+
+    @wraps(name_cat)
+    def name(screen, event):
+        draft = getattr(screen, "_ww_editor", None)
+        if (
+            not draft or draft[0] is not screen.your_cat
+            or event.ui_element is not screen.elements.get("previous_step")
+        ):
+            return name_cat(screen, event)
+        kitten, screen.custom_cat, screen.skill = draft
+        screen._ww_kit_name = screen.elements["name_entry"].get_text()
+        screen._ww_editor = screen.your_cat = None
+        # Next creates a fresh newborn. Retire only this unfinished copy.
+        if kitten.all_cats.get(kitten.ID) is kitten:
+            del kitten.all_cats[kitten.ID]
+            kitten.all_cats_list[:] = [cat for cat in kitten.all_cats_list if cat is not kitten]
+        screen.sub_screen = "customize cat"
+        screen.update_custom_cat_pages()
+        screen.update_disabled_buttons()
+
+    cls.handle_customize_cat_event = edit_cat
+    cls.handle_choose_name_event = name
+
+
 def install(cls, game):
     if cls.__dict__.get("_ww_starting_preferences", False):
         return
+    _keep_custom_cat(cls)
     start, event, clear, leave = (
         cls.screen_switches,
         cls.handle_event,
@@ -199,6 +243,8 @@ def install(cls, game):
     def switch(screen, *args, **kwargs):
         close(screen)
         draft = kwargs.get("draft")
+        if not draft:
+            screen._ww_editor = screen._ww_kit_name = None
         screen._ww_play_preferences = (
             deepcopy(draft["fields"].get("_ww_play_preferences", policy.defaults()))
             if draft
@@ -256,6 +302,7 @@ def install(cls, game):
     @wraps(leave)
     def exit_screen(screen, *args, **kwargs):
         close(screen)
+        screen._ww_editor = screen._ww_kit_name = None
         return leave(screen, *args, **kwargs)
 
     @wraps(prepare)

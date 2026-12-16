@@ -223,6 +223,21 @@ def namespace(value, moon, owner_id):
     ):
         if key in value:
             require(isinstance(value[key], dict), key)
+    if "supply_snapshot" in value:
+        stores = value["supply_snapshot"]
+        require(isinstance(stores, dict), "supply_snapshot")
+        for group, stock in stores.items():
+            require(
+                isinstance(group, str) and group
+                and isinstance(stock, dict) and stock
+                and set(stock) <= {"herbs", "prey"}
+                and ("prey" not in stock or type(stock["prey"]) is bool)
+                and ("herbs" not in stock or (
+                    strings(stock["herbs"])
+                    and len(stock["herbs"]) == len(set(stock["herbs"]))
+                )),
+                "supply_snapshot.stock",
+            )
     for key, n in value.get("herb_snapshot", {}).items():
         require(
             isinstance(key, str) and type(n) in (int, float) and isfinite(n) and n >= 0,

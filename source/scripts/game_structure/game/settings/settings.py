@@ -61,8 +61,6 @@ def game_setting_set(name, value):
 def game_settings_generator() -> Generator[Tuple[str, Any], None, None]:
     for key, value in settings.items():
         yield (key, value)
-from expansions.colors_of_the_clans.visibility_setting import register as _ww_register_gene_visibility
-_ww_register_gene_visibility(DISPLAY_SETTINGS)
 _game_settings = DISPLAY_SETTINGS['game']
 for setting, values in _game_settings['other'].items():
     settings[setting] = values[0]

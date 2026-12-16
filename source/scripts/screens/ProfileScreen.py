@@ -195,6 +195,9 @@ class ProfileScreen(Screens):
             return
         if _ww_notes_import.handle(self, event):
             return
+        from integration.core_features.journal_ui import profile_handle
+        if profile_handle(self, event):
+            return
         from integration.core_features.timeline_ui import handle
         if handle(self, event):
             return
@@ -689,6 +692,9 @@ class ProfileScreen(Screens):
                 self.the_cat.pelt.accessory = tuple((accessory for accessory in self.the_cat.pelt.accessory if accessory != acc))
         if self.the_cat is None:
             return
+        if self.the_cat is game.clan.your_cat:
+            from integration.core_features.journal_ui import attach_profile
+            attach_profile(self)
         cat_name = str(self.the_cat.name)
         cat_name = escape(shorten_text_to_fit(cat_name, 500, 20))
         if self.the_cat.dead:
@@ -2365,8 +2371,9 @@ class ProfileScreen(Screens):
         journal = state.get('ww_profile_journal')
         if journal is not None and self.the_cat.ID == journal[0]:
             from integration.core_features.journal_ui import restore_display as restore_journal
-            self.open_sub_tab = journal[1]
-            self.toggle_history_tab(sub_tab_switch=True)
+            if journal[2][-1] == 'sub_tab_4':
+                self.open_sub_tab = journal[1]
+                self.toggle_history_tab(sub_tab_switch=True)
             restore_journal(self, journal[2])
         restore_display_state(self, state.get('ww_feelings'))
         _ww_notes_import.restore_display(self, state.get('ww_notes_import'))
@@ -2387,8 +2394,6 @@ from integration.core_features.thought_native import install_profile as _ww_core
 _ww_core_thought_profile(ProfileScreen, game)
 from expansions.interwoven_fates.ui import install_profile as _ww_interwoven_profile
 _ww_interwoven_profile(ProfileScreen)
-from expansions.colors_of_the_clans.ui import install_profile as _ww_color_profile
-_ww_color_profile(ProfileScreen)
 from wilder_worlds_core.leader_lives import counter as _ww_leader_counter, notice as _ww_leader_notice
 from expansions.beneath_silverpelt.conversations import install_profile as _ww_silverpelt_conversations_install
 _ww_silverpelt_conversations_install(ProfileScreen, game)

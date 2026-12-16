@@ -8175,9 +8175,9 @@
             "r_c:0": {}
         },
         "intro": [
-            "y_c!! There you are, I've been looking everywhere for you!",
-            "r_c:0 told me you weren't feeling well, and I wanted to make sure you were okay. I brought a mouse and some extra comfy moss.",
-            "If you need anything else, please do let me know! I'm way more than happy to help in any way I can."
+            "There you are, y_c. How are you feeling?",
+            "Want me to fetch you some fresh moss? I can sit with you for a bit, too.",
+            "You don't have to talk. Just scoot over a whisker."
         ]
     },
     "sweet_5": {
@@ -71133,8 +71133,8 @@
             }
         ],
         "intro": [
-            "I heard you're on patrol with r_c:0 today. Make sure {PRONOUN/r_c:0/subject} {VERB/r_c:0/don't/doesn't} drag you into any... shenanigans.",
-            "Just because some of our Clanmates never take things seriously doesn't mean you should follow their example."
+            "If you end up on patrol with r_c:0, try to keep out of trouble.",
+            "Don't give me that look, y_c. I know how hard it is to keep a straight face around {PRONOUN/r_c:0/object}."
         ]
     },
     "upstanding_general_no_kit_SQ18": {

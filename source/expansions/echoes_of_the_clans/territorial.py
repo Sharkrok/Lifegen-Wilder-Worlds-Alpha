@@ -1,4 +1,7 @@
 from html import unescape
+from wilder_worlds_core import border_accounts
+from wilder_worlds_core.patrol_evidence import PRIVATE_VISITS
+from .patrol_report_content import ROUTINE_ENDINGS
 
 
 LEADER_ATTACKS = frozenset(
@@ -37,7 +40,11 @@ def public_outcome(row):
 def significant(row):
     import re
 
-    if not row.get("public", True):
+    if (
+        not row.get("public", True)
+        or row.get("patrol_id") in PRIVATE_VISITS
+        or border_accounts.private(row)
+    ):
         return False
     if row.get("reportable") is True:
         return True
@@ -47,6 +54,8 @@ def significant(row):
 
     if row.get("threats"):
         return True
+    if (row.get("patrol_id"), row.get("source_contract")) in ROUTINE_ENDINGS:
+        return False
     return bool(
         re.search(
             r"\b(flood(?:ed|ing)?|wildfire|forest fire|avalanche|landslide|rockfall|drought|shortage|scarcity|starvation|trespass(?:er|ers|ed|ing)?|stolen|encroach\w*|border dispute|poison(?:ed|ing)?|rescued|missing)\b",
@@ -56,8 +65,94 @@ def significant(row):
     )
 
 
+def _latest_threats(state, moon, group=None):
+    # A territory can have more than one fox. Use the latest public report
+    # to decide what to ask about, without rewriting an earlier encounter.
+    latest = {}
+    for patrol in state.get("patrol_reports", ()):
+        stamp = patrol.get("reported_at")
+        if (
+            stamp is None or stamp > moon or not patrol.get("threats")
+            or (group is not None and patrol.get("group") != group)
+            or not patrol.get("public") or patrol.get("patrol_id") in PRIVATE_VISITS
+            or border_accounts.private(patrol)
+        ):
+            continue
+        week = patrol.get("week")
+        date = (patrol["moon"], week if type(week) is int else -1)
+        for threat in patrol["threats"]:
+            species = threat["species"]
+            site = (patrol.get("group") or patrol["clan"], patrol["territory"], species)
+            key = patrol["id"] + "|" + species
+            # Two reports from the same week have no known order. Keep
+            # a warning if either patrol left a predator at large.
+            unresolved = threat["status"] != "confirmed eliminated"
+            latest[site] = max(latest.get(site, ()), (date, unresolved, stamp, key))
+    return latest
+
+
+def share_warnings(state, report):
+    if sum(bool(rows) for rows in report["attendance"].values()) < 2:
+        return ""
+    moon = report["moon"]
+    agreements = state.setdefault("agreements", [])
+    known = {row["key"] for row in agreements}
+    sites = []
+    for (_, site, species), (_, unresolved, stamp, key) in _latest_threats(state, moon).items():
+        if not unresolved or stamp != moon or key in known:
+            continue
+        agreements.append(
+            dict(
+                key=key, species=species, territory=site,
+                since=moon, until=moon + 3, groups=list(report["labels"]),
+            )
+        )
+        sites.append((site, species))
+    if not sites:
+        return ""
+    if len(sites) == 1:
+        from html import escape
+
+        site, animal = sites[0]
+        return (
+            "The Clans agree to share any new signs of "
+            f"{escape(animal)} activity around {escape(site)}."
+        )
+    return "The Clans agree to share any new signs of these predators."
+
+
+def border_warnings(state, group, moon):
+    active = {
+        a["key"]: a for a in state.get("agreements", ())
+        if a["since"] <= moon <= a["until"]
+    }
+    if not active:
+        return
+    latest = _latest_threats(state, moon, group)
+    for _, unresolved, _, key in sorted(latest.values(), reverse=True):
+        if unresolved and key in active:
+            yield active[key]
+
+
 def ambient(game, state, moon, rng):
     return []
+
+
+def public_event(event):
+    from .private_lives import is_notice
+
+    # The patrol journal checks who returned and what they could tell the Clan.
+    # Reading the same story from the feed would skip those checks.
+    fields = getattr(event, "_ww_event_unknown_fields", {}) or {}
+    return not (
+        is_notice(event)
+        or getattr(event, "_brook_private_news", False)
+        or getattr(event, "_ww_private_death_delivery", None)
+        or getattr(event, "_ww_hub_report_uid", None)
+        or "ww_hideaway_receipt" in fields
+        or "ww_weekly_activity" in fields
+        or "patrol" in (getattr(event, "types", None) or ())
+    )
 
 
 def facts(owner, game, state, moon, native, text_adjust=None):
@@ -122,13 +217,7 @@ def facts(owner, game, state, moon, native, text_adjust=None):
 
     seen = set()
     for event in game.cur_events_list:
-        from .private_lives import is_notice
-
-        if (
-            is_notice(event)
-            or getattr(event, "_brook_private_news", False)
-            or getattr(event, "_ww_private_death_delivery", None)
-        ):
+        if not public_event(event):
             continue
         text = re.sub("<[^>]*>", "", str(event.text))
         text = unescape(text)
@@ -201,42 +290,87 @@ def facts(owner, game, state, moon, native, text_adjust=None):
     return result
 
 
-def patrol_news(game, moon, *, attendance=None, labels=None):
-    import html
+def _harvest(row):
+    if "public_outcome" in row:
+        return ""
+    result = row.get("effects", {}).get("gathered", {})
+    lines = []
+    if "prey" in result:
+        count = result["prey"]
+        unit = "piece" if count == 1 else "pieces"
+        lines.append(f"The patrol added {count:g} {unit} of prey to the fresh-kill pile.")
+    if "herbs" in result:
+        plants = [
+            name.replace("_", " ") for name in sorted(result["herbs"])
+        ]
+        names = plants[0] if len(plants) == 1 else ", ".join(plants[:-1]) + " and " + plants[-1]
+        lines.append(f"The patrol brought back {names}.")
+    return "".join(" " + line for line in lines)
 
-    news = []
-    for row, speaker in _patrol_rows(game, moon, attendance, labels):
-        cats = ", ".join(cat["name"] for cat in row["participants"])
-        warning = " ".join(
-            t["species"].capitalize() + ": " + t["status"] + "." for t in row["threats"]
-        )
-        date = f"{row['season']}, moon {row['moon']}"
-        if type(row.get("week")) is int:
-            date += f", week {row['week'] + 1}"
-        news.append(
-            html.escape(
-                f"{speaker} reports from {row['territory']} ({date}): Patrol — {cats}. {public_outcome(row)} {warning}"
-            )
-        )
-    return news
+
+def patrol_account(row):
+    cats = ", ".join(cat["name"] for cat in row["participants"])
+    warning = " ".join(
+        t["species"].capitalize() + ": " + t["status"] + "." for t in row["threats"]
+    )
+    date = f"{row['season']}, moon {row['moon']}"
+    if type(row.get("week")) is int:
+        date += f", week {row['week'] + 1}"
+    return f"from {row['territory']} ({date}): Patrol — {cats}. {public_outcome(row)}{_harvest(row)} {warning}"
+
+
+def _line(row, speaker):
+    from html import escape
+
+    return escape(f"{speaker} reports {patrol_account(row)}")
+
+
+def patrol_news(game, moon, *, attendance=None, labels=None):
+    return [
+        _line(row, speaker)
+        for row, speaker, _ in _patrol_rows(game, moon, attendance, labels)
+    ]
 
 
 def mark_reported(game, moon, *, attendance=None, labels=None):
-    for row, _speaker in _patrol_rows(game, moon, attendance, labels):
+    for row, _, _ in _patrol_rows(game, moon, attendance, labels):
         row["reported_at"] = moon
 
 
-def _patrol_rows(game, moon, attendance, labels):
+INLINE_PATROLS = 2
+
+
+def published_patrols(game, report, selected=None):
+    # A requested patrol can also be marked reported that moon. Only repeat
+    # accounts that were actually read out in the public announcements.
+    saved = {
+        line.rstrip() for line in report.get("patrol_news") or () if isinstance(line, str)
+    }
+    if not saved:
+        return {}
+    result = {}
+    for row, speaker, group in _patrol_rows(
+        game, report["moon"], report["attendance"], report["labels"], published=True
+    ):
+        if selected is not None and selected != group:
+            continue
+        line = _line(row, speaker)
+        if line.rstrip() in saved:
+            result[row["id"]] = line
+    return result
+
+
+def _patrol_rows(game, moon, attendance, labels, *, published=False):
     state = (game.clan.your_cat.history.beginning or {}).get("brook_gatherings", {})
     for row in state.get("patrol_reports", []):
         if (
-            row.get("reported_at") is not None
+            row.get("reported_at") != (moon if published else None)
             or row["moon"] > moon
             or not significant(row)
         ):
             continue
+        group = row.get("group")
         if attendance is not None:
-            group = row.get("group")
             if group is None:
                 clan = row.get("clan", "").removesuffix("Clan")
                 matches = [
@@ -270,4 +404,4 @@ def _patrol_rows(game, moon, attendance, labels):
                 if leader is not None and not leader.dead
                 else str(game.clan.name) + "Clan delegates"
             )
-        yield row, speaker
+        yield row, speaker, group

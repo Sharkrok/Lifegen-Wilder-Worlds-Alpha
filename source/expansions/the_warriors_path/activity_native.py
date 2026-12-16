@@ -841,7 +841,7 @@ def train(
         when = " at dawn" if row["period"] == "dawn" else ""
         text = (
             f"{escape(str(mentor.name))} leads {names} through {escape(row['focus'].lower())} "
-            f"at the training hollow{when}. The group practises together, trading advice and learning to trust one another’s timing."
+            f"at the training hollow{when}."
         )
         for lesson in lessons:
             cat = owner.all_cats[lesson["cat"]]
@@ -1820,11 +1820,10 @@ def returned_report_recipients(row, owner, game):
     if row["kind"] != "training":
         record = activities.journal(game).records.get(row.get("journal_patrol_uid"), {})
         public = record.get("patrol", {}).get("public_report")
-        from wilder_worlds_core.coastal_patrols import body_report
 
         if (
             not isinstance(public, dict)
-            or not (public.get("public") is True or body_report(public))
+            or not patrol_evidence.can_share(public)
             or public.get("group") != row["group"]
         ):
             return []
@@ -1857,9 +1856,8 @@ def hub_report_rows():
         public = record.get("patrol", {}).get("public_report", {})
         if viewer not in row["participants"] and public:
             from wilder_worlds_core import patrol_evidence
-            from wilder_worlds_core.coastal_patrols import body_report
 
-            if public.get("public") is not True and not body_report(public):
+            if not patrol_evidence.can_share(public):
                 continue
             patrol_evidence.review(public)
             from wilder_worlds_core.patrol_accounts import text as report_text
@@ -2139,6 +2137,21 @@ def save_guard():
             )
 
 
+def _start_outing(screen, row):
+    # A mentor field lesson has a separate formation step.
+    if "mentor_lesson" in row or screen.patrol_stage != "choose_cats":
+        return
+    button = screen.elements.get("patrol_start")
+    if button is None or not button.is_enabled:
+        return
+    import pygame
+    import pygame_gui
+
+    screen.handle_event(pygame.event.Event(
+        pygame_gui.UI_BUTTON_START_PRESS, ui_element=button
+    ))
+
+
 def install_screen(cls, owner, game):
     if cls.__dict__.get("_ww_planned_patrol_ui", False):
         return
@@ -2190,6 +2203,7 @@ def install_screen(cls, owner, game):
 
                     assign_screen(screen, game, row)
                 activities.journal(game).dirty = True
+                _start_outing(screen, row)
         return result
 
     @wraps(original_update)

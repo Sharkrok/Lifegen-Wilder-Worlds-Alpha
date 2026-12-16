@@ -672,6 +672,17 @@ def install_patrol(cls, owner, game):
             for herb, amount in supply.entire_supply.items()
             if supply.active_key == origin and amount > before.get(herb, 0)
         }
+        context = getattr(patrol, "_ww_public_patrol_context", None)
+        if found and context is not None and all(
+            owner.all_cats.get(cat.ID) is cat for cat in patrol.patrol_cats
+        ):
+            from .hunting_log import clock
+
+            identity = (
+                id(game.clan), clock(game), id(outcome), id(patrol.patrol_event),
+                tuple(id(cat) for cat in patrol.patrol_cats),
+            )
+            context["_gathered"] = (identity, origin, found)
         for cat in patrol.patrol_cats:
             if owner.all_cats.get(cat.ID) is cat and not cat.faded:
                 remember_patrol(cat, patrol, game, found if not cat.dead else {})

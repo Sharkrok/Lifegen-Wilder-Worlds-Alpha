@@ -27,7 +27,7 @@ def get_data_dir():
     root = Path(os.environ['WILDER_WORLDS_DATA_DIR'])
     from wilder_worlds_core.feature_routes import profile_name
     if os.environ.get('WILDER_WORLDS_INSTALLED_LAYOUT') == '1' and (not os.environ.get('WW_CONTRIBUTOR_CHECK_ROOT')):
-        root = root / 'expansions-ff62371fcede4598894c61df'
+        root = root / 'expansions-fe12efaac80d2a135ed939a6'
     elif not os.environ.get('WW_CONTRIBUTOR_CHECK_ROOT') and profile_name() == 'core-only':
         root = root / 'core-only'
     if not root.is_absolute():

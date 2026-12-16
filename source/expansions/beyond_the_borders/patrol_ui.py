@@ -39,6 +39,21 @@ DESTINATION_COPY = {
 }
 
 
+def _move_remove_all(tab, left):
+    # The tab and its label are separate widgets. Hovering switches the label
+    # between two saved positions, so both need to move with the tab.
+    rect = tab.get_relative_rect()
+    shift = left - rect.left
+    if not shift:
+        return
+    tab.set_relative_position((left, rect.top))
+    x, y = tab.text_layer_offset
+    tab.text_layer_offset = (x + shift, y)
+    x, y = tab.text_layer_active_offset
+    tab.text_layer_active_offset = (x + shift, y)
+    tab.text_layer.set_position(tab.text_layer.get_abs_rect().move(shift, 0).topleft)
+
+
 def current_border_reports(game, snapshot):
     clan = game.clan
     clock = Calendar.load(clan.age, getattr(clan, "_ww_weekly_clock", None))
@@ -600,39 +615,51 @@ class ExpeditionReportsWindow(PatrolDestinationWindow):
                 self.owner.fetch_cat,
             )
             lines = [
-                row["location"],
-                f"Reported in moon {row['moon']}, week {row['week'] + 1}.",
-                "Reported by: " + ", ".join(names.values()) + ".",
-                "Status: " + row["status"].replace("_", " ").capitalize() + ".",
+                f"{row['location']}   Moon {row['moon']}, week {row['week'] + 1}",
+                "Reported by " + ", ".join(names.values()),
                 source["outcome"]["narrative"],
             ]
             if row["attempt"] is not None:
-                outcome = records[row["attempt"]]["outcome"]
-                lines.append("Latest patrol report:")
-                lines.extend(
-                    outcome[key]
-                    for key in ("narrative", "effects", "relationships")
-                    if outcome.get(key)
-                )
-            lines.append(
-                "A follow-up is available."
-                if row["source"] in self.expeditions
-                else "There is no current follow-up for this report."
-            )
+                attempt = records[row["attempt"]]
+                outcome = attempt.get("outcome") or {}
+                if attempt["status"] in ("pending", "departed"):
+                    lines.append("The patrol hasn't returned yet.")
+                elif attempt["status"] == "declined":
+                    lines.append("The patrol turned back.")
+                else:
+                    lines.append("What the next patrol found")
+                    lines.extend(
+                        outcome[key]
+                        for key in ("narrative", "effects", "relationships")
+                        if outcome.get(key)
+                    )
             content = "\n\n".join(lines)
         self.expedition_report_body = self.text((20, 65, 710, 385), content)
         self.pagination(470, pages)
-        self.text(
-            (20, 520, 710, 45),
-            "Choose cats before planning a follow-up. Reading reports uses no patrol.",
-        )
-        self.button((140, 575, 220, 35), "Back to patrol", ("cancel",))
-        self.button(
-            (390, 575, 220, 35),
-            "Plan follow-up",
-            ("plan", row["source"] if row else None),
-            bool(row and row["source"] in self.expeditions and not self.has_medic),
-        )
+        site = self.expeditions.get(row["source"]) if row else None
+        can_plan = False
+        hint = "There's nothing else to do here right now."
+        if site:
+            family = site["expedition_kind"]
+            minimum = FAMILIES[family]["event"]["min_cats"]
+            if self.has_medic:
+                hint = "Choose a patrol without medicine cats for this trip."
+            elif len(self.team) < minimum or not eligible_leaders(self.team, family):
+                roles = "a warrior, deputy or leader"
+                if family in DIPLOMACY_FAMILIES:
+                    roles = "a warrior, mediator, deputy or leader"
+                hint = f"Go back and choose at least {minimum} cats, including {roles}."
+            elif family in DIPLOMACY_FAMILIES and not available_delegates(
+                self.owner, self.clan, site["neighbor"]
+            ):
+                hint = "Neither the leader nor the deputy can meet you right now."
+            else:
+                can_plan = True
+                hint = "Choose who leads the patrol next. You'll set out once you confirm."
+        self.text((20, 510, 710, 58), hint)
+        self.button((140 if can_plan else 265, 575, 220, 35), "Back to patrol", ("cancel",))
+        if can_plan:
+            self.button((390, 575, 220, 35), "Plan follow-up", ("plan", row["source"]))
         self.draw_keyboard_hint(game_setting_get("keybinds"))
 
     def activate(self, action, *, keyboard=False):
@@ -700,17 +727,28 @@ def install_screen(screen_class):
         from scripts.game_structure.screen_settings import MANAGER
         from scripts.ui.elements.surface_image_button import UISurfaceImageButton
         from scripts.ui.generate_button import ButtonStyles, get_button_dict
-        from scripts.ui.scale import ui_scale, ui_scale_offset
+        from scripts.ui.scale import ui_scale, ui_scale_value
 
         result = original_update(screen)
         if screen.patrol_stage != "choose_cats":
             return result
         entry = screen.elements.get("ww_expeditions")
-        regular = switch_get_value(Switch.patrol_category) == "clangen"
-        screen.elements["remove_all"].set_relative_position(
-            ui_scale_offset((610 if regular else 560, -4))
+        regular = (
+            switch_get_value(Switch.patrol_category) == "clangen"
+            and getattr(getattr(screen, "patrol_obj", None), "_ww_week_activity", None) is None
         )
+        reports = {}
+        has_expeditions = False
         if regular:
+            try:
+                snapshot = game._wilder_worlds_runtime.get("beyond-the-borders.team-read")()
+                reports = current_border_reports(game, snapshot)
+                clock = Calendar.load(game.clan.age, getattr(game.clan, "_ww_weekly_clock", None))
+                has_expeditions = bool(expedition_history(snapshot, clock))
+            except ValueError:
+                pass
+        _move_remove_all(screen.elements["remove_all"], ui_scale_value(610 if has_expeditions else 560))
+        if has_expeditions:
             if entry is None:
                 size = (116, 30)
                 screen.elements["ww_expeditions"] = UISurfaceImageButton(
@@ -726,15 +764,6 @@ def install_screen(screen_class):
         elif entry is not None:
             entry.hide()
         button = screen.elements.get("ww_border_reports")
-        reports = {}
-        if switch_get_value(Switch.patrol_category) == "clangen":
-            try:
-                snapshot = game._wilder_worlds_runtime.get(
-                    "beyond-the-borders.team-read"
-                )()
-                reports = current_border_reports(game, snapshot)
-            except ValueError:
-                pass
         if reports:
             if button is None:
                 size = (172, 30)

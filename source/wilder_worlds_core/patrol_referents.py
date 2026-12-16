@@ -5,7 +5,7 @@ import re
 ROLE = re.compile(r"(?<![A-Za-z0-9_])r_c:(0|[1-9][0-9]*)(?![A-Za-z0-9_])")
 
 
-def attach(game, patrol, record):
+def attach(game, patrol, record, *, owner=None):
     event = getattr(patrol, "patrol_event", None)
     if event is None or record.get("patrol", {}).get("id") != event.patrol_id:
         return
@@ -29,7 +29,8 @@ def attach(game, patrol, record):
             mentions.setdefault(int(match.group(1)), set()).add(section)
     if not mentions:
         return
-    from scripts.cat.cats import Cat
+    if owner is None:
+        from scripts.cat.cats import Cat as owner
 
     rows = []
     unresolved = []
@@ -41,7 +42,7 @@ def attach(game, patrol, record):
     for index, sections in sorted(mentions.items()):
         role = "r_c:" + str(index)
         cat = chosen[index] if index < len(chosen) else None
-        if cat is None or Cat.all_cats.get(getattr(cat, "ID", None)) is not cat:
+        if cat is None or owner.all_cats.get(getattr(cat, "ID", None)) is not cat:
             unresolved.append(role)
             continue
         rows.append(dict(role=role, cat=cat.ID, mentioned_in=sorted(sections)))

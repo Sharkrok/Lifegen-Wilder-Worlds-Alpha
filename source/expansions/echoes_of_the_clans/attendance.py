@@ -2,6 +2,32 @@ from wilder_worlds_core.services import rank, history_beginning, optional_callba
 from wilder_worlds_core.hearing_jurisdiction import shunned
 
 
+def _lost(cat, group):
+    lost = getattr(cat.status, "is_lost", False)
+    if callable(lost):
+        return lost(group) if hasattr(cat.status, "get_standing_with_group") else lost()
+    return lost
+
+
+def grieving_official(cat):
+    illnesses = getattr(cat, "illnesses", {})
+    return bool(illnesses) and rank(cat) in ("leader", "deputy") and all(
+        str(name).lower().replace("-", " ") in ("grief stricken", "heartbroken")
+        for name in illnesses
+    )
+
+
+def _unwell(cat):
+    # Grief can keep a leader off patrol without keeping them from the Gathering.
+    # Check injuries separately so a broken leg still keeps them in camp.
+    if grieving_official(cat):
+        return any(
+            condition.get("severity") != "minor"
+            for condition in getattr(cat, "injuries", {}).values()
+        )
+    return bool(getattr(cat, "illnesses", {})) or cat.not_working()
+
+
 def available(cat, moon, *, duty_active=None):
     if (
         not cat
@@ -13,31 +39,7 @@ def available(cat, moon, *, duty_active=None):
     ):
         return False
     group = str(cat.status.group_ID)
-    lost = getattr(cat.status, "is_lost", False)
-    if callable(lost):
-        lost = lost(group) if hasattr(cat.status, "get_standing_with_group") else lost()
-    if shunned(cat, group) or lost:
-        return False
-    illnesses = getattr(cat, "illnesses", {})
-    emotional_official = (
-        rank(cat) in ("leader", "deputy")
-        and bool(illnesses)
-        and all(
-            (
-                str(name).lower().replace("-", " ") in ("grief stricken", "heartbroken")
-                for name in illnesses
-            )
-        )
-    )
-    if emotional_official:
-        if any(
-            (
-                condition.get("severity") != "minor"
-                for condition in getattr(cat, "injuries", {}).values()
-            )
-        ):
-            return False
-    elif illnesses or cat.not_working():
+    if shunned(cat, group) or _lost(cat, group) or _unwell(cat):
         return False
     if duty_active is not None and duty_active(cat, moon):
         return False
@@ -53,15 +55,12 @@ def absence_reason(cat, moon, *, duty_active=None):
     group = str(cat.status.group_ID)
     if shunned(cat, group):
         return "has been excluded from the Gathering"
-    if getattr(cat, "illnesses", {}) or cat.not_working():
+    if _lost(cat, group):
+        return "is away from the Clan and hasn't returned yet"
+    if _unwell(cat):
         return "is recovering in camp and cannot make the journey"
     if duty_active is not None and duty_active(cat, moon):
         return "has a current duty in camp"
-    lost = getattr(cat.status, "is_lost", False)
-    if callable(lost):
-        lost = lost(group) if hasattr(cat.status, "get_standing_with_group") else lost()
-    if lost:
-        return "is away from the Clan; no return has been confirmed"
     return "has not arrived; no explanation has been given"
 
 
@@ -188,10 +187,19 @@ def select(owner, game, rng, *, duty_active=None):
             if str(getattr(c, "mentor", None)) in {str(m.ID) for m in medics}
         ]
         required += medical_apps
+        # Rule out mentors whose apprentices attended recently before choosing
+        # substitutes. Otherwise an apprentice can end up with no way to go.
+        blocked = {
+            str(c.mentor)
+            for c in roster
+            if rank(c) == "apprentice" and moon - _last(c) < 3
+        }
         rotating = [
             c
             for c in roster
-            if rank(c) in ("warrior", "mediator") and moon - _last(c) >= 3
+            if rank(c) in ("warrior", "mediator")
+            and moon - _last(c) >= 3
+            and str(c.ID) not in blocked
         ]
         warriors = [c for c in rotating if rank(c) == "warrior"]
         apprentices = [
@@ -201,9 +209,9 @@ def select(owner, game, rng, *, duty_active=None):
         escorts = {}
         for apprentice in apprentices:
             mentor = owner.fetch_cat(getattr(apprentice, "mentor", None))
-            if mentor in warriors:
+            if mentor in officials or mentor in warriors:
                 escort = mentor
-            elif mentor and (getattr(mentor, "illnesses", {}) or mentor.not_working()):
+            elif mentor in members and _unwell(mentor):
                 substitutes = [
                     w
                     for w in warriors
@@ -217,8 +225,6 @@ def select(owner, game, rng, *, duty_active=None):
                     ),
                     default=None,
                 )
-            elif mentor in officials:
-                escort = mentor
             else:
                 escort = None
             if escort:
@@ -227,11 +233,6 @@ def select(owner, game, rng, *, duty_active=None):
                     required.append(apprentice)
                 else:
                     assigned[str(escort.ID)].append(apprentice)
-        blocked = {
-            str(c.mentor)
-            for c in roster
-            if rank(c) == "apprentice" and moon - _last(c) < 3
-        }
         bundles = [
             {
                 "mentor": str(cat.ID),
@@ -240,7 +241,6 @@ def select(owner, game, rng, *, duty_active=None):
                 "last": max([_last(cat)] + [_last(c) for c in assigned[str(cat.ID)]]),
             }
             for cat in rotating
-            if str(cat.ID) not in blocked
         ]
         rng.shuffle(bundles)
         bundles.sort(key=lambda b: b["last"])

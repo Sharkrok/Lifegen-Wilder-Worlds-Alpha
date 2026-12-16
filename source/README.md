@@ -1,4 +1,4 @@
-# Lifegen Wilder Worlds · Alpha v0.1.02
+# Lifegen Wilder Worlds · Alpha v0.1.03
 
 Wilder Worlds is a LifeGen mod by Sharkrok of Kelpclaw Studios.
 
@@ -25,9 +25,9 @@ To try a change, close the game, edit the files and run the last command again. 
 
 - `scripts/` contains the LifeGen screens and game logic.
 - `wilder_worlds_core/` and `integration/` connect Wilder Worlds to LifeGen.
-- `expansions/` contains the eight expansions.
+- `expansions/` contains the expansions included in this build.
 - `resources/`, `sprites/` and `dialogue/` contain game data, artwork and dialogue.
 
-The source version keeps its own Clans under `%LOCALAPPDATA%\Wilder Worlds Source\core-only\saves` by default. The folder name comes from the save profile. All eight expansions are included.
+The source version keeps its own Clans under `%LOCALAPPDATA%\Wilder Worlds Source 0.1.03\core-only\saves` by default. The folder name comes from the save profile.
 
 See `LICENSES/` for credits and notices.

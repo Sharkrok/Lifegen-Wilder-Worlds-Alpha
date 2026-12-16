@@ -4,6 +4,7 @@ from math import ceil
 
 from . import feed_attendance as records
 from .state import read
+from .territorial import INLINE_PATROLS, published_patrols
 
 
 def _position(bar):
@@ -18,9 +19,12 @@ def _restore(bar, position):
 class GatheringFeed:
     def __init__(self, screen, owner, game, saved=None):
         self.screen, self.owner, self.game = screen, owner, game
+        self.display = screen.current_display
+        self.container = screen.event_display
         self.frame = game.clan, game.clan.your_cat, game._wilder_worlds_runtime
         self.controls, self.members, self.rows = {}, {}, {}
-        self.strip, self.opened, self.base_height = None, None, None
+        self.strip, self.opened = None, None
+        self.patrol_buttons, self.panes = {}, {}
         self.draw(saved)
 
     def current(self):
@@ -34,15 +38,21 @@ class GatheringFeed:
         return dict(
             frame=self.frame,
             opened=self.opened,
-            display=self.screen.current_display,
+            display=self.display,
+            patrol_pages={
+                key: _position(pane.scroll_bar) for key, pane in self.panes.items()
+            },
+            vertical=_position(self.container.vert_scroll_bar),
             horizontal=_position(self.strip.horiz_scroll_bar) if self.strip else 0,
         )
 
     def close(self):
         if self.strip is not None:
             self.strip.kill()
-        for control in self.controls:
+        for control in (*self.controls, *self.patrol_buttons, *self.panes.values()):
             control.kill()
+        self.patrol_buttons.clear()
+        self.panes.clear()
         self.controls, self.members = {}, {}
         self.strip = None
 
@@ -77,6 +87,68 @@ class GatheringFeed:
             frame.blit(glyph, glyph.get_rect(center=frame.get_rect().center))
             frames[state] = frame
         return frames, ""
+
+    def patrol_button(self, report, panel, y):
+        import pygame
+        from scripts.ui.elements.surface_image_button import UISurfaceImageButton
+        from scripts.ui.generate_button import ButtonStyles, get_button_dict
+        from scripts.ui.scale import ui_scale_value
+
+        if len(report.get("patrol_news") or ()) <= INLINE_PATROLS:
+            return y
+        lines = list(published_patrols(self.game, report).values())
+        if len(lines) <= INLINE_PATROLS:
+            return y
+        button = UISurfaceImageButton(
+            pygame.Rect(ui_scale_value(10), y, ui_scale_value(210), ui_scale_value(32)),
+            "Show patrol reports",
+            dict(get_button_dict(ButtonStyles.SQUOVAL, (210, 32))),
+            container=panel,
+            parent_element=panel,
+            object_id="@buttonstyles_squoval",
+            starting_height=3,
+        )
+        self.patrol_buttons[button] = report["id"], lines
+        return button.get_relative_rect().bottom + ui_scale_value(5)
+
+    def toggle_patrols(self, button):
+        import pygame
+        from scripts.game_structure.screen_settings import MANAGER
+        from scripts.ui.elements.text_box_tweaked import UITextBoxTweaked
+        from scripts.ui.scale import ui_scale_value
+
+        identifier, lines = self.patrol_buttons[button]
+        event, report, panel, _ = self.rows[identifier]
+        if identifier in self.panes:
+            self.panes.pop(identifier).kill()
+            button.set_text("Show patrol reports")
+        elif records.report_for_event(self.game, event) is report:
+            width = panel.get_relative_rect().width - ui_scale_value(20)
+            self.panes[identifier] = UITextBoxTweaked(
+                "<br><br>".join(lines),
+                pygame.Rect(ui_scale_value(10), 0, width, ui_scale_value(200)),
+                manager=MANAGER,
+                container=panel,
+                object_id="#text_box_30_horizleft",
+                pre_parsing_enabled=False,
+            )
+            button.set_text("Hide patrol reports")
+        self.layout(identifier)
+
+    def layout(self, identifier):
+        from scripts.ui.scale import ui_scale_value
+
+        # The roster and patrol reports can be open at the same time.
+        _, _, panel, icons_y = self.rows[identifier]
+        y = icons_y + ui_scale_value(39)
+        if self.opened and self.opened[0] == identifier:
+            y = self.strip.get_relative_rect().bottom + ui_scale_value(5)
+        pane = self.panes.get(identifier)
+        if pane is not None:
+            pane.set_relative_position((ui_scale_value(10), y))
+            y = pane.get_relative_rect().bottom + ui_scale_value(5)
+        panel.set_dimensions((panel.get_relative_rect().width, y))
+        self.refresh()
 
     def draw(self, saved):
         import pygame
@@ -120,7 +192,7 @@ class GatheringFeed:
                 "<br><br>" + records.INSTRUCTION, ""
             )
             footer = (
-                records.INSTRUCTION
+                records.INSTRUCTION + " Select it again to close the list."
                 if report
                 else "Attendance is unavailable for this report."
             )
@@ -130,6 +202,7 @@ class GatheringFeed:
                 panel.set_dimensions((panel.get_relative_rect().width, y))
                 continue
             identifier = report["id"]
+            y = self.patrol_button(report, panel, y)
             self.rows[identifier] = event, report, panel, y
             for index, group in enumerate(report["labels"]):
                 frames, label = self.symbol(report, group)
@@ -153,11 +226,16 @@ class GatheringFeed:
                 (panel.get_relative_rect().width, y + ui_scale_value(39))
             )
         self.refresh()
+        if not saved or saved["frame"] != self.frame or saved["display"] != self.display:
+            return
+        pages = saved.get("patrol_pages", {})
+        for button, (identifier, _) in self.patrol_buttons.items():
+            if identifier in pages:
+                self.toggle_patrols(button)
+                if identifier in self.panes:
+                    _restore(self.panes[identifier].scroll_bar, pages[identifier])
         if (
-            saved
-            and saved["frame"] == self.frame
-            and saved["display"] == screen.current_display
-            and saved["opened"]
+            saved["opened"]
             and saved["opened"][0] in self.rows
             and saved["opened"][1] in self.rows[saved["opened"][0]][1]["attendance"]
         ):
@@ -167,12 +245,13 @@ class GatheringFeed:
     def collapse(self):
         if self.strip is not None:
             self.strip.kill()
-        if self.opened is not None:
-            panel = self.rows[self.opened[0]][2]
-            panel.set_dimensions((panel.get_relative_rect().width, self.base_height))
-        self.strip, self.opened, self.base_height = None, None, None
+        opened = self.opened
+        self.strip, self.opened = None, None
+        for control in self.controls:
+            control.enable()
         self.members = {}
-        self.refresh()
+        if opened:
+            self.layout(opened[0])
 
     def expand(self, key):
         import pygame
@@ -184,9 +263,9 @@ class GatheringFeed:
         from scripts.ui.elements.cat_button import CatButton
         from scripts.ui.elements.text_box_tweaked import UITextBoxTweaked
 
-        same = self.opened == key
-        self.collapse()
-        if same:
+        if self.opened is not None:
+            if self.opened == key:
+                self.collapse()
             return
         event, report, panel, icons_y = self.rows[key[0]]
         current = records.report_for_event(self.game, event)
@@ -195,7 +274,10 @@ class GatheringFeed:
         previous = self.screen.open_involved_cat_button
         if previous is not None:
             self.screen.make_cat_buttons(previous)
-        self.opened, self.base_height = key, panel.get_relative_rect().height
+        self.opened = key
+        for control, roster in self.controls.items():
+            if roster != key:
+                control.disable()
         y = icons_y + ui_scale_value(38)
         width = panel.get_relative_rect().width - ui_scale_value(20)
         self.strip = UIModifiedScrollingContainer(
@@ -247,10 +329,7 @@ class GatheringFeed:
         )
         strip_height = ui_scale_value(54) if x + ui_scale_value(20) > width else height
         self.strip.set_dimensions((width, strip_height))
-        panel.set_dimensions(
-            (panel.get_relative_rect().width, y + strip_height + ui_scale_value(5))
-        )
-        self.refresh()
+        self.layout(key[0])
 
     def handle(self, event):
         import pygame_gui
@@ -264,7 +343,11 @@ class GatheringFeed:
         if event.type != pygame_gui.UI_BUTTON_START_PRESS:
             return False
         control = getattr(event, "ui_element", None)
-        if control not in self.controls and control not in self.members:
+        if (
+            control not in self.controls
+            and control not in self.members
+            and control not in self.patrol_buttons
+        ):
             return False
         worker = getattr(self.screen, "events_thread", None)
         if (
@@ -274,8 +357,13 @@ class GatheringFeed:
             and worker.is_alive()
         ):
             return True
+        if control in self.patrol_buttons:
+            if control.is_enabled:
+                self.toggle_patrols(control)
+            return True
         if control in self.controls:
-            self.expand(self.controls[control])
+            if control.is_enabled:
+                self.expand(self.controls[control])
             return True
         identifier = self.members[control]
         if not control.is_enabled or self.owner.all_cats.get(identifier) is None:
@@ -306,7 +394,6 @@ def install(cls, owner, game):
     def update(screen, *args, **kwargs):
         old = getattr(screen, "_ww_gathering_feed", None)
         saved = getattr(screen, "_ww_gathering_feed_restore", None)
-        screen._ww_gathering_feed_restore = None
         if old is not None:
             if saved is None:
                 saved = old.save()
@@ -314,7 +401,11 @@ def install(cls, owner, game):
         screen._ww_gathering_feed = None
         result = original_update(screen, *args, **kwargs)
         position = _position(screen.event_display.vert_scroll_bar)
-        screen._ww_gathering_feed = GatheringFeed(screen, owner, game, saved)
+        feed = screen._ww_gathering_feed = GatheringFeed(screen, owner, game, saved)
+        # The roster adds height. The shorter, collapsed feed can scroll only
+        # part of the way back to a report near the bottom of the page.
+        if saved and (feed.opened is not None or feed.panes):
+            position = saved.get("vertical", position)
         _restore(screen.event_display.vert_scroll_bar, position)
         return result
 
@@ -336,7 +427,13 @@ def install(cls, owner, game):
             and game.last_screen_forupdate == GameScreen.PROFILE
             and game.last_screen_forProfile == screen.name
         ):
+            # Events builds the list twice on the way back from a profile.
+            # Keep the player's place until both passes have finished.
             screen._ww_gathering_feed_restore = saved
+            try:
+                return original_enter(screen, *args, **kwargs)
+            finally:
+                screen._ww_gathering_feed_restore = None
         return original_enter(screen, *args, **kwargs)
 
     @wraps(original_handle)
@@ -368,7 +465,10 @@ def install(cls, owner, game):
     @wraps(rebuild)
     def rebuild_display(screen, state):
         screen._ww_gathering_feed_restore = state.pop("gathering_feed", None)
-        return rebuild(screen, state)
+        try:
+            return rebuild(screen, state)
+        finally:
+            screen._ww_gathering_feed_restore = None
 
     cls.display_change_prepare_rebuild, cls.display_change_rebuild = (
         prepare_display,

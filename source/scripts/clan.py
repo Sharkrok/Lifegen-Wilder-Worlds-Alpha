@@ -222,9 +222,10 @@ class Clan:
         _ww_clan_habitats.ensure(self, Cat)
         _ww_starting_preferences.apply(self)
         _ww_initial_parentage.prepare_world(Cat, game)
-        _ww_auto_genes.initialize(self, Cat)
-        save_cats(game.clan.name, Cat, game)
-        self.save_clan()
+        from wilder_worlds_core.first_save import is_creating
+        if not is_creating(f'{get_save_dir()}/{self.name}'):
+            save_cats(game.clan.name, Cat, game)
+            self.save_clan()
         from wilder_worlds_core.save_selection import FILENAME, selection_data
         safe_save(f'{get_save_dir()}/{self.name}/{FILENAME}', selection_data(game._wilder_worlds_runtime.selected))
         if switch_get_value(Switch.camp_bg) is None:
@@ -562,7 +563,6 @@ class Clan:
         _ww_embers_encounter_check(_ww_embers_game)
         clan_data = {'clanname': self.name, 'displayname': self.displayname, 'clanage': self.age, 'biome': self.biome, 'camp_bg': self.camp_bg, 'rogue_group_bg': self.rogue_group_bg, 'loner_group_bg': self.loner_group_bg, 'household_bg': self.household_bg, 'no_group_bg': self.no_group_bg, 'clan_symbol': self.chosen_symbol, 'gamemode': self.game_mode, 'cruel_cards': self.cruel_cards, 'used_group_IDs': game.used_group_IDs, 'last_focus_change': self.last_focus_change, 'clans_in_focus': self.clans_in_focus, 'instructor': self.instructor.ID, 'demon': self.demon.ID, 'reputation': self.reputation, 'following_starclan': self.followingsc, 'mediated': game.mediated, 'told_story': game.told_story, 'starting_season': self.starting_season, 'temperament': self.temperament, 'just_died': game.just_died, 'dead_cats_to_grieve': [x.ID for x in game.dead_cats_to_grieve], 'grief_to_assign': game.clan.grief_strings, 'version_name': SAVE_VERSION_NUMBER, 'version_commit': get_version_info().version_number, 'source_build': get_version_info().is_source_build, 'murdered': self.murdered, 'exile_return': self.exile_return, 'affair': self.affair, 'custom_pronouns': self.custom_pronouns, 'clan_age': self.clan_age}
         _ww_starting_families.save(self, clan_data)
-        _ww_auto_genes.save_state(self, clan_data)
         clan_data[_ww_group_history.KEY] = _ww_group_history.SCHEMA
         clan_data[_ww_turn_actions.KEY] = _ww_turn_actions.snapshot(switch_get_value(Switch.patrolled))
         _ww_week_save_clan(self, clan_data)
@@ -819,7 +819,6 @@ class Clan:
             displayname = clan_data['clanname']
         game.clan = Clan(name=clan_data['clanname'], displayname=displayname, leader=leader, deputy=deputy, your_cat=your_cat, medicine_cat=med_cat, biome=clan_data['biome'], camp_bg=clan_data['camp_bg'], rogue_group_bg=clan_data['rogue_group_bg'] if 'rogue_group_bg' in clan_data else 'camp1', loner_group_bg=clan_data['loner_group_bg'] if 'loner_group_bg' in clan_data else 'camp1', household_bg=clan_data['household_bg'] if 'household_bg' in clan_data else 'camp1', no_group_bg=clan_data['no_group_bg'] if 'no_group_bg' in clan_data else 'camp1', game_mode=clan_data['gamemode'], cruel_cards=clan_data.get('cruel_cards', []), self_run_init_functions=False)
         _ww_starting_families.restore(game.clan, clan_data)
-        _ww_auto_genes.restore_state(game.clan, clan_data)
         game.clan.age = clan_data['clanage']
         _ww_week_restore_clan(game.clan, clan_data)
         _ww_clan_foundation.restore(game.clan, clan_data)
@@ -1480,8 +1479,6 @@ from wilder_worlds_core import clan_wars as _ww_clan_wars
 from wilder_worlds_core import expedition_archive as _ww_expedition_archive
 from wilder_worlds_core.specialist_roles import install_clan as _ww_specialist_install_clan
 _ww_specialist_install_clan(Clan, game)
-from expansions.colors_of_the_clans import automatic as _ww_auto_genes
-_ww_auto_genes.install_clan(Clan, game, Cat)
 from wilder_worlds_core import initial_parentage as _ww_initial_parentage
 from wilder_worlds_core import starting_families as _ww_starting_families
 _ww_starting_families.install(Clan, Cat, game)

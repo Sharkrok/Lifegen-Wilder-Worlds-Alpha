@@ -144,7 +144,7 @@ def _reaction(listener, source, group, owner, game, text):
     target = None
     amount = 0
     lawful = getattr(listener.personality, "lawfulness", 8)
-    if listener.ID not in row["witnesses"]:
+    if listener.ID not in hunts.witnesses(row):
         if row["kind"] in ("fatal_attack", "bitten") and group == row["group"]:
             target = owner.all_cats.get(row["contact"])
             amount = -4 if row["kind"] == "fatal_attack" else -3
@@ -279,12 +279,6 @@ def _deliver(shown, owner, game):
     row = deepcopy(shown)
     row.pop("seal", None)
     text = facts.opening(row["source"], reporter, owner)
-    if reporter is officer:
-        text = (
-            str(officer.name)
-            + " records a firsthand account for the Clan’s officers.\n\n"
-            + row["source"]["incident"]["account"]
-        )
     discussion = {}
     if reporter is not officer:
         from .leadership_journey import change
@@ -518,6 +512,7 @@ def response_choices(row, owner, game, officer=None):
         row["world"] != str(game.clan.name)
         or row["tick"] > news.tick(game)
         or row["decision"] is not None
+        or row["source"]["witness"] not in hunts.witnesses(row["source"]["incident"])
         or row["officer"] != officer.ID
         or row["group"] != group
         or facts.authority(officer, group, owner, game) is None
@@ -826,6 +821,7 @@ def receive_returned(owner, game):
         source_pool = [
             facts.source(reporter, incident)
             for incident in hunts.read(reporter)["accounts"]
+            if reporter.ID in hunts.witnesses(incident)
         ]
         if (
             rank(reporter) == "deputy"
@@ -881,6 +877,7 @@ def announcement_fact(row, speaker, owner, game):
         row["source"]["incident"]["world"] != str(game.clan.name)
         or not 0 <= news.tick(game) - row["tick"] <= news.MAX_NEWS_AGE
         or speaker.ID not in row["audience"]
+        or row["source"]["witness"] not in hunts.witnesses(row["source"]["incident"])
         or row["issuer"] not in owner.all_cats
     ):
         return None
@@ -895,6 +892,30 @@ def announcement_fact(row, speaker, owner, game):
     actors = list(
         dict.fromkeys((row["issuer"], row["reporter"], *facts.described(row["source"])))
     )
+    issuer = owner.all_cats[row["issuer"]]
+    incident = row["source"]["incident"]
+    hunter = owner.all_cats.get(incident["hunter"])
+    if hunter is None:
+        return None
+    warning = {
+        "unseen_catch": f"{hunter.name} brought back a rabbit from across the border.",
+        "miss": f"{hunter.name} went over the border after a rabbit and tripped on a stone.",
+        "return_rabbit": f"{hunter.name} caught a rabbit across the border. The patrol had to give it back.",
+        "stop": f"{hunter.name} nearly went over the border after a rabbit, but stopped in time.",
+        "seen_miss": f"{hunter.name} crossed the border after a rabbit and got sent back empty-pawed.",
+        "chased": f"{hunter.name} had to drop a rabbit and run back across the border.",
+        "fatal_attack": f"A cat bit {hunter.name} on the throat during a fight over a rabbit at the border.",
+        "bitten": f"{hunter.name} got bitten on the leg hunting a rabbit across the border.",
+        "unseen_miss": f"{hunter.name} chased a rabbit across the border and came back empty-pawed.",
+        "leave_trace": f"{hunter.name} caught a rabbit across the border. The patrol left tracks behind.",
+        "mocked": f"A cat across the border saw {hunter.name} miss a rabbit and made fun of them.",
+    }[incident["kind"]]
+    if row["issuer"] == speaker.ID:
+        lead = "I warned the Clan about the border."
+        heard = "I gave the warning myself."
+    else:
+        lead = f"{issuer.name} warned us about the border."
+        heard = f"I was in camp when {issuer.name} told us."
     fact = dict(
         schema=1,
         uid=news.seal(origin),
@@ -904,11 +925,11 @@ def announcement_fact(row, speaker, owner, game):
         private=False,
         tick=row["tick"],
         actors=actors,
-        title="A reported border incident",
-        statement="I heard the camp announcement. " + row["text"],
-        source_text="I was present when "
-        + str(owner.all_cats[row["issuer"]].name)
-        + " addressed the camp.",
+        title="A warning at the border",
+        statement=lead + " " + warning,
+        source_text=heard,
+        witnesses=list(row["audience"]),
+        warning=warning,
         chain=[],
         firsthand=True,
         topic="border_report",

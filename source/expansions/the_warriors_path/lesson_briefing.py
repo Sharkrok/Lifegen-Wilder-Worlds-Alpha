@@ -281,8 +281,8 @@ class LessonBriefing:
 
             shown = row["participants"][:6]
             spacing = min(264, 660 // max(1, len(shown)))
-            portrait_width = spacing - 12
-            portrait_height = min(192, portrait_width)
+            portrait_width = round((spacing - 12) * 0.86)
+            portrait_height = min(165, portrait_width)
             left = 20 + (660 - len(shown) * spacing) // 2
             for index, identifier in enumerate(shown):
                 cat = self.owner.all_cats[identifier]
@@ -302,7 +302,7 @@ class LessonBriefing:
                 rect = ui_scale(
                     pygame.Rect(
                         x + (spacing - width) // 2,
-                        68 + portrait_height - height,
+                        68 + min(192, spacing - 12) - height,
                         width,
                         height,
                     )

@@ -204,6 +204,9 @@ while 1:
     game.all_screens[game.current_screen].on_use()
     # EVENTS
     for event in pygame.event.get():
+        cards = getattr(MANAGER, "_ww_name_cards", None)
+        if cards is not None and cards.event(event):
+            continue
         if scripts.game_structure.screen_settings.handle_display_confirmation_event(event):
             continue
         if _ww_save_error_key(event):

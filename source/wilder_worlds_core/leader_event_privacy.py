@@ -137,15 +137,16 @@ def counter_suffix(rendered):
 
 
 def public_news(event):
-
-    extra = getattr(event, "_ww_event_unknown_fields", {})
-    rendered = text(event.text)
+    # A saved notice can have its audience attached before its text is rebuilt.
+    extra = getattr(event, "_ww_event_unknown_fields", None) or {}
+    if FIELD in extra or PRIVATE in extra:
+        return False
+    rendered = text(getattr(event, "text", None))
+    if not isinstance(rendered, str) or not rendered.strip():
+        return False
     return not (
-        FIELD in extra
-        or PRIVATE in extra
-        or isinstance(rendered, str)
-        and LEGACY_PRIVATE.fullmatch(rendered.strip())
-        or "birth_death" in event.types
+        LEGACY_PRIVATE.fullmatch(rendered.strip())
+        or "birth_death" in (getattr(event, "types", None) or ())
         and counter_suffix(rendered)
     )
 

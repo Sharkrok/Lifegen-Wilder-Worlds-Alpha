@@ -4885,36 +4885,36 @@
     ]
   },
   "sweet_deputy_20": {
-    "frequency": 2,
-    "cats": {
-      "y_c": {
-        "condition": [
-          "blind:any:false"
-        ],
-        "rank": [
-          "elder"
-        ]
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "rank": [
+                  "elder"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "sweet"
+              ],
+              "condition": [
+                  "blind:any:false",
+                  "hearing"
+              ]
+          },
+          "r_c:0": {
+              "rank": [
+                  "warrior"
+              ]
+          }
       },
-      "t_c": {
-        "cluster": [
-          "sweet"
-        ],
-        "condition": [
-          "blind:any:false",
-          "hearing"
-        ]
-      },
-      "r_c:0": {
-        "rank": [
-          "warrior"
-        ]
-      }
-    },
-    "intro": [
-      "[You've been wanting to tell someone a story, but everycat's either busy or doesn't want to hear it.]",
-      "[You feel a bit disappointed, until y_c approaches you.]",
-      "r_c:0 told me you had a story you wanted to tell someone. Well, I'm free right now, if you're still willing?"
-    ]
+      "intro": [
+          "[t_c settles beside you and tucks {PRONOUN/t_c/poss} paws under {PRONOUN/t_c/poss} chest.]",
+          "I've got a little time before I have to get back to my duties. Got a story for me, y_c?",
+          "A good long one, if you've got one."
+      ]
   },
   "sweet_deputy_21": {
     "frequency": 2,
@@ -5317,49 +5317,49 @@
     ]
   },
   "neurotic_deputy_SQ8": {
-    "frequency": 2,
-    "cats": {
-      "y_c": {
-        "age": [
-          "not_kitten"
-        ]
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "age": [
+                  "not_kitten"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "neurotic"
+              ],
+              "age": [
+                  "not_kitten"
+              ],
+              "rank": [
+                  "deputy"
+              ]
+          },
+          "r_c:0": {
+              "rank": [
+                  "warrior"
+              ]
+          }
       },
-      "t_c": {
-        "cluster": [
-          "neurotic"
-        ],
-        "age": [
-          "not_kitten"
-        ],
-        "rank": [
-          "deputy"
-        ]
-      },
-      "r_c:0": {
-        "rank": [
-          "warrior"
-        ]
-      }
-    },
-    "relationships": [
-      {
-        "cats_from": [
-          "t_c"
-        ],
-        "cats_to": [
-          "y_c"
-        ],
-        "relationship": [
-          "min_like_20"
-        ]
-      }
-    ],
-    "intro": [
-      "[You find t_c sitting alone on the edge of camp, an uneaten piece of fresh-kill between {PRONOUN/t_c/poss} front paws.]",
-      "I heard r_c:0 complaining about going on the dawn patrol this morning.",
-      "Do you happen to know... {VERB/r_c:0/were/was} {PRONOUN/r_c:0/subject} just frustrated about the patrol, or {VERB/r_c:0/are/is} {PRONOUN/r_c:0/subject} upset with me?",
-      "It's kind of hard to detangle the two, sometimes."
-    ]
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "min_like_20"
+              ]
+          }
+      ],
+      "intro": [
+          "[You find t_c sitting alone on the edge of camp, an uneaten piece of fresh-kill between {PRONOUN/t_c/poss} front paws.]",
+          "Do you think r_c:0 would mind if I put {PRONOUN/r_c:0/object} on the dawn patrol?",
+          "I keep thinking about who I'd want beside me at dawn, and then I remember I wouldn't want to be up at dawn either.",
+          "[t_c nudges the fresh-kill with one paw.]"
+      ]
   },
   "deputyshunned_H1": {
     "frequency": 2,
@@ -8251,75 +8251,74 @@
     ]
   },
   "about_neurotic_SQ1_2": {
-    "frequency": 2,
-    "cats": {
-      "y_c": {
-        "age": [
-          "not_kitten"
-        ]
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "age": [
+                  "not_kitten"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "neurotic"
+              ],
+              "age": [
+                  "not_kitten"
+              ],
+              "rank": [
+                  "apprentice",
+                  "warrior",
+                  "deputy"
+              ]
+          },
+          "r_c:0": {
+              "rank": [
+                  "warrior"
+              ],
+              "cluster": [
+                  "neurotic"
+              ]
+          },
+          "r_c:1": {
+              "rank": [
+                  "warrior"
+              ],
+              "cluster": [
+                  "stable"
+              ]
+          }
       },
-      "t_c": {
-        "cluster": [
-          "neurotic"
-        ],
-        "age": [
-          "not_kitten"
-        ],
-        "rank": [
-          "apprentice",
-          "warrior",
-          "deputy"
-        ]
-      },
-      "r_c:0": {
-        "rank": [
-          "warrior"
-        ],
-        "cluster": [
-          "neurotic"
-        ]
-      },
-      "r_c:1": {
-        "rank": [
-          "warrior"
-        ],
-        "cluster": [
-          "stable"
-        ]
-      }
-    },
-    "relationships": [
-      {
-        "cats_from": [
-          "t_c"
-        ],
-        "cats_to": [
-          "y_c"
-        ],
-        "relationship": [
-          "min_like_20"
-        ]
-      },
-      {
-        "cats_from": [
-          "t_c"
-        ],
-        "cats_to": [
-          "r_c:0"
-        ],
-        "relationship": [
-          "min_like_20"
-        ]
-      }
-    ],
-    "intro": [
-      "I don't really think r_c:0 and I work well together.",
-      "I like {PRONOUN/r_c:0/object} well enough! It's just... well, yesterday we were on a hunting patrol together, just the two of us. I thought I saw a shadow in a bush, and I pointed it out.",
-      "Someone like r_c:1 would tell me it's nothing, or go take a look, right? But r_c:0 kind of freaked out, and that made me even <i>more</i> nervous, and that made <i>{PRONOUN/r_c:0/object}</i> more nervous, and...",
-      "[t_c chuckles, then sighs.]",
-      "So of course, we were both super spooked for the rest of the patrol. We came back early because neither of us was catching anything.",
-      "A-anyways. I hope r_c:0 doesn't hold that against me. We haven't had a chance to talk since then."
-    ]
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "min_like_20"
+              ]
+          },
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "r_c:0"
+              ],
+              "relationship": [
+                  "min_like_20"
+              ]
+          }
+      ],
+      "intro": [
+          "Can you imagine me and r_c:0 hunting together?",
+          "One twig snaps and I'd jump. Then {PRONOUN/r_c:0/subject} would jump because I did.",
+          "[t_c lets out a little snort.]",
+          "By the time we worked out it was just a twig, every mouse in the forest would be halfway to the next Clan.",
+          "Maybe we ought to take r_c:1 along."
+      ]
   },
   "neurotic_tokit_SQ2": {
     "season": [
@@ -8725,34 +8724,34 @@
     ]
   },
   "upstanding_deputy_SQ3": {
-    "frequency": 2,
-    "cats": {
-      "y_c": {
-        "condition": [
-          "blind:any:false"
-        ],
-        "rank": [
-          "warrior",
-          "apprentice"
-        ]
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "rank": [
+                  "warrior",
+                  "apprentice"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "upstanding",
+                  "stable"
+              ],
+              "condition": [
+                  "blind:any:false"
+              ],
+              "rank": [
+                  "deputy"
+              ]
+          }
       },
-      "t_c": {
-        "cluster": [
-          "upstanding",
-          "stable"
-        ],
-        "condition": [
-          "blind:any:false"
-        ],
-        "rank": [
-          "deputy"
-        ]
-      }
-    },
-    "intro": [
-      "Apparently o_c_n's seen foxes nearby. I'm sending extra patrols to the border for the next week to make sure they don't cross into our territory.",
-      "That means we'll have a larger workload for a bit, but it's important to keep the Clan safe. So that being said, here are the patrol assignments..."
-    ]
+      "intro": [
+          "Keep your nose open near the border, will you?",
+          "If you catch so much as a whiff of fox, come straight back for help. Promise me you won't go after it alone."
+      ]
   },
   "upstanding_deputy_SQ4": {
     "frequency": 2,

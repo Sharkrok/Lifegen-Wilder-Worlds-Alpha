@@ -52,13 +52,19 @@ def buttons(screen, game):
     if report is None:
         return
     from scripts.cat.cats import Cat
-    from .native_ui import gv_ids
+    from .roster_groups import ALL, attendees
 
+    visit = game._echoes_profile_context
+    # Keep the arrows in the list the player opened, even when two Clans
+    # have the same name. Other views can browse the whole Gathering.
+    group = ALL
+    if visit["view"] == "delegates":
+        group = visit["view_states"]["delegates"]["roster_group"]
     ids = [
-        identifier
-        for group in report["delegations"].values()
-        for identifier in group
-        if identifier in gv_ids(report) and Cat.fetch_cat(identifier) is not None
+        row["id"]
+        for rows in attendees(report, Cat, group).values()
+        for row in rows
+        if Cat.fetch_cat(row["id"]) is not None
     ]
     cat = getattr(screen, "the_cat", None)
     if cat is None or str(cat.ID) not in ids:
@@ -92,7 +98,6 @@ def buttons(screen, game):
         for action in ("talk", "flirt", "insult", "favourite_button")
     ]
     allowed += [getattr(screen, "_echoes_conversation_ok", None)]
-    allowed += [getattr(screen,'_ww_family_names_button',None)]
     allowed += [getattr(screen, "_echoes_medical_button", None)]
     for button in list(vars(screen).values()) + list(screen.profile_elements.values()):
         if isinstance(button, UIButton) and not any(button is item for item in allowed):

@@ -42,13 +42,14 @@ def identities(widget, value, cats, game):
             and (cat_object is None or cat_object is cats[str(identifier)])
         ):
             ids = (str(identifier),)
-        elif cat_object is not None:
+        elif cat_object is not None or identifier is not None:
             ids = ()
         elif value != widget.text and not widget.text_kwargs:
             ids = ()
         else:
-            _, links = mentions.decorate(value, cards.bindings(widget, cats))
-            ids = tuple(dict.fromkeys(i for group in links.values() for i in group))
+            # A plain control has one hit area. A sentence mentioning several cats
+            # needs individual text links before it can offer a reliable preview.
+            ids = cards.bindings(widget, cats).get(value.strip(), ())
     return ids
 
 
@@ -94,6 +95,12 @@ def register(widget):
     widget._ww_name_world = id(game.clan)
     widget._ww_name_links = {mentions.target(ids): ids}
     cards.install(widget.ui_manager).widgets.add(widget)
+    if hasattr(widget, "text_colour") and getattr(widget, "_ww_name_whole", False):
+        from .clan_colors import accent
+
+        widget._ww_name_colours = widget.text_colour
+        widget.text_colour = accent(ids, widget.text_colour, game, cats)
+        changed = True
     if changed:
         widget.rebuild()
 
@@ -148,6 +155,9 @@ def install_roster(cls):
     def name(display, index, cat, container):
         result = native(display, index, cat, container)
         cards.set_context(display.cat_names["name" + str(index)], (cat,))
+        sprite = display.cat_sprites.get("sprite" + str(index))
+        if sprite is not None:
+            cards.bind_sprite(sprite.button, cat)
         return result
 
     cls.create_name = name
@@ -158,6 +168,20 @@ def install_profile(cls):
     if getattr(cls, "_ww_name_profile_bound", False):
         return
     native = cls.build_profile
+    handle = cls.handle_event
+
+    @wraps(handle)
+    def event(screen, ev):
+        import pygame_gui
+
+        button = screen.profile_elements.get("ww_share")
+        if (button is not None and ev.type == pygame_gui.UI_BUTTON_PRESSED
+                and ev.ui_element is button):
+            from .share_card import save
+
+            save(screen, cards.environment()[0])
+            return
+        return handle(screen, ev)
 
     @wraps(native)
     def profile(screen, *args, **kwargs):
@@ -166,7 +190,14 @@ def install_profile(cls):
         cat = getattr(screen, "the_cat", None)
         if widget is not None and cat is not None:
             cards.set_context(widget, (cat,))
+            if cards.profile_known(cat, cards.environment()[0]):
+                from .feature_ui import button
+
+                screen.profile_elements["ww_share"] = button(
+                    None, (25, 99, 105, 30), "Share", tooltip="Save a PNG of this cat"
+                )
         return result
 
+    cls.handle_event = event
     cls.build_profile = profile
     cls._ww_name_profile_bound = True

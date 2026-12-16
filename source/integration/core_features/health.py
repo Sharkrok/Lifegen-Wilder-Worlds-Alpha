@@ -1,4 +1,4 @@
-"""Public native condition records and observed changes, without health formulas."""
+
 from copy import deepcopy
 from .timeline import recorded_moon
 from .murders import identifier, disclosed
@@ -11,7 +11,7 @@ def is_health_record(row):
 
 
 def history_rows(records, cat_id=None):
-    """Keep explicit native tags and IDs; never classify or identify by prose."""
+
     target = identifier(cat_id)
     return tuple(sorted((row for row in records if is_health_record(row)
                         and (cat_id is None or target is not None and target in row.get('cats', ()))),
@@ -48,8 +48,28 @@ def snapshot(cat):
     return result
 
 
+def nursery_entry(name, before, after):
+    condition = after or before
+    if not isinstance(condition, dict):
+        return None
+    if condition.get("name") == "pregnant":
+        if after is None:
+            return "Pregnancy", f"{name}'s pregnancy is no longer listed."
+        if not before:
+            return "Pregnancy", f"{name} is expecting kits."
+        return "Pregnancy", f"{name}'s pregnancy record changed."
+    if condition.get("name") == "recovering from birth":
+        if after is None:
+            return "After birth", f"{name} is no longer listed as recovering from birth."
+        return "After birth", f"{name} is recovering from giving birth."
+    return None
+
+
 def describe(row, moon):
-    lines = [row['kind'] + ': ' + row['name'], 'Severity: ' + row['severity']]
+    if row['name'] in ('pregnant', 'recovering from birth'):
+        lines = ['Pregnancy' if row['name'] == 'pregnant' else 'Recovering from birth']
+    else:
+        lines = [row['kind'] + ': ' + row['name'], 'Severity: ' + row['severity']]
     if row['born_with']:
         lines.append('Born with this condition; the saved start moon may be its discovery date.')
     start = row['moon_start']
@@ -62,7 +82,7 @@ def describe(row, moon):
 
 
 def potential(row, history, viewer_id, *, spoilers=False):
-    """Possible history describes contingent outcomes, never a confirmed cause."""
+
     if row['kind'] != 'Injury' or row['severity'] == 'minor':
         return ()
     murders = history.murder if isinstance(history.murder, dict) else {}
@@ -82,7 +102,7 @@ def potential(row, history, viewer_id, *, spoilers=False):
 
 
 def changes(old, new, sequence=0):
-    """An absent record proves disappearance, not recovery or cause of removal."""
+
     rows = []
     for key in sorted(old.keys() | new.keys()):
         before, after = old.get(key), new.get(key)
@@ -94,7 +114,12 @@ def changes(old, new, sequence=0):
                   'This does not establish recovery or the reason it was removed.' if after is None else
                   f"Severity: {before['severity']} to {after['severity']}." if before['severity'] != after['severity'] else
                   'Its saved date, complication or context changed.')
+        if value['name'] in ('pregnant', 'recovering from birth'):
+            text = 'Pregnancy' if value['name'] == 'pregnant' else 'Recovering from birth'
+            text += ' no longer listed.' if after is None else ' recorded.' if before is None else ' updated.'
+        else:
+            text = value['kind'] + ': ' + value['name'] + '. ' + detail
         rows.append({'key': key, 'sequence': sequence + len(rows) + 1, 'category': kind,
-                     'text': value['kind'] + ': ' + value['name'] + '. ' + detail,
+                     'text': text,
                      'before': deepcopy(before), 'after': deepcopy(after)})
     return rows

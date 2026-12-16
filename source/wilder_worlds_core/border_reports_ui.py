@@ -56,8 +56,8 @@ def draw(view, focus=None):
         current = view._ww_border_selected
         title = "Border accounts"
         body = (
-            "Report a border incident you witnessed, or hear a willing witness if you hold office. "
-            "A confidence stays private until you choose to share it. Only cats actually present receive an announcement."
+            "There's nothing to report right now. If you see trouble at the border, "
+            "you can tell your leader or deputy here."
         )
         if current:
             record = current["memory"] or current["shown"]
@@ -70,34 +70,30 @@ def draw(view, focus=None):
                     title = (
                         "Give your account"
                         if officer is not actor
-                        else "Review your account as an officer"
+                        else "Record a report"
                     )
                     body = "<b>To " + escape(str(officer.name)) + "</b><br><br>"
                     body += escape(
                         reports.facts.opening(source, reporter, view.owner)
                     ).replace("\n", "<br>")
                     if source["mode"] == "confidence":
-                        body += "<br><br><b>This reveals a private confidence.</b> You are reporting what you were told. "
-                        body += (
-                            "You promised to keep it private. "
-                            if source.get("promised")
-                            else ""
-                        )
-                        body += "The original speaker can react if they actually learn that you disclosed it."
-                    elif source["mode"] == "office":
-                        body += "<br><br>The earlier reporter and original source remain named. Relaying this does not make you an eyewitness."
+                        witness = escape(str(view.owner.all_cats[source["witness"]].name))
+                        body += "<br><br><b>" + witness + " told you this in private.</b> "
+                        if source.get("promised"):
+                            body += "You promised to keep it between you. "
+                        body += "They may be hurt if they find out you told someone."
                     if officer is not actor:
-                        body += "<br><br>This speaks to the named officer. An officer may warn camp about a reported attack; ordinary accounts remain private unless disclosed."
+                        body += "<br><br>" + escape(str(officer.name)) + " can decide whether to warn the Clan."
                     label = (
                         "Give the report"
                         if officer is not actor
                         else "Record this account"
                     )
                 else:
-                    title = "An account is offered"
+                    title = "Trouble at the border"
                     body = (
                         escape(str(reporter.name))
-                        + " wants to speak with you about a border incident. Hear the account before deciding how to respond."
+                        + " wants to tell you what happened at the border."
                     )
                     label = "Hear " + str(reporter.name)
                 view.button((20, 518, 660, 32), label, ("border_hear",))
@@ -131,10 +127,12 @@ def draw(view, focus=None):
                             ("border_respond", key),
                             tooltip="Cats who will hear this response: " + audience,
                         )
-                    body += "<br><br>Keep it within this discussion, speak to the hunter if available, or address cats currently in camp. "
-                    body += "A public warning identifies the reporter and preserves whether the source was firsthand or relayed."
-                    if not any(key == "announce" for key, _ in choices):
-                        body += "<br><br>The leader is available. Bring the account to them before making a camp announcement."
+                    if not choices:
+                        body += "<br><br>There’s no decision for you to make on this report."
+                    elif any(key == "announce" for key, _ in choices):
+                        body += "<br><br>If you warn the Clan, the cats in camp will hear who told you."
+                    else:
+                        body += "<br><br>Tell your leader if you think the Clan needs a warning."
                 else:
                     body += "<br><br>You have not heard a response to this report yet."
                     try:

@@ -1052,5 +1052,3 @@ def unpack_appearance_ruleset(cat, rule, short, pelt, color):
     return ''
 from wilder_worlds_core.cosmetics import compatible_renderer as _ww_compatible_description
 Pelt.describe_appearance = staticmethod(_ww_compatible_description(Pelt.describe_appearance, Pelt.all_pelt_colours))
-from expansions.colors_of_the_clans.artwork import register_pigments
-register_pigments(Pelt)

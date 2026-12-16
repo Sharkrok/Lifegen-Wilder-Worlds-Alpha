@@ -192,7 +192,7 @@ def report_facts(speaker, owner, game):
             patrol_evidence.review(public)
         except ValueError:
             continue
-        if public["public"] is not True and not body_report(public):
+        if not patrol_evidence.can_share(public):
             continue
         when = public["moon"] * 4 + public["week"]
         if not 0 <= now - when <= MAX_NEWS_AGE:
@@ -211,14 +211,14 @@ def report_facts(speaker, owner, game):
         from .patrol_accounts import text as report_text
 
         account = report_text(public)
-        firsthand = speaker.ID in party
+        firsthand = speaker.ID in public["witnesses"]
         statement = (
-            "I was on the patrol. " if firsthand else "The patrol’s report reached me. "
+            "I was on the patrol. " if firsthand else "I heard about it when the patrol got back. "
         ) + account
         source_text = (
-            "I was there."
+            "I was on that patrol in " + public["territory"] + "."
             if firsthand
-            else "I heard the account brought back to the Clan."
+            else "The patrol told us when they got back. I didn't see it myself."
         )
         if body:
             source_text = "The death was reported when the body was recovered. No witness identified the killers."
@@ -236,6 +236,8 @@ def report_facts(speaker, owner, game):
             source_text=source_text,
             chain=[],
             firsthand=firsthand,
+            witnesses=party,
+            account=account,
         )
         if valid(fact, game, owner):
             result.append(fact)
@@ -269,6 +271,8 @@ def received(speaker, owner, game, *, only_topics=None):
             if (
                 not valid(fact, game, owner)
                 or fact["private"]
+                or source.get("pledged")
+                or source["heard_tick"] < fact["tick"]
                 or topic != "news:" + fact["uid"]
                 or not 0 <= now - fact["tick"] <= MAX_NEWS_AGE
                 or key
@@ -283,6 +287,7 @@ def received(speaker, owner, game, *, only_topics=None):
                 or speaker.ID in chain
                 or any(not isinstance(i, str) or i not in owner.all_cats for i in chain)
                 or len(set(chain)) != len(chain)
+                or fact.get("chain", []) != chain[:-1]
             ):
                 continue
             item = deepcopy(fact)
@@ -294,20 +299,49 @@ def received(speaker, owner, game, *, only_topics=None):
                 if camp_news.retell(item, source, speaker, owner, game):
                     result.append(item)
                 continue
-            item["statement"] = (
-                "I heard this from "
-                + str(owner.all_cats[chain[-1]].name)
-                + ": “"
-                + fact["statement"]
-                + "”"
-            )
-            item["source_text"] = (
-                "I heard it from " + str(owner.all_cats[chain[-1]].name) + "."
-            )
-            if source.get("source_explained", True):
-                item["source_text"] += (
-                    " Their explanation was: “" + fact["source_text"] + "”"
+            teller = str(owner.all_cats[chain[-1]].name)
+            if fact.get("topic") == "border_report":
+                from .border_reports import public_facts as announcements
+
+                original = next((
+                    row for row in announcements(owner.all_cats[chain[0]], owner, game)
+                    if row["uid"] == fact["uid"]
+                ), None)
+                if original is None:
+                    continue
+                item["statement"] = f"{teller} told me about the warning in camp. " + original["warning"]
+                item["source_text"] = f"I heard it from {teller}. I missed the announcement."
+                item["witnesses"] = original["witnesses"]
+            elif fact["kind"] == "patrol":
+                # A second cat can pass on a report but can't inherit the
+                # witness's point of view or pass on a private visit.
+                original = next((
+                    row for row in report_facts(owner.all_cats[chain[0]], owner, game)
+                    if row["uid"] == fact["uid"]
+                ), None)
+                if original is None:
+                    continue
+                item["account"] = original["account"]
+                item["witnesses"] = original["witnesses"]
+                item["statement"] = f"{teller} told me what happened. " + original["account"]
+                item["source_text"] = (
+                    f"{teller} was on that patrol."
+                    if len(chain) == 1 and original["firsthand"]
+                    else f"I heard it from {teller}. I wasn't there."
                 )
+            else:
+                words = fact.get("original_words", fact["statement"])
+                if not isinstance(words, str) or not words.strip():
+                    continue
+                item["original_words"] = words
+                first = owner.all_cats[chain[0]].name
+                item["statement"] = (
+                    f'{teller} told me, "{words}"'
+                    if len(chain) == 1 else f'{teller} passed on what {first} said. "{words}"'
+                )
+                item["source_text"] = f"{teller} told me."
+                if len(chain) == 1 and source.get("source_explained"):
+                    item["source_text"] += ' They said, "' + fact["source_text"] + '"'
             result.append(item)
     return result
 
@@ -361,7 +395,7 @@ def confidences(speaker, player, owner, game):
             sentiment=sentiment,
         )
         statement = (
-            str(cat.name) + " is someone I feel I can rely on."
+            "I know I can count on " + str(cat.name) + "."
             if positive
             else "I find it hard to relax around "
             + str(cat.name)
@@ -434,7 +468,7 @@ def options(speaker, player, owner, game):
 
 def already_present(item, player):
     return (
-        item["kind"] == "assessment" or item.get("topic") in ("arrival", "nursery_birth", "congratulations", "assessment_catch")
+        item["kind"] in ("assessment", "patrol") or item.get("topic") in ("arrival", "nursery_birth", "congratulations", "assessment_catch")
     ) and player.ID in item.get("witnesses", ())
 
 
@@ -457,7 +491,7 @@ def resolve(speaker, player, owner, game, fact):
             item
             for item in pool
             if item["uid"] == fact["uid"]
-            and (item.get("topic") not in ("nursery_birth", "congratulations", "assessment_catch") or not already_present(item, player))
+            and not already_present(item, player)
             and item["statement"] == fact["statement"]
             and item["source_text"] == fact["source_text"]
         ),
@@ -573,7 +607,7 @@ def question(speaker, player, game, fact, scene):
     if (
         scene != "source"
         or fact.get("private")
-        and fact.get("topic") not in ("conduct_observation", "camp_argument")
+        and fact.get("topic") not in ("conduct_observation", "camp_argument", "border_hunt")
     ):
         return False
     identity = conversation_id(speaker, player, game, fact)

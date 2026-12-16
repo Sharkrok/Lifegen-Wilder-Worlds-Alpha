@@ -100,6 +100,10 @@ class EventsScreen(Screens):
     def _before_time_advance(self):
         return _ww_gathering_ui.before_skip(self, game)
 
+    def _pause_for_calendar(self):
+        from integration.quarter_moon.events_ui import pause_for_calendar
+        return pause_for_calendar(self, game)
+
     def _begin_time_advance(self):
         from wilder_worlds_core.origin_choices import refresh as origin_choice
         if origin_choice(self, game, force=True):
@@ -116,7 +120,7 @@ class EventsScreen(Screens):
         from wilder_worlds_core.mate_declaration_ui import refresh
         if refresh(self, game, force=True):
             return
-        if self._before_time_advance():
+        if game.clan.your_cat.dead and self._before_time_advance():
             return
         self.timeskip_button.disable()
         self.events_thread = self.loading_screen_start_work(events.one_moon)
@@ -142,9 +146,6 @@ class EventsScreen(Screens):
         if _ww_gathering_ui.handle(self, event, game):
             return
         if _ww_hearing_ui.handle(self, event, game):
-            return
-        from integration.core_features.journal_ui import events_handle
-        if events_handle(self, event):
             return
         if event.type == pygame_gui.UI_BUTTON_ON_HOVERED:
             element = event.ui_element
@@ -315,8 +316,8 @@ class EventsScreen(Screens):
             self.update_display_events_lists()
             self.display_events = self.all_events
         self.event_screen_container = pygame_gui.core.UIContainer(ui_scale(pygame.Rect((0, 0), (800, 700))), starting_height=1, manager=MANAGER)
-        self.clan_info['symbol'] = pygame_gui.elements.UIImage(ui_scale(pygame.Rect((55, 83), (170, 170))), pygame.transform.scale(_ww_hub_ui.symbol(game.clan, clan_symbol_sprite, ui_scale_dimensions((170, 170))), ui_scale_dimensions((170, 170))), object_id='clan_symbol', starting_height=0, manager=MANAGER)
-        self.you = UISpriteButton(ui_scale(pygame.Rect((65, 93), (150, 150))), game.clan.your_cat.sprite, cat_id=game.clan.your_cat.ID, manager=MANAGER)
+        self.clan_info['symbol'] = _ww_hub_ui.emblem(game.clan, clan_symbol_sprite, MANAGER)
+        self.you = _ww_hub_ui.portrait(game.clan.your_cat, self.clan_info['symbol'], MANAGER)
         if game.clan.your_cat.moons < 0:
             self.you.hide()
         self.clan_info['heading'] = pygame_gui.elements.UITextBox('', ui_scale(pygame.Rect((240, 100), (305, -1))), object_id=get_text_box_theme('#text_box_30_horizcenter'), starting_height=1, container=self.event_screen_container, manager=MANAGER)
@@ -357,8 +358,6 @@ class EventsScreen(Screens):
         self.set_disabled_menu_buttons(['events'])
         self.update_heading_text(game.clan.your_cat.status.get_group_heading_text())
         self.show_menu_buttons()
-        from integration.core_features.journal_ui import attach_events
-        attach_events(self)
         _ww_gathering_ui.recover(self, game, display_state=gathering_display_state)
         _ww_embers_encounter_ui.attach(self, game)
         _ww_childhood_ui.attach(self, 'events')
@@ -485,8 +484,6 @@ class EventsScreen(Screens):
         _ww_embers_encounter_ui.close(self)
         _ww_gathering_ui.gs_close(game)
         _ww_hearing_ui.close(self)
-        from integration.core_features.journal_ui import events_close
-        events_close(self)
         self.event_display.kill()
         self.event_screen_container.kill()
         if self.you:
@@ -652,7 +649,7 @@ class EventsScreen(Screens):
             self.you.kill()
         game.clan.your_cat.pelt.rebuild_sprite = True
         if game.clan.your_cat.moons != -1:
-            self.you = UISpriteButton(ui_scale(pygame.Rect((65, 93), (150, 150))), game.clan.your_cat.sprite, cat_id=game.clan.your_cat.ID, manager=MANAGER)
+            self.you = _ww_hub_ui.portrait(game.clan.your_cat, self.clan_info['symbol'], MANAGER)
         if game.clan.your_cat.dead and game.clan.your_cat.ID not in game.just_died and (game.clan.your_cat.moons >= 0):
             self.death_button.show()
         else:
@@ -681,6 +678,8 @@ class EventsScreen(Screens):
             switch_set_value(Switch.windows_dict, [])
             switch_set_value(Switch.window_open, False)
             self.save_button.return_to_menu_after_failure(self, exc)
+            return
+        if getattr(game, '_gathering_island_scene', None):
             return
         _ww_embers_encounter_ui.refresh(self, game)
         from wilder_worlds_core.mate_declaration_ui import refresh
@@ -748,16 +747,12 @@ class EventsScreen(Screens):
         _ww_childhood_ui.prepare(self, state)
         state['gathering_display'] = _ww_gathering_ui.capture_display(self, game)
         state['hearing_display'] = _ww_hearing_ui.capture_display(self, game)
-        from integration.core_features.journal_ui import capture_display as capture_journal
-        state['journal_display'] = capture_journal(self)
         game_over = getattr(self, '_ww_game_over', None)
         state['game_over'] = game_over is not None and game_over.alive()
 
     def display_change_rebuild(self, state):
-        from integration.core_features.journal_ui import restore_display as restore_journal
         self.screen_switches(gathering_display_state=state.get('gathering_display'))
         _ww_hearing_ui.restore_display(self, game, state.get('hearing_display'))
-        restore_journal(self, state.get('journal_display'))
         if state.get('game_over') and get_living_clan_cat_count(Cat) == 0:
             self._ww_game_over = GameOverWindow(GameScreen.EVENTS)
         _ww_childhood_ui.restore(self, state)

@@ -10,6 +10,14 @@ def apply(environ=None):
     env = os.environ if environ is None else environ
     if env.get("WW_CONTRIBUTOR_CHECK_ROOT"):
         return
+    # Windows can give us a short or redirected AppData path. Use the
+    # same spelling for the first save, later saves and recovery. Leave
+    # the saves folder and each Clan for the transaction checks.
+    if "WILDER_WORLDS_DATA_DIR" in env:
+        data = Path(env["WILDER_WORLDS_DATA_DIR"])
+        if not data.is_absolute():
+            raise ValueError("The game data directory must be absolute")
+        env["WILDER_WORLDS_DATA_DIR"] = str(data.resolve())
     root = env.get("WILDER_WORLDS_CONTRIBUTOR_ROOT")
     if not root:
         return

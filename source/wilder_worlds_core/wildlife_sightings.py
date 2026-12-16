@@ -22,10 +22,12 @@ SURPRISE_TEXT = (
     "{PRONOUN/m_c/poss} tail before {PRONOUN/m_c/subject} can pull free and escape."
 )
 ANIMALS = {
-    "fox": r"fox(?:es)?|vixens?",
+    # "Fox-dung!" is a complaint. "Fox dung" can still be a real sign.
+    "fox": r"fox(?:es)?(?!(?:[- ]lengths?|-(?:dung|heart(?:ed)?))\b)|vixens?",
     "badger": r"badgers?",
-    "dog": r"dogs?",
-    "wolf": r"wolves|wolf",
+    "dog": r"(?<!prairie )(?<!prairie-)dogs?",
+    "wolf": r"(?<!maned )(?:wolves|wolf)",
+    "maned wolf": r"maned (?:wolves|wolf)",
     "coyote": r"coyotes?",
     "bear": r"bears?",
     "eagle": r"eagles?",
@@ -34,9 +36,11 @@ ANIMALS = {
     "falcon": r"falcons?",
     "gull": r"gulls?",
     "vulture": r"vultures?",
+    "buzzard": r"buzzards?",
     "snake": r"snakes?|adders?|rattlesnakes?",
     "raccoon": r"raccoons?",
-    "rat": r"(?:large )?rats?",
+    "rat": r"(?:large )?rats?(?! king\b)",
+    "rat king": r"rat king",
     "weasel": r"weasels?",
     "stoat": r"stoats?",
     "heron": r"herons?",
@@ -47,6 +51,7 @@ ANIMALS = {
     "wildcat": r"lynx|bobcats?|cougars?|mountain lions?|snow leopards?",
     "boar": r"boars?",
     "wolverine": r"wolverines?",
+    "hyena": r"hyenas?",
     "alligator": r"alligators?",
     "harrier": r"(?:marsh )?harriers?",
     "snapping turtle": r"snapping turtles?",

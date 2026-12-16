@@ -228,13 +228,11 @@ def active(
 
         plans_workspace(game, scene)
         return
-    if view in ("news", "response"):
-        label = f"Announcements ({len(undecided)})" if undecided else "Announcements"
+    if view in ("news", "response") and undecided:
+        label = f"Share news ({len(undecided)})"
         button = gv_button(window, (305 if view == "news" else 505, 80, 178, 30), label)
         scene["news_buttons"]["disclosures"] = button
         scene["tabs"][id(button)] = "disclosures"
-        if not undecided:
-            button.disable()
     if view == "news":
         text = news_summary(report)
         button = gv_button(window, (105, 80, 178, 30), "Plans and reports")
@@ -249,17 +247,16 @@ def active(
     elif view == "diplomacy":
         text = "<b>Clan diplomacy</b><br>Choose how to approach each Clan represented by its leader or deputy."
     elif view == "response":
-        text = "<b>Your part in this Gathering</b><br>Choose how you want to take part. Each choice uses the actual delegates and relationships at this meeting."
+        text = response_text(report)
         if undecided:
             noun = "announcement" if len(undecided) == 1 else "announcements"
             text += (
                 f"<br><br><b>Before you take part</b><br>You still have {len(undecided)} {noun} to decide. "
-                "Review Announcements above if you want to share any. "
-                "Choosing how to take part below keeps any remaining announcements private for this Gathering."
+                "Use Share news first. Anything you leave undecided stays private when you take part."
             )
         if not report.get("resolved") and (read(game) or {}).get("pending"):
             text += (
-                "<br><br>Finish automatically lets your character take part for you."
+                "<br><br>Choose below or use Finish automatically to let your cat decide."
             )
             if undecided:
                 text += " Your character also decides which remaining announcements to share."
@@ -391,11 +388,9 @@ def sprite(scene, container, cat, x, y, size=45, *, paw_anchor=False):
     image = cat.sprite.copy()
 
     mask = None if scene["view"] == "delegates" else cat.sprite_mask
-    from wilder_worlds_core.services import rank
+    from .attendance import grieving_official
 
-    if rank(cat) in ("leader", "deputy") and any(
-        str(key).lower().replace("-", " ") == "grief stricken" for key in cat.illnesses
-    ):
+    if grieving_official(cat):
         from scripts.cat.sprites.display_sprites import generate_sprite
 
         image = generate_sprite(cat, disable_sick_sprite=True)
@@ -494,6 +489,41 @@ def _roster_text(panel, x, y, width, label):
     return box
 
 
+def response_text(report):
+    if report.get("outcome"):
+        return "<b>What happened</b><br><br>" + escape(report["outcome"])
+    return "<b>Your turn</b><br>What do you do while the leaders are speaking?"
+
+
+def public_reports(report):
+    from .state import NEWS_HEADING
+
+    # Start with the filtered text so private announcements stay private.
+    groups = {}
+    for key, attendees in report.get("attendance", {}).items():
+        for row in attendees:
+            if row["role"] in ("leader", "deputy"):
+                name = escape(row["name"])
+                if row["role"] == "deputy":
+                    name += " (deputy, speaking for the Clan)"
+                heading = name + " announces:"
+                label = escape(report["labels"][key])
+                groups.setdefault(heading, set()).add(label)
+    blocks = []
+    for block in news_summary(report).removeprefix(NEWS_HEADING).split("<br><br>"):
+        heading, _, body = block.partition("<br>")
+        labels = groups.get(heading, ())
+        if len(labels) == 1 and body:
+            person = heading.removesuffix(" announces:")
+            heading = f"<b>{next(iter(labels))}</b> - {person}"
+            block = heading + "<br>" + "<br>".join(
+                "- " + line for line in body.split("<br>") if line.strip()
+            )
+        if block.strip():
+            blocks.append(block)
+    return "<br><br>".join(blocks) or "No Clan had news to share."
+
+
 def news_workspace(game, scene):
     from wilder_worlds_core import feature_ui as ui
     from scripts.cat.cats import Cat
@@ -518,36 +548,42 @@ def news_workspace(game, scene):
     scene["news_filter"] = selected
     scene["report_filters"] = {}
     scene["report_filter_buttons"] = {}
+    # Keep Take part in reach even when more Clans attend than fit in the list.
+    row_height = 38
+    list_height = 8 * row_height
+    parent = left
+    x, top, width = 10, 42, 178
+    scene.pop("report_panel", None)
+    if len(choices) * row_height > list_height:
+        parent = ui.scroll(left, (x, top, width, list_height), len(choices) * row_height)
+        scene["report_panel"] = parent
+        x, top, width = 0, 0, width - 20
     for n, (key, label) in enumerate(choices.items()):
         control = ui.button(
-            left,
-            (10, 47 + n * 40, 178, 32),
-            ui.fitted(label, 155),
+            parent,
+            (x, top + n * row_height, width, 32),
+            "Exchanges" if key == "exchanges" else ui.fitted(label, width - 23),
             selected=key == selected,
             tooltip=label,
         )
         scene["report_filters"][id(control)] = key
         scene["report_filter_buttons"][key] = control
     pending = bool((read(game) or {}).get("pending"))
-    ui.text(left, (12, 346, 174, 42), "<b>Your participation</b>")
-    control = ui.button(
-        left,
-        (10, 400, 178, 32),
-        "Take part" if pending else "Choice completed",
-        enabled=pending,
-    )
-    if pending and any(
-        row["player_choice"] and row["decision"] is None
-        for row in report.get("disclosures", ())
-    ):
-        control.set_tooltip(
-            "Review Announcements before taking part if you want to share any. Choosing how to take part keeps remaining announcements private for this Gathering."
+    if pending or report.get("outcome"):
+        ui.text(left, (12, 354, 174, 38), "<b>Your turn</b>" if pending else "<b>Your choice</b>")
+        control = ui.button(
+            left, (10, 400, 178, 32), "Take part" if pending else "Read again"
         )
-    scene["news_buttons"]["response"] = control
-    scene["tabs"][id(control)] = "response"
+        scene["news_buttons"]["response"] = control
+        scene["tabs"][id(control)] = "response"
+        if pending and any(
+            row["player_choice"] and row["decision"] is None
+            for row in report.get("disclosures", ())
+        ):
+            control.set_tooltip("Use Share news first if you want to make an announcement.")
     if selected == "all":
-        title = "Public Clan reports"
-        text = news_summary(report)
+        title = f"Clan news, moon {report['moon']}"
+        text = public_reports(report)
         if report.get("personal_observations"):
             text += "<br><br><b>What you notice</b><br>" + "<br><br>".join(
                 escape(row["text"])
@@ -605,11 +641,14 @@ def news_workspace(game, scene):
                 None,
             ),
         )
-        text = "<b>" + escape(speaker) + " reports:</b><br><br>" if speaker else ""
-        text += (
-            "<br><br>".join(escape(row) for row in rows)
-            or "No new public developments were reported."
-        )
+        from .territorial import published_patrols
+
+        text = ""
+        if rows and speaker:
+            text = "<b>" + escape(speaker) + " reports:</b><br><br>"
+        lines = [escape(row) for row in rows]
+        lines.extend(published_patrols(game, report, selected).values())
+        text += "<br><br>".join(lines) or "No new public developments were reported."
     ui.text(right, (14, 8, 492, 54), "<b>" + escape(title) + "</b>")
     scene["body_rect"] = (238, 192, 492, 376)
     scene["body_text"] = ui.text(right, (14, 70, 492, 376), text)
@@ -738,7 +777,7 @@ def before_skip(screen, game):
 
 
 def _display_scrollbars(scene):
-    for key in ("selection_panel", "roster_panel", "action_panel"):
+    for key in ("selection_panel", "roster_panel", "action_panel", "report_panel"):
         panel = scene.get(key)
         if panel is not None and panel.vert_scroll_bar is not None:
             yield key, panel.vert_scroll_bar
@@ -850,6 +889,8 @@ def _reveal_row(panel, rect):
 
 
 def _reveal_keyboard(scene, group, button):
+    if group == "report_filter_buttons" and "report_panel" in scene:
+        return _reveal_row(scene["report_panel"], button.get_abs_rect())
     if group == "action_buttons":
         return _reveal_row(scene["action_panel"], button.get_abs_rect())
     if group == "bundle_buttons":
@@ -1268,6 +1309,9 @@ def handle(screen, event, game):
         if focused_disclosure:
             action_index = tuple(scene["action_buttons"]).index(focus[1])
         service(game, name, report["id"], *args)
+        if name == "respond":
+            report = current(game, scene["id"])
+            view_states.pop("response", None)
         _open_active_view(game, report, scene["view"], view_states)
         if focused_disclosure:
             opened = game._gathering_island_scene

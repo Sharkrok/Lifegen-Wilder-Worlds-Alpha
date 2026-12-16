@@ -1,4 +1,3 @@
-from expansions.colors_of_the_clans.coat_effects import coat_layer as _ww_coat_layer
 import logging
 import traceback
 import pygame
@@ -49,16 +48,16 @@ def generate_sprite(cat, life_state=None, scars_hidden=False, acc_hidden=False, 
     new_sprite = pygame.Surface((sprites.size, sprites.size), pygame.HWSURFACE | pygame.SRCALPHA)
     try:
         if cat.pelt.name not in ['Tortie', 'Calico']:
-            new_sprite.blit(_ww_coat_layer(sprites, cat, cat.pelt.get_sprites_name() + cat.pelt.colour + cat_sprite), (0, 0))
+            new_sprite.blit(sprites.sprites[cat.pelt.get_sprites_name() + cat.pelt.colour + cat_sprite], (0, 0))
         else:
             sprite_name = f'colours_{cat.pelt.tortie_base}{cat.pelt.colour}{cat_sprite}'
-            new_sprite.blit(_ww_coat_layer(sprites, cat, sprite_name), (0, 0))
+            new_sprite.blit(sprites.sprites[sprite_name], (0, 0))
             if cat.pelt.tortie_pattern == 'Single':
                 tortie_pattern = 'SingleColour'
             else:
                 tortie_pattern = cat.pelt.tortie_pattern
             sprite_name = f'colours_{tortie_pattern}{cat.pelt.tortie_colour}{cat_sprite}'
-            patches = _ww_coat_layer(sprites, cat, sprite_name).copy()
+            patches = sprites.sprites[sprite_name].copy()
             sprite_name = f"{sprites.TORTIE_DATA['spritesheet']}{cat.pelt.tortie_marking}{cat_sprite}"
             patches.blit(sprites.sprites[sprite_name], (0, 0), special_flags=pygame.BLEND_RGBA_MULT)
             new_sprite.blit(patches, (0, 0))

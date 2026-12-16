@@ -2,6 +2,7 @@ from copy import deepcopy
 from html import escape
 from .hearing_jurisdiction import current_group, member
 from .services import optional_callback
+from .patrol_evidence import can_share
 from integration.quarter_moon.clock import Calendar
 
 VISIBILITY = "hub_report"
@@ -65,9 +66,7 @@ def attach(game, patrol, record, participants, *, owner=None):
         metadata["activity"] = binding.get("id")
     if public is not None:
         review(public)
-        from .coastal_patrols import body_report
-
-        if public["public"] or body_report(public):
+        if can_share(public):
             metadata["observers"] = list(
                 dict.fromkeys(observers + recipients(public["group"], owner, game))
             )
@@ -92,9 +91,7 @@ def receive_returned(game, owner):
         ):
             continue
         review(public)
-        from .coastal_patrols import body_report
-
-        if not public["public"] and not body_report(public):
+        if not can_share(public):
             continue
         group = public["group"]
         if group not in audiences:
@@ -120,8 +117,8 @@ def receive_returned(game, owner):
 
 def known(row, viewer):
     metadata = row.get("patrol", {}).get(VISIBILITY)
-    if metadata is None:
-        public = row.get("patrol", {}).get("public_report")
+    public = row.get("patrol", {}).get("public_report")
+    if metadata is None or (isinstance(public, dict) and not can_share(public)):
         if not isinstance(public, dict):
             return False
         from .patrol_evidence import review
@@ -205,7 +202,7 @@ def reports(game):
             from .patrol_evidence import review
             from .patrol_accounts import text as report_text
 
-            if public.get("public") is not True and not body_report(public):
+            if not can_share(public):
                 continue
             review(public)
             text = report_text(public)

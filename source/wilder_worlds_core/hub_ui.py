@@ -16,6 +16,46 @@ def symbol(world, native, size):
     return pygame.Surface(size, pygame.SRCALPHA)
 
 
+def emblem(world, native, manager):
+    import pygame
+    from pygame_gui.elements import UIImage
+    from scripts.ui.scale import ui_scale
+
+    # The menu ends at 90 and the nursery button starts at 250.
+    frame = ui_scale(pygame.Rect(70, 100, 140, 140))
+    artwork = symbol(world, native, frame.size)
+    visible = artwork.get_bounding_rect()
+    if visible:
+        frame = visible.fit(frame)
+        artwork = pygame.transform.scale(artwork.subsurface(visible), frame.size)
+    return UIImage(frame, artwork, object_id="clan_symbol", starting_height=0, manager=manager)
+
+
+def portrait(cat, logo, manager):
+    from scripts.ui.elements.sprite_button import UISpriteButton
+    from scripts.ui.scale import ui_scale_value
+
+    sprite = cat.sprite
+    bounds = sprite.get_bounding_rect()
+    rect = logo.rect.copy()
+    if bounds:
+        # A kit has more empty space below its paws than a warrior. Trim that
+        # space before aligning the two images, keeping each pose at its own scale.
+        scale = min(
+            ui_scale_value(150) / sprite.get_height(),
+            rect.width / bounds.width,
+            ui_scale_value(140) / bounds.height,
+        )
+        rect.size = (max(1, round(bounds.width * scale)), max(1, round(bounds.height * scale)))
+        rect.midbottom = logo.rect.midbottom
+        sprite = sprite.subsurface(bounds)
+    control = UISpriteButton(rect, sprite, cat_id=cat.ID, manager=manager)
+    # Keep the whole emblem clickable even when the MC is a newborn.
+    control.button.set_dimensions(logo.rect.size)
+    control.button.set_relative_position(logo.rect.topleft)
+    return control
+
+
 def refresh(screen, game):
     if getattr(screen, "event_screen_container", None) is None:
         return

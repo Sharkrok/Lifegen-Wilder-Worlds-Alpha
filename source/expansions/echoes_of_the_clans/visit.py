@@ -6,7 +6,7 @@ from .response import resolve
 from .transaction import changing
 
 
-def enter(owner, game, identifier, *, expected_clan, expected_tick):
+def enter(owner, game, identifier, *, expected_clan, expected_tick, automatic=False):
     report = _guard(owner, game, identifier, expected_clan, expected_tick)
     if report.get("phase") == "active":
         return report
@@ -20,7 +20,7 @@ def enter(owner, game, identifier, *, expected_clan, expected_tick):
         report["phase"] = "active"
         from .patrol_agendas import prepare as prepare_agendas
 
-        prepare_agendas(owner, game, report)
+        prepare_agendas(owner, game, report, automatic=automatic)
         from .optional_stories import meeting
 
         meeting(owner, game, report)

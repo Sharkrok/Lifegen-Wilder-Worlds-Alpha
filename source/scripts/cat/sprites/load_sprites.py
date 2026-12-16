@@ -650,5 +650,3 @@ def subtract_lineart(surface, mask_surf, bg_color):
     surface.unlock()
     overlay.unlock()
     return overlay
-from expansions.colors_of_the_clans.artwork import install_artwork
-install_artwork(Sprites)

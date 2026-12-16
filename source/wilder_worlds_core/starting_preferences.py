@@ -40,10 +40,4 @@ def apply(clan, set_setting=None):
 
 
 def additional(game):
-    runtime = getattr(game, "_wilder_worlds_runtime", None)
-    capability = "colors-of-the-clans.starting-options"
-    return (
-        runtime.get(capability)()
-        if runtime is not None and capability in runtime.capabilities
-        else []
-    )
+    return []

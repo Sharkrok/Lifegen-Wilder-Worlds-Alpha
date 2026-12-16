@@ -266,25 +266,7 @@ POOLS = ({'all': ('shy', 'sick'),
                 "You needn't cheer me up as though it is a task you can finish "
                 'before sunset. I am glad you came to talk, just as you are.',
                 ()))},
- {'all': ('close', 'scar_self_conscious', 'trust_high'),
-  'expansion': 'colors-of-the-clans',
-  'id': 'expansions.colors_talk_scar',
-  'none': (),
-  'variants': (('expansions.colors_talk_scar.1',
-                'You can stop carefully looking anywhere except my scar. I '
-                "know you're trying to be kind. Just look at me the way you "
-                'used to, if you can.',
-                ()),
-               ('expansions.colors_talk_scar.2',
-                "I don't want another speech about being brave. You know what "
-                "I'd like? To talk about something so ordinary I forget which "
-                "side of my face you're seeing.",
-                ()),
-               ('expansions.colors_talk_scar.3',
-                "Some days I hardly notice it. Today I do. I'm glad I can tell "
-                'you that without having to turn it into a lesson about '
-                'accepting myself.',
-                ()))},
+ 
  {'all': ('assessment_failed', 'close', 'trust_high'),
   'expansion': 'the-warriors-path',
   'id': 'expansions.warrior_talk_failed',

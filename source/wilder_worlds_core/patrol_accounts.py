@@ -86,7 +86,11 @@ def names(party):
 
 
 def text(report):
+    from . import border_accounts
 
+    border = border_accounts.account(report)
+    if border:
+        return border[1]
     if report.get("public_outcome"):
         return report["public_outcome"]
     account = report.get(FIELD)

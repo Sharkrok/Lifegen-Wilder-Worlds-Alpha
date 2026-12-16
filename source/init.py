@@ -24,7 +24,7 @@ _verify_core_source_snapshot()
 
 # A source checkout runs without the Windows launcher. Give it separate Clans.
 from platformdirs import user_data_dir
-os.environ.setdefault("WILDER_WORLDS_DATA_DIR", user_data_dir("Wilder Worlds Source", appauthor=False))
+os.environ.setdefault("WILDER_WORLDS_DATA_DIR", user_data_dir("Wilder Worlds Source 0.1.03", appauthor=False))
 
 from wilder_worlds_core.release_profile import apply as _ww_release_profile
 _ww_release_profile()

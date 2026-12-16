@@ -4,13 +4,20 @@ import json
 import re
 
 from integration.quarter_moon.clock import Calendar
+from . import border_accounts
 from .clan_relations import groups
 from .hearing_jurisdiction import current_group
 from .leader_lives import counter
+from .patrol_predators import KILLED, LOCAL_BORDER_INTROS, PATROL_THREATS
 from .services import rank
 
 
 FIELD = "public_report"
+PRIVATE_VISITS = frozenset((
+    "gen_bord_binglegift1",
+    "gen_bord_hostilebinglegift1",
+    "gen_bord_welcomingbinglegift1",
+))
 PUBLIC_TYPES = frozenset(("hunting", "border", "training", "med", "herb_gathering"))
 EFFECT_FIELDS = (
     "dead_cats",
@@ -24,23 +31,14 @@ EFFECT_FIELDS = (
 )
 
 
-CONFIRMED_REMOVALS = {
-    (
-        "fst_hunt_redfox_scavenge1",
-        "7de25cbcf4fee1d4135a0b5a1f02b7b0624819c918aac098c92bb8a8d19cc288",
-        "fox",
-    ),
-    (
-        "pln_hunt_redfox_scavenge1",
-        "7de25cbcf4fee1d4135a0b5a1f02b7b0624819c918aac098c92bb8a8d19cc288",
-        "fox",
-    ),
-    (
-        "pln_bord_newleaf_coyote_big_patrol1",
-        "26640578b8eba3dc4e4cd8d30c7f09d36de0f066ce22e33ac64e155019a23e63",
-        "coyote",
-    ),
-}
+def can_share(row):
+    from .coastal_patrols import body_report
+
+    return (
+        row.get("public") is True
+        and row.get("patrol_id") not in PRIVATE_VISITS
+        and not border_accounts.private(row)
+    ) or body_report(row)
 
 
 def signature(text):
@@ -96,6 +94,7 @@ def context(game, patrol, participants):
         if biome
         else str(territory.name) + "Clan territory"
     )
+    site_record = {}
     route = getattr(patrol, "_ww_territory_route", None)
     if isinstance(route, dict):
         if route.get("category") != "clangen" or route.get("expedition"):
@@ -103,6 +102,11 @@ def context(game, patrol, participants):
         site = route.get("site") or {}
         if isinstance(site.get("name"), str) and site["name"].strip():
             location = site["name"]
+            if (
+                site.get("category") == "border" and site.get("kind") in ("outer", "inner", "clan")
+                and isinstance(site.get("id"), str) and site["id"]
+            ):
+                site_record = dict(border_site=site["id"], border_kind=site["kind"])
     party = [dict(id=str(cat.ID), name=str(cat.name)) for cat in participants]
     leader = getattr(patrol, "patrol_leader", None)
     leader_id = str(leader.ID) if leader is not None else None
@@ -129,14 +133,60 @@ def context(game, patrol, participants):
         neighbor=neighbor,
         intro_contract=signature(event.intro_text),
         _leader_counts=leaders,
+        **site_record,
     )
+
+
+def harvest(game, patrol, before, outcome, participants):
+    from .hunting_log import RECEIPT
+    from .residence_resources import clan_store_key
+
+    # "random_herbs" and "large_prey" describe a possible reward. Only
+    # count what reached this Clan's stores after weekly scaling.
+    store = clan_store_key(before["group"])
+    result = {}
+    context = (
+        id(game.clan),
+        before["moon"] * 4 + before["week"],
+        id(outcome),
+        id(patrol.patrol_event),
+        tuple(id(cat) for cat in participants),
+    )
+    hunt = getattr(patrol, RECEIPT, None)
+    if hunt and hunt.get("stage") == "done" and hunt.get("context") == context:
+        amount = sum(item["amount"] for item in hunt["deposits"] if item["store"] == store)
+        if amount > 0:
+            result["prey"] = amount
+    herbs = before.get("_gathered")
+    if herbs and herbs[0] == context and herbs[1] == store:
+        result["herbs"] = dict(herbs[2])
+    return result
+
+
+def valid_harvest(value):
+    from math import isfinite
+
+    if not isinstance(value, dict) or not value or set(value) - {"herbs", "prey"}:
+        return False
+    if "prey" in value:
+        amount = value["prey"]
+        if type(amount) not in (int, float) or not isfinite(amount) or amount <= 0:
+            return False
+    if "herbs" in value:
+        herbs = value["herbs"]
+        if not isinstance(herbs, dict) or not herbs:
+            return False
+        for name, count in herbs.items():
+            if not isinstance(name, str) or not name.strip() or type(count) is not int or count <= 0:
+                return False
+    return True
 
 
 def attach(game, patrol, record, participants, narrative, consequences, *, owner=None):
 
     from .patrol_referents import attach as attach_referents
 
-    attach_referents(game, patrol, record)
+    attach_referents(game, patrol, record, owner=owner)
     before = getattr(patrol, "_ww_public_patrol_context", None)
     if (
         before is None
@@ -164,7 +214,7 @@ def attach(game, patrol, record, participants, narrative, consequences, *, owner
     except (TypeError, ValueError):
         return
 
-    private = bool(getattr(outcome, "murder", None)) or bool(
+    private = event.patrol_id in PRIVATE_VISITS or bool(getattr(outcome, "murder", None)) or bool(
         re.search(r"\b(secret|secretly|private|affair|romantic|flirt\w*)\b", raw, re.I)
     )
     witnesses = []
@@ -182,7 +232,7 @@ def attach(game, patrol, record, participants, narrative, consequences, *, owner
     value = {
         key: deepcopy(item)
         for key, item in before.items()
-        if key not in ("world", "player", "_leader_counts")
+        if key not in ("world", "player", "_leader_counts", "_gathered")
     }
     value.update(
         schema=1,
@@ -196,6 +246,14 @@ def attach(game, patrol, record, participants, narrative, consequences, *, owner
         effects=effects,
     )
 
+    if border_accounts.private(value):
+        value["public"] = False
+
+    # Check the cats as they return. A leader who lost a life can still
+    # walk back into camp, and a cat can die later from unrelated causes.
+    fallen = [str(cat.ID) for cat in participants if cat.dead]
+    if fallen and {"training", "border", "herb_gathering"}.intersection(value.get("patrol_types", ())):
+        value["fallen"] = fallen
     leaders = before.get("_leader_counts", {})
     if any(
         not cat.dead
@@ -222,25 +280,35 @@ def attach(game, patrol, record, participants, narrative, consequences, *, owner
     from .patrol_accounts import project as project_account
 
     project_account(patrol, value)
+    if value["public"] and "public_outcome" not in value and path == "proceed":
+        collected = harvest(game, patrol, before, outcome, participants)
+        if valid_harvest(collected):
+            effects["gathered"] = collected
     review(value)
     record["patrol"][FIELD] = value
-    found = (
-        set(encounter_sources(event.intro_text, raw, effects))
-        if value["public"] and not event.patrol_id.startswith("brook_wild_")
-        else set()
-    )
+    if not value["public"] or event.patrol_id.startswith("brook_wild_"):
+        return
+    reviewed = PATROL_THREATS.get((event.patrol_id, value["source_contract"]))
+    local_intro = LOCAL_BORDER_INTROS.get(event.patrol_id)
+    if local_intro and local_intro != value.get("intro_contract"):
+        return
+    if reviewed is not None:
+        found = dict(reviewed)
+    else:
+        found = dict.fromkeys(encounter_sources(event.intro_text, raw, effects))
     if found:
         if owner is None:
             from scripts.cat.cats import Cat as owner
         from .wildlife_sightings import report
 
         reporter = next((cat for cat in participants if str(cat.ID) in witnesses), None)
-        for animal in found:
-            resolved = (event.patrol_id, signature(raw), animal) in CONFIRMED_REMOVALS
+        for animal, status in found.items():
+            resolved = status == KILLED
 
             if (
                 event.patrol_id == "gen_border_otherclan_badger1"
-                or "o_c_n" in event.intro_text + raw
+                or "o_c_n" in raw
+                or ("o_c_n" in event.intro_text and not (local_intro and reviewed))
             ):
                 continue
             recipient = report(
@@ -294,6 +362,11 @@ def review(value):
     require(type(value.get("moon")) is int and value["moon"] >= 0)
     require(type(value.get("week")) is int and 0 <= value["week"] < 4)
     require(value.get("path") in ("proceed", "antag", "decline"))
+    if "border_site" in value or "border_kind" in value:
+        require(
+            isinstance(value.get("border_site"), str) and value["border_site"]
+            and value.get("border_kind") in ("outer", "inner", "clan")
+        )
     if "patrol_types" in value:
         kinds = value["patrol_types"]
         require(
@@ -358,7 +431,18 @@ def review(value):
         len(witnesses) == len(set(witnesses))
         and (not value["public"] or bool(witnesses))
     )
+    if "fallen" in value:
+        fallen = value["fallen"]
+        require(
+            isinstance(fallen, list)
+            and bool(fallen)
+            and all(isinstance(i, str) and i in ids and i not in witnesses for i in fallen)
+            and len(set(fallen)) == len(fallen)
+        )
     require(isinstance(value.get("effects"), dict))
+    if "gathered" in value["effects"]:
+        require(value["public"] and value["path"] == "proceed" and "public_outcome" not in value)
+        require(valid_harvest(value["effects"]["gathered"]))
     if "border_hunt" in value:
         from .border_hunts import valid
 

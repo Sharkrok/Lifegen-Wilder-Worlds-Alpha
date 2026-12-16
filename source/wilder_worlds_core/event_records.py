@@ -7,6 +7,64 @@ KNOWN = frozenset(("text", "types", "cats_involved", "cat_dict"))
 ARCHIVE = "ww-event-records.json"
 
 
+MOON_FEED = "ww_skip_moon"
+
+
+def _valid_feed(feed):
+    if not isinstance(feed, dict) or set(feed) != {"schema", "player", "clan", "start", "past"}:
+        return False
+    if (
+        type(feed["schema"]) is not int or feed["schema"] != 1
+        or type(feed["start"]) is not int or feed["start"] < 0
+        or not all(isinstance(feed[k], str) and feed[k] for k in ("player", "clan"))
+        or not isinstance(feed["past"], list) or len(feed["past"]) > 3
+    ):
+        return False
+    for week in feed["past"]:
+        if not isinstance(week, list):
+            return False
+        for row in week:
+            if not isinstance(row, dict) or not KNOWN.issubset(row):
+                return False
+            if not isinstance(row["text"], str) and not (
+                isinstance(row["text"], list) and all(isinstance(s, str) for s in row["text"])
+            ):
+                return False
+            if not all(isinstance(row[key], list) for key in ("types", "cats_involved")):
+                return False
+            if not all(isinstance(kind, str) for kind in row["types"]):
+                return False
+            if not isinstance(row["cat_dict"], dict) or not all(
+                isinstance(cat, str) for cat in (*row["cat_dict"].values(), *row["cats_involved"])
+            ):
+                return False
+    return True
+
+
+def _at_current_week(feed, clan):
+    from integration.quarter_moon.clock import Calendar
+
+    player = getattr(clan, "your_cat", None)
+    if player is None or feed["player"] != player.ID or feed["clan"] != clan.name:
+        return False
+    clock = Calendar.load(clan.age, getattr(clan, "_ww_weekly_clock", None))
+    return clock.tick == feed["start"] + len(feed["past"]) + 1
+
+
+def _save_feed(archive, clan):
+    # Other versions can leave fields here. Only replace a recap we understand.
+    if MOON_FEED in archive and not _valid_feed(archive[MOON_FEED]):
+        return
+    archive.pop(MOON_FEED, None)
+    feed = getattr(clan, "_ww_loaded_moon_feed", None)
+    active = getattr(clan, "_ww_moon_view", None)
+    run = active() if active else None
+    if run is not None:
+        feed = run.saved_feed(clan)
+    if feed and _valid_feed(feed) and _at_current_week(feed, clan):
+        archive[MOON_FEED] = feed
+
+
 def review_for_game(game):
 
     runtime = getattr(game, "_wilder_worlds_runtime", None)
@@ -124,7 +182,9 @@ def collect(rows, events, clan, *, field_review=None):
 
 
 def loaded(folder, rows, events, clan, *, field_review=None):
-    read_archive(folder)
+    feed = read_archive(folder).get(MOON_FEED)
+    clan._ww_moon_view = None
+    clan._ww_loaded_moon_feed = feed if _valid_feed(feed) else None
     pending = deepcopy(getattr(clan, "_ww_event_pending_records", {}))
     pending.update(collect(rows, events, clan, field_review=field_review))
     clan._ww_event_pending_records = pending
@@ -136,7 +196,8 @@ def prepare(folder, events, clan, *, field_review=None):
     rows = [event.to_dict() for event in events]
     archive["records"].update(deepcopy(getattr(clan, "_ww_event_pending_records", {})))
     archive["records"].update(collect(rows, events, clan, field_review=field_review))
-    return rows, archive if archive["records"] or (
+    _save_feed(archive, clan)
+    return rows, archive if MOON_FEED in archive or archive["records"] or (
         Path(folder) / ARCHIVE
     ).exists() else None
 
@@ -186,9 +247,13 @@ def unsupported_fields(folder, cat_ids, *, field_review=None):
     for index, raw in enumerate(read_rows(folder)):
         inspect(raw, "events." + str(index))
     archive = read_archive(folder)
-    result.extend(
-        "archive." + key for key in sorted(set(archive) - {"schema", "records"})
-    )
+    known_keys = {"schema", "records"}
+    if _valid_feed(archive.get(MOON_FEED)):
+        known_keys.add(MOON_FEED)
+        for week, rows in enumerate(archive[MOON_FEED]["past"]):
+            for index, raw in enumerate(rows):
+                inspect(raw, f"moon_feed.{week}.{index}")
+    result.extend("archive." + key for key in sorted(set(archive) - known_keys))
     for key, row in archive["records"].items():
         prefix = "archive." + key[:12]
         result.extend(

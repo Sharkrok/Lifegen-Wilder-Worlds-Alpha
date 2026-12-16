@@ -98,8 +98,6 @@ class Cat:
         :param disable_random: If True, disables as much random generation junk as possible
         :param kwargs: TODO what are the possible args here? ["biome", ]
         """
-        from integration.clean_bootstrap import pre_new_cat
-        pre_new_cat(game, parent1, parent2, loading_cat=loading_cat)
         self._history = None
         Cat.disable_random = bool(disable_random)
         if faded:
@@ -242,8 +240,6 @@ class Cat:
         self.all_cats[self.ID] = self
         if self.ID is not None and self.ID != '0':
             Cat.insert_cat(self)
-        from integration.clean_bootstrap import new_cat
-        new_cat(self, game, loading_cat=loading_cat, pelt_provided=pelt is not None)
         if not loading_cat and (not example) and (not faded) and (not disable_random) and (pelt is None):
             from wilder_worlds_core.kittypet_collars import pet as _ww_is_pet, prepare as _ww_collar_prepare
             if _ww_is_pet(self):
@@ -826,7 +822,7 @@ class Cat:
             self._history = None
             print(f"WARNING: There was an error reading the history file of cat #{self} or their history file was empty. Default history info was given. Close game without saving if you have save information you'd like to preserve!")
 
-    def save_history(self, history_dir):
+    def save_history(self, history_dir, *, save_file=None):
         """Save this cat's history.
 
         :param history_dir: Directory to save cat's history to
@@ -835,7 +831,7 @@ class Cat:
         if not os.path.exists(history_dir):
             os.makedirs(history_dir)
         history_dict = self.history.make_dict()
-        safe_save(f'{history_dir}/{self.ID}_history.json', history_dict)
+        (save_file or safe_save)(f'{history_dir}/{self.ID}_history.json', history_dict)
 
     def shunned_demotion(self):
         """ lifegen function for shunned cats being demoted"""
@@ -1997,12 +1993,12 @@ class Cat:
                 rel = Relationship(cat_from=self, cat_to=the_cat, mates=mates, family=related, romance=romance, like=like, respect=respect, comfort=comfort, trust=trust)
                 self.relationships[the_cat.ID] = rel
 
-    def save_relationship_of_cat(self, relationship_dir):
+    def save_relationship_of_cat(self, relationship_dir, *, save_file=None):
         rel = []
         for r in self.relationships.values():
             rel.append(r.to_dict())
         from integration.core_features.relationship_persistence import saving
-        safe_save(f'{relationship_dir}/{self.ID}_relations.json', saving(self, rel))
+        (save_file or safe_save)(f'{relationship_dir}/{self.ID}_relations.json', saving(self, rel))
 
     def load_relationship_of_cat(self):
         if switch_get_value(Switch.clan_name) != '':

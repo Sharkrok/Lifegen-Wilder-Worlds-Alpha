@@ -2716,9 +2716,9 @@
             "r_c:0": {}
         },
         "intro": [
-            "y_c!! y_c!! Are you okay??",
-            "r_c:0 told me you had a minor accident in training, I heard you fell and hurt your paw!!",
-            "Oh thank goodness you're okay, please please go visit the meddy cat just in case!!"
+            "y_c! Wait! Can I ask you something?",
+            "Does it hurt when you fall over in training? What if you land right on your nose?",
+            "[t_c covers {PRONOUN/t_c/poss} nose with both paws.]"
         ]
     },
     "sweet_kit_101": {
@@ -12701,7 +12701,7 @@
         },
         "intro": [
             "[t_c barrels into you with tangible excitement.]",
-            "y_c! y_c! One of the warriors told me you were being shunned! They said you got caught killing someone!",
+            "y_c! y_c! If your Clan won't talk to you, does that mean you get to stay with us?",
             "[t_c has an unsettling smile on {PRONOUN/t_c/poss} face.]",
             "Now you'll be here forever, right? You won't go to the starry place the older cats sometimes talk about?",
             "They don't like it there, so I don't want you going there if you die.",

@@ -2230,12 +2230,12 @@
             }
         },
         "intro": [
-            "Oh no! I heard you and r_c:0 fighting earlier, but I was so busy I couldn't come over! What all happened?",
-            "[The mediator tilts their head curiously, and you explain the situation - you two were, admittedly, having a childish scuffle over the results of a patrol.]",
-            "Huh... Oh! I know! Bring r_c:0 here. If you're not happy with your last patrol together, maybe you two should go on another patrol... in your MINDS!",
-            "[You're confused, but {PRONOUN/t_c/subject}{VERB/t_c/'re/'s} the mediator, not you. You begrudgingly drag r_c:0 all the way over to the farthest corner of camp.]",
+            "y_c, I need two cats for something. Think you could talk r_c:0 into joining us?",
+            "[You eye t_c suspiciously.]",
+            "It's a patrol! All the way to the edge of the territory and back, without moving a paw.",
+            "[Once you've gathered r_c:0, t_c lays a handful of sticks in front of you.]",
             "Okay, so... Imagine this. You're in the forest, and it has trees. And they're BIG trees. And inside the big trees, there are big owls with big claws, waiting to jump out and nab you at any given opportunity...",
-            "[t_c leads you and r_c:0 on a fantastical adventure using only their words. You and r_c:0 both have made-up stats based on your real life characteristics, and the group uses a bundle of sticks to decide outcomes. At first, you didn't think this silly exercise would do anything but waste your time, but by the end, you feel as though that bad patrol never really mattered.]"
+            "[Before long, you're both arguing over whether a particularly crooked stick counts as an owl or a tree. From the look on {PRONOUN/t_c/poss} face, t_c is enjoying this as much as you are.]"
         ]
     },
     "silly_mediator_clouds": {

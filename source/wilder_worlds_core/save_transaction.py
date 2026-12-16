@@ -5,6 +5,8 @@ import logging
 import os
 from pathlib import Path, PurePosixPath
 import shutil
+import sys
+import threading
 import uuid
 
 logger = logging.getLogger(__name__)
@@ -138,6 +140,75 @@ def write_json(path, value):
     os.replace(temporary, path)
 
 
+def _pump_window():
+    # A manual save runs on the display thread. Let Windows repaint while
+    # the disk is busy, but leave game input for the next frame.
+    if threading.current_thread() is threading.main_thread():
+        pygame = sys.modules.get("pygame")
+        if pygame is not None and pygame.display.get_init():
+            pygame.event.pump()
+
+
+@contextmanager
+def file_batch():
+    from concurrent.futures import ThreadPoolExecutor, wait
+    from collections import deque
+
+    pending = deque()
+
+    def finish_one():
+        job = pending.popleft()
+        _pump_window()
+        while not job.done():
+            wait((job,), timeout=0.08)
+            if not job.done():
+                _pump_window()
+        job.result()
+
+    def schedule(callback, *args):
+        if len(pending) >= 24:
+            finish_one()
+        pending.append(pool.submit(callback, *args))
+
+    # All disk writes must stop before the surrounding transaction can
+    # compare files or put the original save back after an error.
+    with ThreadPoolExecutor(max_workers=12, thread_name_prefix="ClanSave") as pool:
+        try:
+            yield schedule
+            while pending:
+                finish_one()
+        finally:
+            for job in pending:
+                job.cancel()
+
+
+@contextmanager
+def cat_files(writer, encode, relationships=None):
+    stale = set(relationships.glob("*.json")) if relationships is not None else set()
+
+    def write_changed(path, text):
+        try:
+            previous = io_path(path).read_bytes()
+        except FileNotFoundError:
+            pass
+        else:
+            if previous == text.replace("\n", os.linesep).encode("utf-8"):
+                return
+        writer(path, text)
+
+    with file_batch() as schedule:
+        def save_file(path, record):
+            # Relationships and histories can change as we move to the next
+            # cat. Only send the finished text to the disk workers.
+            text = record if type(record) is str else encode(record, indent=4)
+            stale.discard(Path(path))
+            schedule(write_changed, path, text)
+
+        yield save_file
+    for path in stale:
+        io_path(path).unlink()
+
+
 def copy_verified(source, target, expected):
     source, target = io_path(source), io_path(target)
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -177,6 +248,53 @@ def locked(parent):
                 fcntl.flock(stream.fileno(), fcntl.LOCK_UN)
 
 
+def _save_snapshot(folder, values, rows):
+    from zipfile import ZipFile
+
+    # Manual saves discard the backup on success. One uncompressed file
+    # lets the disk commit the whole snapshot in a single flush.
+    path = io_path(checked(folder, "snapshot.zip"))
+    with path.open("xb") as stream:
+        with ZipFile(stream, "w") as archive:
+            for index, row in enumerate(rows):
+                _pump_window()
+                archive.write(io_path(source_path(values, row)), str(index))
+        stream.flush()
+        os.fsync(stream.fileno())
+    with ZipFile(path) as archive:
+        for index, row in enumerate(rows):
+            with archive.open(str(index)) as saved:
+                if hashlib.file_digest(saved, "sha256").hexdigest() != row["sha256"]:
+                    raise ValueError("Save data changed while preparing the Clan backup")
+
+
+def _open_snapshot(folder, values, rows):
+    from zipfile import ZIP_STORED, ZipFile
+
+    snapshot = checked(folder, "snapshot")
+    if io_path(snapshot).exists():
+        return
+    # Recovery can be interrupted too. Publish a complete directory only
+    # after all files have been read. The normal recovery checks follow.
+    scratch = checked(folder, "unpacking-" + uuid.uuid4().hex)
+    io_path(scratch).mkdir()
+    with ZipFile(io_path(checked(folder, "snapshot.zip"))) as archive:
+        if len(archive.infolist()) != len(rows):
+            raise ValueError("Incomplete Clan backup")
+        for index, row in enumerate(rows):
+            source_path(values, row)
+            path = io_path(checked(scratch, row["scope"] + "/" + row["relative"]))
+            path.parent.mkdir(parents=True, exist_ok=True)
+            entry = archive.getinfo(str(index))
+            if entry.compress_type != ZIP_STORED:
+                raise ValueError("Unexpected Clan backup format")
+            with archive.open(entry) as saved, path.open("xb") as target:
+                shutil.copyfileobj(saved, target)
+                target.flush()
+                os.fsync(target.fileno())
+    os.replace(io_path(scratch), io_path(snapshot))
+
+
 def restore(record_path, expected_scopes, *, reason="interrupted migration"):
     record_path = Path(record_path).resolve()
     values = scopes(expected_scopes)
@@ -190,6 +308,8 @@ def restore(record_path, expected_scopes, *, reason="interrupted migration"):
     identities = [(r["scope"], r["relative"]) for r in rows]
     if len(set(identities)) != len(identities):
         raise ValueError("Duplicate save recovery entries")
+    if record.get("snapshot") == "zip":
+        _open_snapshot(folder, values, rows)
     for row in rows:
         source_path(values, row)
         backup = checked(folder, "snapshot/" + row["scope"] + "/" + row["relative"])
@@ -273,12 +393,18 @@ def run(
             schema=1, label=label, scopes=values, before=before, status="preparing"
         )
         write_json(manifest, record)
-        for row in before:
-            copy_verified(
-                source_path(values, row),
-                checked(folder, "snapshot/" + row["scope"] + "/" + row["relative"]),
-                row["sha256"],
-            )
+        if not retain_committed and label.startswith("manual-save:") and len(before) >= 16:
+            _save_snapshot(folder, values, before)
+            record["snapshot"] = "zip"
+        else:
+            with file_batch() as schedule:
+                for row in before:
+                    schedule(
+                        copy_verified,
+                        source_path(values, row),
+                        checked(folder, "snapshot/" + row["scope"] + "/" + row["relative"]),
+                        row["sha256"],
+                    )
         if inventory(values) != before:
             raise ValueError("Save data changed while preparing migration")
         record["status"] = "writing"

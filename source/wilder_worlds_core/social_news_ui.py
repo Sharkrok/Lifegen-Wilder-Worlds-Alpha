@@ -69,7 +69,22 @@ def effects(*values, amount=1):
     }
 
 
+def _tone(speaker, player):
+    if speaker is None or player is None:
+        return "neutral"
+    bond = getattr(speaker, "relationships", {}).get(player.ID)
+    like, trust = getattr(bond, "like", 0), getattr(bond, "trust", 0)
+    if like < 0 or trust < 0:
+        return "guarded"
+    if like >= 25 and trust >= 35:
+        return "close"
+    return "neutral"
+
+
 def conversation(fact, *, speaker=None, player=None, owner=None, game=None):
+    tone = _tone(speaker, player)
+    close = tone == "close"
+    guarded = tone == "guarded"
     meta = dict(
         fact=deepcopy(fact),
         pledged=False,
@@ -79,23 +94,41 @@ def conversation(fact, *, speaker=None, player=None, owner=None, game=None):
     block = {META: meta}
     if fact["private"]:
         block.update(
-            intro=["Can I trust you with something personal?"],
+            intro=["Can we talk? Just us." if close else "Will you keep this between us?"],
             intro_choices={
-                "promise": choice("I will keep it between us.", "confidence"),
+                "promise": choice("I won't tell anyone.", "confidence"),
                 "listen": choice("Only if you want to tell me.", "confidence"),
-                "decline": choice("Perhaps another time.", "leave"),
+                "decline": choice("Can we talk later?", "leave"),
             },
             confidence=[fact["statement"]],
             confidence_choices={
-                "support": choice("I am glad you could tell me.", "support"),
-                "space": choice("I will give you some space.", "space"),
+                "support": choice("I'm glad you told me.", "support"),
+                "space": choice("I'll give you some space.", "space"),
             },
-            support=["Thank you for listening."],
+            support=["I knew I could tell you." if close else "Thanks for hearing me out."],
             space=["Thank you."],
             leave=["All right."],
             support_scene_effects=effects("trust", "comfort", amount=2),
         )
         meta["replies"] = ["support", "space"]
+        if fact.get("topic") == "border_hunt":
+            kind = fact.get("hunt_kind")
+            if kind in ("bitten", "fatal_attack", "chased"):
+                response = "Stay here with me for a bit." if close else "Are you all right?"
+                answer = "I'd like that." if close else "I'm still a bit shaken."
+            elif kind == "stop":
+                response, answer = "I'm glad you waited.", "So am I. That was too close."
+            elif fact.get("hunter"):
+                response = "I don't want to lose you over a rabbit." if close else "Was it worth the risk?"
+                answer = "I know. I'll think twice next time." if close else "No. I should've let it go."
+            else:
+                response, answer = "That's a lot of trouble over one rabbit.", "Tell me about it."
+            block["confidence_choices"]["support"] = choice(response, "support")
+            block["support"] = [answer]
+            block["source_choices"] = deepcopy(block["confidence_choices"])
+            block["confidence_choices"]["source"] = choice("Where were you?", "source")
+            block["source"] = [fact["source_text"]]
+            meta["questions"] = ["source"]
         if fact.get("topic") == "camp_argument":
             response, answer, values = {
                 "injured": (
@@ -145,17 +178,26 @@ def conversation(fact, *, speaker=None, player=None, owner=None, game=None):
             intro=[fact["statement"]],
             intro_choices={
                 "source": choice("How did you hear about it?", "source"),
-                "thanks": choice("Thank you for telling me.", "thanks"),
-                "think": choice("I need a moment to think.", "think"),
+                "thanks": choice("I'm glad you told me." if close else "Thanks for telling me.", "thanks"),
+                "think": choice("Give me a moment.", "think"),
             },
             source=[fact["source_text"]],
-            thanks=["You are welcome."],
-            think=["Of course."],
+            thanks=["I'd want you to tell me, too." if close else "Mm." if guarded else "Of course."],
+            think=["I'll stay with you." if close else "All right." if guarded else "Take your time."],
             thanks_scene_effects=effects("like", "trust"),
         )
         meta["questions"] = ["source"]
         meta["replies"] = ["thanks", "think"]
         topic = fact.get("topic")
+        if fact.get("kind") == "patrol" and not fact.get("chain") and fact.get("account"):
+            lead = (
+                "I wanted you to hear this from me." if close and fact["firsthand"]
+                else "I was there." if fact["firsthand"]
+                else "I thought you'd want to know what the patrol found." if close
+                else "Here's what I heard from the patrol." if not guarded
+                else "This is all I heard."
+            )
+            block["intro"] = [lead + " " + fact["account"]]
         if topic == "assessment_catch":
             if fact.get("firsthand"):
                 block["intro_choices"]["thanks"]["text"] = "You must be proud of that catch."
@@ -181,19 +223,19 @@ def conversation(fact, *, speaker=None, player=None, owner=None, game=None):
             block["thanks_scene_effects"] = effects("like", "comfort")
         if topic == "starting_family":
             block["intro_choices"]["thanks"]["text"] = (
-                "Thank you for telling me about your family."
+                "Tell me more about them sometime." if close else "I'm glad you told me."
             )
-            block["thanks"] = ["Thank you for listening."]
+            block["thanks"] = ["I will. There's plenty more." if close else "So am I."]
             block["thanks_scene_effects"] = effects("comfort", "trust")
         if topic == "family_reunion":
             own = fact.get("firsthand") and fact.get("subject") == fact.get("speaker")
             block["intro_choices"]["thanks"]["text"] = (
-                "I am glad you made it home with them."
+                ("I'm so glad you're all home." if close else "I'm glad you made it back.")
                 if own
                 else "I hope the family settles in well."
             )
             block["thanks"] = (
-                ["Thank you for listening."] if own else ["I hope so too."]
+                ["It's good to be back." if not close else "I missed you."] if own else ["Me too."]
             )
             block["thanks_scene_effects"] = effects("comfort", "trust")
         if topic == "assessment":
@@ -206,14 +248,16 @@ def conversation(fact, *, speaker=None, player=None, owner=None, game=None):
 
             if fact.get("passed") and not fact.get("training_check"):
                 block["intro_choices"]["thanks"]["text"] = (
-                    "Congratulations." if own else "Thank you for telling me."
+                    ("You did it!" if close else "Congratulations.") if own else "That's good news!"
                 )
-                block["thanks"] = ["Thank you."] if own else ["You are welcome."]
+                block["thanks"] = (
+                    ["I couldn't wait to tell you!" if close else "Thanks!"] if own else ["It is!"]
+                )
             else:
                 block["intro_choices"]["thanks"]["text"] = (
                     "I hope the next practice goes well."
                 )
-                block["thanks"] = ["Thank you for listening."]
+                block["thanks"] = ["I hope so, too."]
         if topic in ("role", "litter", "death"):
             label, answer, values = {
                 "role": ("Congratulations.", "Thank you.", ("like", "respect")),
@@ -223,15 +267,17 @@ def conversation(fact, *, speaker=None, player=None, owner=None, game=None):
                     ("like", "comfort"),
                 ),
                 "death": (
-                    "I am sorry to hear that.",
-                    "Thank you for listening.",
+                    "Will you sit with me a while?" if close else "I'm sorry to hear that.",
+                    "Of course. I'm here." if close else "I wish I had better news.",
                     ("comfort",),
                 ),
             }[topic]
             if topic == "role" and (
-                fact["kind"] != "ceremony" or not fact.get("firsthand")
+                fact.get("kind") != "ceremony" or not fact.get("firsthand")
             ):
-                label, answer = "I wish them well.", "I hope it goes well for them."
+                label, answer = "I wish them well.", "So do I."
+            elif topic == "role" and close:
+                label, answer = "Look at you! I'm so proud of you.", "That means a lot, coming from you."
             block["intro_choices"]["thanks"]["text"] = label
             block["thanks"] = [answer]
             block["thanks_scene_effects"] = effects(*values)
@@ -246,9 +292,11 @@ def conversation(fact, *, speaker=None, player=None, owner=None, game=None):
             if value["next_scene"] != "source"
         }
         if fact.get("firsthand"):
-            block["intro_choices"]["source"]["text"] = "Ask about their own account."
+            block["intro_choices"]["source"]["text"] = "What did you see?"
             if topic == "congratulations":
                 block["intro_choices"]["source"]["text"] = "What happened when you spoke?"
+            elif topic == "border_report":
+                block["intro_choices"]["source"]["text"] = "Who told the Clan?"
     return block
 
 

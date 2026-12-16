@@ -67,6 +67,8 @@ def ensure_active(game, *, load_events=None):
     from .localization import require_supported
     require_supported()
     values, parent = locations(game.clan.name)
+    from wilder_worlds_core.first_save import is_creating
+    creating = is_creating(values[0]['path'])
     preflight = activation.prepare(game, Cat.all_cats)
     first = any((change.owner is not game for change in preflight.changes))
     plans = []
@@ -89,11 +91,11 @@ def ensure_active(game, *, load_events=None):
                 from wilder_worlds_core.feature_routes import dispatch
                 dispatch('campaign.activate')
                 game._ww_weekly_campaign_active_clan_id = id(game.clan)
-        if first and Path(values[1]['path']).is_file():
+        if first and not creating and Path(values[1]['path']).is_file():
             save_native(game)
         return result
     try:
-        if first and Path(values[1]['path']).is_file():
+        if first and not creating and Path(values[1]['path']).is_file():
             receipt = transaction.run(values, parent, activate, label='weekly-first-save:' + game.clan.name)
             game._ww_weekly_migration_receipt = receipt
             return receipt['result']

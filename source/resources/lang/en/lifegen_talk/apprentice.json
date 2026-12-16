@@ -10562,12 +10562,11 @@
             }
         ],
         "intro": [
-            "I don't really think r_c:0 and I work well together.",
-            "I like {PRONOUN/r_c:0/object} well enough! It's just... well, yesterday we were on a hunting patrol together, just the two of us. I thought I saw a shadow in a bush, and I pointed it out.",
-            "Someone like r_c:1 would tell me it's nothing, or go take a look, right? But r_c:0 kind of freaked out, and that made me even <i>more</i> nervous, and that made <i>{PRONOUN/r_c:0/object}</i> more nervous, and...",
-            "[t_c chuckles, then sighs.]",
-            "So of course, we were both super spooked for the rest of the patrol. We came back early because neither of us was catching anything.",
-            "A-anyways. I hope r_c:0 doesn't hold that against me. We haven't had a chance to talk since then."
+            "Can you imagine me and r_c:0 hunting together?",
+            "One twig snaps and I'd jump. Then {PRONOUN/r_c:0/subject} would jump because I did.",
+            "[t_c lets out a little snort.]",
+            "By the time we worked out it was just a twig, every mouse in the forest would be halfway to the next Clan.",
+            "Maybe we ought to take r_c:1 along."
         ]
     },
     "general_shunned_you_Apprentice_CM1": {

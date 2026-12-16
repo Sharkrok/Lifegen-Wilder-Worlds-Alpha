@@ -48,7 +48,16 @@ def _deliver(owner, game, record, event_factory):
             else "The delegates return from the full-moon Gathering. "
         )
         outcome = "<br><br>" + report["outcome"] if report.get("outcome") else ""
-        operational = operational_summary(report)
+        from .territorial import INLINE_PATROLS, published_patrols
+
+        patrols = published_patrols(game, report)
+        if len(patrols) > INLINE_PATROLS:
+            patrol_text = f"The Clans shared {len(patrols)} patrol reports."
+        else:
+            patrol_text = "<br><br>".join(patrols.values())
+        operational = "<br><br>".join(
+            part for part in (operational_summary(report), patrol_text) if part
+        )
         text = prefix + operational if operational else ""
         retained_text = prefix + report["summary"] + outcome
         ids = [i for group in report["delegations"].values() for i in group]

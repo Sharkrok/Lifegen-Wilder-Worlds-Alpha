@@ -1,43 +1,41 @@
 # Lifegen Wilder Worlds
 
-## [⬇ Download Wilder Worlds for Windows](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/releases/download/v0.1.02-alpha/Lifegen-Wilder-Worlds-0.1.02-Alpha-Windows-x64.zip)
+## [⬇ Download Wilder Worlds for Windows](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/releases/download/v0.1.03-alpha/Lifegen-Wilder-Worlds-0.1.03-Alpha-Windows-x64.zip)
 
-**Alpha v0.1.02 · 64-bit Windows · 376 MB ZIP**
+[Browse the source code](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/tree/v0.1.03-alpha/source) · [View the Windows launcher](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/blob/v0.1.03-alpha/source/launcher/contributor_launcher.py) · [Download the source ZIP](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/releases/download/v0.1.03-alpha/Lifegen-Wilder-Worlds-v0.1.03-Source.zip)
 
-Wilder Worlds is a LifeGen mod created by **Sharkrok**, dba **Kelpclaw Studios**.
+**Alpha v0.1.03 · 64-bit Windows · 375 MB ZIP**
 
-This is an early alpha. There is still a lot to finish before 1.0, and you will likely run into bugs and unfinished content.
+Wilder Worlds is a LifeGen mod created by **Sharkrok** of **Kelpclaw Studios**.
 
-[What changed in Alpha v0.1.02](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/releases/tag/v0.1.02-alpha) · [Browse the game source](source/)
+**You'll need to start a new Clan for this update.** If you're still playing a Clan from v0.1.02, please keep that version too! Your old Clans will still be there.
 
-For the ready-to-play game, use the Windows ZIP above.
+[What's new in v0.1.03](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/releases/tag/v0.1.03-alpha)
 
-To run or edit the game with Python 3.12, use **Code → Download ZIP** on the main branch. Extract it and follow the [setup instructions in the source folder](source/README.md). The original v0.1.02 tag only includes the Python files.
+## How to play
 
-## Play
+1. Click **Download Wilder Worlds for Windows** above.
+2. Right-click the ZIP and select **Extract All**. Give this version its own folder.
+3. Open **Lifegen Wilder Worlds.exe** and click **New Clan**.
 
-1. Extract the complete ZIP using **Extract All**.
-2. Open **Lifegen Wilder Worlds.exe**.
-3. Choose **New Clan** to begin or **Continue** to return to your alpha Clan.
+Keep the exe and the `_internal` folder together. You don't need to download LifeGen or Python to play.
 
-Keep the `_internal` folder beside the application. You do not need Python, a separate LifeGen installation, or an installer.
+I included a **QUICK_START.txt** in the download if you're unsure where to start.
 
-The download includes Core and all eight expansions. **QUICK_START.txt** explains the weekly activities, patrols, Territory, relationships, expansion contents, saves, and current limitations.
+## Source code
 
-## Saves and updates
+If you'd like to look through the code before downloading anything, you can do that [right here on GitHub](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/tree/v0.1.03-alpha/source). I included the [launcher](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/blob/v0.1.03-alpha/source/launcher/contributor_launcher.py) too.
 
-Save and close the game before updating. Back up your Clan, then extract the complete new build into a new folder. Do not merge files from different builds.
+If you'd rather play from source, grab the source ZIP above and follow the [setup instructions](source/README.md). The source version saves your Clans separately.
 
-Saves and logs are under `%LOCALAPPDATA%\Wilder Worlds`, in the profile for your expansion selection. The alpha uses its own `alpha-0.1` profile. You can keep playing your alpha Clan after updating.
+## Bug reports
 
-## Report a problem
+There's still a LOT to be done before 1.0. If you run into a bug, please let me know in the [Kelpclaw Studios Discord](https://discord.gg/26ccZuJUK) or in the **Sharkrok's LifeGen: Wilder Worlds** thread in the LifeGen Discord.
 
-Report bugs in the [Kelpclaw Studios Discord](https://discord.gg/26ccZuJUK) or in the "Sharkrok's LifeGen: Wilder Worlds" thread in the LifeGen Discord. Include your build, what you did, what happened, and a screenshot or log if you have one.
+Please include which version you're playing and what you did right before it happened. Screenshots are super appreciated!
 
-For this release, the build is **Alpha v0.1.02 | LifeGen v0.7.7.5**.
+## Credits
 
-## Credits and licenses
+Wilder Worlds is based on LifeGen and ClanGen. Their original credits and licenses are included in the download.
 
-Wilder Worlds is based on LifeGen and ClanGen. Their original credits and license notices are included in the download, along with the required third-party notices and editable game source.
-
-See [Credits](CREDITS.md) and [License](LICENSE.md).
+[Credits](CREDITS.md) · [License](LICENSE.md)

@@ -462,24 +462,7 @@ POOLS = ({'all': ('accept',),
                 "would comfort me: being heard the first time I say I don't "
                 'want this.',
                 ()))},
- {'all': ('former_kittypet', 'reject', 'wears_collar'),
-  'expansion': 'colors-of-the-clans',
-  'id': 'expansions.colors_affair_collar',
-  'none': ('grieving', 'shunned', 'sick'),
-  'variants': (('expansions.colors_affair_collar.1',
-                'No. And before you start making assumptions about where I '
-                "came from, this has nothing to do with the collar. It's "
-                'simply what I want.',
-                ()),
-               ('expansions.colors_affair_collar.2',
-                "Wearing this collar doesn't tell you what kind of life I "
-                'want. You can ask me, and you also have to listen to my '
-                'answer.',
-                ()),
-               ('expansions.colors_affair_collar.3',
-                "I'm not interested. You don't need a story about my old home "
-                "to explain it, and I won't give you one.",
-                ()))},
+ 
  {'all': ('reject', 'training_colleagues'),
   'expansion': 'the-warriors-path',
   'id': 'expansions.warrior_affair_reject',

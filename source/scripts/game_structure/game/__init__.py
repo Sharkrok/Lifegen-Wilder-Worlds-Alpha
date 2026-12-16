@@ -173,7 +173,7 @@ def reset_used_group_IDs():
 pygame.display.set_caption('Clan Generator')
 toggle_fullscreen(fullscreen=game_setting_get('fullscreen'), show_confirm_dialog=False, ingame_switch=False)
 from integration.clean_bootstrap import install as _ww_install
-_ww_install(__import__('sys').modules[__name__], selected=['beyond-the-borders', 'interwoven-fates', 'colors-of-the-clans', 'echoes-of-the-clans', 'a-thousand-moons', 'the-warriors-path', 'echoes-and-embers', 'beneath-silverpelt'])
+_ww_install(__import__('sys').modules[__name__], selected=['beyond-the-borders', 'interwoven-fates', 'echoes-of-the-clans', 'a-thousand-moons', 'the-warriors-path', 'echoes-and-embers', 'beneath-silverpelt'])
 from integration.quarter_moon.production import install_game as _ww_core_weekly_game
 _ww_core_weekly_game(__import__('sys').modules[__name__], {'schema': 1, 'mode': 'weekly', 'revision': 'Core-private-weekly-20261026', 'legacy_proof_sha256': '97cdc7ab7fecf24d4c2b051f2ca344478a0f9f562ef7eae594deeec6c657846f', 'excluded_inventory_items': [8, 9]})
 from wilder_worlds_core.event_records import review_for_game as _ww_event_review

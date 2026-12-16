@@ -69,7 +69,7 @@ def reset_loaded_clan_settings():
     global clan_settings, _preserved_clan_settings, _preserved_settings_clan
     _preserved_clan_settings = {}
     _preserved_settings_clan = None
-    clan_settings = {}
+    clan_settings = {"clan name palette": {}}
     for _setting in all_settings:
         for setting_name, value in _setting.items():
             clan_settings[setting_name] = value

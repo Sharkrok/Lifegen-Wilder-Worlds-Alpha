@@ -119,6 +119,7 @@ def decorate(text, widget):
         return text
     game, cats = environment()
     if getattr(getattr(game, "clan", None), "your_cat", None) is None or not cats:
+        unregister(widget)
         return text
     names = bindings(widget, cats)
     value, links = mentions.decorate(text, names)
@@ -128,13 +129,25 @@ def decorate(text, widget):
         value = '<a href="' + href + '">' + text + "</a>"
         links = {href: ids}
     if links:
-        colour = widget.parser.default_style["font_colour"]
-        widget.link_style = dict(widget.link_style)
-        for key in ("link_text", "link_hover", "link_selected"):
-            widget.link_style[key] = colour
-        widget.link_style["link_normal_underline"] = False
-        widget.link_style["link_hover_underline"] = False
-        widget.parser.link_style = widget.link_style
+        from .clan_colors import accent
+
+        parser = widget.parser
+        create = getattr(parser, "_ww_create", parser.create_styled_text_chunk)
+        parser._ww_create = create
+        base = parser.default_style["font_colour"]
+        colors = {href: accent(ids, base, game, cats) for href, ids in links.items()}
+
+        def create_chunk(*args, **kwargs):
+            chunk = create(*args, **kwargs)
+            color = colors.get(getattr(chunk, "href", None))
+            if color is not None:
+                chunk.colour = chunk.normal_colour = chunk.active_colour = color
+                chunk.hover_colour = color
+                chunk.underlined = chunk.normal_underline = False
+                chunk.hover_underline = True
+            return chunk
+
+        parser.create_styled_text_chunk = create_chunk
     widget._ww_name_links = links
     widget._ww_name_world = id(game.clan)
     controller = install(widget.ui_manager)
@@ -148,31 +161,16 @@ def decorate(text, widget):
 
 
 def details(cat, game):
+    from .share_card import identity
 
-    from .clan_relations import groups
-    from .hearing_jurisdiction import current_group
-
-    group = groups(game.clan).get(current_group(cat, game.clan))
-    home = (
-        (getattr(group, "displayname", None) or group.name)
-        if group
-        else "Outside the Clans"
-    )
-    if group and not home.endswith("Clan"):
-        home += "Clan"
-    rank = str(cat.status.rank)
+    home, rank, gender, age = identity(cat, game)
+    trait = getattr(getattr(cat, "personality", None), "trait", None)
+    lines = [home, rank + " · " + gender, age]
     if cat.dead:
-        home = "Deceased"
-    trait = str(getattr(getattr(cat, "personality", None), "trait", "") or "")
-    lines = [rank.capitalize() + " · " + home, str(cat.moons) + " moons"]
-    if trait:
-        lines.append(trait.capitalize())
-    return (
-        "<b>"
-        + escape(str(cat.name))
-        + "</b><br>"
-        + "<br>".join(escape(line) for line in lines)
-    )
+        lines.append("Deceased")
+    elif trait:
+        lines.append(str(trait).capitalize())
+    return "<b>" + escape(str(cat.name)) + "</b><br>" + "<br>".join(map(escape, lines))
 
 
 def profile_known(cat, game):
@@ -219,31 +217,26 @@ def layer(manager, element):
 
 
 def link_rect(widget, chunk):
-
     import pygame
 
-    scroll = widget.scroll_bar
-    dy = (
-        scroll.start_percentage * widget.text_box_layout.layout_rect.height
-        if scroll
-        else 0
-    )
-    x = int(
-        widget.rect.x
-        + widget.padding[0]
-        + widget.border_width
-        + widget.shadow_width
-        + widget.rounded_corner_width_offsets[0]
-    )
-    y = int(
-        widget.rect.y
-        + widget.padding[1]
-        + widget.border_width
-        + widget.shadow_width
-        + widget.rounded_corner_height_offsets[0]
-        - dy
-    )
-    return pygame.Rect(x + chunk.x, y + chunk.y, *chunk.size)
+    x, y = widget._calculate_hyperlinks_offsets()
+    return pygame.Rect(x + chunk.x, y + chunk.y, *chunk.size).clip(widget.rect)
+
+
+def place(bounds, size, anchor, gap):
+    import pygame
+
+    x, y = anchor
+    # Leave the whole line readable while the player moves into the card.
+    clearance = gap * 2
+    if y + clearance + size[1] <= bounds.bottom:
+        top = y + clearance
+    elif y - clearance - size[1] >= bounds.top:
+        top = y - clearance - size[1]
+    else:
+        top = y - size[1] // 3
+        x += gap + size[0] // 2 if x < bounds.centerx else -gap - size[0] // 2
+    return pygame.Rect(x - size[0] // 2, top, *size).clamp(bounds)
 
 
 class Controller:
@@ -251,47 +244,49 @@ class Controller:
         self.manager = manager
         self.widgets = weakref.WeakSet()
         self.panel = None
-        self.close_button = None
-        self.source = None
-        self.href = None
-        self.elapsed = 0
-        self.mode = "hover"
-        self.world = None
-        self.leave_elapsed = 0
+        self.close()
 
     def valid(self, widget):
         game, _ = environment()
         return (
-            widget is not None
-            and widget.alive()
-            and widget.visible
-            and getattr(widget, "_ww_name_world", None)
-            == id(getattr(game, "clan", None))
+            widget is not None and widget.alive() and widget.visible
+            and getattr(widget, "_ww_name_world", None) == id(getattr(game, "clan", None))
         )
 
     def close(self):
         if self.panel is not None:
             self.panel.kill()
         self.panel = None
+        self.actions = {}
         self.close_button = None
-        self.source = None
-        self.href = None
-        self.elapsed = 0
-        self.world = None
-        self.leave_elapsed = 0
+        self.source = self.href = self.world = self.anchor = None
+        self.dismissed = None
+        self.elapsed = self.leave_elapsed = 0
+        self.pinned = False
 
-    def choose(self, widget, href, *, keyboard=False):
-        if not self.valid(widget) or href not in getattr(widget, "_ww_name_links", {}):
+    def choose(self, widget, href, *, keyboard=False, point=None):
+        if not self.valid(widget) or self.covered(widget) or href not in widget._ww_name_links:
             return
         if self.source is widget and self.href == href:
-            if not keyboard or self.mode == "keyboard":
-                return
+            if keyboard:
+                self.pinned = True
+                if not self.panel:
+                    self.anchor = point or self.anchor
+                    self.show()
+            return
         self.close()
         self.source = widget
         self.href = href
-        self.mode = "keyboard" if keyboard else "hover"
+        self.pinned = keyboard
+        self.anchor = point
+        if self.anchor is None:
+            self.anchor = next(
+                (link_rect(widget, c).midright for c in getattr(widget, "link_hover_chunks", ())
+                 if c.href == href and link_rect(widget, c).width),
+                widget.rect.midright,
+            )
         game, _ = environment()
-        self.world = (id(game.clan), str(game.clan.your_cat.ID))
+        self.world = (id(game.clan), str(game.clan.your_cat.ID), game.current_screen)
         if keyboard:
             self.show()
 
@@ -300,209 +295,207 @@ class Controller:
         from pygame_gui.core import UIContainer
         from pygame_gui.elements import UIImage
         from scripts.ui.generate_box import BoxStyles, get_box
-        from scripts.ui.scale import ui_scale, ui_scale_dimensions
+        from scripts.ui.scale import ui_scale, ui_scale_dimensions, ui_scale_value
+        from scripts.ui.elements.image_button import UIImageButton
         from . import feature_ui as ui
 
         game, cats = environment()
         people = [
-            cats[i]
-            for i in self.source._ww_name_links.get(self.href, ())
-            if i in cats and mentions.available(cats[i])
+            cats[i] for i in self.source._ww_name_links.get(self.href, ())
+            if i in cats and str(cats[i].ID) == i and mentions.available(cats[i])
         ]
         placeholder = getattr(self.source, "_ww_name_placeholder", None)
         if not people and placeholder is None:
             self.close()
             return
-        rows = 1 if placeholder is not None else len(people)
-        width = 300
-        header = 32 if self.mode == "keyboard" else 0
-        height = min(430, header + 12 + 112 * rows)
-        root = self.manager.get_root_container()
-        size = ui_scale_dimensions((width, height))
-        bounds = root.get_rect()
-        anchor = (
-            self.manager.get_mouse_position()
-            if self.mode == "hover"
-            else self.source.rect.bottomleft
+        width = 326
+        from scripts.game_structure.game.switches import Switch, switch_get_value
+        can_leave = not switch_get_value(Switch.window_open) and not any(
+            window.visible and window.is_blocking
+            for window in (*self.manager.ui_window_stack.stack, *self.manager.ui_window_stack.top_stack)
         )
-        x = anchor[0] + 12
-        if x + size[0] > bounds.right:
-            x = anchor[0] - size[0] - 12
-        y = anchor[1] + 18
-        if y + size[1] > bounds.bottom:
-            y = max(bounds.top, anchor[1] - size[1] - 8)
-        rect = pygame.Rect((x, y), size).clamp(bounds)
-
+        row = 148 if can_leave else 108
+        height = 148 if placeholder else 40 + min(2, len(people)) * row
+        root = self.manager.get_root_container()
+        bounds = root.get_rect()
+        rect = place(bounds, ui_scale_dimensions((width, height)), self.anchor, ui_scale_value(9))
         rect.move_ip(-bounds.left, -bounds.top)
         token = BUILDING.set(True)
         try:
             self.panel = UIContainer(
-                rect,
-                manager=self.manager,
-                container=root,
+                rect, manager=self.manager, container=root,
                 starting_height=self.manager.get_sprite_group().get_top_layer() + 2,
             )
             background = UIImage(
                 ui_scale(pygame.Rect(0, 0, width, height)),
                 get_box(BoxStyles.ROUNDED_BOX, (width, height)),
-                manager=self.manager,
-                container=self.panel,
+                manager=self.manager, container=self.panel,
             )
             background.disable()
-            if header:
-                from scripts.ui.elements.image_button import UIImageButton
-
-                self.close_button = UIImageButton(
-                    ui_scale(pygame.Rect(width - 30, 7, 22, 22)),
-                    "",
-                    object_id="#exit_window_button",
-                    manager=self.manager,
-                    container=self.panel,
-                )
-            holder = ui.scroll(
-                self.panel, (6, header + 6, width - 12, height - 12 - header), 112 * rows
+            self.close_button = UIImageButton(
+                ui_scale(pygame.Rect(width - 34, 10, 22, 22)), "",
+                object_id="#exit_window_button", manager=self.manager, container=self.panel,
             )
-            if placeholder is not None:
-                portrait = UIImage(
-                    ui_scale(pygame.Rect(8, 8, 88, 88)),
-                    placeholder["sprite"],
-                    manager=self.manager,
-                    container=holder,
-                )
-                portrait.disable()
-                ui.text(
-                    holder,
-                    (103, 7, 169, 103),
-                    "<b>"
-                    + escape(placeholder["title"])
-                    + "</b><br>"
-                    + escape(placeholder["description"]),
-                    small=True,
-                )
+            heading = "Wilder Worlds" if len(people) <= 1 else "Wilder Worlds   /   Which cat?"
+            ui.text(self.panel, (10, 5, 276, 31), "<b>" + heading + "</b>", small=True)
+            if placeholder:
+                UIImage(ui_scale(pygame.Rect(12, 39, 88, 88)), placeholder["sprite"],
+                        manager=self.manager, container=self.panel).disable()
+                ui.text(self.panel, (100, 35, 211, 105),
+                        "<b>" + escape(placeholder["title"]) + "</b><br>"
+                        + escape(placeholder["description"]), small=True)
+                return
+            holder = ui.scroll(self.panel, (6, 33, width - 12, height - 40), row * len(people))
             for n, cat in enumerate(people):
-                if profile_known(cat, game):
-                    image = UIImage(
-                        ui_scale(pygame.Rect(8, n * 112 + 8, 88, 88)),
-                        cat.sprite,
-                        manager=self.manager,
-                        container=holder,
-                    )
-                    image.disable()
-                    ui.text(
-                        holder,
-                        (103, n * 112 + 7, 169, 103),
-                        details(cat, game),
-                        small=True,
-                    )
-                else:
-                    ui.text(
-                        holder,
-                        (12, n * 112 + 7, 260, 103),
-                        "<b>"
-                        + escape(str(cat.name))
-                        + "</b><br>No recent public profile is available.",
-                        small=True,
-                    )
+                y = n * row
+                if not profile_known(cat, game):
+                    ui.text(holder, (10, y + 6, 269, 106),
+                            "<b>" + escape(str(cat.name)) + "</b><br>No recent news about this cat.",
+                            small=True)
+                    continue
+                UIImage(ui_scale(pygame.Rect(7, y + 3, 96, 96)), cat.sprite,
+                        manager=self.manager, container=holder).disable()
+                ui.text(holder, (103, y, 190, 104), details(cat, game), small=True)
+                if not can_leave:
+                    continue
+                for x, label in ((9, "Profile"), (153, "Family tree")):
+                    button = ui.button(holder, (x, y + 106, 139, 32), label)
+                    self.actions[button] = (cat, label)
         finally:
             BUILDING.reset(token)
+
+    def covered(self, widget, point=None):
+        stack = self.manager.ui_window_stack
+        return any(
+            window.visible and layer(self.manager, window) > layer(self.manager, widget)
+            and (window.is_blocking or point is not None and window.get_abs_rect().collidepoint(point))
+            for window in (*stack.stack, *stack.top_stack)
+        )
+
+    def hit(self, point):
+        hits = []
+        for widget in tuple(self.widgets):
+            if not self.valid(widget) or not widget.rect.collidepoint(point):
+                continue
+            if not widget.hover_point(*point):
+                continue
+            if self.covered(widget, point):
+                continue
+            if getattr(widget, "_ww_name_plain", False):
+                hits.extend((widget, href) for href in widget._ww_name_links)
+            else:
+                for chunk in widget.link_hover_chunks:
+                    if chunk.href in widget._ww_name_links and link_rect(widget, chunk).collidepoint(point):
+                        hits.append((widget, chunk.href))
+        if not hits:
+            return None
+        # The last visible widget on a layer is the one the player can see.
+        if len(hits) > 1:
+            stack = self.manager.get_sprite_group().sprites()
+            hits.sort(key=lambda pair: stack.index(pair[0]))
+        return hits[-1]
 
     def update(self, dt):
         game, _ = environment()
         if getattr(getattr(game, "clan", None), "your_cat", None) is None:
-            self.close()
+            if self.source is not None:
+                self.close()
             return
-        if self.source and (
-            not self.valid(self.source)
-            or self.world != (id(game.clan), str(game.clan.your_cat.ID))
-        ):
+        if self.source and (not self.valid(self.source) or self.covered(self.source) or self.world != (
+            id(game.clan), str(game.clan.your_cat.ID), game.current_screen
+        )):
             self.close()
         point = self.manager.get_mouse_position()
         if self.panel is not None and self.panel.get_rect().collidepoint(point):
             self.leave_elapsed = 0
             return
-        if self.mode == "keyboard" and self.source is not None:
+        if self.pinned:
             return
-        hits = []
-        for widget in tuple(self.widgets):
-            if not self.valid(widget):
-                continue
-            if not widget.hover_point(*point):
-                continue
-            if any(
-                window.visible
-                and layer(self.manager, window) > layer(self.manager, widget)
-                and (
-                    getattr(window, "is_blocking", False)
-                    or window.get_abs_rect().collidepoint(point)
-                )
-                for window in self.manager.ui_window_stack.stack
-            ):
-                continue
-            if getattr(widget, "_ww_name_plain", False):
-                for href in widget._ww_name_links:
-                    hits.append((layer(self.manager, widget), widget, href))
-                continue
-            for chunk in widget.link_hover_chunks:
-                href = chunk.href
-                if href in widget._ww_name_links and link_rect(
-                    widget, chunk
-                ).collidepoint(point):
-                    hits.append((layer(self.manager, widget), widget, href))
-        if not hits:
+        hit = self.hit(point)
+        if not hit:
+            self.dismissed = None
             self.leave_elapsed += dt
-            if self.panel is None or self.leave_elapsed >= 0.2:
+            if self.source and (self.panel is None or self.leave_elapsed >= 0.4):
                 self.close()
             return
         self.leave_elapsed = 0
-        _, widget, href = max(hits, key=lambda row: row[0])
-        self.choose(widget, href)
-        self.elapsed += dt
-        if self.panel is None and self.elapsed >= 0.3:
+        if hit == self.dismissed:
+            return
+        self.dismissed = None
+        self.choose(*hit, point=point)
+        self.elapsed += min(dt, 0.1)
+        if self.panel is None and self.elapsed >= 0.18:
+            self.anchor = point
             self.show()
+
+    def navigate(self, cat, label):
+        from scripts.game_structure.game.switches import Switch, switch_set_value, switch_get_value
+        from scripts.screens.enums import GameScreen
+        from scripts.screens import all_screens
+
+        game, cats = environment()
+        if (not self.valid(self.source) or cats.get(str(cat.ID)) is not cat
+                or not profile_known(cat, game)):
+            self.close()
+            return
+        if switch_get_value(Switch.window_open) or getattr(game, "switch_screens", False):
+            return
+        target = GameScreen.PROFILE if label == "Profile" else GameScreen.FAMILY_TREE
+        screen = all_screens.get_screen(game.current_screen)
+        self.close()
+        switch_set_value(Switch.root_cat, None)
+        switch_set_value(Switch.cat, cat.ID)
+        if game.current_screen == target == GameScreen.PROFILE:
+            screen.close_current_tab()
+            screen.clear_profile()
+            screen.build_profile()
+        else:
+            screen.change_screen(target)
 
     def event(self, event):
         import pygame, pygame_gui
 
-        if (
-            event.type == pygame_gui.UI_BUTTON_START_PRESS
-            and self.close_button is not None
-            and event.ui_element is self.close_button
-        ):
+        if event.type == pygame_gui.UI_BUTTON_START_PRESS and self.panel is not None:
+            if event.ui_element is self.close_button:
+                self.close()
+                return True
+            if event.ui_element in self.actions:
+                self.navigate(*self.actions[event.ui_element])
+                return True
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            point = self.manager.calculate_scaled_mouse_position(event.pos)
+            if self.panel is not None and self.panel.get_rect().collidepoint(point):
+                self.pinned = True
+                return False
+            hit = self.hit(point)
+            if hit:
+                widget, href = hit
+                # A sprite button still performs its usual action. Its name pins the card.
+                if not isinstance(widget, pygame_gui.elements.UIButton):
+                    self.choose(widget, href, keyboard=True, point=point)
+                    return True
             self.close()
-            return True
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_ESCAPE and self.source is not None:
+                hit = (self.source, self.href)
                 self.close()
+                self.dismissed = hit
                 return True
             if event.key == pygame.K_n and getattr(event, "mod", 0) & pygame.KMOD_ALT:
                 focus = self.manager.get_focus_set() or ()
-                widget = next(
-                    (
-                        w
-                        for w in self.widgets
-                        if self.valid(w) and (w in focus or w.is_focused)
-                    ),
-                    None,
-                )
+                widget = next((w for w in self.widgets if self.valid(w)
+                               and (w in focus or w.is_focused)), None)
                 if widget is None:
                     return False
                 links = list(widget._ww_name_links)
-                index = (
-                    (links.index(self.href) + 1) % len(links)
-                    if self.source is widget and self.href in links
-                    else 0
-                )
+                index = (links.index(self.href) + 1) % len(links) if self.source is widget and self.href in links else 0
                 self.choose(widget, links[index], keyboard=True)
                 return True
         if event.type == pygame_gui.UI_TEXT_BOX_LINK_CLICKED:
             href = getattr(event, "link_target", "")
             widget = getattr(event, "ui_element", None)
-            if (
-                isinstance(href, str)
-                and href.startswith(mentions.PREFIX)
-                and widget in self.widgets
-            ):
-                self.choose(widget, href, keyboard=True)
+            if mentions.identifiers(href) and widget in self.widgets:
+                self.choose(widget, href, keyboard=True, point=self.manager.get_mouse_position())
                 return True
         return False
 
@@ -513,19 +506,14 @@ def install(manager):
         return controller
     controller = Controller(manager)
     manager._ww_name_cards = controller
-    native_update, native_event = manager.update, manager.process_events
+    native_update = manager.update
 
     def update(dt):
         result = native_update(dt)
         controller.update(dt)
         return result
 
-    def event(event):
-        if controller.event(event):
-            return True
-        return native_event(event)
-
-    manager.update, manager.process_events = update, event
+    manager.update = update
     return controller
 
 
