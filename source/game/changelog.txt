@@ -1,0 +1,70 @@
+Lifegen Wilder Worlds | Alpha v0.1.06
+
+- Added a Player guide to the main menu and Events.
+- You can pick a second skill when making your cat. You can't pick the same skill twice or have a connection to both StarClan and the Dark Forest.
+- Added Littermates. You can have anywhere from 0 to 4 littermates or leave it up to the game.
+- Added Background next to Littermates. Pick Clan-born, One Clan parent, Outsider parents, Found as a kit or Random. You'll still grow up in the nursery.
+- Rewrote a LOT of dialogue. A former kittypet, a loner and a Clan-born warrior shouldn't all sound like the same cat.
+- How a cat feels about your MC affects what they'll talk to you about and what they'll keep to themselves. Being their mate or family member doesn't automatically mean they trust you.
+- Cats can bring up where they came from, how they got their scars, their faith and things you've talked about before.
+- Gave newborns and kits more to do and say. Kits can ask how they came to the Clan and decide what to call the cats raising them.
+- Kits can try to follow the hunters out of camp. Getting past the nursery entrance is another story lol
+- Fixed kits getting an entire patrol report. What you heard as a kit stays in your Journal the way you heard it.
+- You can ask who told a cat something. A cat who heard about a patrol secondhand may only know part of what happened.
+- Fixed cats knowing about conversations they weren't around for and giving away family secrets.
+- Fixed the wrong cat coming up in memories when two cats had the same name.
+- Cut down on getting the same conversation over and over.
+- Added more responses to flirting, dates and insults. Your own apprentice can have a very different reaction to being insulted by you.
+- You can apologize, make up with a sibling or sit with a grieving Clanmate. Cats can remember who stuck around when they needed someone.
+- Rewrote the conversations after a cat dies, gets shunned or is welcomed back into the Clan.
+- Added more to vigils, memorials and the stories cats pass down about Clanmates who've died.
+- Clanmates can stick up for a friend you're gossiping about. You can also take back a lie and clear a cat's name.
+- Added Clan customs. Your Clan can have rules about gossip, lying, how mentors treat their apprentices and sharing stories from other Clans.
+- Added Investigate under History > Cat records > Clan stories. Pick a death to look into. You can ask a friend to help, search for clues and question your Clanmates.
+- Once you've found two clues you can confront a suspect. If they confess, it's up to you whether you tell the Clan.
+- You can try to pin a murder on another cat or take the blame for someone else. Your Clanmates won't always believe you.
+- Added dialogue between murderers and their victims if they meet again.
+- If your Clan wants you to step down, you can hear them out. Exiled cats can ask to come home.
+- Leaders can pick a mentor, warrior suffix and what to honor a cat for before their ceremony. You can still let the game decide.
+- Apprentices can ask to try something again, talk about how training went and go looking for a friend afterward.
+- Mentors can check in after a rough lesson. Reworked hunting lessons, assessments and the advice your mentor gives you. Fixed both squirrel lessons.
+- You can pass on what your mentor taught you and ask a friend to go on patrol with you.
+- Added more to Gatherings. You can speak for your Clan, catch up with cats you've met before and ask how a Clan did with the herbs you shared.
+- Fixed Gathering reports showing up twice and other Clans' updates showing up in Relationships and Faith.
+- You can make friends across the border and spend a little longer talking when you meet again.
+- Reworked private visits with cross-Clan mates. You have more of a say in the conversation and your mate can disagree with you.
+- You can use the two hearts beside Flirt to ask a cross-Clan mate about kits. You'll bring it up the next time you meet.
+- Cross-Clan mates can have kits after a romantic visit. Your mate may tell you they're expecting or keep it from you. You can start putting two and two together on later visits or after hearing the news elsewhere.
+- You can talk about where to raise the kits, who to tell and what to say if anyone asks about the other parent. Your mate will remember what you agreed on.
+- Going back on your word can cost you your mate's trust. If both Clans find out, they can argue over who gets to keep the kits.
+- Added more to joining a mate's Clan and what happens after your trials.
+- You can try to make peace with one Clan while keeping watch on another border.
+- Territory locations are listed down the side now. Click one to see the details. I took Observe and Scout new routes out for now.
+- Floods can close off a path. You'll get an update when it's safe to use again.
+- You can see what each cat can help with when you're picking a patrol.
+- You can send other cats out when your MC has to stay in camp. Fixed some patrols you couldn't finish.
+- Moved the danger meter above your patrol and grouped the prey totals together. Click Filter able cats to sort the list.
+- Cleaned up Clan activities so it's easier to tell which cats are going on which outing.
+- Fixed the same outing getting a second entry in your Journal.
+- Fixed the fresh-kill totals getting cut off and full cats getting fed again.
+- Cut down the wait when skipping a week, especially when the Clans meet.
+- Added more to omens, dreams and visits with spirits. You can decide who to tell if you notice a sign on patrol.
+- Removed the option to just join the Dark Forest. From 6 moons on, what your MC does or thinks about can lead to a dream.
+- You can look around, explore, look for another cat or try to wake up. What you find depends on where you end up.
+- If you hear cats training, you can join in or sneak closer and listen. Good luck sneaking up on anyone with a noisy MC lol
+- If you recognize someone training in the Dark Forest, it'll show on their profile.
+- Accepting a Dark Forest mentor's offer opens up night patrols. You can leave your mentor, and if you're the one training an apprentice they can leave you too.
+- You can talk to a current or former mentor after a bad dream. They'll remember what you told them.
+- Murder, deliberately trying to murder another cat or willingly helping with one will land you in the Dark Forest. Being accused of it won't.
+- Redid cat profiles. Added more about each cat's build, favorite prey, dislikes, mood, reputation and how much their Clan trusts them.
+- Updated the PNG you get when you share a cat to include more of their profile.
+- Moved conditions, nutrition and the faith bar onto the profile. Hover over the bar for details.
+- Grouped name and gender changes, mates, adoptive parents, roles, mentors and cat toggles under Cat Settings.
+- Removed Have kits and hid Have an affair when there's no one you can approach.
+- Fixed kits, medicine cats, leaders and deputies showing up in the warriors' den.
+- Centered the Clan name and tabs, cleaned up the weather box and moved Clan stats into Clan Allegiances.
+- Moved Cat names, Clan name colors and den labels into Settings > Customization. You can edit the names used for neighboring Clans and visiting cats too.
+- Added name packs and the option to only use names from your own list.
+- Took out the event editor and the unfinished medicine den options for now. Cats can still get sick and you'll still see their conditions on their profiles.
+- Reorganized the source download. Open README.md for setup and CODE_MAP.md if you're looking for a specific feature.
+- Updated Mod Info and added the Wilder Worlds Discord. https://discord.gg/26ccZuJUK

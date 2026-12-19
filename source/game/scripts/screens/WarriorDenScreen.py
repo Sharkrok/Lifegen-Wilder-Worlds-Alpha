@@ -1,0 +1,402 @@
+from html import escape
+
+import i18n
+import pygame
+import pygame_gui
+import ujson
+from pygame_gui.core import ObjectID
+
+from scripts.cat.cats import Cat
+from scripts.clan_package.settings.clan_settings import (
+    set_clan_setting,
+    get_clan_setting,
+    switch_clan_setting,
+)
+from scripts.game_structure import constants
+from scripts.game_structure.game.settings import game_setting_get
+from scripts.game_structure.game.switches import Switch, switch_set_value
+from scripts.cat.enums import CatRank
+from scripts.game_structure import game
+from scripts.game_structure.screen_settings import MANAGER
+from scripts.ui.elements.image_button import UIImageButton
+from scripts.ui.elements.surface_image_button import UISurfaceImageButton
+from scripts.game_structure.constants import DISPLAY_SETTINGS, CONFIG
+from scripts.ui.windows.select_focus_clans import SelectFocusClansWindow
+from scripts.screens.Screens import Screens
+from scripts.ui.generate_button import ButtonStyles, get_button_dict
+from scripts.ui.theme import get_text_box_theme
+from scripts.events_module.text_adjust import adjust_list_text
+from scripts.ui.scale import ui_scale
+
+settings_dict = DISPLAY_SETTINGS["clan"]
+
+
+class WarriorDenScreen(Screens):
+    """
+    The screen to change the focus of the Clan, which gives bonuses.
+    """
+
+    def __init__(self, name=None):
+        super().__init__(name)
+        self.help_button = None
+        self.focus_frame = None
+        self.base_image = None
+        self.focus_text = None
+
+        self.focus = {}
+        self.focus_buttons = {}
+        self.focus_information = {}
+        self.back_button = None
+        self.save_button = None
+        self.focus_picker = None
+        self.active_code = None
+        self.original_focus_code = None
+        self.other_clan_settings = [
+            "sabotage_other_clans",
+            "aid_other_clans",
+            "raid_other_clans",
+        ]
+
+        self.has_mediators = True
+        self.has_meddies = True
+
+    def handle_event(self, event):
+        """
+        Here are button presses / events are handled.
+        """
+        if self.focus_picker is not None and self.focus_picker.alive():
+            if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE and game_setting_get('keybinds'):
+                self.focus_picker.kill()
+            return
+        if event.type == pygame_gui.UI_BUTTON_START_PRESS:
+            if event.ui_element == self.back_button:
+                self.change_screen(_ww_den_back(self, game))
+            if event.ui_element in self.focus_buttons.values():
+                for code, value in self.focus_buttons.items():
+                    if value == event.ui_element:
+                        self.preview_focus(code)
+                        break
+
+            elif event.ui_element == self.save_button and self.save_button.is_enabled:
+                if self.active_code in self.other_clan_settings:
+                    self.focus_picker = SelectFocusClansWindow()
+                else:
+                    self.change_setting()
+
+    def preview_focus(self, code):
+        self.active_code = code
+        can_change = (game.clan.last_focus_change is None
+                      or game.clan.last_focus_change + constants.CONFIG["focus"]["duration"] <= game.clan.age)
+        if can_change and code != self.original_focus_code:
+            self.save_button.enable()
+        else:
+            self.save_button.disable()
+        self.update_buttons()
+        self.update_visual()
+        self.create_side_info()
+
+    def display_change_save(self):
+        state = super().display_change_save()
+        picker = self.focus_picker
+        draft = picker.capture_display() if picker is not None and picker.alive() else None
+        state['warrior_focus'] = self.active_code, draft
+        return state
+
+    def display_change_rebuild(self, state):
+        self.screen_switches()
+        code, draft = state.get('warrior_focus', (None, None))
+        choice = self.focus_buttons.get(code)
+        if choice is not None and choice.is_enabled:
+            self.preview_focus(code)
+            if draft is not None and code in self.other_clan_settings and self.save_button.is_enabled:
+                self.focus_picker = SelectFocusClansWindow(draft=draft)
+
+    def screen_switches(self):
+        """
+        Handle everything when it is switched to that screen.
+        """
+        super().screen_switches()
+
+        group = _ww_warrior_den_group(game.clan.your_cat, game.clan)
+        working_ranks = {cat.status.rank for cat in Cat.all_cats.values()
+                         if _ww_warrior_den_member(cat, group) and not cat.not_working()}
+        self.has_mediators = bool(working_ranks & {CatRank.MEDIATOR, CatRank.MEDIATOR_APPRENTICE})
+        self.has_meddies = bool(working_ranks & {CatRank.MEDICINE_CAT, CatRank.MEDICINE_APPRENTICE})
+
+        self.hide_menu_buttons()
+        self.back_button = UISurfaceImageButton(
+            ui_scale(pygame.Rect((25, 25), (105, 30))),
+            "buttons.back",
+            get_button_dict(ButtonStyles.SQUOVAL, (105, 30)),
+            object_id="@buttonstyles_squoval",
+            manager=MANAGER,
+        )
+        self.help_button = UIImageButton(
+            ui_scale(pygame.Rect((725, 25), (34, 34))),
+            "",
+            object_id=ObjectID("#help_button", "@image_button"),
+            manager=MANAGER,
+            tool_tip_text="screens.warrior_den.help_tooltip",
+        )
+
+        self.focus_frame = pygame_gui.elements.UIImage(
+            ui_scale(pygame.Rect((50, 190), (700, 460))),
+            pygame.image.load("resources/images/warrior_den_frame.png").convert_alpha(),
+            object_id="#focus_frame",
+            starting_height=1,
+            manager=MANAGER,
+        )
+
+        self.save_button = UISurfaceImageButton(
+            ui_scale(pygame.Rect((150, 592), (139, 30))),
+            "screens.warrior_den.change_focus",
+            get_button_dict(ButtonStyles.SQUOVAL, (139, 30)),
+            object_id="@buttonstyles_squoval",
+            manager=MANAGER,
+        )
+        self.save_button.disable()
+        self.create_buttons()
+        self.create_top_info()
+        self.create_side_info()
+        self.update_visual()
+
+    def update_visual(self):
+        """
+        handles the creation and updates of the speech bubble visual
+        """
+
+        if self.base_image:
+            self.base_image.kill()
+
+        if game_setting_get("dark mode"):
+            image = "base_image_dark"
+        else:
+            image = "base_image"
+
+        self.base_image = pygame_gui.elements.UIImage(
+            ui_scale(pygame.Rect((442, 84), (264, 348))),
+            pygame.image.load(
+                f"resources/images/warrior_den/{image}.png"
+            ).convert_alpha(),
+            manager=MANAGER,
+        )
+
+        if "focus_visual" in self.focus_information:
+            self.focus_information["focus_visual"].kill()
+
+            self.focus_information["focus_visual"] = pygame_gui.elements.UIImage(
+                ui_scale(pygame.Rect((442, 84), (264, 348))),
+                pygame.image.load(
+                    f"resources/images/warrior_den/{self.active_code}.png"
+                ).convert_alpha(),
+                manager=MANAGER,
+            )
+
+        else:
+            self.focus_information["focus_visual"] = pygame_gui.elements.UIImage(
+                ui_scale(pygame.Rect((442, 84), (264, 348))),
+                pygame.image.load(
+                    f"resources/images/warrior_den/{self.original_focus_code}.png"
+                ).convert_alpha(),
+                manager=MANAGER,
+            )
+
+    def exit_screen(self):
+        """
+        Handles to delete everything when the screen is switched to another one.
+        """
+        if self.focus_picker is not None and self.focus_picker.alive():
+            self.focus_picker.kill()
+        self.focus_picker = None
+        self.back_button.kill()
+        self.save_button.kill()
+        self.focus_frame.kill()
+        self.focus_text.kill()
+        self.base_image.kill()
+        self.help_button.kill()
+
+        for button in self.focus_buttons:
+            self.focus_buttons[button].kill()
+        for ele in self.focus_information:
+            self.focus_information[ele].kill()
+        self.focus_information = {}
+        for ele in self.focus:
+            self.focus[ele].kill()
+            self.focus = {}
+        if self.original_focus_code != self.active_code:
+            for code in settings_dict["clan_focus"].keys():
+                set_clan_setting(code, code == self.original_focus_code)
+
+    def update_buttons(self):
+        for name, button in self.focus_buttons.items():
+            if (
+                not self.has_mediators
+                and name in constants.CONFIG["focus"]["requires_mediator"]
+            ):
+                self.focus_buttons[name].disable()
+                self.focus_buttons[name].set_text(f"settings.requires_mediator")
+            elif (
+                not self.has_meddies
+                and name in constants.CONFIG["focus"]["requires_medicine_cat"]
+            ):
+                self.focus_buttons[name].disable()
+                self.focus_buttons[name].set_text(f"settings.requires_medicine_cat")
+            elif self.active_code == name:
+                self.focus_buttons[name].disable()
+            else:
+                self.focus_buttons[name].enable()
+
+    def create_buttons(self):
+        """
+        create the buttons for the different focuses
+        """
+        self.focus["button_container"] = pygame_gui.core.UIContainer(
+            ui_scale(pygame.Rect((100, 260), (250, 300))),
+            manager=MANAGER,
+        )
+
+        anchor = {"top": "top"}
+        for name, value in settings_dict["clan_focus"].items():
+            if (
+                game.clan.game_mode == "classic"
+                and name in constants.CONFIG["focus"]["classic_disallows"]
+            ):
+                continue
+
+            self.focus_buttons[name] = UISurfaceImageButton(
+                ui_scale(pygame.Rect((0, 2), (250, 28))),
+                f"settings.{name}",
+                get_button_dict(ButtonStyles.ROUNDED_RECT, (250, 28)),
+                object_id=ObjectID(None, "@buttonstyles_rounded_rect"),
+                container=self.focus["button_container"],
+                starting_height=2,
+                manager=MANAGER,
+                anchors=anchor,
+            )
+
+            anchor = {"top_target": self.focus_buttons[name]}
+            if get_clan_setting(name):
+                self.active_code = name
+                self.original_focus_code = name
+
+            self.update_buttons()
+
+        if not self.active_code:
+            switch_clan_setting("business_as_usual")
+            self.active_code = "business_as_usual"
+            self.original_focus_code = "business_as_usual"
+            self.update_buttons()
+
+    def create_top_info(self):
+        """
+        Create the top display text.
+        """
+        if "current_focus" in self.focus_information:
+            self.focus_information["current_focus"].kill()
+        if "time" in self.focus_information:
+            self.focus_information["time"].kill()
+        if self.focus_text:
+            self.focus_text.kill()
+
+        desc = " "
+        name = i18n.t(f"settings.{self.original_focus_code}")
+        if self.original_focus_code in self.other_clan_settings:
+            desc = i18n.t(
+                "screens.warrior_den.involved_clans",
+                clans=adjust_list_text(
+                    [escape(f"{clan}clan") for clan in game.clan.clans_in_focus]
+                ),
+            )
+        last_change_text = ""
+        next_change = ""
+        if game.clan.last_focus_change is not None:
+            last_change_text = i18n.t(
+                "general.moon_date", moon=str(game.clan.last_focus_change)
+            )
+            moons = (
+                game.clan.last_focus_change
+                + constants.CONFIG["focus"]["duration"]
+                - game.clan.age
+            )
+            moons = moons if moons > 0 else 0
+            next_change = i18n.t(
+                "screens.warrior_den.next_change",
+                moons=i18n.t("general.moons_age", count=moons),
+                count=moons,
+            )
+
+        focus = [
+            i18n.t("screens.warrior_den.current_focus", name=name, desc=desc),
+            i18n.t(
+                "screens.warrior_den.focus_last_changed",
+                last_changed=last_change_text,
+                next_change=next_change,
+            ),
+        ]
+        self.focus_information["current_focus"] = pygame_gui.elements.UITextBox(
+            "\n".join(focus),
+            ui_scale(pygame.Rect((50, 72), (355, 40))),
+            wrap_to_height=True,
+            object_id=get_text_box_theme(
+                "#text_box_30_horizcenter_vertcenter_spacing_95"
+            ),
+            manager=MANAGER,
+        )
+        del focus
+        self.focus_text = pygame_gui.elements.UITextBox(
+            "screens.warrior_den.what_to_focus",
+            ui_scale(pygame.Rect((92, 214), (272, 15))),
+            wrap_to_height=True,
+            object_id="#text_box_30_horizcenter_vertcenter_spacing_95",
+            manager=MANAGER,
+        )
+
+    def create_side_info(self):
+        """
+        Creates the side information text.
+        """
+        if "side_text" in self.focus_information:
+            self.focus_information["side_text"].kill()
+
+        self.focus_information["side_text"] = pygame_gui.elements.UITextBox(
+            "screens.warrior_den.selected_info",
+            ui_scale(pygame.Rect((415, 466), (318, 130))),
+            wrap_to_height=True,
+            object_id="#text_box_30_horizcenter_vertcenter_spacing_95",
+            manager=MANAGER,
+            text_kwargs={"info": i18n.t(f"settings.{self.active_code}_tooltip")},
+        )
+
+    def change_setting(self):
+        """
+        Handles changing the focus setting to match self.active_code
+        """
+        switch_clan_setting(self.original_focus_code)
+        switch_clan_setting(self.active_code)
+        game.clan.last_focus_change = game.clan.age
+        self.original_focus_code = self.active_code
+        switch_set_value(Switch.saved_clan, False)
+
+        self.save_button.disable()
+        self.update_buttons()
+        self.create_top_info()
+
+    def save_focus(self):
+        """
+        Saves the focus when the clan to focus on in screen 'SelectFocusClan' are selected.
+        """
+        if len(game.clan.clans_in_focus) > 0:
+            self.change_setting()
+
+from wilder_worlds_core.hearing_jurisdiction import current_group as _ww_warrior_den_group
+from wilder_worlds_core.hearing_jurisdiction import member as _ww_warrior_den_member
+
+from wilder_worlds_core.clan_focus_ui import install as _ww_focus_ui
+_ww_focus_ui(WarriorDenScreen)
+
+from wilder_worlds_core.warrior_den_work import install as _ww_den_work
+_ww_den_work(WarriorDenScreen)
+
+from wilder_worlds_core import clan_focus as _ww_clan_focus
+
+from wilder_worlds_core.den_navigation import back_screen as _ww_den_back

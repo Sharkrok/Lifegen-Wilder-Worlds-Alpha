@@ -1,0 +1,5835 @@
+{
+    "newborn_1": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "Mew?"
+        ]
+    },
+    "newborn_2": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "[t_c opens wide for a yowl. All that comes out is a tiny squeak.]"
+        ]
+    },
+    "newborn_3": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "[A purr starts up somewhere under all that fluff.]"
+        ]
+    },
+    "newborn_4": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "[t_c yawns so hard that both front paws lift off the ground.]"
+        ]
+    },
+    "newborn_5": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "[Such a little kit. How can one cry fill the whole nursery?]"
+        ]
+    },
+    "newborn_6": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "[t_c gives a fierce little growl, then hiccups.]"
+        ]
+    },
+    "newborn_11": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "rank": [
+                    "newborn"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "[Your nose bumps a cold little nose. You and t_c both pull back.]"
+        ]
+    },
+    "newborn_12": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "rank": [
+                    "newborn"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "[You squeak. A heartbeat later, t_c squeaks back.]"
+        ]
+    },
+    "newborn_13": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "rank": [
+                    "newborn"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "[You can feel t_c purring right down to your paws.]"
+        ]
+    },
+    "newborn_14": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "rank": [
+                    "newborn"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "[You were warm a moment ago. Now t_c has your spot.]"
+        ]
+    },
+    "newborn_15": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "rank": [
+                    "newborn"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "[t_c lets out a wail right by your ear. You join in.]"
+        ]
+    },
+    "newborn_16": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "rank": [
+                    "newborn"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "[A paw lands on your head. You wriggle free and tuck it under your chin.]"
+        ]
+    },
+    "newborn_littermate": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "rank": [
+                    "newborn"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "relationships": [
+            {
+                "cats_from": [
+                    "t_c"
+                ],
+                "cats_to": [
+                    "y_c"
+                ],
+                "relationship": [
+                    "littermates"
+                ]
+            }
+        ],
+        "intro": [
+            "[You flop on top of t_c and {PRONOUN/t_c/subject} {VERB/t_c/let/lets} out an annoyed squeak.]"
+        ]
+    },
+    "assertive_newborn1": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "assertive"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "Mrrp.",
+            "[One more heave and t_c will be over the lip of the nest.]"
+        ]
+    },
+    "assertive_newborn2": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "assertive"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "Mew! Mew! Mew!",
+            "[t_c pauses for breath. Just long enough for you to think it's over.]"
+        ]
+    },
+    "assertive_newborn3": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "assertive"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "Prrr...",
+            "[t_c burrows nose first into the warmest part of the nest.]"
+        ]
+    },
+    "introspective_NB": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "introspective"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "Mew!",
+            "[A tiny nose pokes out through the nursery entrance. How did t_c get all the way over here?]",
+            "[You nudge the little wanderer back toward the nest.]",
+            "[You've barely turned around when you feel something brush your heel.]",
+            "Mew!",
+            "[There's that nose again.]",
+            "[This time you stay until t_c falls asleep.]"
+        ]
+    },
+    "introspective_NB_1": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "deaf:any:false"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "introspective"
+                ],
+                "condition": [
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            },
+            "r_c:0": {
+                "rank": [
+                    "queen"
+                ]
+            }
+        },
+        "intro": [
+            "[You slip into the nursery.]",
+            "[r_c:0 flicks an ear toward the bundle of fur tucked close by.]",
+            "[A tiny snore. A pause. Another snore.]",
+            "[You and r_c:0 exchange a glance. Best let t_c sleep.]"
+        ]
+    },
+    "introspective_NB_2": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "introspective"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "[You're halfway through washing a forepaw when something bumps your elbow.]",
+            "[t_c has managed to get wedged between your front paws.]",
+            "Mrrp!",
+            "[You lift a paw. The kit turns around and crawls straight back in.]"
+        ]
+    },
+    "introspective_NB_3": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "introspective"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "Mew?",
+            "[t_c noses along your flank until there's a dip in the fur.]",
+            "Prrrr...",
+            "[One last wriggle and the little bundle goes still.]",
+            "[Your hind leg is already going numb.]"
+        ]
+    },
+    "introspective_NB_4": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "introspective"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "[The edge of the nest quivers.]",
+            "[You wait.]",
+            "[A tiny paw pokes through the moss. There's t_c!]"
+        ]
+    },
+    "introspective_NB_5": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {},
+            "t_c": {
+                "cluster": [
+                    "introspective"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "Mew?",
+            "[You brush the tip of your tail over the nest. Two tiny paws reach up for it.]",
+            "[You try it again. This time t_c catches it.]"
+        ]
+    },
+    "sweet_newborn_1": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "sweet"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "[t_c seems to cuddle closer to you, purring.]"
+        ]
+    },
+    "sweet_newborn_2": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "deaf:any:false"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "sweet"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "[A tiny paw comes to rest on your nose. You hold very still until the urge to sneeze passes.]"
+        ]
+    },
+    "silly_newborn_1": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "silly"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "[t_c reaches up and tries to touch your nose.]"
+        ]
+    },
+    "silly_newborn_2": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "silly"
+                ],
+                "condition": [
+                    "blind:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "[t_c starts up with a squeak, works up to a yowl and finishes with a very small burp.]"
+        ]
+    },
+    "silly_newborn_3": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "silly"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "[It takes you a moment to work out what that funny little chirp is. t_c has the hiccups.]"
+        ]
+    },
+    "silly_newborn_4": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "silly"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "Mrow!",
+            "[t_c draws a great breath.]",
+            "...mip."
+        ]
+    },
+    "broodingnewborn_2": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "rank": [
+                    "newborn"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "brooding"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "Mrow!",
+            "[A paw bats your nose. All right, all right. You'll move.]"
+        ]
+    },
+    "broodingnewborn_2_2": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "rank": [
+                    "newborn"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "brooding"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "Grrr ...",
+            "[t_c squirms away from your touch.]"
+        ]
+    },
+    "broodingnewborn_3_2": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "rank": [
+                    "newborn"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "brooding"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "[A thin hiss escapes t_c. You give the kit a little more room.]"
+        ]
+    },
+    "broodingnewborn_4_2": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "rank": [
+                    "newborn"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "brooding"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "[You lean closer.]",
+            "[t_c makes a sound so soft you nearly miss it.]"
+        ]
+    },
+    "stable_newborn_01": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "stable"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "Mew mew.",
+            "[{PRONOUN/t_c/subject/CAP} {VERB/t_c/bury/buries} {PRONOUN/t_c/poss} nose into {PRONOUN/t_c/poss} little paws.]"
+        ]
+    },
+    "stable_newborn_02": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "stable"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "Mreow?",
+            "[{PRONOUN/t_c/subject/CAP} {VERB/t_c/shift/shifts} in {PRONOUN/t_c/poss} sleep, chest rising and falling slowly.]"
+        ]
+    },
+    "stable_newborn_03": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "stable"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "Meep...",
+            "[{PRONOUN/t_c/subject/CAP} {VERB/t_c/press/presses} into your belly, snuggling closer.]"
+        ]
+    },
+    "stable_newborn_04": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "stable"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "[All four of t_c's paws are running in a dream.]"
+        ]
+    },
+    "stable_newborn_05": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "stable"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "Mraaaow!",
+            "[t_c has lost a battle with a fold in the moss.]"
+        ]
+    },
+    "stable_newborn_06": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "stable"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "[A tiny chin sinks into the moss.]",
+            "[The purring goes on for a while after t_c falls asleep.]"
+        ]
+    },
+    "stable_newborn_07": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "stable"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "[For a heartbeat, t_c lies so still you hold your own breath.]",
+            "[Then a sleepy little nose twitches against yours.]"
+        ]
+    },
+    "stable_newborn_08": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "stable"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "Maow!",
+            "[{PRONOUN/t_c/subject/CAP} {VERB/t_c/squirm/squirms} up to you and {VERB/t_c/place/places} {PRONOUN/t_c/poss} paws on your nose, holding you as close as {PRONOUN/t_c/subject} can.]"
+        ]
+    },
+    "stable_newborn_09": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "stable"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "Meow.",
+            "[It sounds so final that you almost apologize.]"
+        ]
+    },
+    "stable_newborn_10": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {},
+            "t_c": {
+                "cluster": [
+                    "stable"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "Mew... ow...",
+            "[Each squeak lifts t_c's chin a little higher. The last one tips the kit right over.]"
+        ]
+    },
+    "stable_newborn_11": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {},
+            "t_c": {
+                "cluster": [
+                    "stable"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "[t_c gives a quick shake of the head.]",
+            "[A scrap of moss flies off one ear and sticks to the other.]"
+        ]
+    },
+    "stable_newborn_112": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "stable"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "[A little mouth opens. Nothing comes out.]",
+            "[On the second try, t_c manages a sleepy mew.]"
+        ]
+    },
+    "stable_newborn_113": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "deaf:any:false"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "stable"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "[t_c makes a tiny popping sound with each breath. There's a milk bubble on the end of that little nose.]"
+        ]
+    },
+    "stable_newborn_14": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "rank": [
+                    "newborn"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "stable"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "relationships": [
+            {
+                "cats_from": [
+                    "t_c"
+                ],
+                "cats_to": [
+                    "y_c"
+                ],
+                "relationship": [
+                    "littermates"
+                ]
+            }
+        ],
+        "intro": [
+            "Meep!",
+            "[You roll into t_c and get a paw on the nose for your trouble.]"
+        ]
+    },
+    "stable_newborn_15": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "rank": [
+                    "newborn"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "stable"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            },
+            "r_c:0": {}
+        },
+        "relationships": [
+            {
+                "cats_from": [
+                    "t_c"
+                ],
+                "cats_to": [
+                    "y_c"
+                ],
+                "relationship": [
+                    "littermates"
+                ]
+            },
+            {
+                "cats_from": [
+                    "r_c:0"
+                ],
+                "cats_to": [
+                    "y_c"
+                ],
+                "relationship": [
+                    "parent/child"
+                ]
+            }
+        ],
+        "intro": [
+            "Mrrp?",
+            "[r_c:0 lifts you off t_c and sets you down on the other side of the nest.]",
+            "[By the time r_c:0 settles again, t_c is asleep on top of you.]"
+        ]
+    },
+    "stable_newborn_16": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "rank": [
+                    "newborn"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "stable"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            },
+            "r_c:0": {}
+        },
+        "relationships": [
+            {
+                "cats_from": [
+                    "t_c"
+                ],
+                "cats_to": [
+                    "y_c"
+                ],
+                "relationship": [
+                    "littermates"
+                ]
+            },
+            {
+                "cats_from": [
+                    "r_c:0"
+                ],
+                "cats_to": [
+                    "y_c"
+                ],
+                "relationship": [
+                    "parent/child"
+                ]
+            }
+        ],
+        "intro": [
+            "[r_c:0 tucks fresh moss around you. t_c nudges your paw under it, too.]",
+            "[It's warm all the way to the tips of your ears.]"
+        ]
+    },
+    "stable_newborn_17": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "rank": [
+                    "newborn"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "stable"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            },
+            "r_c:0": {}
+        },
+        "relationships": [
+            {
+                "cats_from": [
+                    "t_c"
+                ],
+                "cats_to": [
+                    "y_c"
+                ],
+                "relationship": [
+                    "littermates"
+                ]
+            },
+            {
+                "cats_from": [
+                    "r_c:0"
+                ],
+                "cats_to": [
+                    "y_c"
+                ],
+                "relationship": [
+                    "littermates"
+                ]
+            }
+        ],
+        "intro": [
+            "[t_c rolls onto one side. You roll the other way.]",
+            "[r_c:0 catches you both with a sweep of the tail.]"
+        ]
+    },
+    "stable_newborn_18": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "rank": [
+                    "newborn"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "stable"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "relationships": [
+            {
+                "cats_from": [
+                    "t_c"
+                ],
+                "cats_to": [
+                    "y_c"
+                ],
+                "relationship": [
+                    "littermates"
+                ]
+            }
+        ],
+        "intro": [
+            "MEOW!",
+            "[You flinch back as t_c yowls in your little ear.]"
+        ]
+    },
+    "stable_newborn_19": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "rank": [
+                    "newborn"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "stable"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            },
+            "r_c:0": {},
+            "r_c:1": {
+                "rank": [
+                    "queen"
+                ]
+            }
+        },
+        "relationships": [
+            {
+                "cats_from": [
+                    "t_c"
+                ],
+                "cats_to": [
+                    "y_c"
+                ],
+                "relationship": [
+                    "littermates"
+                ]
+            },
+            {
+                "cats_from": [
+                    "r_c:0"
+                ],
+                "cats_to": [
+                    "y_c"
+                ],
+                "relationship": [
+                    "parent/child"
+                ]
+            }
+        ],
+        "intro": [
+            "[r_c:1 brings r_c:0 a mouthful of feathers. You and t_c are nestled in them before r_c:0 can spread them out.]"
+        ]
+    },
+    "stable_newborn_20": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "rank": [
+                    "newborn"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "stable"
+                ],
+                "condition": [
+                    "blind:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "relationships": [
+            {
+                "cats_from": [
+                    "t_c"
+                ],
+                "cats_to": [
+                    "y_c"
+                ],
+                "relationship": [
+                    "littermates"
+                ]
+            }
+        ],
+        "intro": [
+            "[You press your nose to t_c's cheek.]",
+            "Mmm...",
+            "[Something tickles your chin.]",
+            "[t_c is trying to do it back.]"
+        ]
+    },
+    "stable_newborn_21": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "rank": [
+                    "newborn"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "stable"
+                ],
+                "condition": [
+                    "blind:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            },
+            "r_c:0": {}
+        },
+        "relationships": [
+            {
+                "cats_from": [
+                    "t_c"
+                ],
+                "cats_to": [
+                    "y_c"
+                ],
+                "relationship": [
+                    "littermates"
+                ]
+            },
+            {
+                "cats_from": [
+                    "r_c:0"
+                ],
+                "cats_to": [
+                    "y_c"
+                ],
+                "relationship": [
+                    "parent/child"
+                ]
+            }
+        ],
+        "intro": [
+            "[A draft creeps in. You tuck your paws under r_c:0.]",
+            "Mew!",
+            "[t_c wriggles in after you. r_c:0 curls a tail around you both.]"
+        ]
+    },
+    "unabashed_newborn": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "rank": [
+                    "newborn"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "unabashed"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "Mew! Meoow! Mrrrrow!",
+            "[{PRONOUN/t_c/subject/CAP} {VERB/t_c/paw/paws} at you playfully.]"
+        ]
+    },
+    "unabashed_newborn1": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "deaf:any:false"
+                ],
+                "rank": [
+                    "newborn"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "unabashed"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            },
+            "r_c:0": {}
+        },
+        "intro": [
+            "[You spot t_c crawling around in circles, before suddenly biting r_c:0's leg.]"
+        ]
+    },
+    "cool_newborn_1": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {},
+            "t_c": {
+                "cluster": [
+                    "cool"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "[You whisper the name t_c.]",
+            "[One little ear twitches. You try it again, just to be sure.]"
+        ]
+    },
+    "cool_newborn_2": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "deaf:any:false"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "cool"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "[t_c plants both forepaws and pushes up.]",
+            "[For a moment the little head stays up, too. Then it's nose first into the moss.]"
+        ]
+    },
+    "upstanding_newborn_2": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "rank": [
+                    "queen's apprentice",
+                    "queen"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "upstanding"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "Meeew!",
+            "[You follow the sound to the edge of the nest. t_c has one leg dangling over the side.]"
+        ]
+    },
+    "upstanding_newborn1": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "upstanding"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "Mrow!",
+            "[The moss gives way under t_c. A very cross little face pops back up.]"
+        ]
+    },
+    "upstanding_newborn2_2": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "deaf:any:false"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "upstanding"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "[t_c is hard at work, kneading {PRONOUN/t_c/poss} nest with itty-bitty paws.]"
+        ]
+    },
+    "neurotic_newborn": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "[A sharp squeak cuts off as soon as t_c finds a warm place to hide.]"
+        ]
+    },
+    "neurotic_newborn1": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            },
+            "r_c:0": {}
+        },
+        "relationships": [
+            {
+                "cats_from": [
+                    "r_c:0"
+                ],
+                "cats_to": [
+                    "t_c"
+                ],
+                "relationship": [
+                    "parent/child"
+                ]
+            }
+        ],
+        "intro": [
+            "Eep!",
+            "[t_c buries {PRONOUN/t_c/self} deep into the fluff of r_c:0's tail.]"
+        ]
+    },
+    "neurotic_newborn2": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "Mrow!",
+            "[You find t_c under a fold of bedding. Only the tip of a tail is sticking out.]"
+        ]
+    },
+    "neurotic_newborn3": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "deaf:any:false"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "neurotic"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "[A faint rustle gives t_c away. The kit has burrowed right under the edge of the nest.]"
+        ]
+    },
+    "newborn_yourkit": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "relationships": [
+            {
+                "cats_from": [
+                    "t_c"
+                ],
+                "cats_to": [
+                    "y_c"
+                ],
+                "relationship": [
+                    "child/parent",
+                    "adoptive child/adoptive parent"
+                ]
+            }
+        ],
+        "intro": [
+            "[t_c snuggles deep into your belly fur.]",
+            "[You wrap your tail around {PRONOUN/t_c/object}, shielding {PRONOUN/t_c/object} from the cold.]"
+        ]
+    },
+    "newborn_yourkit1": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "relationships": [
+            {
+                "cats_from": [
+                    "t_c"
+                ],
+                "cats_to": [
+                    "y_c"
+                ],
+                "relationship": [
+                    "child/parent",
+                    "adoptive child/adoptive parent"
+                ]
+            }
+        ],
+        "intro": [
+            "[t_c squirms at your side, crying.]",
+            "[One lick between the ears helps. By the third, your kit is purring.]"
+        ]
+    },
+    "newborn_yourkit2": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "relationships": [
+            {
+                "cats_from": [
+                    "t_c"
+                ],
+                "cats_to": [
+                    "y_c"
+                ],
+                "relationship": [
+                    "child/parent",
+                    "adoptive child/adoptive parent"
+                ]
+            }
+        ],
+        "intro": [
+            "[You feel t_c breathing against your side.]",
+            "[You meant to get up a while ago. Another moment won't hurt.]"
+        ]
+    },
+    "newborn_yourkit3": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "relationships": [
+            {
+                "cats_from": [
+                    "t_c"
+                ],
+                "cats_to": [
+                    "y_c"
+                ],
+                "relationship": [
+                    "child/parent",
+                    "adoptive child/adoptive parent"
+                ]
+            }
+        ],
+        "intro": [
+            "[t_c. You try the name under your breath.]",
+            "[Then once more, just because you like the sound of it.]"
+        ]
+    },
+    "newborn_UNLAWFUL": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "unlawful"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "[t_c reaches up and bats at you. {PRONOUN/t_c/poss/CAP} tiny claws prick your nose.]",
+            "[You reel back with a yelp.]"
+        ]
+    },
+    "newborn_UNLAWFUL2": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "deaf:any:false"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            },
+            "r_c:0": {}
+        },
+        "relationships": [
+            {
+                "cats_from": [
+                    "r_c:0"
+                ],
+                "cats_to": [
+                    "t_c"
+                ],
+                "relationship": [
+                    "parent/child"
+                ]
+            }
+        ],
+        "intro": [
+            "[t_c makes it over the edge of the nest, one wobbling paw at a time.]",
+            "[You nudge r_c:0 just as the little escape artist makes a break for it.]"
+        ]
+    },
+    "newborn_unlawful": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "unlawful"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "Squeak!",
+            "[t_c is already trying to crawl out of {PRONOUN/t_c/poss} nest!]"
+        ]
+    },
+    "newborn_unlawful1": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "unlawful"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            },
+            "r_c:0": {
+                "rank": [
+                    "queen"
+                ]
+            }
+        },
+        "intro": [
+            "[A little bundle of fur is inching out of the nursery.]",
+            "Mew?",
+            "[You nudge t_c back to r_c:0. Before you leave, a tiny nose pokes out again.]"
+        ]
+    },
+    "newborn_unabashed1": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "adolescent",
+                    "young adult",
+                    "adult",
+                    "senior adult",
+                    "senior"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "unabashed"
+                ],
+                "condition": [
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "[t_c wrinkles a tiny nose.]",
+            "[You sniff your own fur.]",
+            "[Do you really smell that bad?]"
+        ]
+    },
+    "newborn_unabashed2": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "unabashed"
+                ],
+                "condition": [
+                    "blind:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "[t_c gives a surprisingly fierce yowl.]",
+            "[There's a heartbeat of absolute quiet before the next one.]"
+        ]
+    },
+    "newborn_unabashed3": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "deaf:any:false"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "unabashed"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "[A loose tuft of moss blocks the way. t_c goes straight through it.]"
+        ]
+    },
+    "newborn_unabashed4": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "deaf:any:false"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "unabashed"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            },
+            "r_c:0": {}
+        },
+        "relationships": [
+            {
+                "cats_from": [
+                    "r_c:0"
+                ],
+                "cats_to": [
+                    "t_c"
+                ],
+                "relationship": [
+                    "littermates"
+                ]
+            }
+        ],
+        "intro": [
+            "[t_c keeps trying to crawl over r_c:0.]",
+            "[After the third attempt, r_c:0 just rolls over.]"
+        ]
+    },
+    "stable_newborn_12": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "stable"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "[The nest has gone quiet at last.]",
+            "[A single squeak from t_c breaks the silence.]"
+        ]
+    },
+    "newborn_fromlittermate": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "rank": [
+                    "newborn"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "assertive",
+                    "unabashed"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "relationships": [
+            {
+                "cats_from": [
+                    "t_c"
+                ],
+                "cats_to": [
+                    "y_c"
+                ],
+                "relationship": [
+                    "littermates"
+                ]
+            }
+        ],
+        "intro": [
+            "[You follow the smell of milk until something soft bumps you sideways.]",
+            "[t_c got there first.]"
+        ]
+    },
+    "newborn_fromlittermate2": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "rank": [
+                    "newborn"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "relationships": [
+            {
+                "cats_from": [
+                    "t_c"
+                ],
+                "cats_to": [
+                    "y_c"
+                ],
+                "relationship": [
+                    "littermates"
+                ]
+            }
+        ],
+        "intro": [
+            "[You snuggle up next to t_c, falling into a peaceful slumber.]"
+        ]
+    },
+    "newborn_fromlittermate3": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "rank": [
+                    "newborn"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "stable",
+                    "brooding",
+                    "introspective",
+                    "neurotic"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "relationships": [
+            {
+                "cats_from": [
+                    "t_c"
+                ],
+                "cats_to": [
+                    "y_c"
+                ],
+                "relationship": [
+                    "littermates"
+                ]
+            }
+        ],
+        "intro": [
+            "[You mew at t_c and wait.]",
+            "[A wet little nose presses against yours. Good enough.]"
+        ]
+    },
+    "newborn_fromlittermate4": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "rank": [
+                    "newborn"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "assertive",
+                    "unabashed",
+                    "silly"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "relationships": [
+            {
+                "cats_from": [
+                    "t_c"
+                ],
+                "cats_to": [
+                    "y_c"
+                ],
+                "relationship": [
+                    "littermates"
+                ]
+            }
+        ],
+        "intro": [
+            "[You squeak. t_c squeaks a little louder.]",
+            "[You try again. Louder still.]",
+            "[You're both out of breath by the time you stop.]"
+        ]
+    },
+    "newborn_fromlittermate5": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "rank": [
+                    "newborn"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "assertive",
+                    "unlawful",
+                    "unabashed"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "relationships": [
+            {
+                "cats_from": [
+                    "t_c"
+                ],
+                "cats_to": [
+                    "y_c"
+                ],
+                "relationship": [
+                    "littermates"
+                ]
+            }
+        ],
+        "intro": [
+            "[You tread on t_c's tail. There's a squeal and a flurry of paws before the two of you tumble apart.]"
+        ]
+    },
+    "newborn_fromlittermate6": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "rank": [
+                    "newborn"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "sweet",
+                    "introspective"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "relationships": [
+            {
+                "cats_from": [
+                    "t_c"
+                ],
+                "cats_to": [
+                    "y_c"
+                ],
+                "relationship": [
+                    "littermates"
+                ]
+            }
+        ],
+        "intro": [
+            "[You can't seem to stop crying. Then t_c presses close.]",
+            "[Your last sob comes out as a yawn.]"
+        ]
+    },
+    "stable_newborn_littermate1": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "rank": [
+                    "newborn"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "stable"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "relationships": [
+            {
+                "cats_from": [
+                    "t_c"
+                ],
+                "cats_to": [
+                    "y_c"
+                ],
+                "relationship": [
+                    "littermates"
+                ]
+            }
+        ],
+        "intro": [
+            "[You stretch out a paw.]",
+            "[A smaller paw curls around it.]"
+        ]
+    },
+    "stable_newborn_littermate2": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "rank": [
+                    "newborn"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "stable"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            },
+            "r_c:0": {}
+        },
+        "relationships": [
+            {
+                "cats_from": [
+                    "t_c"
+                ],
+                "cats_to": [
+                    "y_c"
+                ],
+                "relationship": [
+                    "littermates"
+                ]
+            },
+            {
+                "cats_from": [
+                    "r_c:0"
+                ],
+                "cats_to": [
+                    "y_c"
+                ],
+                "relationship": [
+                    "parent/child"
+                ]
+            }
+        ],
+        "intro": [
+            "[You wake to find t_c missing.]",
+            "[You wriggle closer to r_c:0. Something squeaks underneath you.]",
+            "[Oh. There you are.]"
+        ]
+    },
+    "stable_newborn_littermate3": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "rank": [
+                    "newborn"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "stable"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            },
+            "r_c:0": {}
+        },
+        "relationships": [
+            {
+                "cats_from": [
+                    "t_c"
+                ],
+                "cats_to": [
+                    "y_c"
+                ],
+                "relationship": [
+                    "littermates"
+                ]
+            },
+            {
+                "cats_from": [
+                    "r_c:0"
+                ],
+                "cats_to": [
+                    "y_c"
+                ],
+                "relationship": [
+                    "parent/child"
+                ]
+            }
+        ],
+        "intro": [
+            "[r_c:0 pulls a bit of moss over your back.]",
+            "[t_c tugs until half of it covers both of you.]"
+        ]
+    },
+    "stable_newborn_littermate4": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "rank": [
+                    "newborn"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "stable"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            },
+            "r_c:0": {}
+        },
+        "relationships": [
+            {
+                "cats_from": [
+                    "t_c"
+                ],
+                "cats_to": [
+                    "y_c"
+                ],
+                "relationship": [
+                    "littermates"
+                ]
+            },
+            {
+                "cats_from": [
+                    "r_c:0"
+                ],
+                "cats_to": [
+                    "y_c"
+                ],
+                "relationship": [
+                    "littermates"
+                ]
+            }
+        ],
+        "intro": [
+            "[t_c tumbles against you and you tumble against r_c:0.]",
+            "[A deep purr rumbles through all three of you.]"
+        ]
+    },
+    "stable_newborn_littermate5": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "rank": [
+                    "newborn"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "stable"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "relationships": [
+            {
+                "cats_from": [
+                    "t_c"
+                ],
+                "cats_to": [
+                    "y_c"
+                ],
+                "relationship": [
+                    "littermates"
+                ]
+            }
+        ],
+        "intro": [
+            "Mew!",
+            "[You jerk awake. t_c has fallen asleep again already.]"
+        ]
+    },
+    "stable_newborn_littermate6": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false",
+                    "blind:any:false"
+                ],
+                "rank": [
+                    "newborn"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "stable"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            },
+            "r_c:0": {},
+            "r_c:1": {
+                "rank": [
+                    "queen"
+                ]
+            }
+        },
+        "relationships": [
+            {
+                "cats_from": [
+                    "t_c"
+                ],
+                "cats_to": [
+                    "y_c"
+                ],
+                "relationship": [
+                    "littermates"
+                ]
+            },
+            {
+                "cats_from": [
+                    "r_c:0"
+                ],
+                "cats_to": [
+                    "y_c"
+                ],
+                "relationship": [
+                    "parent/child"
+                ]
+            }
+        ],
+        "intro": [
+            "[A downy feather drifts from r_c:1 to r_c:0. You and t_c both sneeze as it lands between you.]"
+        ]
+    },
+    "stable_newborn_littermate7": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "rank": [
+                    "newborn"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "stable"
+                ],
+                "condition": [
+                    "blind:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "relationships": [
+            {
+                "cats_from": [
+                    "t_c"
+                ],
+                "cats_to": [
+                    "y_c"
+                ],
+                "relationship": [
+                    "littermates"
+                ]
+            }
+        ],
+        "intro": [
+            "[You wake up cold.]",
+            "[You feel around for t_c.]",
+            "[There. A warm belly and the soft thump of a heartbeat.]",
+            "[You drift off again.]"
+        ]
+    },
+    "stable_newborn_littermate8": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "rank": [
+                    "newborn"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "stable"
+                ],
+                "condition": [
+                    "blind:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            },
+            "r_c:0": {}
+        },
+        "relationships": [
+            {
+                "cats_from": [
+                    "t_c"
+                ],
+                "cats_to": [
+                    "y_c"
+                ],
+                "relationship": [
+                    "littermates"
+                ]
+            },
+            {
+                "cats_from": [
+                    "r_c:0"
+                ],
+                "cats_to": [
+                    "y_c"
+                ],
+                "relationship": [
+                    "parent/child"
+                ]
+            }
+        ],
+        "intro": [
+            "[A cool breeze slips past r_c:0. You shiver.]",
+            "[t_c shuffles around until you're tucked between two warm bodies.]",
+            "[Much better.]"
+        ]
+    },
+    "sweet_newborn_3": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "sweet"
+                ],
+                "condition": [
+                    "blind:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "[A soft mew. A tentative pat on your paw.]",
+            "[When you stay still, t_c leans against you.]"
+        ]
+    },
+    "sweet_newborn_4": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "sweet"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "Prrrr...",
+            "[You move away and the purring stops. One step back and there it is again.]"
+        ]
+    },
+    "sweet_newborn_6": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "sweet"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "[You sink down beside the nursery with a long sigh.]",
+            "Mew?",
+            "[t_c settles on the very tip of your tail.]",
+            "[For the first time all day, you feel yourself start to purr.]"
+        ]
+    },
+    "upstanding_newborn3_2": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "upstanding"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "[t_c has pushed the moss into a little wall. Two ears just clear the top.]"
+        ]
+    },
+    "upstanding_newborn4_2": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "rank": [
+                    "newborn"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "upstanding"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "[A strand of moss springs back every time t_c pats it down. Neither seems ready to give up.]"
+        ]
+    },
+    "upstanding_newborn5": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "rank": [
+                    "newborn"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "upstanding"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "Mrrrow!",
+            "[One hind paw has slipped out of the nest. From the noise, you'd think t_c had fallen out of a tree.]"
+        ]
+    },
+    "upstanding_newborn6": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "deaf:any:false"
+                ],
+                "rank": [
+                    "newborn"
+                ]
+            },
+            "t_c": {
+                "cluster": [
+                    "upstanding"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "[t_c kneads a hollow in the bedding, turns once and curls up in it.]"
+        ]
+    },
+    "newborn_shunned1": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "standing": [
+                    "shunned"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            },
+            "r_c:0": {
+                "rank": [
+                    "queen"
+                ]
+            }
+        },
+        "intro": [
+            "[r_c:0 sees you coming and lifts t_c out of reach.]"
+        ]
+    },
+    "newborn_shunned2": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "standing": [
+                    "shunned"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            },
+            "r_c:0": {}
+        },
+        "relationships": [
+            {
+                "cats_from": [
+                    "r_c:0"
+                ],
+                "cats_to": [
+                    "t_c"
+                ],
+                "relationship": [
+                    "parent/child"
+                ]
+            }
+        ],
+        "intro": [
+            "[As you draw near, r_c:0 curls a little tighter around t_c. There's no room for you here.]"
+        ]
+    },
+    "newborn_shunned3": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "standing": [
+                    "shunned"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            },
+            "r_c:0": {}
+        },
+        "intro": [
+            "[t_c wobbles toward you. Before you can lower your head, r_c:0 scoops the kit up and turns away.]"
+        ]
+    },
+    "newborn_shunned4": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "standing": [
+                    "shunned"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "Mrow?",
+            "[It's only a kit's mew. Why does it feel like a question you can't answer?]"
+        ]
+    },
+    "newborn_shunned5": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "deaf:any:false"
+                ],
+                "standing": [
+                    "shunned"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            },
+            "r_c:0": {
+                "rank": [
+                    "queen"
+                ]
+            }
+        },
+        "intro": [
+            "[You catch yourself watching t_c across camp.]",
+            "[r_c:0 steps between you.]",
+            "[You look away first.]"
+        ]
+    },
+    "starclannewborn": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "deaf:any:false"
+                ],
+                "rank": [
+                    "newborn"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "sc"
+                ]
+            }
+        },
+        "intro": [
+            "[t_c bats at a speck of starlight. It settles on the tip of one paw.]"
+        ]
+    },
+    "starclannewborn1": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "residence": [
+                    "sc"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "sc"
+                ]
+            }
+        },
+        "intro": [
+            "[t_c purrs softly as {PRONOUN/t_c/subject} {VERB/t_c/bask/basks} in the starlit grass.]"
+        ]
+    },
+    "starclannewborn2": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "residence": [
+                    "sc"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "sc"
+                ]
+            }
+        },
+        "intro": [
+            "[Something stirs where the starlight thins at the edge of the forest.]",
+            "[It's t_c, one paw already in the shadows.]",
+            "Meeeew!",
+            "[You scoop the protesting kit up and hurry back to the hunting grounds.]"
+        ]
+    },
+    "starclannewborn3": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "residence": [
+                    "sc"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "sc"
+                ]
+            }
+        },
+        "intro": [
+            "[A cry comes from the top of a boulder.]",
+            "[How in StarClan did t_c get up there?]",
+            "Mew!",
+            "[You climb up beside the kit. Getting down together is going to be interesting.]"
+        ]
+    },
+    "dfnewborn": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "rank": [
+                    "newborn"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "df"
+                ]
+            }
+        },
+        "intro": [
+            "[t_c yowls as you come near, {PRONOUN/t_c/poss} little voice shaking.]"
+        ]
+    },
+    "youstarclannewborn": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "deaf:any:false"
+                ],
+                "residence": [
+                    "sc"
+                ],
+                "rank": [
+                    "newborn"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "[You give a little squeak. One of t_c's ears turns your way.]"
+        ]
+    },
+    "youdfnewborn": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "deaf:any:false"
+                ],
+                "residence": [
+                    "df"
+                ],
+                "rank": [
+                    "newborn"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "[You try a low growl. t_c answers with an even smaller one.]"
+        ]
+    },
+    "newborn_1_sc": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "residence": [
+                    "sc"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "sc"
+                ]
+            }
+        },
+        "intro": [
+            "[A sleepy mew drifts up from the starlit grass.]"
+        ]
+    },
+    "newborn_2_sc": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "residence": [
+                    "sc"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "sc"
+                ]
+            }
+        },
+        "intro": [
+            "[t_c sneezes. A little shower of stars scatters from the grass.]"
+        ]
+    },
+    "newborn_3_sc": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "residence": [
+                    "sc"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "sc"
+                ]
+            }
+        },
+        "intro": [
+            "[A low purr and a flicker of light. t_c has fallen asleep.]"
+        ]
+    },
+    "newborn_4_sc": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "residence": [
+                    "sc"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "sc"
+                ]
+            }
+        },
+        "intro": [
+            "[A spark clings to t_c's whisker until a sneeze shakes it loose.]"
+        ]
+    },
+    "newborn_5_sc": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "residence": [
+                    "sc"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "sc"
+                ]
+            }
+        },
+        "intro": [
+            "[For such a small scrap of fur, t_c can make an astonishing racket.]"
+        ]
+    },
+    "newborn_6_sc": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "residence": [
+                    "sc"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "sc"
+                ]
+            }
+        },
+        "intro": [
+            "[t_c growls at the glimmer on one paw. The glimmer stays put.]"
+        ]
+    },
+    "newborn_1_df": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "residence": [
+                    "df"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "df"
+                ]
+            }
+        },
+        "intro": [
+            "[A tiny questioning cry breaks the hush under the trees.]"
+        ]
+    },
+    "newborn_2_df": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "residence": [
+                    "df"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "df"
+                ]
+            }
+        },
+        "intro": [
+            "[t_c flinches at a rustle in the dark. A leaf drifts down.]"
+        ]
+    },
+    "newborn_3_df": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "residence": [
+                    "df"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "df"
+                ]
+            }
+        },
+        "intro": [
+            "[At first you think it's the wind. Then you catch the uneven rhythm of a kitten's purr.]"
+        ]
+    },
+    "newborn_4_df": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "residence": [
+                    "df"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "df"
+                ]
+            }
+        },
+        "intro": [
+            "[t_c paws at a root and gets a noseful of damp earth.]"
+        ]
+    },
+    "newborn_5_df": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "residence": [
+                    "df"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "df"
+                ]
+            }
+        },
+        "intro": [
+            "[A wail echoes between the trunks. For a moment even t_c goes still.]"
+        ]
+    },
+    "newborn_6_df": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "residence": [
+                    "df"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "df"
+                ]
+            }
+        },
+        "intro": [
+            "[A growl from the shadows turns into a very small yawn.]"
+        ]
+    },
+    "newborn_7_df": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "df"
+                ]
+            }
+        },
+        "intro": [
+            "[t_c bristles all the way down to the tip of a very short tail.]"
+        ]
+    },
+    "newborn_8_df": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "standing": [
+                    "shunned"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "df"
+                ]
+            }
+        },
+        "intro": [
+            "[A thin growl escapes t_c. You keep your distance.]"
+        ]
+    },
+    "newborn_1_scdf": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "residence": [
+                    "df"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "sc"
+                ]
+            }
+        },
+        "intro": [
+            "[For a heartbeat there's a pale glimmer around t_c. Then it fades.]"
+        ]
+    },
+    "newborn_2_scdf": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "residence": [
+                    "df"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "sc"
+                ]
+            }
+        },
+        "intro": [
+            "[t_c stretches a paw toward you, just short of touching.]"
+        ]
+    },
+    "newborn_3_scdf": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "residence": [
+                    "df"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "sc"
+                ]
+            }
+        },
+        "intro": [
+            "[You can barely make out the purr. It comes and goes.]"
+        ]
+    },
+    "newborn_4_scdf": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "residence": [
+                    "df"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "sc"
+                ]
+            }
+        },
+        "intro": [
+            "[t_c noses at a scrap of light caught in the grass.]"
+        ]
+    },
+    "newborn_5_scdf": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "residence": [
+                    "df"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "sc"
+                ]
+            }
+        },
+        "intro": [
+            "[A sudden cry startles you. The stillness afterward is worse.]"
+        ]
+    },
+    "newborn_6_scdf": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "residence": [
+                    "sc"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "sc"
+                ]
+            }
+        },
+        "intro": [
+            "[t_c tries to hiss. It comes out as a puff of air.]"
+        ]
+    },
+    "newborn_1_dfsc": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "residence": [
+                    "sc"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "df"
+                ]
+            }
+        },
+        "intro": [
+            "[A dark little shape shifts. Then comes a mew.]"
+        ]
+    },
+    "newborn_2_dfsc": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "residence": [
+                    "sc"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "df"
+                ]
+            }
+        },
+        "intro": [
+            "[t_c raises a paw as though to shield a tiny face.]"
+        ]
+    },
+    "newborn_3_dfsc": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "residence": [
+                    "sc"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "df"
+                ]
+            }
+        },
+        "intro": [
+            "[For a moment t_c is still enough to purr.]"
+        ]
+    },
+    "newborn_4_dfsc": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "residence": [
+                    "sc"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "df"
+                ]
+            }
+        },
+        "intro": [
+            "[A thin tail curls around two muddy paws.]"
+        ]
+    },
+    "newborn_5_dfsc": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "residence": [
+                    "sc"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "df"
+                ]
+            }
+        },
+        "intro": [
+            "[t_c calls out once. A long silence follows.]"
+        ]
+    },
+    "newborn_6_dfsc": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "residence": [
+                    "sc"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "df"
+                ]
+            }
+        },
+        "intro": [
+            "[A low growl trembles in t_c's throat.]"
+        ]
+    },
+    "newborn_ur_J1": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "ur"
+                ]
+            }
+        },
+        "intro": [
+            "[A little mew reaches you through the haze.]"
+        ]
+    },
+    "newborn_ur_J2": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "residence": [
+                    "sc"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "ur"
+                ]
+            }
+        },
+        "intro": [
+            "[t_c is a small blur in the mist until a pair of ears prick up.]"
+        ]
+    },
+    "newborn_ur_J3": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "residence": [
+                    "df"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "ur"
+                ]
+            }
+        },
+        "intro": [
+            "[A squeak. You wait, but the mist stays quiet.]"
+        ]
+    },
+    "newborn_ur_J4": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "standing": [
+                    "shunned"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "ur"
+                ]
+            }
+        },
+        "intro": [
+            "[You take a step back. A little voice calls after you.]"
+        ]
+    },
+    "sc_sc_kit_R2": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "residence": [
+                    "sc"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "rank": [
+                    "newborn"
+                ],
+                "residence": [
+                    "sc"
+                ]
+            }
+        },
+        "intro": [
+            "Mew!",
+            "[t_c has wandered into a hollow in the starlit grass. Just the tips of two ears show.]"
+        ]
+    },
+    "df_df_kit_R1": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "residence": [
+                    "df"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "rank": [
+                    "newborn"
+                ],
+                "residence": [
+                    "df"
+                ]
+            }
+        },
+        "intro": [
+            "[A thin cry rises and falls.]",
+            "[t_c curls up so tightly that only a little nose peeks out.]"
+        ]
+    },
+    "ur_they_newborn_CM1": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "residence": [
+                    "ur"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "ur"
+                ],
+                "rank": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "[t_c rolls onto one side in the mist.]",
+            "Mew!",
+            "[Four little paws churn the air.]",
+            "[One last kick and t_c rolls right back.]"
+        ]
+    },
+    "newborn_1dead_dead": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "residence": [
+                    "any"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "any"
+                ]
+            }
+        },
+        "intro": [
+            "[t_c lifts a tiny chin. Was that a question?]"
+        ]
+    },
+    "newborn_2dead_dead": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "residence": [
+                    "any"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "any"
+                ]
+            }
+        },
+        "intro": [
+            "[A squeak escapes halfway through a very wide yawn.]"
+        ]
+    },
+    "newborn_3dead_dead": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "residence": [
+                    "any"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "any"
+                ]
+            }
+        },
+        "intro": [
+            "[A faint purr. Two paws kneading empty air.]"
+        ]
+    },
+    "newborn_4dead_dead": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "residence": [
+                    "any"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "any"
+                ]
+            }
+        },
+        "intro": [
+            "[t_c gives a little chirrup and waits for an answer.]"
+        ]
+    },
+    "newborn_5dead_dead": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "residence": [
+                    "any"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "any"
+                ]
+            }
+        },
+        "intro": [
+            "[t_c opens a tiny mouth. The cry that follows seems much too big for it.]"
+        ]
+    },
+    "newborn_6dead_dead": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "residence": [
+                    "any"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "any"
+                ]
+            }
+        },
+        "intro": [
+            "[A very serious growl spoils itself with a squeak at the end.]"
+        ]
+    },
+    "newborn_11dead_dead": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "residence": [
+                    "any"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "any"
+                ]
+            }
+        },
+        "intro": [
+            "[One ear twitches, then the other. A sleepy mew follows.]"
+        ]
+    },
+    "newborn_12dead_dead": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "residence": [
+                    "any"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "any"
+                ]
+            }
+        },
+        "intro": [
+            "[t_c makes a soft trilling noise, almost a greeting.]"
+        ]
+    },
+    "newborn_13dead_dead": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "residence": [
+                    "any"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "any"
+                ]
+            }
+        },
+        "intro": [
+            "[t_c purrs in fits and starts, as if still getting the hang of it.]"
+        ]
+    },
+    "newborn_14dead_dead": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "residence": [
+                    "any"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "any"
+                ]
+            }
+        },
+        "intro": [
+            "[A paw lifts, hangs there for a moment and drops.]"
+        ]
+    },
+    "newborn_15dead_dead": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "residence": [
+                    "any"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "any"
+                ]
+            }
+        },
+        "intro": [
+            "[One long wail leaves t_c blinking in surprise.]"
+        ]
+    },
+    "newborn_16dead_dead": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "residence": [
+                    "any"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "any"
+                ]
+            }
+        },
+        "intro": [
+            "[t_c tucks a nose under one paw, grumbling softly.]"
+        ]
+    },
+    "newborn_1dead": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "any"
+                ]
+            }
+        },
+        "intro": [
+            "[For a moment you're sure you heard a kitten calling.]"
+        ]
+    },
+    "newborn_2dead": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "any"
+                ]
+            }
+        },
+        "intro": [
+            "[t_c is gone almost as soon as you catch a glimpse of those tiny paws.]"
+        ]
+    },
+    "newborn_3dead": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "any"
+                ]
+            }
+        },
+        "intro": [
+            "[A soft, uneven purr lingers long after t_c fades from sight.]"
+        ]
+    },
+    "newborn_4dead": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "any"
+                ]
+            }
+        },
+        "intro": [
+            "[A little shape stirs, just out of reach.]"
+        ]
+    },
+    "newborn_5dead": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "any"
+                ]
+            }
+        },
+        "intro": [
+            "[A sudden, lonely cry. You find yourself holding your breath.]"
+        ]
+    },
+    "newborn_1new": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "residence": [
+                    "any"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "any"
+                ]
+            }
+        },
+        "intro": [
+            "[t_c gives a soft mew and tips a little head to one side.]"
+        ]
+    },
+    "newborn_2new": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "deaf:any:false"
+                ],
+                "residence": [
+                    "any"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "any"
+                ]
+            }
+        },
+        "intro": [
+            "[t_c is rolling around in the grass.]"
+        ]
+    },
+    "newborn_3new": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "residence": [
+                    "any"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "any"
+                ]
+            }
+        },
+        "intro": [
+            "[A thread of purring runs through the stillness.]"
+        ]
+    },
+    "newborn_4new": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "residence": [
+                    "any"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "any"
+                ]
+            }
+        },
+        "intro": [
+            "[t_c opens one eye, thinks better of it and goes back to sleep.]"
+        ]
+    },
+    "newborn_5new": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "residence": [
+                    "any"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "any"
+                ]
+            }
+        },
+        "intro": [
+            "[A tiny chest swells with a breath. The yowl carries a long way.]"
+        ]
+    },
+    "newborn_J1": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "standing": [
+                    "shunned"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "any"
+                ]
+            }
+        },
+        "relationships": [
+            {
+                "cats_from": [
+                    "t_c"
+                ],
+                "cats_to": [
+                    "y_c"
+                ],
+                "relationship": [
+                    "dead/grieving"
+                ]
+            }
+        ],
+        "intro": [
+            "[You brace yourself for a hiss. Instead, t_c starts to purr.]"
+        ]
+    },
+    "newborn_J2": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "any"
+                ]
+            }
+        },
+        "relationships": [
+            {
+                "cats_from": [
+                    "t_c"
+                ],
+                "cats_to": [
+                    "y_c"
+                ],
+                "relationship": [
+                    "dead/grieving"
+                ]
+            }
+        ],
+        "intro": [
+            "[At first you can hardly tell there's a purr at all.]"
+        ]
+    },
+    "deadnewborns_J1_2": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "residence": [
+                    "any"
+                ],
+                "rank": [
+                    "newborn"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "any"
+                ]
+            }
+        },
+        "intro": [
+            "[You call out. A tiny voice answers almost in the same breath.]"
+        ]
+    },
+    "deadnewborns_J2": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "residence": [
+                    "any"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "grief stricken"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "standing": [
+                    "shunned"
+                ]
+            }
+        },
+        "intro": [
+            "[t_c inches closer.]",
+            "[You wait to see if the kit will come the rest of the way.]"
+        ]
+    },
+    "deadnewborns_J3": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "residence": [
+                    "any"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "standing": [
+                    "shunned"
+                ]
+            }
+        },
+        "intro": [
+            "[A little nose pokes out.]",
+            "[When there's no scolding, two paws follow.]"
+        ]
+    },
+    "deadnewborns_J4": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "residence": [
+                    "any"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "grief stricken"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "[You lower your head.]",
+            "[t_c wrinkles a tiny nose at you.]"
+        ]
+    },
+    "deadnewborns_J5": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "residence": [
+                    "any"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "grief stricken"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "standing": [
+                    "shunned"
+                ]
+            }
+        },
+        "relationships": [
+            {
+                "cats_from": [
+                    "t_c"
+                ],
+                "cats_to": [
+                    "y_c"
+                ],
+                "relationship": [
+                    "grieving/dead"
+                ]
+            }
+        ],
+        "intro": [
+            "[t_c reaches for you. A little paw closes on empty air.]"
+        ]
+    },
+    "deadnewborns_J6": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false",
+                    "grief stricken"
+                ],
+                "standing": [
+                    "shunned"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "any"
+                ]
+            }
+        },
+        "intro": [
+            "[t_c calls out again. This time you dare to answer.]"
+        ]
+    },
+    "deadnewborns_J7": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false",
+                    "grief stricken"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "any"
+                ]
+            }
+        },
+        "intro": [
+            "[You answer a tentative mew. The next one comes a little louder.]"
+        ]
+    },
+    "deadnewborns_J8": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "standing": [
+                    "shunned"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "any"
+                ]
+            }
+        },
+        "intro": [
+            "[A small cry follows you. You stop, then turn back.]"
+        ]
+    },
+    "deafnewborn_J1": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "[t_c stretches, toes spreading wide, and folds back into a little ball.]"
+        ]
+    },
+    "deafnewborn_J2": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "deaf:any:false"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "[Both forepaws are planted firmly. Now t_c just has to work out what to do with the other two.]"
+        ]
+    },
+    "newborn_H1": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "deaf:any:false"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "rank": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "[t_c noses along the rim of the nest and ends up right back at the start.]"
+        ]
+    },
+    "newborn_sc_SAM1": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "deaf:any:false"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "rank": [
+                    "newborn"
+                ],
+                "residence": [
+                    "sc"
+                ]
+            }
+        },
+        "intro": [
+            "[t_c picks a wobbly path through the starlit grass.]"
+        ]
+    },
+    "newborn_sc_H1": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "deaf:any:false"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "rank": [
+                    "newborn"
+                ],
+                "residence": [
+                    "sc",
+                    "sc"
+                ]
+            }
+        },
+        "intro": [
+            "[You almost step over t_c. A few stars cling to the soft down between those tiny ears.]"
+        ]
+    },
+    "fromkit_pos_shunned_H3": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "standing": [
+                    "shunned"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "rank": [
+                    "newborn"
+                ]
+            }
+        },
+        "relationships": [
+            {
+                "cats_from": [
+                    "t_c"
+                ],
+                "cats_to": [
+                    "y_c"
+                ],
+                "relationship": [
+                    "child/parent",
+                    "adoptive child/adoptive parent"
+                ]
+            }
+        ],
+        "intro": [
+            "[The rest of the Clan keeps its distance. Your kit still knows your scent.]"
+        ]
+    },
+    "new_shunned_J10": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false",
+                    "recovering from birth"
+                ],
+                "standing": [
+                    "shunned"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "rank": [
+                    "newborn"
+                ]
+            }
+        },
+        "relationships": [
+            {
+                "cats_from": [
+                    "t_c"
+                ],
+                "cats_to": [
+                    "y_c"
+                ],
+                "relationship": [
+                    "child/parent"
+                ]
+            }
+        ],
+        "intro": [
+            "[You curl around t_c and tuck your nose into the soft fur between those little ears.]",
+            "[You wish you could keep the whispers outside the nursery forever.]"
+        ]
+    },
+    "newborn_youshunned_rad1": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "deaf:any:false"
+                ],
+                "standing": [
+                    "shunned"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "rank": [
+                    "newborn"
+                ]
+            }
+        },
+        "relationships": [
+            {
+                "cats_from": [
+                    "t_c"
+                ],
+                "cats_to": [
+                    "y_c"
+                ],
+                "relationship": [
+                    "child/parent",
+                    "adoptive child/adoptive parent"
+                ]
+            }
+        ],
+        "intro": [
+            "[t_c settles against you. You count the slow rise and fall of your kit's flank.]",
+            "[What will you say the first time your kit asks why the others turn away?]"
+        ]
+    },
+    "newborn_youshunned_rad2": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false",
+                    "guilt"
+                ],
+                "standing": [
+                    "shunned"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "rank": [
+                    "newborn"
+                ]
+            }
+        },
+        "relationships": [
+            {
+                "cats_from": [
+                    "t_c"
+                ],
+                "cats_to": [
+                    "y_c"
+                ],
+                "relationship": [
+                    "child/parent",
+                    "adoptive child/adoptive parent"
+                ]
+            }
+        ],
+        "intro": [
+            "[t_c wriggles away. For one awful heartbeat you think even your kit wants nothing to do with you.]",
+            "[Then a little chin settles on your paw.]"
+        ]
+    },
+    "from_newborn_youshunned_E1": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "standing": [
+                    "shunned"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "rank": [
+                    "newborn"
+                ]
+            }
+        },
+        "relationships": [
+            {
+                "cats_from": [
+                    "t_c"
+                ],
+                "cats_to": [
+                    "y_c"
+                ],
+                "relationship": [
+                    "non-related"
+                ]
+            }
+        ],
+        "intro": [
+            "Mrrp?",
+            "[You almost step closer. Then you remember the way the others look at you.]"
+        ]
+    },
+    "mcgrievingonly_general_H1": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "grief stricken",
+                    "blind:any:false"
+                ],
+                "rank": [
+                    "not_kitten"
+                ]
+            },
+            "t_c": {
+                "age": [
+                    "newborn"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ]
+            }
+        },
+        "intro": [
+            "[You curl around t_c, hoping a little warmth might ease the ache.]",
+            "[An indignant squeak. You loosen your hold.]"
+        ]
+    },
+    "mcgrievingonly_general_H2": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "grief stricken",
+                    "deaf:any:false"
+                ],
+                "rank": [
+                    "not_kitten"
+                ]
+            },
+            "t_c": {
+                "age": [
+                    "newborn"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ]
+            },
+            "r_c:0": {
+                "residence": [
+                    "any"
+                ]
+            }
+        },
+        "relationships": [
+            {
+                "cats_from": [
+                    "r_c:0"
+                ],
+                "cats_to": [
+                    "y_c"
+                ],
+                "relationship": [
+                    "dead/grieving"
+                ]
+            }
+        ],
+        "intro": [
+            "[t_c gives a little snort in the middle of a purr. You turn to share the joke with r_c:0.]",
+            "[For just a moment, you forgot.]"
+        ]
+    },
+    "scnew_urnew_R1": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "rank": [
+                    "newborn"
+                ],
+                "residence": [
+                    "sc"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "ur"
+                ],
+                "rank": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "Mew?",
+            "[You edge closer. The little shape in the mist moves, too.]",
+            "Mrrp.",
+            "[You settle down. So does t_c.]"
+        ]
+    },
+    "scnew_urnew_R3": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "rank": [
+                    "newborn"
+                ],
+                "residence": [
+                    "sc"
+                ]
+            },
+            "t_c": {
+                "condition": [
+                    "blind:any:false"
+                ],
+                "age": [
+                    "newborn"
+                ],
+                "residence": [
+                    "ur"
+                ],
+                "rank": [
+                    "newborn"
+                ]
+            }
+        },
+        "intro": [
+            "[One squeak comes out of the mist.]",
+            "[You answer with two.]",
+            "[Three come back.]",
+            "[You lose count long before either of you gets tired.]"
+        ]
+    },
+    "shunnedguilty_H1": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "condition": [
+                    "grief stricken",
+                    "blind:any:false"
+                ],
+                "standing": [
+                    "member",
+                    "shunned"
+                ],
+                "rank": [
+                    "not_newborn"
+                ]
+            },
+            "t_c": {
+                "age": [
+                    "newborn"
+                ],
+                "rank": [
+                    "newborn"
+                ],
+                "condition": [
+                    "blind:any:false",
+                    "deaf:any:false"
+                ]
+            }
+        },
+        "intro": [
+            "[t_c lets out a thin mew.]",
+            "[You know it's silly to feel judged by a newborn. You tuck your tail in anyway.]"
+        ]
+    }
+}

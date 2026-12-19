@@ -1,0 +1,266 @@
+"""Player reference, opened from the main menu or the Events screen."""
+
+from functools import wraps
+from html import escape
+
+CHAPTERS = {
+    "Start": (
+        ("From LifeGen", "What’s different in Wilder Worlds?",
+         "You’re still playing one cat. Start on Events to see your age, this week’s news and what you can do next.",
+         "A moon takes four weeks. You can play one week at a time or skip ahead. When someone needs an answer, the rest of the moon can wait.",
+         "Your rank matters. A kit can play in the nursery. An apprentice has lessons to attend. You can organize patrols for the Clan without giving your own cat a warrior’s privileges."),
+        ("New Clan", "Where will you grow up?",
+         "Pick a size and age for your Clan. Size also gives neighboring Clans a starting point. Their families and ranks can differ.",
+         "Choose Clan color when naming your Clan. Play settings lets you set up your game before you finish.",
+         "Next to Littermates, choose Background. Even with outsider parents, you grow up in the nursery. Found as a kit keeps your birth parents unknown."),
+        ("Your cat", "Making your own cat",
+         "Choose a kit or customize your own. Use the arrows to look through your coat, markings, eyes, scars, accessories and skills.",
+         "On the naming screen, check your family choices. Random leaves that part of your story up to the game. Back lets you revisit your design."),
+        ("Saving", "Keeping your Clan",
+         "Use Save Clan on Events or in camp before you leave. Wait for the save to finish before closing the game.",
+         "Continue returns to your last Clan. To play a different save, use Switch Clan on the main menu.",
+         "If a save fails, keep the error text and your original save. Avoid making another Clan with the same name while you sort it out."),
+        ("Settings", "Where did that button go?",
+         "Open Settings at the bottom right in your Clan. The speaker beside it toggles sound. Customization has den labels, Cat names and Clan name colors. Game options opens display, sound and controls. For Clan stats, open Clan Allegiances.",
+         "Role settings include Auto-train and the optional Queen role. Parents can look after kits with that role off.",
+         "Some actions only appear at the right age, rank or point in your story. Check your own profile and the den for your rank."),
+    ),
+    "Clan life": (
+        ("Week or moon", "How far should I skip?",
+         "Skip Week if you want to choose your own outings and see what changes as it happens. Skip Moon runs four weeks and puts their news together.",
+         "An interruption can leave weeks to play. Finish the choice, then use the moon button again to carry on. Starting a separate week ends that combined skip."),
+        ("Events", "Finding a report",
+         "Use the filters on the left. An exclamation mark means there’s news in that category. Look under Patrols for what the other cats did while you were busy.",
+         "Read the names in a report to see who was involved. Click a linked name for a card. Double-click for the profile. A cat mentioned in a story might live across the border."),
+        ("Camp and dens", "Finding your Clanmates",
+         "To Camp takes you back to the clearing. Check the weather at the top left and pick a den to see who’s there.",
+         "Look for kits and their carers in the nursery, apprentices in their den and warriors in theirs. The leader’s den is where you can check on Clan business."),
+        ("Nursery", "Before you’re six moons old",
+         "Choose Nursery life on Events or in the nursery. Pick a moment, then decide what to do. Try another moment if you’d rather do something else.",
+         "A kit can ask about news, play or spend time with family. What you remember can depend on who was there and what they were willing to tell you."),
+        ("Ranks", "Changing responsibilities",
+         "As you grow, check the den for your rank and the activities available to you. A ceremony can change who trains you and which jobs you can take.",
+         "If you lead the Clan, check the leader’s den before a ceremony. Patrol permissions alone don’t make you leader."),
+        ("Ceremonies", "Who gets a new name?",
+         "Check Ceremonies after a skip. A change of rank can bring a mentor, a new name or new duties.",
+         "Look at the cat’s History for what happened earlier. A former mentor and a current mentor can both be part of a cat’s story."),
+    ),
+    "Patrols": (
+        ("Pick a team", "Sending cats out",
+         "On Patrols, click Filter able cats. Pick Age, Rank or Favorites. Pick the same one again to reverse the order. Click once to see a card. Double-click to add the cat. Double-click a team member to take them off.",
+         "The plus buttons fill spaces on the team. Remove all clears it. Check Skills & traits before you decide who should go."),
+        ("Permissions", "Can I send someone else?",
+         "Turn on MC patrol permissions in Settings to pick crews yourself, even if you’re a kit. You still have to be available for your own assignments.",
+         "With manual control on, you get first pick. When you skip, available warriors you didn’t send can still go out. Look under Patrols to see what came back to camp. As a kit you can ask a Clanmate about it."),
+        ("Clan activities", "Who’s going where?",
+         "Open Clan activities on Events. Pick Dawn, Day, Dusk or Night. Each box on the left lists one activity, the cats going and whether you’re expected.",
+         "Choose the activity to read the details on the right. Check the names even if two groups are doing the same thing. Ask to join if there’s room in your day.",
+         "An invitation doesn’t take up your time until you accept it. Last week shows what happened on the outings you missed."),
+        ("Time and risk", "Before you go",
+         "Choose the time and type of patrol. A busy or recovering cat may have to stay home. Try another time or a different crew.",
+         "Danger above the team is an estimate. Once you reach an encounter, compare the risks for each choice. Stripes mean there isn’t a reliable estimate. Even an easy hunt can go wrong."),
+        ("Training", "Lessons and assessments",
+         "Check your assignments. Attend outing starts your lesson with the assigned cats. For weeks you’d rather skip, turn on Auto-train in Role settings.",
+         "Check the report afterward. A missed lesson can mean you or your mentor were unavailable. Assessments test what you’ve learned."),
+        ("Free time", "Asking someone along",
+         "An outing with friends is different from sending a patrol. You go along and your companions can say no. Check their replies before leaving.",
+         "If you’re expected elsewhere, finish your assigned work first. A free afternoon doesn’t mean someone else has one too."),
+        ("Territory", "Beyond camp",
+         "Open Territory to see where the Clan can go. Check the route and which cats are available before setting out.",
+         "At the border, another cat’s scent might be old. Read what your patrol actually saw before deciding what happened."),
+    ),
+    "Cats": (
+        ("Cards", "Which cat was that?",
+         "Click a name to see the cat, their Clan and their age. Use Family tree to follow their relatives. Double-click a linked name to open the profile directly.",
+         "If two cats share a name, check the Clan and age. Share on a profile saves a picture of the cat at their current age."),
+        ("Profiles", "Getting to know a cat",
+         "About shows a cat’s looks and the family you know about. Clan life shows rank and training. Hover over the faith bar below Health to read how they feel about StarClan and the Dark Forest.",
+         "Look below the three panels for health details. Open Cat Settings to change a name, gender, family, role or mentor. Relations shows the cats they know and how they feel.",
+         "Reputation and Clan trust come from the average respect and trust their Clanmates have for them. Honored for is what their leader praised at their ceremony."),
+        ("Names and colors", "Tell Clans apart",
+         "In Settings, open Customization. Use Cat names to change the names the game can choose. To change how names look in stories, turn on Clan name colors and choose Edit colors.",
+         "Choose a Clan or Outsiders and adjust the red, green and blue values. Save your palette when you’re happy with it."),
+        ("Talk", "What will they tell me?",
+         "Talk to the cat who saw something first. A Clanmate who heard the story later may only know part of it.",
+         "A cat can like you and still keep a secret. Family ties, old arguments and how safe a cat feels with you can all change the answer. Spend Time is another way to get closer."),
+        ("Feelings", "How do they feel about you?",
+         "Open another cat’s profile, then Relations and Feelings. Read both directions. You might trust them much more than they trust you.",
+         "A mate, sibling or mentor can still be angry with you. Don’t assume they’ll talk about something private just because you’re family."),
+        ("History", "Looking back",
+         "On a cat’s profile, open History for Cat records and earlier events. Check your own profile for your Journal.",
+         "A memory belongs to the cat who experienced it. What you read there and what the whole Clan heard can differ."),
+        ("Mates and kits", "Family and relationships",
+         "Check Relations and the family tree before choosing a partner. A cat can already have a mate or be unavailable. Flirting doesn’t guarantee a relationship.",
+         "The two hearts beside Flirt let you ask about kits. If your mate lives across the border, you’ll bring it up when you meet. You can both say no.",
+         "Expecting kits? Talk to your mate when you meet. To decide what to tell your Clan, open Relations on your profile and look for Family secrets under Bonds & family. Breaking a promise can cost you their trust. If both Clans know, the leaders may fight over where the kits belong.",
+         "Birth parents and the cats who raise a kit can be different. A found kit may grow up without knowing who their birth parents were."),
+        ("Investigate", "Looking into a death",
+         "In your profile, open History, Cat records, then Clan stories. Investigate lists recent deaths in your Clan. Pick one to see your notes.",
+         "Follow one lead per case each week. Ask a friend for help, search the trail or question a Clanmate. Give them time to talk or ask who might have left the fur you found.",
+         "After two clues you can confront a suspect. A wrong accusation can cost you their trust. A confession stays private until you choose Tell the Clan."),
+        ("Dangerous", "Choices you can’t take back",
+         "Open Dangerous on your own profile. Have an affair appears only if you have a living mate and someone eligible to approach.",
+         "A murder can fail, be witnessed or cost you your own life. An accomplice can refuse. Even an attack the Clan never learns about can follow you after death."),
+    ),
+    "Supplies": (
+        ("Fresh-kill", "Will there be enough prey?",
+         "Open Supplies and check fresh-kill. Compare the pile with the weekly need for a short skip and the moon’s need for four weeks.",
+         "The log shows what the Clan caught and ate. Fractions are portions of prey. The amount needed can change as kits grow or more cats join."),
+        ("Feeding", "When prey runs low",
+         "Check Feed Cats and the log before you ration prey. Pick who to feed or feed everyone. Change Tactics lets you adjust how food is shared.",
+         "Try a hunting patrol before you skip. A full patrol is no guarantee of a full pile."),
+        ("Medicine", "Caring for sick Clanmates",
+         "Check Health on Events, then visit the medicine cat den. Look at a cat’s conditions to see what’s keeping them from work.",
+         "Check herbs before sending medicine cats out to gather more. A cat who is recovering may need time off even when there’s work to do."),
+    ),
+    "Beyond camp": (
+        ("Other Clans", "Neighbors have lives of their own",
+         "Use Cats and Choose group to view a neighboring Clan or outsiders. Check the Clan on the card before opening a profile.",
+         "You won’t see every private event in another camp. Patrols, visitors and Gatherings can bring news home."),
+        ("Gatherings", "Your turn to speak",
+         "Look for an exclamation beside Gatherings on Events. Read the news for each Clan, then look under Your participation for a chance to take part.",
+         "Who attended matters. A cat back at camp may need to hear about the Gathering from someone who went."),
+        ("Expeditions", "Farther from home",
+         "Check the destination and which cats will go before you agree. Look at their other duties first. Cats away from camp may miss work or a Gathering.",
+         "Check Events when they return to see what they found."),
+        ("Disputes", "Who knows what happened?",
+         "There’s a difference between hearing a rumor and seeing something yourself. When a dispute comes up, check who made the claim and what the witnesses know.",
+         "Being accused, shunned or exiled doesn’t prove a cat committed a murder."),
+        ("After death", "StarClan or the Dark Forest?",
+         "A recorded murder, a deliberate murder attempt by your cat or willingly helping in one sends that cat to the Dark Forest. Faith can’t cancel it. A dark dream or a cruel thought alone doesn’t count.",
+         "Otherwise your Clan’s guide, faith and past actions influence where you go. Kits normally follow their guide. Outsiders without a Clan and exiles may go to the Unknown Residence."),
+        ("A bad dream", "Who can I tell?",
+         "After a frightening visit, open History, Cat records and Clan stories on your profile. Choose After the dream within four weeks.",
+         "You can keep it to yourself or confide in a current or former mentor you trust. Sharing a bad dream won’t give away the name of a cat you met there.",
+         "If you’re a Dark Forest mentor, open a trainee’s Clan stories to offer training or practice with your apprentice. Push them too far and they can leave."),
+        ("Dark dreams", "A path into the Dark Forest",
+         "From six moons on, a violent act or a dark streak can draw you into a dream. Examine your surroundings for clues before exploring. You can always hide and wake up.",
+         "Hear a lesson? Listen from cover or step into the ring. Noisy cats are easier to catch. Cats you recognize will show up in Clan life on their profiles. One practice bout won’t sign you up.",
+         "Hiding lets you wake up and finish your skip. If you do something cruel again, you might find yourself back among the thorns.",
+         "Accept a mentor’s offer to unlock Dark Forest patrols at night. You can leave through Dangerous on your profile. Dreaming here doesn’t decide where you go when you die."),
+    ),
+}
+
+TOPIC_PACKS = {
+    "A bad dream": "echoes-and-embers",
+    "Dark dreams": "echoes-and-embers",
+    "Clan activities": "the-warriors-path",
+    "Training": "the-warriors-path",
+    "Expeditions": "beyond-the-borders",
+}
+
+
+def topics(chapter, selected):
+    return [entry for entry in CHAPTERS[chapter]
+            if entry[0] not in TOPIC_PACKS or TOPIC_PACKS[entry[0]] in selected]
+
+
+def open_guide(screen):
+    from scripts.game_structure import game
+    import pygame
+    import pygame_gui
+    from scripts.game_structure.screen_settings import MANAGER
+    from scripts.ui.scale import ui_scale
+    from scripts.ui.windows.window_base_class import GameWindow
+    from . import feature_ui as ui
+
+    class Guide(GameWindow):
+        def __init__(self):
+            super().__init__(ui_scale(pygame.Rect(22, 70, 756, 560)))
+            ui.text(self, (20, 8, 680, 45), "<b>Wilder Worlds   /   Player guide</b>", heading=True)
+            self.sections = {}
+            self.tabs = {}
+            self.page = None
+            for i, name in enumerate(CHAPTERS):
+                button = ui.button(self, (15 + 120*i, 57, 119, 34), name)
+                self.sections[button] = name
+            self.chapter("Start")
+
+        def chapter(self, name):
+            for button, label in self.sections.items():
+                button.select() if label == name else button.unselect()
+            for button in self.tabs:
+                button.kill()
+            self.tabs.clear()
+            selected = getattr(getattr(game, "_wilder_worlds_runtime", None), "selected", ())
+            for i, entry in enumerate(topics(name, selected)):
+                button = ui.button(self, (15, 108 + 43*i, 175, 37), entry[0])
+                self.tabs[button] = entry
+            self.show_page(next(iter(self.tabs)))
+
+        def show_page(self, selected):
+            if self.page is not None:
+                self.page.kill()
+            for button in self.tabs:
+                button.select() if button is selected else button.unselect()
+            _, title, *paragraphs = self.tabs[selected]
+            body = "<b>" + escape(title) + "</b><br><br>" + "<br><br>".join(map(escape, paragraphs))
+            self.page = ui.text(self, (208, 105, 516, 416), body)
+
+        def process_event(self, ev):
+            if ev.type == pygame.KEYDOWN and ev.key == pygame.K_ESCAPE:
+                self.kill()
+                return True
+            if ev.type == pygame_gui.UI_BUTTON_START_PRESS:
+                if ev.ui_element in self.sections:
+                    self.chapter(self.sections[ev.ui_element])
+                    return True
+                if ev.ui_element in self.tabs:
+                    self.show_page(ev.ui_element)
+                    return True
+            return super().process_event(ev)
+
+        def kill(self):
+            super().kill()
+            screen._ww_guide = None
+            entry = getattr(screen, "_ww_guide_entry", None)
+            if entry is not None and entry.alive():
+                MANAGER.set_focus_set(entry.get_focus_set())
+
+    return Guide()
+
+
+def install(cls, main):
+    import pygame_gui
+    from . import feature_ui as ui
+    from scripts.ui.generate_button import ButtonStyles
+    from scripts.ui.scale import ui_scale_value
+
+    enter, handle, leave = cls.screen_switches, cls.handle_event, cls.exit_screen
+
+    def clear(screen):
+        for attr in ("_ww_guide", "_ww_guide_entry"):
+            widget = getattr(screen, attr, None)
+            if widget is not None and widget.alive():
+                widget.kill()
+            setattr(screen, attr, None)
+
+    @wraps(enter)
+    def start(screen, *args, **kwargs):
+        clear(screen)
+        result = enter(screen, *args, **kwargs)
+        if main:
+            entry = ui.button(None, (70, 10, 200, 30), "Player guide", style=ButtonStyles.MAINMENU)
+            entry.set_relative_position((screen.quit.rect.left, screen.quit.rect.bottom + ui_scale_value(10)))
+        else:
+            entry = ui.button(None, (626, 60, 149, 30), "Player guide")
+        screen._ww_guide_entry = entry
+        return result
+
+    @wraps(handle)
+    def event(screen, ev):
+        if getattr(screen, "_ww_guide", None) is not None:
+            return
+        if (ev.type == pygame_gui.UI_BUTTON_START_PRESS
+                and ev.ui_element is getattr(screen, "_ww_guide_entry", None)
+                and ev.ui_element is not None):
+            screen._ww_guide = open_guide(screen)
+            return
+        return handle(screen, ev)
+
+    @wraps(leave)
+    def exit_screen(screen, *args, **kwargs):
+        clear(screen)
+        return leave(screen, *args, **kwargs)
+
+    cls.screen_switches, cls.handle_event, cls.exit_screen = start, event, exit_screen

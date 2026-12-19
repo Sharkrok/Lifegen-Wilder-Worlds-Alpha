@@ -1,0 +1,197 @@
+from html import escape
+
+
+_FILTER_LEFT = 71
+_LOG_EDGE = 210
+_FILTER_WIDTH = _LOG_EDGE - _FILTER_LEFT
+NURSERY_BUTTON = (_FILTER_LEFT, 240, _FILTER_WIDTH, 26)
+
+
+def symbol(world, native, size):
+    import pygame
+    from scripts.game_structure import game
+    from .clan_relations import groups
+    from .hearing_jurisdiction import current_group
+
+    current = groups(world).get(current_group(world.your_cat, world))
+    if current is not None and hasattr(current, "chosen_symbol"):
+        backdrop = native(current).convert_alpha()
+        backdrop.fill((255, 255, 255, 76), special_flags=pygame.BLEND_RGBA_MULT)
+        return backdrop
+
+    return pygame.Surface(size, pygame.SRCALPHA)
+
+
+def emblem(world, native, manager):
+    import pygame
+    from pygame_gui.elements import UIImage
+    from scripts.ui.scale import ui_scale
+
+    frame = ui_scale(pygame.Rect(_FILTER_LEFT, 95, _FILTER_WIDTH, 139))
+    artwork = symbol(world, native, frame.size)
+    visible = artwork.get_bounding_rect()
+    if visible:
+        edge = frame.right
+        frame = visible.fit(frame)
+        frame.right = edge
+        artwork = pygame.transform.scale(artwork.subsurface(visible), frame.size)
+    return UIImage(frame, artwork, object_id="clan_symbol", starting_height=0, manager=manager)
+
+
+def portrait(cat, logo, manager):
+    from scripts.ui.elements.sprite_button import UISpriteButton
+    from scripts.ui.scale import ui_scale_value
+
+    sprite = cat.sprite
+    bounds = sprite.get_bounding_rect()
+    rect = logo.rect.copy()
+    if bounds:
+        scale = min(
+            ui_scale_value(150) / sprite.get_height(),
+            rect.width / bounds.width,
+            ui_scale_value(140) / bounds.height,
+        )
+        rect.size = (max(1, round(bounds.width * scale)), max(1, round(bounds.height * scale)))
+        rect.midbottom = logo.rect.midbottom
+        sprite = sprite.subsurface(bounds)
+    control = UISpriteButton(rect, sprite, cat_id=cat.ID, manager=manager)
+    control.button.set_dimensions(logo.rect.size)
+    control.button.set_relative_position(logo.rect.topleft)
+    return control
+
+
+def header_left(menu, center):
+    width = sum(
+        getattr(menu[key], "parent_button", menu[key]).rect.width
+        for key in ("events", "supplies", "cats", "dens", "patrols")
+        if key in menu
+    )
+    return center - width // 2
+
+
+def _place(widget, x, y):
+    if widget.rect.topleft != (x, y):
+        widget.set_position((x, y))
+
+
+def center_menu(menu):
+    """Used at construction and on every page that shows the shared header."""
+    from scripts.game_structure import screen_settings
+    from scripts.ui.scale import ui_scale_value
+
+    center = screen_settings.screen.get_rect().centerx
+    first = menu["events"]
+    _place(first, header_left(menu, center), first.rect.y)
+    menu["patrols"].update_containing_rect_position()
+    heading = menu["heading"]
+    _place(heading, center - heading.rect.width // 2, heading.rect.y)
+    season = menu["season_indicator"]
+    _place(season, center + ui_scale_value(4), season.rect.y)
+
+
+def arrange_menu(menu):
+    from scripts.ui.scale import ui_scale_value
+
+    center_menu(menu)
+    def place(key, x, y):
+        _place(menu[key], x, y)
+
+    settings = menu["clan_settings"]
+    margin = ui_scale_value(25)
+    bottom = ui_scale_value(675)
+    sound = menu["mute_button"].rect
+    place("clan_settings", menu["allegiances"].rect.right - settings.rect.width,
+          bottom - (sound.height + settings.rect.height) // 2)
+    place("main_menu", margin, settings.rect.top)
+    place("back_to_camp", margin, margin)
+    if settings.text != "Settings":
+        settings.set_text("Settings")
+    for key in ("mute_button", "unmute_button"):
+        button = menu[key]
+        if not hasattr(button, "_ww_standalone"):
+            button._ww_standalone = button.rect.topleft
+        place(key, settings.rect.left - ui_scale_value(8) - sound.width, bottom - sound.height)
+
+
+def restore_sound(menu):
+    for key in ("mute_button", "unmute_button"):
+        button = menu.get(key)
+        if hasattr(button, "_ww_standalone"):
+            button.set_position(button._ww_standalone)
+            del button._ww_standalone
+
+
+def _center_header(screen):
+    center = screen.events_frame.rect.centerx
+    for label in (
+        screen.clan_info["heading"],
+        screen.clan_info["age"],
+        screen.clan_info["season"],
+        screen._ww_role_text,
+    ):
+        if label.rect.centerx != center:
+            label.set_position((center - label.rect.width // 2, label.rect.y))
+
+    save = screen.save_button
+    row = screen.timeskip_button.rect.union(save.unsaved_state.rect)
+    shift = center - row.centerx
+    if shift:
+        for button in (
+            screen.timeskip_button,
+            screen._ww_moon_button,
+            save.unsaved_state,
+            save.saving_state,
+            save.saved_state,
+        ):
+            button.set_position((button.rect.x + shift, button.rect.y))
+
+
+def refresh(screen, game):
+    if getattr(screen, "event_screen_container", None) is None:
+        return
+    from . import name_cards
+    from scripts.game_structure import screen_settings
+    from scripts.ui.elements.text_box_tweaked import UITextBoxTweaked
+    from scripts.ui.scale import ui_scale
+    import pygame
+    from scripts.ui.theme import get_text_box_theme
+
+    if not hasattr(screen, "_ww_role_text") or not screen._ww_role_text.alive():
+        screen._ww_role_text = UITextBoxTweaked(
+            "",
+            ui_scale(pygame.Rect(240, 191, 305, 27)),
+            manager=screen_settings.MANAGER,
+            container=screen.event_screen_container,
+            object_id=get_text_box_theme("#text_box_30_horizcenter"),
+        )
+    for widget in (
+        screen._ww_role_text,
+        screen.clan_info["age"],
+        screen.clan_info["season"],
+    ):
+        name_cards.set_context(widget, False)
+    screen._ww_role_text.set_text(
+        escape(str(game.clan.your_cat.status.rank).capitalize())
+    )
+    _center_header(screen)
+    if screen.menu_buttons["events"].visible:
+        arrange_menu(screen.menu_buttons)
+
+
+def attach(screen):
+    from scripts.game_structure import game
+    from . import feature_ui as ui, hub_reports, name_cards
+    from .camp_spacing import shortcut_rects
+
+    detach(screen)
+    weather = shortcut_rects(game)["weather"]
+    screen._ww_camp_weather = ui.inset(None, weather)
+    text = ui.text(screen._ww_camp_weather, (8, 4, weather[2] - 16, weather[3] - 8), hub_reports.weather(game))
+    name_cards.set_context(text, False)
+
+
+def detach(screen):
+    panel = getattr(screen, "_ww_camp_weather", None)
+    if panel is not None:
+        panel.kill()
+    screen._ww_camp_weather = None

@@ -1,6 +1,6 @@
 # Credits
 
-**Wilder Worlds creator:** Sharkrok — Kelpclaw Studios.
+**Wilder Worlds creator:** Sharkrok dba Kelpclaw Studios.
 
 Wilder Worlds is a mod of **LifeGen**, based on **ClanGen**. It builds on the work of their creators and contributors.
 

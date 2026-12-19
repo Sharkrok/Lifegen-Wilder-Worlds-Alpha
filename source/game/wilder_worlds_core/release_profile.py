@@ -1,0 +1,38 @@
+"""Keep release players' Clans separate from the working game's save profile."""
+
+import json
+import os
+from pathlib import Path
+import re
+
+
+def apply(environ=None):
+    env = os.environ if environ is None else environ
+    if env.get("WW_CONTRIBUTOR_CHECK_ROOT"):
+        return
+    if "WILDER_WORLDS_DATA_DIR" in env:
+        data = Path(env["WILDER_WORLDS_DATA_DIR"])
+        if not data.is_absolute():
+            raise ValueError("The game data directory must be absolute")
+        env["WILDER_WORLDS_DATA_DIR"] = str(data.resolve())
+    root = env.get("WILDER_WORLDS_CONTRIBUTOR_ROOT")
+    if not root:
+        return
+    marker = Path(root) / "release.json"
+    if not marker.is_file():
+        return
+    value = json.loads(marker.read_text(encoding="utf-8"))
+    channel = value.get("save_channel")
+    if not isinstance(channel, str) or not re.fullmatch(r"alpha-[0-9]+\.[0-9]+", channel):
+        raise ValueError("Invalid alpha save profile")
+    if env.get("WILDER_WORLDS_RELEASE_CHANNEL") == channel:
+        return
+    data = Path(env["WILDER_WORLDS_DATA_DIR"])
+    if not data.is_absolute():
+        raise ValueError("The game data directory must be absolute")
+    env["WILDER_WORLDS_DATA_DIR"] = str(data / channel)
+    if env.get("BROOK_DATA_ROOT"):
+        env["BROOK_DATA_ROOT"] = str(Path(env["BROOK_DATA_ROOT"]) / channel)
+    else:
+        env["BROOK_DATA_ROOT"] = str(data / channel / "shared")
+    env["WILDER_WORLDS_RELEASE_CHANNEL"] = channel

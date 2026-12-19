@@ -1,0 +1,8306 @@
+{
+  "app_16a": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "age": [
+          "kitten"
+        ],
+        "condition": [
+          "blind:any:false"
+        ]
+      },
+      "t_c": {
+        "cluster": [
+          "stable"
+        ],
+        "age": [
+          "adolescent"
+        ],
+        "condition": [
+          "blind:any:false"
+        ]
+      }
+    },
+    "intro": [
+      "Hey! Be nice! When you're an apprentice, your mentor won't let that slide."
+    ]
+  },
+  "app_321": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "rank": [
+                  "any"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "age": [
+                  "kitten"
+              ]
+          }
+      },
+      "intro": [
+          "[t_c's lip wobbles. Then comes a wail loud enough to wake the whole nursery.]"
+      ]
+  },
+  "app_32a1": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "rank": [
+          "warrior"
+        ]
+      },
+      "t_c": {
+        "age": [
+          "adolescent"
+        ],
+        "condition": [
+          "blind:any:false"
+        ]
+      }
+    },
+    "intro": [
+      "Careful, your jealousy is showing."
+    ]
+  },
+  "app_3j2a1": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "rank": [
+                  "apprentice"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "upstanding"
+              ],
+              "condition": [
+                  "blind:any:false"
+              ],
+              "rank": [
+                  "apprentice"
+              ]
+          }
+      },
+      "intro": [
+          "You'd be a lot more convincing if you weren't all puffed up like a startled sparrow."
+      ]
+  },
+  "app_32ga1": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      },
+      "t_c": {
+        "cluster": [
+          "assertive",
+          "unabashed"
+        ],
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      }
+    },
+    "intro": [
+      "Well, at least I don't have a furball stuck in my throat all the time!"
+    ]
+  },
+  "app_32fa1": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false",
+                  "deaf:any:false"
+              ],
+              "age": [
+                  "not_kitten"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false",
+                  "deaf:any:false"
+              ],
+              "age": [
+                  "not_kitten"
+              ]
+          }
+      },
+      "intro": [
+          "[t_c waits, one ear cocked, as if there's more to come.]"
+      ]
+  },
+  "app_32aa1": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "rank": [
+          "apprentice",
+          "warrior",
+          "deputy",
+          "leader"
+        ]
+      },
+      "t_c": {
+        "cluster": [
+          "stable",
+          "introspective",
+          "upstanding"
+        ],
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      }
+    },
+    "intro": [
+      "If you put as much effort into hunting as you do into hurling insults, we'd never go hungry."
+    ]
+  },
+  "app_32ax1": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "rank": [
+                  "apprentice",
+                  "any"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "cool",
+                  "upstanding"
+              ],
+              "condition": [
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_kitten"
+              ]
+          }
+      },
+      "intro": [
+          "If you spent less time watching me, you might catch something."
+      ]
+  },
+  "app_3211": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "rank": [
+          "any"
+        ]
+      },
+      "t_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      }
+    },
+    "relationships": [
+      {
+        "cats_from": [
+          "t_c"
+        ],
+        "cats_to": [
+          "y_c"
+        ],
+        "relationship": [
+          "min_like_20"
+        ]
+      }
+    ],
+    "intro": [
+      "You don't really mean that... do you?"
+    ]
+  },
+  "app_321321": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "rank": [
+          "any"
+        ]
+      },
+      "t_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_newborn"
+        ]
+      }
+    },
+    "intro": [
+      "That's- That's not nice!"
+    ]
+  },
+  "dep_1a6": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "age": [
+                  "kitten"
+              ],
+              "condition": [
+                  "blind:any:false"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_kitten"
+              ],
+              "rank": [
+                  "deputy"
+              ]
+          }
+      },
+      "intro": [
+          "You'd better have a good hiding place picked out, kit."
+      ]
+  },
+  "dep_132": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "rank": [
+                  "newborn"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_newborn"
+              ],
+              "rank": [
+                  "any"
+              ]
+          }
+      },
+      "intro": [
+          "Hang on. What did you just call me?"
+      ]
+  },
+  "dep_15af": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      },
+      "t_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      }
+    },
+    "intro": [
+      "Say that again and you'll regret it."
+    ]
+  },
+  "elder_321312": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "age": [
+          "kitten"
+        ],
+        "condition": [
+          "blind:any:false"
+        ]
+      },
+      "t_c": {
+        "cluster": [
+          "brooding"
+        ],
+        "condition": [
+          "blind:any:false"
+        ],
+        "rank": [
+          "elder"
+        ]
+      }
+    },
+    "intro": [
+      "Watch your tongue, kit."
+    ]
+  },
+  "elder_32131a12": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_newborn"
+        ]
+      },
+      "t_c": {
+        "cluster": [
+          "brooding"
+        ],
+        "condition": [
+          "blind:any:false"
+        ],
+        "rank": [
+          "elder"
+        ]
+      }
+    },
+    "intro": [
+      "Watch your tongue!"
+    ]
+  },
+  "elder_32131a1d2": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ]
+      },
+      "t_c": {
+        "cluster": [
+          "cool"
+        ],
+        "condition": [
+          "blind:any:false"
+        ],
+        "rank": [
+          "elder"
+        ]
+      }
+    },
+    "intro": [
+      "Pfft... You make me laugh."
+    ]
+  },
+  "insult_1": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false",
+          "deaf:any:false"
+        ],
+        "age": [
+          "not_newborn"
+        ]
+      },
+      "t_c": {
+        "condition": [
+          "blind:any:false",
+          "deaf:any:false",
+          "grief stricken"
+        ],
+        "age": [
+          "not_newborn"
+        ]
+      }
+    },
+    "intro": [
+      "[You feel too guilty to insult this cat.]"
+    ]
+  },
+  "insult_2": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_newborn"
+        ]
+      },
+      "t_c": {
+        "condition": [
+          "blind:any:false",
+          "grief stricken"
+        ],
+        "age": [
+          "not_newborn"
+        ]
+      }
+    },
+    "intro": [
+      "[You approach, an insult on your tongue, but realize t_c is curled in a ball, softly sobbing.]",
+      "[Maybe now is not a good time.]"
+    ]
+  },
+  "assertive_jealous1_5": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_newborn"
+        ]
+      },
+      "t_c": {
+        "cluster": [
+          "assertive",
+          "cool",
+          "silly"
+        ],
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_newborn"
+        ]
+      }
+    },
+    "intro": [
+      "Ahahahaaa! Good one!"
+    ]
+  },
+  "assertive_jealous1_6": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_newborn"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "assertive",
+                  "unabashed",
+                  "cool"
+              ],
+              "condition": [
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_newborn"
+              ]
+          }
+      },
+      "intro": [
+          "Were you waiting for me to be upset?"
+      ]
+  },
+  "assertive_jealous1_7": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ]
+      },
+      "t_c": {
+        "cluster": [
+          "assertive",
+          "brooding"
+        ],
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      }
+    },
+    "relationships": [
+      {
+        "cats_from": [
+          "t_c"
+        ],
+        "cats_to": [
+          "y_c"
+        ],
+        "relationship": [
+          "max_like_-50"
+        ]
+      }
+    ],
+    "intro": [
+      "Go dig a hole and bury yourself in it, snake-heart."
+    ]
+  },
+  "assertive_jealous1_8": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ]
+      },
+      "t_c": {
+        "cluster": [
+          "assertive"
+        ],
+        "condition": [
+          "blind:any:false"
+        ]
+      }
+    },
+    "intro": [
+      "You looking for a fight? I'm always ready!"
+    ]
+  },
+  "assertive_jealous1_9": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ]
+      },
+      "t_c": {
+        "cluster": [
+          "assertive",
+          "brooding"
+        ],
+        "condition": [
+          "blind:any:false"
+        ]
+      }
+    },
+    "intro": [
+      "Tch. That the best you can do?"
+    ]
+  },
+  "general_1": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ]
+      },
+      "t_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      }
+    },
+    "relationships": [
+      {
+        "cats_from": [
+          "t_c"
+        ],
+        "cats_to": [
+          "y_c"
+        ],
+        "relationship": [
+          "min_like_20"
+        ]
+      }
+    ],
+    "intro": [
+      "Hey! What gives?"
+    ]
+  },
+  "general_2": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_kitten"
+              ]
+          }
+      },
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "max_like_-50"
+              ]
+          }
+      ],
+      "intro": [
+          "Huh. Turns out I can like you even less."
+      ]
+  },
+  "Abandoned_insult": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "backstory": [
+          "abandoned"
+        ]
+      },
+      "t_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "min_max_faith": [
+          0,
+          9
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      }
+    },
+    "relationships": [
+      {
+        "cats_from": [
+          "t_c"
+        ],
+        "cats_to": [
+          "y_c"
+        ],
+        "relationship": [
+          "max_like_-50"
+        ]
+      }
+    ],
+    "intro": [
+      "StarClan above. No wonder your parents left you."
+    ]
+  },
+  "brooding_insult_1": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "brooding"
+              ],
+              "condition": [
+                  "blind:any:false"
+              ]
+          }
+      },
+      "intro": [
+          "What did you just say to me?"
+      ]
+  },
+  "brooding_insult_02": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "brooding"
+              ],
+              "condition": [
+                  "blind:any:false"
+              ]
+          }
+      },
+      "intro": [
+          "[t_c blinks once, very slowly.]"
+      ]
+  },
+  "brooding_insult_2": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ]
+      },
+      "t_c": {
+        "cluster": [
+          "brooding"
+        ],
+        "condition": [
+          "blind:any:false"
+        ]
+      }
+    },
+    "relationships": [
+      {
+        "cats_from": [
+          "t_c"
+        ],
+        "cats_to": [
+          "y_c"
+        ],
+        "relationship": [
+          "min_like_20"
+        ]
+      }
+    ],
+    "intro": [
+      "Haha. Good one."
+    ]
+  },
+  "brooding_insult_3": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "deaf:any:false"
+        ]
+      },
+      "t_c": {
+        "cluster": [
+          "cool",
+          "brooding"
+        ],
+        "condition": [
+          "blind:any:false",
+          "deaf:any:false"
+        ]
+      }
+    },
+    "relationships": [
+      {
+        "cats_from": [
+          "t_c"
+        ],
+        "cats_to": [
+          "y_c"
+        ],
+        "relationship": [
+          "min_like_20"
+        ]
+      }
+    ],
+    "intro": [
+      "[t_c curls {PRONOUN/t_c/poss} lip at you and stalks away.]"
+    ]
+  },
+  "brooding_insult_4": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "age": [
+          "not_kitten"
+        ]
+      },
+      "t_c": {
+        "cluster": [
+          "brooding"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      }
+    },
+    "intro": [
+      "[t_c just stares at you for a second, saying nothing.]",
+      "[Finally, {PRONOUN/t_c/subject} {VERB/t_c/walk/walks} up to you, grabbing you with {PRONOUN/t_c/poss} claws and yanking you inches from {PRONOUN/t_c/poss} face.]",
+      "Say that again."
+    ]
+  },
+  "brooding_insultAJ": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {},
+      "t_c": {
+        "cluster": [
+          "brooding"
+        ]
+      }
+    },
+    "intro": [
+      "Is that all?"
+    ]
+  },
+  "brooding_insultAJ1": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {},
+      "t_c": {
+        "cluster": [
+          "brooding"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      }
+    },
+    "intro": [
+      "Quit buzzing in my ear."
+    ]
+  },
+  "brooding_insultAJ2": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {},
+      "t_c": {
+        "cluster": [
+          "brooding"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      }
+    },
+    "intro": [
+      "Pathetic."
+    ]
+  },
+  "brooding_insultAJ3": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {},
+          "t_c": {
+              "cluster": [
+                  "brooding"
+              ],
+              "age": [
+                  "not_kitten"
+              ]
+          }
+      },
+      "intro": [
+          "Oh, go yowl at a stump."
+      ]
+  },
+  "brooding_insultAJ4": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {},
+          "t_c": {
+              "cluster": [
+                  "brooding"
+              ]
+          }
+      },
+      "intro": [
+          "[t_c turns a shoulder to you and settles deeper into the moss.]"
+      ]
+  },
+  "neurotic_insult_1": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ]
+      },
+      "t_c": {
+        "cluster": [
+          "neurotic"
+        ],
+        "condition": [
+          "blind:any:false"
+        ]
+      }
+    },
+    "intro": [
+      "Oh yeah? Well you're a - a ... uhm ... uh ...",
+      "Ugh! I can't think of a comeback!"
+    ]
+  },
+  "neurotic_insult_2": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ]
+      },
+      "t_c": {
+        "cluster": [
+          "neurotic"
+        ],
+        "condition": [
+          "blind:any:false"
+        ]
+      }
+    },
+    "relationships": [
+      {
+        "cats_from": [
+          "t_c"
+        ],
+        "cats_to": [
+          "y_c"
+        ],
+        "relationship": [
+          "min_like_20"
+        ]
+      }
+    ],
+    "intro": [
+      "W-What? You're just joking, right?",
+      "Is that really how you think of me?"
+    ]
+  },
+  "neurotic_insult_3": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {},
+          "t_c": {
+              "cluster": [
+                  "neurotic"
+              ],
+              "condition": [
+                  "blind:any:false"
+              ]
+          }
+      },
+      "intro": [
+          "Fine. Say what you like.",
+          "Wait, y_c. Did you mean all of it?"
+      ]
+  },
+  "neurotic_insult_4": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {},
+      "t_c": {
+        "cluster": [
+          "neurotic"
+        ],
+        "condition": [
+          "blind:any:false"
+        ]
+      },
+      "r_c:0": {}
+    },
+    "relationships": [
+      {
+        "cats_from": [
+          "t_c"
+        ],
+        "cats_to": [
+          "r_c:0"
+        ],
+        "relationship": [
+          "strangers"
+        ]
+      }
+    ],
+    "intro": [
+      "Huh? Is that really true?",
+      "Who else agrees with you? Did r_c:0 tell you to say that?",
+      "[t_c rushes off in a panic.]"
+    ]
+  },
+  "neurotic_ insult_5": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {},
+          "t_c": {
+              "cluster": [
+                  "neurotic"
+              ],
+              "condition": [
+                  "blind:any:false"
+              ]
+          }
+      },
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "min_romance_20",
+                  "min_like_20"
+              ]
+          }
+      ],
+      "intro": [
+          "You can tell me you're angry, y_c. Just don't say that again."
+      ]
+  },
+  "neurotic_ insult_6": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {},
+          "t_c": {
+              "cluster": [
+                  "neurotic"
+              ],
+              "condition": [
+                  "blind:any:false"
+              ]
+          }
+      },
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "min_romance_20",
+                  "min_respect_50",
+                  "min_like_20"
+              ]
+          }
+      ],
+      "intro": [
+          "Tell me what I did. Please. I can't fix it if I don't know."
+      ]
+  },
+  "neurotic_ insult_7": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {},
+      "t_c": {
+        "cluster": [
+          "neurotic"
+        ],
+        "condition": [
+          "blind:any:false"
+        ]
+      }
+    },
+    "relationships": [
+      {
+        "cats_from": [
+          "t_c"
+        ],
+        "cats_to": [
+          "y_c"
+        ],
+        "relationship": [
+          "min_romance_20",
+          "min_respect_50",
+          "min_like_20"
+        ]
+      }
+    ],
+    "intro": [
+      "Please tell me how I can make it up to you... I'll do anything."
+    ]
+  },
+  "assertive_insult_1": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "age": [
+          "not_kitten"
+        ]
+      },
+      "t_c": {
+        "cluster": [
+          "assertive"
+        ],
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      }
+    },
+    "intro": [
+      "Fight me like a real warrior does!"
+    ]
+  },
+  "assertive_insult_2": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {},
+      "t_c": {
+        "cluster": [
+          "assertive"
+        ],
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      }
+    },
+    "intro": [
+      "Hmph. Think you're tough, huh?",
+      "We'll see who the tougher cat is on the battlefield."
+    ]
+  },
+  "assertive_insult_3": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "age": [
+          "not_kitten"
+        ]
+      },
+      "t_c": {
+        "cluster": [
+          "assertive",
+          "unlawful",
+          "brooding"
+        ],
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      }
+    },
+    "relationships": [
+      {
+        "cats_from": [
+          "t_c"
+        ],
+        "cats_to": [
+          "y_c"
+        ],
+        "relationship": [
+          "max_like_-50"
+        ]
+      }
+    ],
+    "intro": [
+      "Laugh all you want. One of these days, you're gonna get what's coming to you.",
+      "I'll see to it myself."
+    ]
+  },
+  "cool_insult_1": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "cool"
+              ],
+              "condition": [
+                  "blind:any:false"
+              ]
+          }
+      },
+      "intro": [
+          "[A muscle jumps in t_c's cheek.]"
+      ]
+  },
+  "cool_insult_2": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ]
+      },
+      "t_c": {
+        "cluster": [
+          "cool"
+        ],
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      }
+    },
+    "intro": [
+      "Aw, look! It thinks it's clever."
+    ]
+  },
+  "cool_insult_3": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ]
+      },
+      "t_c": {
+        "cluster": [
+          "assertive",
+          "cool"
+        ],
+        "condition": [
+          "blind:any:false",
+          "hearing"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      }
+    },
+    "intro": [
+      "Please. I've heard worse from the kits in the nursery."
+    ]
+  },
+  "cool_insult3": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_kitten"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "cool"
+              ],
+              "condition": [
+                  "blind:any:false"
+              ],
+              "min_max_faith": [
+                  0,
+                  9
+              ],
+              "age": [
+                  "not_kitten"
+              ]
+          }
+      },
+      "intro": [
+          "Sorry, I missed that. Your tail's making quite a racket."
+      ]
+  },
+  "cool_insult4": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ]
+      },
+      "t_c": {
+        "cluster": [
+          "cool"
+        ],
+        "condition": [
+          "blind:any:false"
+        ]
+      }
+    },
+    "intro": [
+      "Well, aren't you just a little ray of sunshine?"
+    ]
+  },
+  "cool_insult5": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ]
+      },
+      "t_c": {
+        "cluster": [
+          "cool"
+        ],
+        "condition": [
+          "blind:any:false"
+        ]
+      }
+    },
+    "intro": [
+      "You're too sweet."
+    ]
+  },
+  "cool_insult6": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "cool"
+              ],
+              "condition": [
+                  "blind:any:false"
+              ]
+          }
+      },
+      "intro": [
+          "Aw, you were thinking about me?"
+      ]
+  },
+  "cool_insult7": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "cool"
+              ],
+              "condition": [
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_kitten"
+              ]
+          }
+      },
+      "intro": [
+          "Easy there. You'll cough up fur."
+      ]
+  },
+  "cool_insult8": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ]
+      },
+      "t_c": {
+        "cluster": [
+          "cool"
+        ]
+      }
+    },
+    "intro": [
+      "Sorry, could you move a couple steps to the left? You're blocking my light."
+    ]
+  },
+  "sweet_insult_1": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ]
+      },
+      "t_c": {
+        "cluster": [
+          "sweet"
+        ],
+        "condition": [
+          "blind:any:false"
+        ]
+      }
+    },
+    "intro": [
+      "That's not very nice of you to say..."
+    ]
+  },
+  "sweet_insult_2": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {},
+      "t_c": {
+        "cluster": [
+          "sweet"
+        ],
+        "condition": [
+          "blind:any:false"
+        ]
+      }
+    },
+    "relationships": [
+      {
+        "cats_from": [
+          "t_c"
+        ],
+        "cats_to": [
+          "y_c"
+        ],
+        "relationship": [
+          "max_like_-50"
+        ]
+      }
+    ],
+    "intro": [
+      "Why are you so mean all the time?"
+    ]
+  },
+  "sweet_insult_3": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "sweet",
+                  "neurotic"
+              ],
+              "condition": [
+                  "blind:any:false"
+              ]
+          }
+      },
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "min_like_20"
+              ]
+          }
+      ],
+      "intro": [
+          "You wouldn't have said that if you knew how much it hurt."
+      ]
+  },
+  "sweet_insult_4": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {},
+          "t_c": {
+              "cluster": [
+                  "sweet"
+              ],
+              "condition": [
+                  "blind:any:false"
+              ]
+          }
+      },
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "min_romance_20",
+                  "min_like_20"
+              ]
+          }
+      ],
+      "intro": [
+          "I'm sorry. Just tell me what I'm apologizing for."
+      ]
+  },
+  "silly_insult_1": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {},
+      "t_c": {
+        "cluster": [
+          "silly"
+        ],
+        "condition": [
+          "blind:any:false"
+        ]
+      }
+    },
+    "intro": [
+      "...you're just mad I'm funnier than you, aren'tcha?"
+    ]
+  },
+  "insult_02": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "age": [
+                  "not_kitten"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_kitten"
+              ]
+          }
+      },
+      "intro": [
+          "You're going to have to stay angry for both of us. I'm tired."
+      ]
+  },
+  "silly_insult_3": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "age": [
+                  "not_kitten"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "silly"
+              ],
+              "condition": [
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_kitten"
+              ]
+          }
+      },
+      "intro": [
+          "Bet you practiced that one in a puddle."
+      ]
+  },
+  "insult_4": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      },
+      "t_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      }
+    },
+    "relationships": [
+      {
+        "cats_from": [
+          "t_c"
+        ],
+        "cats_to": [
+          "y_c"
+        ],
+        "relationship": [
+          "max_like_-50"
+        ]
+      }
+    ],
+    "intro": [
+      "Oh, like I'd take anything you say seriously."
+    ]
+  },
+  "insult_05": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "age": [
+          "not_kitten"
+        ]
+      },
+      "t_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      }
+    },
+    "relationships": [
+      {
+        "cats_from": [
+          "t_c"
+        ],
+        "cats_to": [
+          "y_c"
+        ],
+        "relationship": [
+          "max_like_-50"
+        ]
+      }
+    ],
+    "intro": [
+      "You're just a joke to me. And not a very funny one, either."
+    ]
+  },
+  "silly_insult_5": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {},
+      "t_c": {
+        "cluster": [
+          "silly"
+        ],
+        "condition": [
+          "blind:any:false"
+        ]
+      }
+    },
+    "relationships": [
+      {
+        "cats_from": [
+          "t_c"
+        ],
+        "cats_to": [
+          "y_c"
+        ],
+        "relationship": [
+          "min_romance_20",
+          "min_like_20"
+        ]
+      }
+    ],
+    "intro": [
+      "Haha... uh... we need to work on your jokes. That... was a joke right?",
+      "...right...?"
+    ]
+  },
+  "silly_insult_6": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {},
+          "t_c": {
+              "cluster": [
+                  "silly"
+              ],
+              "condition": [
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_kitten"
+              ]
+          }
+      },
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "min_romance_20",
+                  "min_like_20"
+              ]
+          }
+      ],
+      "intro": [
+          "Is it because I laughed? I thought you were joking."
+      ]
+  },
+  "silly_insult_7": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "silly"
+              ],
+              "condition": [
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_kitten"
+              ]
+          }
+      },
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "min_like_20"
+              ]
+          }
+      ],
+      "intro": [
+          "[t_c starts to laugh, then catches sight of your face.]"
+      ]
+  },
+  "silly_insult_8": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ]
+      },
+      "t_c": {
+        "cluster": [
+          "silly"
+        ],
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      }
+    },
+    "relationships": [
+      {
+        "cats_from": [
+          "t_c"
+        ],
+        "cats_to": [
+          "y_c"
+        ],
+        "relationship": [
+          "min_like_20"
+        ]
+      }
+    ],
+    "intro": [
+      "Is someone hungry? Because you're really not acting like yourself. Have a snack, y_c."
+    ]
+  },
+  "silly_insult_9": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "rank": [
+                  "elder"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "silly"
+              ],
+              "condition": [
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_kitten"
+              ]
+          }
+      },
+      "intro": [
+          "Go back to your nap, elder."
+      ]
+  },
+  "unlawful_insult_1": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ]
+      },
+      "t_c": {
+        "cluster": [
+          "unlawful"
+        ],
+        "condition": [
+          "blind:any:false"
+        ]
+      }
+    },
+    "intro": [
+      "...You should take that back. Before someone gets hurt."
+    ]
+  },
+  "unlawful_insult_2": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ]
+      },
+      "t_c": {
+        "cluster": [
+          "unlawful"
+        ],
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      },
+      "r_c:0": {}
+    },
+    "relationships": [
+      {
+        "cats_from": [
+          "t_c"
+        ],
+        "cats_to": [
+          "r_c:0"
+        ],
+        "relationship": [
+          "min_like_20"
+        ]
+      }
+    ],
+    "intro": [
+      "...You're lucky that r_c:0 is here. Otherwise, I don't think you'd want to know what I would do to you."
+    ]
+  },
+  "unlawful_insult_3": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ]
+      },
+      "t_c": {
+        "cluster": [
+          "unlawful"
+        ],
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      }
+    },
+    "relationships": [
+      {
+        "cats_from": [
+          "t_c"
+        ],
+        "cats_to": [
+          "y_c"
+        ],
+        "relationship": [
+          "max_like_-50"
+        ]
+      }
+    ],
+    "intro": [
+      "...You're so damn lucky I haven't shredded you to pieces yet."
+    ]
+  },
+  "unlawful_insult_4": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ]
+      },
+      "t_c": {
+        "cluster": [
+          "unlawful"
+        ],
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      }
+    },
+    "intro": [
+      "Watch yourself, y_c."
+    ]
+  },
+  "unabashed_insult_1": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "unabashed"
+              ],
+              "condition": [
+                  "blind:any:false"
+              ]
+          }
+      },
+      "intro": [
+          "Well, you smell like the dirtplace."
+      ]
+  },
+  "unabashed_insult_2": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "cluster": [
+          "cool"
+        ],
+        "condition": [
+          "blind:any:false"
+        ]
+      },
+      "t_c": {
+        "cluster": [
+          "unabashed"
+        ],
+        "condition": [
+          "blind:any:false"
+        ]
+      }
+    },
+    "intro": [
+      "I may not be cool, but you're mean. And personally, I think that's worse."
+    ]
+  },
+  "unabashed_insult_3": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ]
+      },
+      "t_c": {
+        "cluster": [
+          "unabashed"
+        ],
+        "condition": [
+          "blind:any:false"
+        ]
+      }
+    },
+    "intro": [
+      "Okay, grumpy."
+    ]
+  },
+  "unabashed_insult_4": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ]
+      },
+      "t_c": {
+        "cluster": [
+          "unabashed"
+        ],
+        "condition": [
+          "blind:any:false"
+        ]
+      }
+    },
+    "intro": [
+      "Okay. So what?"
+    ]
+  },
+  "unabashed_insult_5": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "age": [
+                  "not_kitten"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "unabashed"
+              ],
+              "condition": [
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_kitten"
+              ]
+          }
+      },
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "max_like_-50"
+              ]
+          }
+      ],
+      "intro": [
+          "Someday you'll want someone to pick the ticks out of your ears.",
+          "Good luck finding a volunteer."
+      ]
+  },
+  "insult_11": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {},
+      "t_c": {
+        "cluster": [
+          "cool"
+        ],
+        "condition": [
+          "blind:any:false"
+        ]
+      }
+    },
+    "intro": [
+      "Your meow is worse than your bite."
+    ]
+  },
+  "insult_12": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {},
+      "t_c": {
+        "cluster": [
+          "sweet",
+          "stable"
+        ],
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      }
+    },
+    "intro": [
+      "Your ancestors would be ashamed."
+    ]
+  },
+  "insult_13": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {},
+      "t_c": {
+        "cluster": [
+          "assertive",
+          "unabashed",
+          "cool"
+        ],
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      }
+    },
+    "intro": [
+      "Maybe one day you'll be worth something to your Clan."
+    ]
+  },
+  "insult_14": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {},
+      "t_c": {
+        "cluster": [
+          "unlawful"
+        ],
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      }
+    },
+    "intro": [
+      "Keep talking and you'll find out how sharp my claws really are."
+    ]
+  },
+  "insult_15": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {},
+      "t_c": {
+        "cluster": [
+          "unabashed",
+          "cool",
+          "upstanding"
+        ],
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      }
+    },
+    "intro": [
+      "Keep yowling. Maybe one day you'll actually sound intimidating."
+    ]
+  },
+  "insult_16": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {},
+      "t_c": {
+        "cluster": [
+          "sweet",
+          "stable",
+          "introspective"
+        ],
+        "condition": [
+          "blind:any:false"
+        ],
+        "min_max_faith": [
+          0,
+          9
+        ]
+      }
+    },
+    "intro": [
+      "May StarClan light your path, even if we don't see eye to eye."
+    ]
+  },
+  "insult_17": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {},
+      "t_c": {
+        "cluster": [
+          "sweet"
+        ],
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      }
+    },
+    "intro": [
+      "Oh, y_c. I believe everycat has good in them, even you."
+    ]
+  },
+  "insult_18": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {},
+      "t_c": {
+        "cluster": [
+          "sweet"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      }
+    },
+    "intro": [
+      "[t_c smiles at your words. The smile doesn't reach {PRONOUN/t_c/poss} eyes.]",
+      "May your nights be filled with the sweetest dreams and the warmest nests."
+    ]
+  },
+  "insult_19": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {},
+          "t_c": {
+              "cluster": [
+                  "stable",
+                  "introspective"
+              ],
+              "condition": [
+                  "blind:any:false"
+              ]
+          }
+      },
+      "intro": [
+          "StarClan, lend me a little patience."
+      ]
+  },
+  "insult_20": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {},
+      "t_c": {
+        "cluster": [
+          "unlawful"
+        ],
+        "condition": [
+          "blind:any:false"
+        ]
+      }
+    },
+    "intro": [
+      "Your words mean nothing. Just like you."
+    ]
+  },
+  "cool_insult": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      },
+      "t_c": {
+        "cluster": [
+          "cool"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      }
+    },
+    "intro": [
+      "Tough talk, from a cat with a face like that."
+    ]
+  },
+  "cool_insult1": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_kitten"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "cool",
+                  "brooding"
+              ],
+              "condition": [
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_kitten"
+              ]
+          }
+      },
+      "intro": [
+          "[An undignified snort escapes t_c.]"
+      ]
+  },
+  "cool_insult2": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_kitten"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "unabashed",
+                  "cool"
+              ],
+              "age": [
+                  "not_kitten"
+              ]
+          }
+      },
+      "intro": [
+          "Did you have to grow ears that big just to hear yourself talk?"
+      ]
+  },
+  "insult_sh_J23": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "standing": [
+                  "shunned"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false"
+              ]
+          }
+      },
+      "intro": [
+          "I'm glad I only have to listen to you for a moment. You're stuck with yourself all day."
+      ]
+  },
+  "insult_sh_J24": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false",
+                  "deaf:any:false"
+              ],
+              "standing": [
+                  "shunned"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false",
+                  "deaf:any:false"
+              ]
+          }
+      },
+      "intro": [
+          "[t_c waits for you to finish, then gives you a long, flat look.]"
+      ]
+  },
+  "grieving_sh_J36": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "standing": [
+                  "shunned"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "grief stricken"
+              ]
+          }
+      },
+      "intro": [
+          "You picked today of all days to say that to me?"
+      ]
+  },
+  "theyshunned_insult_J1": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "standing": [
+                  "shunned"
+              ]
+          }
+      },
+      "intro": [
+          "I know. I've been telling myself the same thing."
+      ]
+  },
+  "theyshunned_insult_J2": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ]
+      },
+      "t_c": {
+        "condition": [
+          "blind:any:false",
+          "hearing"
+        ],
+        "standing": [
+          "shunned"
+        ]
+      }
+    },
+    "intro": [
+      "You're not the first cat I've heard that from today."
+    ]
+  },
+  "theyshunned_insult_J3": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "standing": [
+                  "shunned"
+              ]
+          }
+      },
+      "intro": [
+          "You'd love it if I snapped back, wouldn't you?"
+      ]
+  },
+  "bothshunned_insult_J1": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "standing": [
+                  "shunned"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "standing": [
+                  "shunned"
+              ]
+          }
+      },
+      "intro": [
+          "I thought we'd be glad of each other's company, at least."
+      ]
+  },
+  "bothshunned_insult_J2": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "standing": [
+                  "shunned"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_kitten"
+              ],
+              "standing": [
+                  "shunned"
+              ]
+          }
+      },
+      "intro": [
+          "Remind me, which one of us is welcome at the fresh-kill pile?"
+      ]
+  },
+  "bothshunned_insult_J3": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "standing": [
+                  "shunned"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false",
+                  "hearing"
+              ],
+              "standing": [
+                  "shunned"
+              ]
+          }
+      },
+      "intro": [
+          "Can't we sit here without clawing at each other for once?"
+      ]
+  },
+  "youshunned_insult_J1": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "standing": [
+          "shunned"
+        ]
+      },
+      "t_c": {
+        "condition": [
+          "blind:any:false"
+        ]
+      }
+    },
+    "intro": [
+      "Am I supposed to take your opinion seriously after what you've done?"
+    ]
+  },
+  "unlawful_tomediator_negGuy1": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "rank": [
+          "mediator"
+        ]
+      },
+      "t_c": {
+        "cluster": [
+          "unlawful"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      }
+    },
+    "intro": [
+      "I wonder how you plan on being a mediator with no tongue?"
+    ]
+  },
+  "unlawful_negGuy1": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {},
+          "t_c": {
+              "cluster": [
+                  "unlawful"
+              ]
+          },
+          "r_c:0": {
+              "rank": [
+                  "leader"
+              ]
+          }
+      },
+      "intro": [
+          "Go on, say it to r_c:0. I'll wait."
+      ]
+  },
+  "unlawful_toapp_negGuy1": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "rank": [
+                  "apprentice"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "unlawful"
+              ],
+              "age": [
+                  "not_kitten"
+              ]
+          }
+      },
+      "intro": [
+          "Careful, apprentice. You're close enough for me to box both your ears."
+      ]
+  },
+  "unlawful_towarrior_negGuy1": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "rank": [
+          "warrior"
+        ]
+      },
+      "t_c": {
+        "cluster": [
+          "unlawful"
+        ],
+        "rank": [
+          "warrior"
+        ]
+      },
+      "r_c:0": {
+        "rank": [
+          "deputy"
+        ]
+      }
+    },
+    "intro": [
+      "Have you been on patrol recently, y_c? I'm sure r_c:0 would be glad to let us mark the border together. Alone.",
+      "[Was that... a threat?]"
+    ]
+  },
+  "unlawful_tomedcatapp_negGuy1": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "rank": [
+          "medicine cat apprentice"
+        ]
+      },
+      "t_c": {
+        "cluster": [
+          "unlawful"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      }
+    },
+    "intro": [
+      "Aw, what are you gonna do, go crying to the stars for help?"
+    ]
+  },
+  "unlawful_tomedcat_negGuy1": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "rank": [
+          "medicine cat"
+        ]
+      },
+      "t_c": {
+        "cluster": [
+          "unlawful"
+        ]
+      }
+    },
+    "intro": [
+      "Hah! I don't need you- I don't need <i>any of you</i>.",
+      "I can hunt my own prey and win any fight... why should I care what you have to say?"
+    ]
+  },
+  "unlawful_tomediatorapp_negGuy1": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "rank": [
+          "mediator apprentice"
+        ]
+      },
+      "t_c": {
+        "cluster": [
+          "unlawful"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      }
+    },
+    "intro": [
+      "Heh. They'll start treating you like me if that's how you 'solve problems'."
+    ]
+  },
+  "neurotic_insult_SQ1": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "rank": [
+                  "any"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "neurotic"
+              ],
+              "rank": [
+                  "any"
+              ]
+          }
+      },
+      "intro": [
+          "Is that what they're all saying?",
+          "[t_c looks past you, ears turning at every rustle.]"
+      ]
+  },
+  "neurotic_insult_SQ2": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "rank": [
+                  "any"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "neurotic"
+              ],
+              "rank": [
+                  "any"
+              ]
+          }
+      },
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "min_like_20"
+              ]
+          }
+      ],
+      "intro": [
+          "Did I do something, y_c?",
+          "[t_c waits for an answer. When none comes, {PRONOUN/t_c/subject} {VERB/t_c/slip/slips} away.]"
+      ]
+  },
+  "hate_insult_shunned_CM1": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "age": [
+                  "not_kitten"
+              ],
+              "standing": [
+                  "shunned"
+              ]
+          },
+          "t_c": {
+              "age": [
+                  "not_kitten"
+              ],
+              "knows_player_murder": true
+          }
+      },
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "max_like_-50"
+              ]
+          }
+      ],
+      "intro": [
+          "You know what I hate most, y_c?",
+          "I still turn around when I hear your voice.",
+          "And then I remember.",
+          "You're a murderer.",
+          "[t_c's claws sink into the earth.]",
+          "And I hate that I still turn around."
+      ]
+  },
+  "grievingyouinsult_J1": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {},
+          "t_c": {
+              "condition": [
+                  "grief stricken"
+              ]
+          }
+      },
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "grieving/dead"
+              ]
+          }
+      ],
+      "intro": [
+          "For a heartbeat I was so glad to hear your voice.",
+          "Now I wish you'd let me remember it the way it was."
+      ]
+  },
+  "grievingtheminsult_J1": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "grief stricken"
+              ]
+          },
+          "t_c": {}
+      },
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "dead/grieving"
+              ]
+          }
+      ],
+      "intro": [
+          "Is that what you wanted to tell me while I was still alive?"
+      ]
+  },
+  "shunned_insult_J1": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "deaf:any:false"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false",
+                  "deaf:any:false"
+              ],
+              "standing": [
+                  "shunned"
+              ]
+          }
+      },
+      "intro": [
+          "[One ear flicks toward you. t_c goes right on washing a paw.]"
+      ]
+  },
+  "shunned_insult_J2": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "deaf:any:false"
+              ],
+              "standing": [
+                  "shunned"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false",
+                  "deaf:any:false"
+              ],
+              "standing": [
+                  "shunned"
+              ]
+          }
+      },
+      "intro": [
+          "[t_c shifts just far enough away that your pelts no longer touch.]"
+      ]
+  },
+  "shunned_insult_J3": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "deaf:any:false"
+              ],
+              "standing": [
+                  "shunned"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false",
+                  "deaf:any:false"
+              ]
+          }
+      },
+      "intro": [
+          "[t_c walks past you without breaking stride.]"
+      ]
+  },
+  "shunned_insult_J4": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "standing": [
+                  "shunned"
+              ]
+          },
+          "t_c": {
+              "age": [
+                  "older"
+              ],
+              "condition": [
+                  "blind:any:false"
+              ]
+          }
+      },
+      "intro": [
+          "I know it's lonely. This won't help."
+      ]
+  },
+  "shunned_insult_J5": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "standing": [
+                  "shunned"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "age": [
+                  "kitten"
+              ]
+          }
+      },
+      "intro": [
+          "Hey! I wasn't even talking to you!"
+      ]
+  },
+  "shunned_insult_J6": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "grief stricken"
+              ],
+              "standing": [
+                  "shunned"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "grief stricken"
+              ],
+              "standing": [
+                  "shunned"
+              ]
+          }
+      },
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "dead/grieving"
+              ]
+          }
+      ],
+      "intro": [
+          "I thought you'd be glad to see me again."
+      ]
+  },
+  "shunned_insult_J7": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "grief stricken"
+              ],
+              "standing": [
+                  "shunned"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "grief stricken"
+              ],
+              "standing": [
+                  "shunned"
+              ]
+          }
+      },
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "grieving/dead"
+              ]
+          }
+      ],
+      "intro": [
+          "I missed your voice. I didn't miss that."
+      ]
+  },
+  "bothgrieving_J5": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "grief stricken"
+              ],
+              "standing": [
+                  "shunned"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "grief stricken"
+              ]
+          }
+      },
+      "intro": [
+          "[t_c keeps smoothing the same patch of moss, long after it lies flat.]"
+      ]
+  },
+  "insult_shunned_CM1": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "age": [
+                  "not_kitten"
+              ],
+              "standing": [
+                  "shunned"
+              ]
+          },
+          "t_c": {
+              "age": [
+                  "not_kitten"
+              ]
+          }
+      },
+      "intro": [
+          "Come closer, y_c.",
+          "I want to hear you say that without a whole clearing between us."
+      ]
+  },
+  "insult_shunned_CM2": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "age": [
+          "not_kitten"
+        ],
+        "standing": [
+          "shunned"
+        ]
+      },
+      "t_c": {
+        "age": [
+          "not_kitten"
+        ]
+      }
+    },
+    "intro": [
+      "Your claws are clearly sharper than your tongue."
+    ]
+  },
+  "insult_shunned_CM3": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "age": [
+                  "not_kitten"
+              ],
+              "standing": [
+                  "shunned"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "injury:any"
+              ],
+              "age": [
+                  "not_kitten"
+              ]
+          }
+      },
+      "intro": [
+          "[t_c shifts to shield the injury.]",
+          "Easy to pick a fight with me like this, isn't it?"
+      ]
+  },
+  "insult_shunned_CM4": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "standing": [
+          "shunned"
+        ],
+        "rank": [
+          "any"
+        ]
+      },
+      "t_c": {
+        "age": [
+          "kitten"
+        ]
+      }
+    },
+    "intro": [
+      "Eep! Go away! Go away!"
+    ]
+  },
+  "insult_shunned_CM5": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "standing": [
+                  "shunned"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false",
+                  "deaf:any:false"
+              ],
+              "rank": [
+                  "newborn"
+              ]
+          },
+          "r_c:0": {}
+      },
+      "relationships": [
+          {
+              "cats_from": [
+                  "r_c:0"
+              ],
+              "cats_to": [
+                  "t_c"
+              ],
+              "relationship": [
+                  "parent/child"
+              ]
+          }
+      ],
+      "intro": [
+          "[t_c squeals. In a blink, r_c:0 is between you and the nest.]"
+      ]
+  },
+  "insult_shunned_CM6": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "standing": [
+                  "shunned"
+              ],
+              "rank": [
+                  "any"
+              ]
+          },
+          "t_c": {
+              "age": [
+                  "kitten"
+              ]
+          },
+          "r_c:0": {}
+      },
+      "relationships": [
+          {
+              "cats_from": [
+                  "r_c:0"
+              ],
+              "cats_to": [
+                  "t_c"
+              ],
+              "relationship": [
+                  "parent/child"
+              ]
+          }
+      ],
+      "intro": [
+          "r_c:0 says I don't have to listen to you.",
+          "[t_c folds both ears down tight.]"
+      ]
+  },
+  "insult_shunned_CM7": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "standing": [
+                  "shunned"
+              ],
+              "rank": [
+                  "any"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "unabashed",
+                  "silly"
+              ],
+              "age": [
+                  "kitten"
+              ]
+          }
+      },
+      "intro": [
+          "Oh, yeah?",
+          "[t_c sticks out {PRONOUN/t_c/poss} tongue.]",
+          "Bet you can't do that and hiss at the same time."
+      ]
+  },
+  "insult_shunned_CM8": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "standing": [
+                  "shunned"
+              ],
+              "rank": [
+                  "any"
+              ]
+          },
+          "t_c": {
+              "age": [
+                  "kitten"
+              ]
+          },
+          "r_c:0": {
+              "rank": [
+                  "warrior"
+              ]
+          }
+      },
+      "intro": [
+          "I'm telling r_c:0!",
+          "[t_c takes three quick steps, then trots back.]",
+          "What was that last word again?"
+      ]
+  },
+  "insult_shunned_CM9": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "standing": [
+          "shunned"
+        ]
+      },
+      "t_c": {
+        "condition": [
+          "grief stricken"
+        ]
+      }
+    },
+    "intro": [
+      "[t_c doesn't even look up at you.]"
+    ]
+  },
+  "insult_shunned_CM10": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "standing": [
+                  "shunned"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "grief stricken"
+              ],
+              "age": [
+                  "not_kitten"
+              ]
+          }
+      },
+      "intro": [
+          "I came out here for a little quiet.",
+          "[t_c swallows hard.]",
+          "Can't you give me that much?"
+      ]
+  },
+  "insult_shunned_CM11": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "standing": [
+                  "shunned"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "grief stricken"
+              ]
+          }
+      },
+      "intro": [
+          "Please, y_c. Anywhere but here."
+      ]
+  },
+  "insult_shunned_CM12": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "standing": [
+                  "shunned"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "sweet"
+              ],
+              "condition": [
+                  "grief stricken"
+              ]
+          }
+      },
+      "intro": [
+          "I've been trying to remember the good things about you.",
+          "You're making it hard."
+      ]
+  },
+  "insult_shunned_CM13": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "standing": [
+                  "shunned"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "unlawful"
+              ],
+              "condition": [
+                  "grief stricken"
+              ],
+              "age": [
+                  "not_kitten"
+              ]
+          },
+          "r_c:0": {
+              "residence": [
+                  "any"
+              ]
+          }
+      },
+      "relationships": [
+          {
+              "cats_from": [
+                  "r_c:0"
+              ],
+              "cats_to": [
+                  "t_c"
+              ],
+              "relationship": [
+                  "dead/grieving"
+              ]
+          }
+      ],
+      "intro": [
+          "Say it again. Go on.",
+          "I've been itching for a fight ever since r_c:0 died."
+      ]
+  },
+  "insult_shunned_CM14": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "age": [
+                  "not_kitten"
+              ],
+              "standing": [
+                  "shunned"
+              ]
+          },
+          "t_c": {
+              "age": [
+                  "not_kitten"
+              ]
+          },
+          "r_c:0": {
+              "rank": [
+                  "leader"
+              ]
+          }
+      },
+      "intro": [
+          "I hope r_c:0 heard that.",
+          "[t_c glances toward the leader's den.]",
+          "Maybe this time you'll be sleeping outside the camp."
+      ]
+  },
+  "gen_forgiven_insult_H1": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "rank": [
+                  "any"
+              ]
+          },
+          "t_c": {
+              "standing": [
+                  "forgiven"
+              ],
+              "rank": [
+                  "any"
+              ]
+          }
+      },
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "max_like_-50"
+              ]
+          }
+      ],
+      "intro": [
+          "[t_c gives a short, bitter laugh.]",
+          "I'd almost forgotten how much I liked it when you wouldn't speak to me."
+      ]
+  },
+  "gen_forgiven_insult_H2": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {},
+          "t_c": {
+              "standing": [
+                  "forgiven"
+              ]
+          }
+      },
+      "intro": [
+          "You didn't want them to let me back in. I know.",
+          "Do we have to go over it every time we meet?"
+      ]
+  },
+  "gen_forgiven_insult_H3": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "rank": [
+                  "newborn"
+              ]
+          },
+          "t_c": {
+              "standing": [
+                  "forgiven"
+              ],
+              "rank": [
+                  "any"
+              ]
+          }
+      },
+      "intro": [
+          "Was that a hiss? Oh, I'd better watch my step."
+      ]
+  },
+  "gen_forgiven_insult_H4": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "rank": [
+                  "any"
+              ]
+          },
+          "t_c": {
+              "standing": [
+                  "forgiven"
+              ],
+              "rank": [
+                  "any"
+              ]
+          }
+      },
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "max_like_-50"
+              ]
+          }
+      ],
+      "intro": [
+          "You're lucky I like my nest where it is."
+      ]
+  },
+  "gen_forgiven_insult_H5": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "age": [
+                  "not_kitten"
+              ],
+              "rank": [
+                  "any"
+              ]
+          },
+          "t_c": {
+              "age": [
+                  "not_kitten"
+              ],
+              "standing": [
+                  "forgiven"
+              ],
+              "rank": [
+                  "any"
+              ]
+          }
+      },
+      "intro": [
+          "Oh, say it a little louder.",
+          "[t_c cups an ear with a paw.]",
+          "I think the beetle under that leaf missed it."
+      ]
+  },
+  "gen_forgiven_insult_H6": {
+      "biome": [
+          "beach"
+      ],
+      "frequency": 2,
+      "cats": {
+          "y_c": {},
+          "t_c": {
+              "standing": [
+                  "forgiven"
+              ]
+          }
+      },
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "max_like_-50"
+              ]
+          }
+      ],
+      "intro": [
+          "I'd give you a good cuff if I thought they'd let me get away with it."
+      ]
+  },
+  "gen_forgiven_insult_H7": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "rank": [
+                  "any"
+              ]
+          },
+          "t_c": {
+              "age": [
+                  "not_kitten"
+              ],
+              "standing": [
+                  "forgiven"
+              ]
+          }
+      },
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "min_like_20"
+              ]
+          }
+      ],
+      "intro": [
+          "Was that a joke?",
+          "For your sake, I'm going to laugh."
+      ]
+  },
+  "gen_forgiven_insult_H8": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "age": [
+                  "younger"
+              ],
+              "rank": [
+                  "any"
+              ]
+          },
+          "t_c": {
+              "age": [
+                  "not_kitten"
+              ],
+              "standing": [
+                  "forgiven"
+              ]
+          }
+      },
+      "intro": [
+          "I finally get a little peace and quiet.",
+          "And along comes y_c."
+      ]
+  },
+  "gen_forgiven_insult_H9": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {},
+      "t_c": {
+        "standing": [
+          "forgiven"
+        ]
+      }
+    },
+    "intro": [
+      "Breathe in, breathe out..."
+    ]
+  },
+  "gen_forgiven_insult_H10": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "rank": [
+                  "any"
+              ]
+          },
+          "t_c": {
+              "age": [
+                  "not_kitten"
+              ],
+              "standing": [
+                  "forgiven"
+              ]
+          }
+      },
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "max_like_-50"
+              ]
+          }
+      ],
+      "intro": [
+          "All that venom and you still couldn't make it sting."
+      ]
+  },
+  "gen_forgiven_insult_Guy1": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {},
+          "t_c": {
+              "standing": [
+                  "forgiven"
+              ]
+          },
+          "r_c:0": {}
+      },
+      "intro": [
+          "Why don't you try that one on r_c:0?",
+          "You might get a laugh."
+      ]
+  },
+  "unlawful_forgiven_insult_Guy2": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "age": [
+                  "kitten"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "unlawful"
+              ],
+              "standing": [
+                  "forgiven"
+              ]
+          },
+          "r_c:0": {
+              "rank": [
+                  "queen"
+              ]
+          }
+      },
+      "intro": [
+          "[t_c leans close, whiskers brushing your ear.]",
+          "Go ask r_c:0 why the others stopped talking to me.",
+          "Then decide if you want to say that again."
+      ]
+  },
+  "gen_forgiven_insult_Guy3": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "age": [
+                  "not_kitten"
+              ]
+          },
+          "t_c": {
+              "age": [
+                  "not_kitten"
+              ],
+              "standing": [
+                  "forgiven"
+              ]
+          }
+      },
+      "intro": [
+          "What did you hear about me, y_c?",
+          "I bet the story gets better every time."
+      ]
+  },
+  "gen_youforgiven_insult_H1": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "age": [
+                  "not_kitten"
+              ],
+              "standing": [
+                  "forgiven"
+              ]
+          },
+          "t_c": {
+              "age": [
+                  "not_kitten"
+              ]
+          }
+      },
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "min_like_20"
+              ]
+          }
+      ],
+      "intro": [
+          "You've got your place back.",
+          "[t_c lowers {PRONOUN/t_c/poss} voice.]",
+          "Do you want to lose it again?"
+      ]
+  },
+  "gen_youforgiven_insult_H2": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "standing": [
+                  "forgiven"
+              ]
+          },
+          "t_c": {}
+      },
+      "intro": [
+          "Well, that didn't last long."
+      ]
+  },
+  "gen_youforgiven_insult_H3": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "age": [
+                  "not_kitten"
+              ],
+              "standing": [
+                  "forgiven"
+              ]
+          },
+          "t_c": {
+              "age": [
+                  "not_kitten"
+              ]
+          }
+      },
+      "intro": [
+          "I was starting to think I'd been wrong about you."
+      ]
+  },
+  "gen_youforgiven_insult_H4": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "age": [
+                  "not_kitten"
+              ],
+              "standing": [
+                  "forgiven"
+              ]
+          },
+          "t_c": {
+              "age": [
+                  "not_kitten"
+              ]
+          }
+      },
+      "intro": [
+          "I wonder if they'd still welcome you back if they heard that."
+      ]
+  },
+  "gen_youforgiven_insult_H5": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "standing": [
+          "forgiven"
+        ]
+      },
+      "t_c": {}
+    },
+    "intro": [
+      "Rude!"
+    ]
+  },
+  "assertive_insult": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "age": [
+                  "kitten"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "assertive",
+                  "unlawful",
+                  "unabashed",
+                  "silly"
+              ],
+              "age": [
+                  "older"
+              ],
+              "condition": [
+                  "blind:any:false"
+              ]
+          },
+          "r_c:0": {}
+      },
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "min_like_20"
+              ]
+          }
+      ],
+      "intro": [
+          "[t_c tries to keep a straight face.]",
+          "Wait, wait. Say it again.",
+          "r_c:0, come hear what y_c just called me!"
+      ]
+  },
+  "assertive_insult1": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ]
+      },
+      "t_c": {
+        "cluster": [
+          "assertive",
+          "unlawful"
+        ],
+        "age": [
+          "older"
+        ],
+        "condition": [
+          "blind:any:false"
+        ]
+      }
+    },
+    "relationships": [
+      {
+        "cats_from": [
+          "t_c"
+        ],
+        "cats_to": [
+          "y_c"
+        ],
+        "relationship": [
+          "max_like_-50"
+        ]
+      }
+    ],
+    "intro": [
+      "Try that again, and see what happens, pipsqueak.",
+      "I could chew you up and spit you out again without thinking twice about it."
+    ]
+  },
+  "insult1": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ]
+      },
+      "t_c": {
+        "condition": [
+          "blind:any:false"
+        ]
+      }
+    },
+    "intro": [
+      "Hey! Where'd you learn those words from?"
+    ]
+  },
+  "they_shunned_grieving4": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false",
+          "grief stricken"
+        ],
+        "standing": [
+          "shunned"
+        ]
+      },
+      "t_c": {
+        "condition": [
+          "blind:any:false",
+          "grief stricken"
+        ],
+        "standing": [
+          "shunned"
+        ]
+      }
+    },
+    "intro": [
+      "That's mean, y_c. You're allowed to be upset, but please don't take it out on me."
+    ]
+  },
+  "newborn_to_shunned_insult_J1": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "rank": [
+          "newborn"
+        ]
+      },
+      "t_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "standing": [
+          "shunned"
+        ]
+      }
+    },
+    "intro": [
+      "What?"
+    ]
+  },
+  "newborninsult_J1": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "rank": [
+                  "newborn"
+              ]
+          },
+          "t_c": {
+              "age": [
+                  "older"
+              ],
+              "condition": [
+                  "blind:any:false"
+              ]
+          }
+      },
+      "intro": [
+          "[t_c leans down to catch your tiny hiss.]"
+      ]
+  },
+  "newborninsult_J2": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "rank": [
+                  "newborn"
+              ]
+          },
+          "t_c": {
+              "age": [
+                  "older"
+              ],
+              "condition": [
+                  "blind:any:false"
+              ]
+          }
+      },
+      "intro": [
+          "Oh, was that meant for me?"
+      ]
+  },
+  "unlawful_tonewborn_neg1": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "rank": [
+          "newborn"
+        ]
+      },
+      "t_c": {
+        "cluster": [
+          "unlawful"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      }
+    },
+    "intro": [
+      "You've got a lot to say for such a small scrap of fur, huh?"
+    ]
+  },
+  "unlawful_tokit_neg1": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "age": [
+                  "kitten"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "unlawful"
+              ],
+              "age": [
+                  "not_kitten"
+              ]
+          }
+      },
+      "intro": [
+          "You might want to save that one.",
+          "It'll get you into a fight when you're big enough to win one."
+      ]
+  },
+  "kit_insult_1": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ]
+      },
+      "t_c": {
+        "age": [
+          "kitten"
+        ],
+        "condition": [
+          "blind:any:false"
+        ]
+      }
+    },
+    "intro": [
+      "Well you're... you're dumb!"
+    ]
+  },
+  "kit_insult_2": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ]
+          },
+          "t_c": {
+              "age": [
+                  "kitten"
+              ],
+              "condition": [
+                  "blind:any:false"
+              ]
+          }
+      },
+      "intro": [
+          "You should shut your... your... oh, just stop talking!"
+      ]
+  },
+  "kit_insult_3": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false",
+          "deaf:any:false"
+        ]
+      },
+      "t_c": {
+        "condition": [
+          "blind:any:false",
+          "deaf:any:false"
+        ]
+      }
+    },
+    "intro": [
+      "[t_c hisses at you.]"
+    ]
+  },
+  "kit_insult_4": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false",
+                  "deaf:any:false"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false",
+                  "deaf:any:false"
+              ],
+              "standing": [
+                  "shunned"
+              ]
+          }
+      },
+      "intro": [
+          "[t_c hisses without lifting {PRONOUN/t_c/poss} head.]"
+      ]
+  },
+  "kit_insult_5": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false",
+                  "deaf:any:false"
+              ],
+              "standing": [
+                  "shunned"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false",
+                  "deaf:any:false"
+              ]
+          }
+      },
+      "intro": [
+          "[t_c answers with a hiss and a sharp flick of the tail.]"
+      ]
+  },
+  "kit_insult_6": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false",
+                  "deaf:any:false"
+              ],
+              "standing": [
+                  "shunned"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false",
+                  "deaf:any:false"
+              ],
+              "standing": [
+                  "shunned"
+              ]
+          }
+      },
+      "intro": [
+          "[You both hiss at once. Neither of you gives an inch.]"
+      ]
+  },
+  "assertivekit_12": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "rank": [
+          "any"
+        ]
+      },
+      "t_c": {
+        "cluster": [
+          "assertive"
+        ],
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "kitten"
+        ]
+      }
+    },
+    "intro": [
+      "Go away, you big meanie!!!"
+    ]
+  },
+  "upstanding_kit8": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "kitten"
+        ]
+      },
+      "t_c": {
+        "cluster": [
+          "upstanding"
+        ],
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "kitten"
+        ]
+      },
+      "r_c:0": {
+        "rank": [
+          "queen"
+        ]
+      }
+    },
+    "intro": [
+      "H-hey! You can't just say that! r_c:0!"
+    ]
+  },
+  "kitinsult_sh_J30": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "standing": [
+          "shunned"
+        ],
+        "rank": [
+          "any"
+        ]
+      },
+      "t_c": {
+        "age": [
+          "kitten"
+        ],
+        "condition": [
+          "blind:any:false"
+        ]
+      },
+      "r_c:0": {}
+    },
+    "intro": [
+      "r_c:0 said I shouldn't listen to you."
+    ]
+  },
+  "kitinsult_sh_J31": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false",
+          "deaf:any:false"
+        ],
+        "standing": [
+          "shunned"
+        ],
+        "rank": [
+          "any"
+        ]
+      },
+      "t_c": {
+        "age": [
+          "kitten"
+        ],
+        "condition": [
+          "blind:any:false",
+          "deaf:any:false"
+        ]
+      }
+    },
+    "intro": [
+      "[t_c just stares up at you for a moment before waddling away towards the nursery.]"
+    ]
+  },
+  "shunned_insult": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false",
+                  "deaf:any:false"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false",
+                  "deaf:any:false"
+              ],
+              "standing": [
+                  "shunned"
+              ]
+          }
+      },
+      "intro": [
+          "[t_c lifts a paw to wash, pauses, then turns away from you.]"
+      ]
+  },
+  "shunned_insult2": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false",
+                  "deaf:any:false"
+              ],
+              "standing": [
+                  "shunned"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false",
+                  "deaf:any:false"
+              ]
+          }
+      },
+      "intro": [
+          "[Your words follow t_c across camp. You get a flick of the tail in return.]"
+      ]
+  },
+  "shunned_insult3": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false",
+                  "deaf:any:false"
+              ],
+              "standing": [
+                  "shunned"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false",
+                  "deaf:any:false"
+              ],
+              "standing": [
+                  "shunned"
+              ]
+          }
+      },
+      "intro": [
+          "[t_c draws a line in the dust between the two of you.]"
+      ]
+  },
+  "newborn_shunnedkit_insult_J1": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "rank": [
+                  "newborn"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "standing": [
+                  "shunned"
+              ]
+          }
+      },
+      "intro": [
+          "[A tiny squeak escapes you. t_c looks around for the source.]"
+      ]
+  },
+  "leader_16": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "age": [
+                  "kitten"
+              ],
+              "condition": [
+                  "blind:any:false"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "rank": [
+                  "leader"
+              ]
+          }
+      },
+      "intro": [
+          "That's quite a hiss, kit. Do I need to call for reinforcements?"
+      ]
+  },
+  "leader_1ax5": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      },
+      "t_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ],
+        "rank": [
+          "leader"
+        ]
+      }
+    },
+    "intro": [
+      "Careful now."
+    ]
+  },
+  "leader_1ax5w": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_kitten"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_kitten"
+              ],
+              "rank": [
+                  "leader"
+              ]
+          }
+      },
+      "intro": [
+          "I'll take that as a vote of confidence, then."
+      ]
+  },
+  "leader_1axs5": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_kitten"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false",
+                  "hearing"
+              ],
+              "age": [
+                  "not_kitten"
+              ],
+              "rank": [
+                  "leader"
+              ]
+          }
+      },
+      "intro": [
+          "Half the Clan can hear you. Shall we take this to my den?"
+      ]
+  },
+  "leader_1agx5": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_kitten"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_kitten"
+              ],
+              "rank": [
+                  "leader"
+              ]
+          }
+      },
+      "intro": [
+          "If you've got a better way to lead c_n, let's hear it."
+      ]
+  },
+  "leader_1ax5x": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "age": [
+                  "kitten"
+              ],
+              "condition": [
+                  "blind:any:false"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "rank": [
+                  "leader"
+              ]
+          }
+      },
+      "intro": [
+          "Take a breath, kit. Now try telling me what happened."
+      ]
+  },
+  "medi_11": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_kitten"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_kitten"
+              ],
+              "rank": [
+                  "medicine cat",
+                  "medicine cat apprentice"
+              ]
+          }
+      },
+      "intro": [
+          "Does something hurt, or did you come all this way just to be rude?"
+      ]
+  },
+  "medi_11x": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_kitten"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "introspective"
+              ],
+              "condition": [
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_kitten"
+              ]
+          }
+      },
+      "intro": [
+          "Funny how a few words can keep you awake all night. I wish you'd kept those to yourself."
+      ]
+  },
+  "medi_12": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "age": [
+                  "kitten"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "rank": [
+                  "mediator apprentice",
+                  "mediator"
+              ]
+          }
+      },
+      "intro": [
+          "Wait! I know how to settle this.",
+          "First, you tell me why you're angry.",
+          "Then I tell you how I feel about what you just called me.",
+          "Hey! You have to stay for my part!"
+      ]
+  },
+  "medapp_1s5s": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "age": [
+                  "kitten"
+              ],
+              "condition": [
+                  "blind:any:false"
+              ]
+          },
+          "t_c": {}
+      },
+      "intro": [
+          "Save some of that fight for the moss ball, will you?"
+      ]
+  },
+  "medcat_16": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "age": [
+                  "kitten"
+              ],
+              "condition": [
+                  "blind:any:false"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "introspective"
+              ],
+              "condition": [
+                  "blind:any:false"
+              ],
+              "rank": [
+                  "medicine cat",
+                  "medicine cat apprentice"
+              ]
+          }
+      },
+      "intro": [
+          "Careful, kit. I can soothe a sore throat, but you're on your own with a sharp tongue."
+      ]
+  },
+  "upstanding_medicinecat3": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "upstanding"
+              ],
+              "condition": [
+                  "blind:any:false"
+              ],
+              "rank": [
+                  "medicine cat",
+                  "medicine cat apprentice"
+              ]
+          }
+      },
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "mentor/app"
+              ]
+          }
+      ],
+      "intro": [
+          "If you spoke to a sick cat like that, would they ever come back to us for help?"
+      ]
+  },
+  "newborn_7": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false",
+                  "deaf:any:false"
+              ],
+              "rank": [
+                  "newborn"
+              ]
+          }
+      },
+      "intro": [
+          "[t_c's growl turns into a hiccup.]"
+      ]
+  },
+  "newborn_7dead_dead": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "residence": [
+                  "any"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "residence": [
+                  "any"
+              ]
+          }
+      },
+      "intro": [
+          "[A low growl rises from t_c's throat.]"
+      ]
+  },
+  "newborn_sh_insult_J1": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "standing": [
+                  "shunned"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false",
+                  "deaf:any:false"
+              ],
+              "rank": [
+                  "newborn"
+              ]
+          }
+      },
+      "intro": [
+          "[t_c lets out a furious squeak and buries {PRONOUN/t_c/poss} face in the moss.]"
+      ]
+  },
+  "queen_3_2": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "kitten"
+        ]
+      },
+      "t_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "rank": [
+          "queen",
+          "queen's apprentice"
+        ]
+      }
+    },
+    "intro": [
+      "Where are your manners?"
+    ]
+  },
+  "queen_3_2_2": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "kitten"
+        ]
+      },
+      "t_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "rank": [
+          "queen",
+          "queen's apprentice"
+        ]
+      }
+    },
+    "intro": [
+      "Haven't I taught you better?"
+    ]
+  },
+  "queen_3_2_3": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "kitten"
+        ]
+      },
+      "t_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "rank": [
+          "queen",
+          "queen's apprentice"
+        ]
+      }
+    },
+    "intro": [
+      "That's it, no more moss-ball for today!"
+    ]
+  },
+  "warrior_1d6": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "age": [
+                  "kitten"
+              ],
+              "condition": [
+                  "blind:any:false"
+              ]
+          },
+          "t_c": {
+              "rank": [
+                  "queen",
+                  "queen's apprentice"
+              ]
+          }
+      },
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "max_like_-10"
+              ]
+          }
+      ],
+      "intro": [
+          "You can practice that snarl outside. Some of us are trying to sleep."
+      ]
+  },
+  "app_32da1": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      },
+      "t_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      }
+    },
+    "intro": [
+      "I'd be more offended if I respected your opinion."
+    ]
+  },
+  "app_32afa1": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      },
+      "t_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      }
+    },
+    "intro": [
+      "Is that the best you can do?"
+    ]
+  },
+  "app_32fax1": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_kitten"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_kitten"
+              ]
+          }
+      },
+      "intro": [
+          "You can keep telling me that. I'm still going to sleep well tonight."
+      ]
+  },
+  "app_32fca1": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_kitten"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_kitten"
+              ],
+              "rank": [
+                  "apprentice",
+                  "warrior"
+              ]
+          }
+      },
+      "intro": [
+          "Ouch. Want to try that again with your claws sheathed?"
+      ]
+  },
+  "app_32fab1": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_kitten"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_kitten"
+              ]
+          }
+      },
+      "intro": [
+          "All right. What would you have done in my place?"
+      ]
+  },
+  "app_32fa21": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_kitten"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_kitten"
+              ]
+          }
+      },
+      "intro": [
+          "I've got work to do."
+      ]
+  },
+  "app_32faf1": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_kitten"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_kitten"
+              ]
+          }
+      },
+      "intro": [
+          "If you're trying to start a fight, you'll have to find someone else."
+      ]
+  },
+  "app_32faa1": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_kitten"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "introspective"
+              ],
+              "condition": [
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_kitten"
+              ]
+          }
+      },
+      "intro": [
+          "I almost said something I'd have regretted."
+      ]
+  },
+  "app_32fad1": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_kitten"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "introspective"
+              ],
+              "condition": [
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_kitten"
+              ]
+          }
+      },
+      "intro": [
+          "We'll still have to live in the same camp tomorrow, y_c. I'd rather we settled this now."
+      ]
+  },
+  "upstanding_warrior17": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "upstanding"
+              ],
+              "condition": [
+                  "blind:any:false"
+              ],
+              "rank": [
+                  "warrior"
+              ]
+          }
+      },
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "mentor/app"
+              ]
+          }
+      ],
+      "intro": [
+          "All right, sharp eyes. Let's see if you can spot the mistake in your own hunting crouch."
+      ]
+  },
+  "youdeaf_R76": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "deaf:any:true"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      },
+      "t_c": {
+        "condition": [
+          "deaf:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      }
+    },
+    "intro": [
+      "[t_c frowns a bit at you before seemingly realizing your intent.]",
+      "[{PRONOUN/t_c/subject/CAP} {VERB/t_c/scowl/scowls}, flexing {PRONOUN/t_c/poss} claws before looking away pointedly.]"
+    ]
+  },
+  "youdeaf_R77": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "deaf:any:true"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      },
+      "t_c": {
+        "condition": [
+          "deaf:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      }
+    },
+    "intro": [
+      "[As you sign your insult, t_c's face darkens slowly.]",
+      "[{PRONOUN/t_c/subject/CAP} {VERB/t_c/pause/pauses}, however, before walking away without justifying you with a response.]",
+      "[t_c doesn't bother signing to you for the rest of the day.]"
+    ]
+  },
+  "youdeaf_R78": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "deaf:any:true"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "deaf:any:false"
+              ]
+          }
+      },
+      "intro": [
+          "[t_c misses your signs and gestures for you to repeat them.]"
+      ]
+  },
+  "youdeaf_R79": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "deaf:any:true"
+        ]
+      },
+      "t_c": {
+        "condition": [
+          "hearing"
+        ]
+      }
+    },
+    "intro": [
+      "[t_c flattens {PRONOUN/t_c/poss} ears as if you've just said something {PRONOUN/t_c/subject} didn't want to hear.]"
+    ]
+  },
+  "youdeaf_R80": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "deaf:any:true"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      },
+      "t_c": {
+        "age": [
+          "not_kitten"
+        ]
+      }
+    },
+    "relationships": [
+      {
+        "cats_from": [
+          "t_c"
+        ],
+        "cats_to": [
+          "y_c"
+        ],
+        "relationship": [
+          "max_like_20"
+        ]
+      }
+    ],
+    "intro": [
+      "[With a roll of {PRONOUN/t_c/poss} eyes, t_c ignores what you've signed.]"
+    ]
+  },
+  "neurotic_insult_SQ3": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ]
+      },
+      "t_c": {
+        "cluster": [
+          "neurotic"
+        ],
+        "condition": [
+          "blind:any:false"
+        ]
+      }
+    },
+    "intro": [
+      "I'm t-trying my best, y_c! Really, I swear I am!"
+    ]
+  },
+  "neurotic_insult_SQ4": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "age": [
+          "not_kitten"
+        ]
+      },
+      "t_c": {
+        "cluster": [
+          "neurotic"
+        ],
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      }
+    },
+    "intro": [
+      "[t_c leaps away from you, as if your words are a physical blow.]",
+      "What? I... why?"
+    ]
+  },
+  "neurotic_insult_SQ5": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "age": [
+          "not_kitten"
+        ]
+      },
+      "t_c": {
+        "cluster": [
+          "neurotic"
+        ],
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      }
+    },
+    "intro": [
+      "[t_c takes a long, deep breath, as if preparing a stinging comeback. You wait.]",
+      "[...t_c deflates and scurries away.]"
+    ]
+  },
+  "neurotic_insult_SQ6": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      },
+      "t_c": {
+        "cluster": [
+          "neurotic"
+        ],
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      }
+    },
+    "intro": [
+      "...That's cruel, y_c. You're... you're just a bully.",
+      "And I think, deep down, you know that too. Right?"
+    ]
+  },
+  "neurotic_insult_SQ7": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "cluster": [
+          "neurotic"
+        ],
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      },
+      "t_c": {
+        "cluster": [
+          "neurotic"
+        ],
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      }
+    },
+    "relationships": [
+      {
+        "cats_from": [
+          "t_c"
+        ],
+        "cats_to": [
+          "y_c"
+        ],
+        "relationship": [
+          "strangers"
+        ]
+      }
+    ],
+    "intro": [
+      "I thought we were similar, y_c. Both kind of quiet... Both a little too cautious.",
+      "But I don't ever want to be like you if you say things like that."
+    ]
+  },
+  "TinyTeddy_stable_neg_Gen_01": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      },
+      "t_c": {
+        "cluster": [
+          "stable"
+        ],
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      }
+    },
+    "intro": [
+      "What is wrong with you?"
+    ]
+  },
+  "TinyTeddy_stable_neg_Gen_02": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "age": [
+          "not_kitten"
+        ]
+      },
+      "t_c": {
+        "cluster": [
+          "stable"
+        ],
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      }
+    },
+    "intro": [
+      "[t_c puffs out {PRONOUN/t_c/poss} chest and bites {PRONOUN/t_c/poss} lip for a second, they glare at you with angry eyes. {PRONOUN/t_c/subject/CAP} {VERB/t_c/click/clicks} {PRONOUN/t_c/poss} tongue and abruptly get up to leave, {PRONOUN/t_c/poss} shoulders tense.]",
+      "Just leave me alone. If you can't say anything worthwhile, y_c, then I don't want to hear it."
+    ]
+  },
+  "TinyTeddy_stable_neg_Gen_03": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_kitten"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "stable"
+              ],
+              "condition": [
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_kitten"
+              ]
+          }
+      },
+      "intro": [
+          "That sounded cleverer in your head, didn't it?"
+      ]
+  },
+  "TinyTeddy_stable_neg_Gen_04": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "deaf:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      },
+      "t_c": {
+        "cluster": [
+          "stable"
+        ],
+        "condition": [
+          "blind:any:false",
+          "deaf:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      }
+    },
+    "intro": [
+      "[{PRONOUN/t_c/subject/CAP} simply {VERB/t_c/look/looks} away, though the hair bristling at the back of {PRONOUN/t_c/poss} neck tells you a nerve was struck.]"
+    ]
+  },
+  "TinyTeddy_stable_neg_Gen_05": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      },
+      "t_c": {
+        "cluster": [
+          "stable"
+        ],
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      }
+    },
+    "intro": [
+      "I know you're better than that. So why are you acting this way?"
+    ]
+  },
+  "TinyTeddy_stable_neg_Gen_06": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      },
+      "t_c": {
+        "cluster": [
+          "stable"
+        ],
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      }
+    },
+    "intro": [
+      "Weren't you raised better than that? StarClan, learn some manners."
+    ]
+  },
+  "TinyTeddy_stable_neg_Gen_07": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_kitten"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "stable"
+              ],
+              "condition": [
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_kitten"
+              ]
+          }
+      },
+      "intro": [
+          "Try saying that again without raising your voice."
+      ]
+  },
+  "TinyTeddy_stable_neg_Gen_08": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "cluster": [
+                  "stable"
+              ],
+              "condition": [
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_kitten"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "stable"
+              ],
+              "condition": [
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_kitten"
+              ]
+          }
+      },
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "min_like_30"
+              ]
+          }
+      ],
+      "intro": [
+          "[t_c stops short.]",
+          "You, of all cats? What's going on, y_c?"
+      ]
+  },
+  "newborn_to_newborn_H1": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "rank": [
+                  "newborn"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "deaf:any:false"
+              ],
+              "rank": [
+                  "newborn"
+              ]
+          }
+      },
+      "intro": [
+          "[You give your fiercest hiss. It comes out as a damp little puff.]",
+          "[t_c sneezes.]"
+      ]
+  },
+  "newborn_to_newborn_H2": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "rank": [
+                  "newborn"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false",
+                  "deaf:any:false"
+              ],
+              "rank": [
+                  "newborn"
+              ]
+          },
+          "r_c:0": {
+              "rank": [
+                  "queen"
+              ]
+          }
+      },
+      "intro": [
+          "[You topple onto t_c with a squeak.]",
+          "[r_c:0 scoops you back to your side of the nest.]",
+          "[You kick at the moss between you.]"
+      ]
+  },
+  "i_grievingyou_shunned_J1": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false",
+                  "deaf:any:false"
+              ],
+              "standing": [
+                  "shunned"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false",
+                  "deaf:any:false",
+                  "grief stricken"
+              ],
+              "standing": [
+                  "shunned"
+              ]
+          }
+      },
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "grieving/dead"
+              ]
+          }
+      ],
+      "intro": [
+          "[t_c shrinks back until there's a nest's width between you.]"
+      ]
+  },
+  "i_grievingyou_shunned_J2": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false",
+                  "deaf:any:false",
+                  "grief stricken"
+              ],
+              "standing": [
+                  "shunned"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false",
+                  "deaf:any:false"
+              ],
+              "standing": [
+                  "shunned"
+              ]
+          }
+      },
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "dead/grieving"
+              ]
+          }
+      ],
+      "intro": [
+          "[You swipe at t_c, expecting your paw to pass straight through.]",
+          "[It meets warm fur. You stumble back.]"
+      ]
+  },
+  "i_grievingyou_shunned_J3": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false",
+                  "deaf:any:false"
+              ],
+              "standing": [
+                  "shunned"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false",
+                  "deaf:any:false",
+                  "grief stricken"
+              ]
+          }
+      },
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "grieving/dead"
+              ]
+          }
+      ],
+      "intro": [
+          "[t_c takes a step toward you, then thinks better of it.]"
+      ]
+  },
+  "i_grievingyou_shunned_J4": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false",
+                  "deaf:any:false",
+                  "grief stricken"
+              ],
+              "standing": [
+                  "shunned"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false",
+                  "deaf:any:false"
+              ]
+          }
+      },
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "dead/grieving"
+              ]
+          }
+      ],
+      "intro": [
+          "[Your paw catches in t_c's fur.]",
+          "[For a heartbeat you forget your anger. You'd expected to feel nothing at all.]"
+      ]
+  },
+  "i_grievingyou_shunned_J5": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false",
+                  "deaf:any:false"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false",
+                  "deaf:any:false",
+                  "grief stricken"
+              ],
+              "standing": [
+                  "shunned"
+              ]
+          }
+      },
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "grieving/dead"
+              ]
+          }
+      ],
+      "intro": [
+          "[t_c flinches at the sound of your voice.]"
+      ]
+  },
+  "i_grievingyou_shunned_J6": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false",
+                  "deaf:any:false",
+                  "grief stricken"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false",
+                  "deaf:any:false"
+              ],
+              "standing": [
+                  "shunned"
+              ]
+          }
+      },
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "dead/grieving"
+              ]
+          }
+      ],
+      "intro": [
+          "[You reach through what you thought was mist and brush t_c's whiskers.]",
+          "[You snatch your paw back.]"
+      ]
+  },
+  "newborn_insult_J1": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "rank": [
+          "newborn"
+        ]
+      },
+      "t_c": {
+        "condition": [
+          "blind:any:false",
+          "deaf:any:false"
+        ],
+        "rank": [
+          "newborn"
+        ]
+      }
+    },
+    "intro": [
+      "Grrr..."
+    ]
+  },
+  "newborn_to_newborn_H3": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false",
+                  "deaf:any:false"
+              ],
+              "rank": [
+                  "newborn"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false",
+                  "deaf:any:false"
+              ],
+              "rank": [
+                  "newborn"
+              ]
+          }
+      },
+      "intro": [
+          "[t_c yawns and rolls over.]"
+      ]
+  },
+  "shunned_grieving_H1": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "deaf:any:false"
+        ]
+      },
+      "t_c": {
+        "condition": [
+          "blind:any:false",
+          "deaf:any:false",
+          "grief stricken"
+        ],
+        "standing": [
+          "shunned"
+        ]
+      }
+    },
+    "intro": [
+      "[t_c turns {PRONOUN/t_c/poss} head away from you.]",
+      "[Looks like {PRONOUN/t_c/subject}{VERB/t_c/'re/'s} not in the mood for banter.]"
+    ]
+  },
+  "they_kitten_H1": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ]
+      },
+      "t_c": {
+        "age": [
+          "kitten"
+        ],
+        "condition": [
+          "blind:any:false"
+        ]
+      }
+    },
+    "intro": [
+      "Well - You - You're, uhh...",
+      "Stinky, like rotten fresh-kill!",
+      "Yeah! You need to bathe! Ewwww!!"
+    ]
+  },
+  "they_kitten_H2": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false",
+          "deaf:any:false"
+        ]
+      },
+      "t_c": {
+        "condition": [
+          "blind:any:false",
+          "deaf:any:false"
+        ],
+        "age": [
+          "kitten"
+        ]
+      }
+    },
+    "intro": [
+      "[t_c simply laughs in your face.]"
+    ]
+  },
+  "they_kitten_H3": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {},
+      "t_c": {
+        "age": [
+          "kitten"
+        ]
+      }
+    },
+    "intro": [
+      "Hah! As if that affects me at all!",
+      "[You can definitely see the unshed tears in {PRONOUN/t_c/poss} eyes.]"
+    ]
+  },
+  "they_kitten_H4": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {},
+      "t_c": {
+        "age": [
+          "kitten"
+        ]
+      }
+    },
+    "intro": [
+      "... Did you know you have a bald spot on your neck?",
+      "Everycat has been too nice to say anything."
+    ]
+  },
+  "they_kitten_H5": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {},
+      "t_c": {
+        "age": [
+          "kitten"
+        ]
+      }
+    },
+    "intro": [
+      "You're so mean..."
+    ]
+  },
+  "they_kitten_H6": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {},
+      "t_c": {
+        "age": [
+          "kitten"
+        ]
+      }
+    },
+    "intro": [
+      "Yeah? Well, your ears are too big for your face.",
+      "You look like a dirty mouse."
+    ]
+  },
+  "they_kitten_H7": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {},
+      "t_c": {
+        "age": [
+          "kitten"
+        ]
+      }
+    },
+    "intro": [
+      "Well - Well I hope you run into those black and white cat wannabes with the stinky farts!"
+    ]
+  },
+  "they_kitten_H8": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "deaf:any:false"
+        ]
+      },
+      "t_c": {
+        "age": [
+          "kitten"
+        ],
+        "condition": [
+          "deaf:any:false"
+        ]
+      }
+    },
+    "intro": [
+      "[t_c stares at you intently.]",
+      "[... Minutes go past without a word. It's starting to become creepy.]"
+    ]
+  },
+  "TinyTeddy_stable_neg_youkitten_theywarrior_01": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "age": [
+                  "kitten"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "stable"
+              ],
+              "rank": [
+                  "warrior"
+              ]
+          },
+          "r_c:0": {
+              "rank": [
+                  "queen"
+              ]
+          },
+          "r_c:1": {
+              "rank": [
+                  "apprentice"
+              ]
+          },
+          "r_c:2": {},
+          "r_c:3": {
+              "rank": [
+                  "warrior"
+              ]
+          }
+      },
+      "relationships": [
+          {
+              "cats_from": [
+                  "r_c:2"
+              ],
+              "cats_to": [
+                  "t_c"
+              ],
+              "relationship": [
+                  "app/mentor"
+              ]
+          }
+      ],
+      "intro": [
+          "Where did you hear that?",
+          "r_c:0, have you heard what the kits are saying?",
+          "[t_c crouches until you're nose to nose.]",
+          "Was it r_c:3? Or r_c:1? Don't tell me it was r_c:2.",
+          "[Behind you, r_c:0 snorts. t_c abruptly sits up.]",
+          "All right, I might've said it once. I had a thorn in my tongue!"
+      ]
+  },
+  "TinyTeddy_stable_neg_youadult_theyapp_01": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "age": [
+                  "adult"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "stable"
+              ],
+              "age": [
+                  "adolescent"
+              ]
+          }
+      },
+      "intro": [
+          "I know I get things wrong.",
+          "I'm trying, y_c. I really am.",
+          "[t_c scrubs at one eye with the back of a paw.]",
+          "I need to go.",
+          "[t_c hurries away before you can answer.]"
+      ]
+  },
+  "blind_to_shunnedcat_insult_H1": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_kitten"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_kitten"
+              ],
+              "standing": [
+                  "shunned"
+              ]
+          }
+      },
+      "intro": [
+          "Did you wait until we were alone to say that?",
+          "[t_c takes a step closer.]"
+      ]
+  },
+  "deaf_to_shunnedcat_insult_H2": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "deaf:any:false"
+        ]
+      },
+      "t_c": {
+        "residence": [
+          "any"
+        ],
+        "standing": [
+          "shunned"
+        ]
+      }
+    },
+    "intro": [
+      "[t_c hisses at you, then walks away with a tail flick.]"
+    ]
+  },
+  "kitten_to_kitten_H1": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "age": [
+          "kitten"
+        ]
+      },
+      "t_c": {
+        "age": [
+          "kitten"
+        ]
+      }
+    },
+    "intro": [
+      "Well - Well- you're short too!!"
+    ]
+  },
+  "mediator_insult_H1": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "rank": [
+          "any"
+        ]
+      },
+      "t_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "rank": [
+          "mediator",
+          "mediator apprentice"
+        ]
+      }
+    },
+    "relationships": [
+      {
+        "cats_from": [
+          "t_c"
+        ],
+        "cats_to": [
+          "y_c"
+        ],
+        "relationship": [
+          "strangers"
+        ]
+      }
+    ],
+    "intro": [
+      "Hey... Do we need to talk it out? There's no reason to call me names."
+    ]
+  },
+  "mediator_insult_H2": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "kitten",
+          "newborn"
+        ]
+      },
+      "t_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "rank": [
+          "mediator",
+          "mediator apprentice",
+          "deputy",
+          "leader",
+          "queen"
+        ]
+      },
+      "r_c:0": {}
+    },
+    "relationships": [
+      {
+        "cats_from": [
+          "r_c:0"
+        ],
+        "cats_to": [
+          "y_c"
+        ],
+        "relationship": [
+          "parent/child"
+        ]
+      }
+    ],
+    "intro": [
+      "You're way too young to have so much hate bottled up in you already.",
+      "Maybe I should speak to r_c:0..."
+    ]
+  },
+  "queen_insult_H1": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "age": [
+                  "kitten",
+                  "newborn"
+              ],
+              "condition": [
+                  "blind:any:false"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "rank": [
+                  "queen",
+                  "queen's apprentice"
+              ]
+          }
+      },
+      "intro": [
+          "Sounds like someone's ready for a nap."
+      ]
+  },
+  "mediator_insult_H3": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "rank": [
+                  "any"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "rank": [
+                  "mediator",
+                  "mediator apprentice"
+              ]
+          }
+      },
+      "intro": [
+          "Take a breath with me. In... and out.",
+          "All right. What did I do?"
+      ]
+  },
+  "any_insult_H1": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      },
+      "t_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      }
+    },
+    "intro": [
+      "I hope you choke on a bird."
+    ]
+  },
+  "deputy_to_leader_H1": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "rank": [
+                  "deputy"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "rank": [
+                  "leader"
+              ]
+          }
+      },
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "max_like_-50"
+              ]
+          }
+      ],
+      "intro": [
+          "Every time I send you out at the head of a patrol, I'm trusting you to speak for me.",
+          "Is that how you do it?"
+      ]
+  },
+  "deputy_to_leader_H2": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "rank": [
+                  "deputy"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "rank": [
+                  "leader"
+              ]
+          },
+          "r_c:0": {}
+      },
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "max_like_-50"
+              ]
+          },
+          {
+              "cats_from": [
+                  "r_c:0"
+              ],
+              "cats_to": [
+                  "t_c"
+              ],
+              "relationship": [
+                  "parent/child"
+              ]
+          }
+      ],
+      "intro": [
+          "Whatever you think of me, leave r_c:0 out of it."
+      ]
+  },
+  "deputy_to_leader_H4": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "rank": [
+                  "deputy"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "rank": [
+                  "leader"
+              ]
+          },
+          "r_c:0": {}
+      },
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "max_like_-50"
+              ]
+          },
+          {
+              "cats_from": [
+                  "r_c:0"
+              ],
+              "cats_to": [
+                  "t_c"
+              ],
+              "relationship": [
+                  "mates"
+              ]
+          }
+      ],
+      "intro": [
+          "My mate has a name. It's r_c:0. Use it."
+      ]
+  },
+  "deputy_to_leader_H3": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "rank": [
+                  "deputy"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "rank": [
+                  "leader"
+              ]
+          }
+      },
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "max_like_-50"
+              ]
+          }
+      ],
+      "intro": [
+          "Of all the cats I could have at my side, why did I pick you?"
+      ]
+  },
+  "deputy_to_leader_H5": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "rank": [
+          "deputy"
+        ]
+      },
+      "t_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "rank": [
+          "leader"
+        ]
+      }
+    },
+    "relationships": [
+      {
+        "cats_from": [
+          "t_c"
+        ],
+        "cats_to": [
+          "y_c"
+        ],
+        "relationship": [
+          "max_like_-50"
+        ]
+      }
+    ],
+    "intro": [
+      "You sound like a kitten having a tantrum."
+    ]
+  },
+  "app_to_app_H1": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "rank": [
+                  "apprentice"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "cool"
+              ],
+              "rank": [
+                  "apprentice"
+              ]
+          }
+      },
+      "intro": [
+          "Take that back! I look great!",
+          "[t_c twists around to inspect {PRONOUN/t_c/poss} flank.]",
+          "Wait. Is there something in my fur?",
+          "[You try to answer, but t_c has already spun around the other way.]"
+      ]
+  },
+  "shunned_insults_H1": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ],
+        "standing": [
+          "shunned"
+        ]
+      },
+      "t_c": {
+        "condition": [
+          "blind:any:false",
+          "grief stricken"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      }
+    },
+    "intro": [
+      "Back off! I'm already having a bad day - I don't need you to make it worse."
+    ]
+  },
+  "shunned_insults_H2": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false",
+                  "guilt"
+              ],
+              "age": [
+                  "not_kitten"
+              ],
+              "standing": [
+                  "shunned"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_kitten"
+              ]
+          }
+      },
+      "intro": [
+          "Is that what you tell yourself so you can sleep?"
+      ]
+  },
+  "shunned_insults_H3": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false",
+                  "deaf:any:false"
+              ],
+              "age": [
+                  "not_kitten"
+              ],
+              "standing": [
+                  "shunned"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false",
+                  "deaf:any:false",
+                  "grief stricken"
+              ],
+              "age": [
+                  "not_kitten"
+              ]
+          }
+      },
+      "intro": [
+          "[t_c draws a ragged breath and keeps walking.]"
+      ]
+  },
+  "shunned_insults_H5": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false",
+                  "deaf:any:false"
+              ],
+              "age": [
+                  "not_kitten"
+              ],
+              "standing": [
+                  "shunned"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false",
+                  "deaf:any:false"
+              ],
+              "age": [
+                  "not_kitten"
+              ]
+          }
+      },
+      "intro": [
+          "[t_c steps aside to let you pass, gaze fixed on the ground.]"
+      ]
+  },
+  "shunned_insults_H4": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false",
+          "deaf:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ],
+        "standing": [
+          "shunned"
+        ]
+      },
+      "t_c": {
+        "condition": [
+          "blind:any:false",
+          "deaf:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      }
+    },
+    "relationships": [
+      {
+        "cats_from": [
+          "t_c"
+        ],
+        "cats_to": [
+          "y_c"
+        ],
+        "relationship": [
+          "max_like_-50"
+        ]
+      }
+    ],
+    "intro": [
+      "[t_c doesn't hesitate to swing {PRONOUN/t_c/poss} claws in your direction the moment you get close.]"
+    ]
+  },
+  "you_newbornsam3": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "rank": [
+                  "newborn"
+              ]
+          },
+          "t_c": {
+              "age": [
+                  "kitten"
+              ]
+          },
+          "r_c:0": {
+              "rank": [
+                  "queen"
+              ]
+          }
+      },
+      "intro": [
+          "[Your claws catch in t_c's fur. With a yelp, t_c darts toward r_c:0.]",
+          "r_c:0! Look what y_c did!",
+          "[You flex your paws again.]"
+      ]
+  },
+  "you_newbornsam2": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false",
+                  "deaf:any:true"
+              ],
+              "rank": [
+                  "newborn"
+              ]
+          },
+          "t_c": {
+              "age": [
+                  "adult"
+              ]
+          }
+      },
+      "intro": [
+          "[Your claw barely catches t_c's fur.]",
+          "[A chuckle rumbles against your belly as t_c lifts you back into the nest.]"
+      ]
+  },
+  "gen_pos_shunned_insult_rad1": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ],
+        "standing": [
+          "shunned"
+        ]
+      },
+      "t_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      }
+    },
+    "relationships": [
+      {
+        "cats_from": [
+          "t_c"
+        ],
+        "cats_to": [
+          "y_c"
+        ],
+        "relationship": [
+          "min_like_50"
+        ]
+      }
+    ],
+    "intro": [
+      "y_c, you know I'm on your side, right?"
+    ]
+  },
+  "brooding_pos_youshunned_insult_rad1": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ],
+        "standing": [
+          "shunned"
+        ]
+      },
+      "t_c": {
+        "cluster": [
+          "brooding"
+        ],
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      }
+    },
+    "relationships": [
+      {
+        "cats_from": [
+          "t_c"
+        ],
+        "cats_to": [
+          "y_c"
+        ],
+        "relationship": [
+          "min_like_25"
+        ]
+      }
+    ],
+    "intro": [
+      "Are you <i>trying</i> to get me to side with the rest of the Clan?"
+    ]
+  },
+  "brooding_pos_theyshunned_insult_rad1": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      },
+      "t_c": {
+        "cluster": [
+          "brooding"
+        ],
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ],
+        "standing": [
+          "shunned"
+        ]
+      }
+    },
+    "relationships": [
+      {
+        "cats_from": [
+          "t_c"
+        ],
+        "cats_to": [
+          "y_c"
+        ],
+        "relationship": [
+          "min_like_20"
+        ]
+      }
+    ],
+    "intro": [
+      "I don't know why I'm surprised.",
+      "Should've realized you're just as cruel as everycat else."
+    ]
+  },
+  "introspective_pos_theyshunned_insult_rad1": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      },
+      "t_c": {
+        "cluster": [
+          "introspective"
+        ],
+        "age": [
+          "not_kitten"
+        ],
+        "standing": [
+          "shunned"
+        ]
+      }
+    },
+    "relationships": [
+      {
+        "cats_from": [
+          "t_c"
+        ],
+        "cats_to": [
+          "y_c"
+        ],
+        "relationship": [
+          "min_like_10"
+        ]
+      }
+    ],
+    "intro": [
+      "[t_c doesn't respond, but {PRONOUN/t_c/poss} eyes betray {PRONOUN/t_c/poss} surprise.]"
+    ]
+  },
+  "introspective_pos_theyshunned_insult_rad2": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      },
+      "t_c": {
+        "cluster": [
+          "introspective"
+        ],
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ],
+        "standing": [
+          "shunned"
+        ]
+      }
+    },
+    "relationships": [
+      {
+        "cats_from": [
+          "t_c"
+        ],
+        "cats_to": [
+          "y_c"
+        ],
+        "relationship": [
+          "min_like_40"
+        ]
+      }
+    ],
+    "intro": [
+      "...",
+      "I never thought you to be the judgemental type, y_c."
+    ]
+  },
+  "unabashed_gen_insult_theyshunned_rad1": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      },
+      "t_c": {
+        "cluster": [
+          "unabashed"
+        ],
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ],
+        "standing": [
+          "shunned"
+        ]
+      }
+    },
+    "intro": [
+      "Do you think I would've done it if I cared what you had to say?"
+    ]
+  },
+  "they_shunned_insult_E1": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      },
+      "t_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ],
+        "standing": [
+          "shunned"
+        ]
+      }
+    },
+    "relationships": [
+      {
+        "cats_from": [
+          "t_c"
+        ],
+        "cats_to": [
+          "y_c"
+        ],
+        "relationship": [
+          "max_like_-15"
+        ]
+      }
+    ],
+    "intro": [
+      "...",
+      "Are you done?"
+    ]
+  },
+  "general_silent_rad1": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "deaf:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      },
+      "t_c": {
+        "condition": [
+          "deaf:any:false"
+        ],
+        "age": [
+          "not_kitten"
+        ]
+      }
+    },
+    "intro": [
+      "[t_c lashes {PRONOUN/t_c/poss} tail.]"
+    ]
+  },
+  "they_queen_silent_rad1": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "deaf:any:false"
+        ],
+        "age": [
+          "kitten"
+        ]
+      },
+      "t_c": {
+        "condition": [
+          "deaf:any:false"
+        ],
+        "rank": [
+          "queen",
+          "queen's apprentice"
+        ]
+      }
+    },
+    "intro": [
+      "[t_c cuffs your ear sharply.]"
+    ]
+  },
+  "they_parent_silent_rad1": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "deaf:any:false"
+              ],
+              "rank": [
+                  "kitten",
+                  "apprentice"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "deaf:any:false"
+              ]
+          }
+      },
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "adoptive parent/adoptive child",
+                  "parent/child"
+              ]
+          }
+      ],
+      "intro": [
+          "[t_c holds your gaze and waits for you to try again.]"
+      ]
+  },
+  "newborn_niche_H1": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false",
+                  "deaf:any:false"
+              ]
+          },
+          "t_c": {}
+      },
+      "intro": [
+          "[A firm paw plants itself against your chest and pushes you back a step.]"
+      ]
+  },
+  "deafblind_newborn_SQ1": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:true",
+                  "deaf:any:true"
+              ],
+              "rank": [
+                  "newborn"
+              ]
+          },
+          "t_c": {
+              "rank": [
+                  "any"
+              ]
+          }
+      },
+      "intro": [
+          "[The purr under your chin stops.]",
+          "[You nose about for it until the rumble starts again.]"
+      ]
+  },
+  "insult_sam2": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false",
+                  "deaf:any:false"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false",
+                  "deaf:any:false"
+              ],
+              "rank": [
+                  "newborn"
+              ]
+          }
+      },
+      "intro": [
+          "[t_c rolls onto {PRONOUN/t_c/poss} back and flails at your nose with both front paws.]"
+      ]
+  },
+  "they_sillysam6": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {},
+          "t_c": {
+              "cluster": [
+                  "silly"
+              ],
+              "condition": [
+                  "blind:any:false"
+              ],
+              "age": [
+                  "kitten"
+              ]
+          }
+      },
+      "intro": [
+          "[t_c bursts out laughing.]",
+          "Wait. You meant it?",
+          "Oh.",
+          "[The grin fades. t_c slips back into the nursery.]"
+      ]
+  },
+  "insult_sam1": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false",
+                  "deaf:any:false"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false",
+                  "deaf:any:false"
+              ],
+              "rank": [
+                  "newborn"
+              ]
+          }
+      },
+      "intro": [
+          "[You open your mouth. t_c yawns, tiny pink tongue curling, and you close it again.]"
+      ]
+  },
+  "attack_insult_H1": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "deaf:any:false",
+                  "blind:any:true"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "deaf:any:false",
+                  "blind:any:false"
+              ]
+          }
+      },
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "max_like_-15"
+              ]
+          }
+      ],
+      "intro": [
+          "[A paw whistles past your nose, close enough to bend your whiskers.]",
+          "[You swipe back at t_c and catch nothing but air.]"
+      ],
+      "intro_scene_effects": {
+          "relationships": [
+              {
+                  "cats_from": [
+                      "t_c"
+                  ],
+                  "cats_to": [
+                      "y_c"
+                  ],
+                  "values": [
+                      "like",
+                      "trust"
+                  ],
+                  "mutual": true,
+                  "amount": -5
+              }
+          ]
+      }
+  },
+  "attack_insult_H2": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "deaf:any:false",
+                  "blind:any:false"
+              ],
+              "rank": [
+                  "not_newborn"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "deaf:any:false",
+                  "blind:any:false"
+              ],
+              "rank": [
+                  "older",
+                  "not_newborn"
+              ]
+          }
+      },
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "max_like_-10"
+              ]
+          }
+      ],
+      "intro": [
+          "[t_c hooks a foreleg around your shoulders and kicks at your flank with both hind paws.]",
+          "[You twist free as t_c lets go.]"
+      ],
+      "intro_scene_effects": {
+          "relationships": [
+              {
+                  "cats_from": [
+                      "t_c"
+                  ],
+                  "cats_to": [
+                      "y_c"
+                  ],
+                  "values": [
+                      "like",
+                      "trust",
+                      "respect",
+                      "comfort"
+                  ],
+                  "mutual": true,
+                  "amount": -5
+              }
+          ]
+      }
+  },
+  "mcgrievingonly_insult_H1": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "grief stricken",
+                  "deaf:any:false"
+              ],
+              "rank": [
+                  "not_newborn"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "deaf:any:false",
+                  "blind:any:false"
+              ],
+              "rank": [
+                  "not_newborn"
+              ]
+          }
+      },
+      "intro": [
+          "[t_c opens {PRONOUN/t_c/poss} mouth to answer, then thinks better of it.]"
+      ]
+  },
+  "mcgrievingonly_insult_H2": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "grief stricken",
+                  "blind:any:false"
+              ],
+              "rank": [
+                  "not_newborn"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "rank": [
+                  "not_newborn"
+              ]
+          }
+      },
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "min_like_30"
+              ]
+          }
+      ],
+      "intro": [
+          "That stung, y_c. What's going on?"
+      ]
+  },
+  "mcgrievingonly_insult_H3": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "grief stricken",
+                  "blind:any:false"
+              ],
+              "rank": [
+                  "not_newborn"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "rank": [
+                  "not_newborn"
+              ]
+          }
+      },
+      "intro": [
+          "I didn't do anything to you, y_c.",
+          "Find a tree to claw at if you're still angry."
+      ]
+  },
+  "mcgrievingonly_insult_H4": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "grief stricken",
+                  "blind:any:false"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "age": [
+                  "kitten"
+              ]
+          },
+          "r_c:0": {
+              "residence": [
+                  "any"
+              ]
+          }
+      },
+      "relationships": [
+          {
+              "cats_from": [
+                  "r_c:0"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "dead/grieving"
+              ]
+          }
+      ],
+      "intro": [
+          "I didn't make r_c:0 go away! Why are you being mean to me?"
+      ]
+  },
+  "mcgrievingonly_insult_H6": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "grief stricken",
+                  "blind:any:false"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false"
+              ]
+          }
+      },
+      "intro": [
+          "You can be angry without sinking your teeth into me."
+      ]
+  },
+  "mcgrievingonly_insult_H7": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "grief stricken",
+                  "blind:any:false"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "standing": [
+                  "member",
+                  "shunned"
+              ]
+          }
+      },
+      "intro": [
+          "Feeling any better? Because I could go sit somewhere else if you're done."
+      ]
+  },
+  "mcgrievingonly_insult_H8": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "grief stricken",
+                  "deaf:any:false"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "deaf:any:false"
+              ],
+              "standing": [
+                  "member",
+                  "shunned"
+              ]
+          }
+      },
+      "intro": [
+          "[t_c's ears flatten. A moment later, {PRONOUN/t_c/subject} {VERB/t_c/turn/turns} away.]"
+      ]
+  },
+  "mcgrievingonly_insult_H9": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "deaf:any:false"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "deaf:any:false"
+              ],
+              "standing": [
+                  "member",
+                  "shunned"
+              ]
+          }
+      },
+      "intro": [
+          "[t_c gives you a long look, then pointedly washes behind one ear.]"
+      ]
+  },
+  "insult_shunnedgrieving_H1": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "grief stricken",
+                  "blind:any:false"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "standing": [
+                  "shunned"
+              ]
+          },
+          "r_c:0": {
+              "residence": [
+                  "any"
+              ]
+          }
+      },
+      "relationships": [
+          {
+              "cats_from": [
+                  "r_c:0"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "dead/grieving"
+              ]
+          }
+      ],
+      "intro": [
+          "Are you angry with me, or are you angry that r_c:0 died?",
+          "Either way, take it somewhere else."
+      ]
+  },
+  "insult_shunnedgrieving_H2": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "grief stricken",
+          "blind:any:false"
+        ]
+      },
+      "t_c": {
+        "condition": [
+          "blind:any:false"
+        ],
+        "standing": [
+          "member",
+          "shunned"
+        ]
+      },
+      "r_c:0": {
+        "residence": [
+          "any"
+        ]
+      }
+    },
+    "relationships": [
+      {
+        "cats_from": [
+          "r_c:0"
+        ],
+        "cats_to": [
+          "y_c"
+        ],
+        "relationship": [
+          "dead/grieving"
+        ]
+      }
+    ],
+    "intro": [
+      "Cute. Did precious r_c:0 teach you that one?"
+    ]
+  },
+  "insult_grieving_c": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "grief stricken",
+                  "blind:any:false"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false"
+              ]
+          }
+      },
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "max_like_-20"
+              ]
+          }
+      ],
+      "intro": [
+          "You know, y_c, I don't much like you either.",
+          "But even I wouldn't pick a fight with a grieving cat."
+      ]
+  },
+  "insult_grieving_c2": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "grief stricken",
+                  "blind:any:false"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false"
+              ]
+          },
+          "r_c:0": {
+              "residence": [
+                  "any"
+              ]
+          }
+      },
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "min_like_20"
+              ]
+          },
+          {
+              "cats_from": [
+                  "r_c:0"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "dead/grieving"
+              ]
+          }
+      ],
+      "intro": [
+          "I know you miss r_c:0.",
+          "I'm still here, y_c. Please don't drive me off."
+      ]
+  },
+  "insult_grieving_c3": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "grief stricken",
+                  "blind:any:false"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false"
+              ]
+          }
+      },
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "min_like_20"
+              ]
+          }
+      ],
+      "intro": [
+          "I'll sit with you as long as you need. But if you talk to me like that again, I'm going."
+      ]
+  },
+  "insult_shunnedgrieving_H3": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "grief stricken",
+                  "blind:any:false"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false",
+                  "deaf:any:false",
+                  "guilt"
+              ],
+              "standing": [
+                  "shunned"
+              ]
+          }
+      },
+      "intro": [
+          "[t_c bows {PRONOUN/t_c/poss} head a little lower with every word.]"
+      ]
+  },
+  "bothgrieving_insult_H1": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "grief stricken",
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_newborn"
+              ],
+              "standing": [
+                  "member",
+                  "shunned"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "grief stricken",
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_newborn"
+              ],
+              "standing": [
+                  "member",
+                  "shunned"
+              ]
+          }
+      },
+      "intro": [
+          "I thought we could at least be miserable together in peace."
+      ]
+  },
+  "bothgrieving_insult_H2": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "grief stricken",
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_newborn"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "grief stricken",
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_newborn"
+              ]
+          }
+      },
+      "intro": [
+          "I can't do this today, y_c. I'm barely getting through it as it is."
+      ]
+  },
+  "bothgrieving_insult_H3": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "grief stricken",
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_newborn"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_newborn"
+              ]
+          }
+      },
+      "intro": [
+          "Is that really what you think of me, or would any cat have done?"
+      ]
+  },
+  "bothgrieving_insult_H4": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "grief stricken",
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_newborn"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false",
+                  "grief stricken"
+              ],
+              "age": [
+                  "not_newborn"
+              ]
+          },
+          "r_c:0": {}
+      },
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "max_respect_-10"
+              ]
+          },
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "r_c:0"
+              ],
+              "relationship": [
+                  "max_like_-50"
+              ]
+          }
+      ],
+      "intro": [
+          "If being sad means I can say whatever I like, I've got a few things to tell r_c:0."
+      ]
+  },
+  "bothgrieving_insult_H5": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "grief stricken",
+          "blind:any:false"
+        ],
+        "age": [
+          "not_newborn"
+        ]
+      },
+      "t_c": {
+        "condition": [
+          "blind:any:false",
+          "grief stricken"
+        ],
+        "age": [
+          "not_newborn"
+        ]
+      },
+      "r_c:0": {
+        "residence": [
+          "any"
+        ]
+      }
+    },
+    "relationships": [
+      {
+        "cats_from": [
+          "r_c:0"
+        ],
+        "cats_to": [
+          "t_c"
+        ],
+        "relationship": [
+          "dead/grieving"
+        ]
+      }
+    ],
+    "intro": [
+      "Get r_c:0's name out of your mouth."
+    ]
+  },
+  "bothgrieving_insult_H6": {
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "grief stricken",
+                  "blind:any:false"
+              ],
+              "age": [
+                  "not_newborn"
+              ]
+          },
+          "t_c": {
+              "condition": [
+                  "blind:any:false",
+                  "grief stricken"
+              ],
+              "age": [
+                  "not_newborn"
+              ]
+          },
+          "r_c:0": {
+              "residence": [
+                  "any"
+              ]
+          }
+      },
+      "relationships": [
+          {
+              "cats_from": [
+                  "r_c:0"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "dead/grieving"
+              ]
+          }
+      ],
+      "intro": [
+          "Do you want to hear what I thought of r_c:0?",
+          "No? Then leave me alone."
+      ]
+  },
+  "bothgrieving_insult_H7": {
+    "frequency": 2,
+    "cats": {
+      "y_c": {
+        "condition": [
+          "grief stricken",
+          "blind:any:false"
+        ],
+        "standing": [
+          "member",
+          "shunned"
+        ]
+      },
+      "t_c": {
+        "condition": [
+          "blind:any:false",
+          "grief stricken"
+        ],
+        "age": [
+          "not_newborn"
+        ],
+        "standing": [
+          "member",
+          "shunned"
+        ]
+      }
+    },
+    "intro": [
+      "Get out of my sight."
+    ]
+  }
+}

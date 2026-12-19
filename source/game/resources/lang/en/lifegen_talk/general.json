@@ -1,0 +1,12 @@
+{
+    "general": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {},
+            "t_c": {}
+        },
+        "intro": [
+            "[You pause for a moment. Neither of you quite knows how to start.]"
+        ]
+    }
+}

@@ -1,0 +1,111 @@
+activate_death = true
+
+activate_events = true
+base_event_trigger_factor = 4
+
+start_amount = 60
+
+auto_warrior_prey = [2,4]
+auto_apprentice_prey = [1,3]
+
+additional_prey = 1
+
+nutrition_malnourished_percentage = 45
+nutrition_starving_percentage = 20
+
+condition_increase = 1
+
+feeding_order = [
+        "newborn",
+        "kitten",
+        "queen/pregnant",
+        "elder",
+        "medicine cat",
+        "medicine cat apprentice",
+        "queen",
+        "queen's apprentice",
+        "apprentice",
+        "mediator apprentice",
+        "warrior",
+        "mediator",
+        "deputy",
+        "leader"
+    ]
+
+[text_nutrition]
+    lower_range = [0, 21, 41, 61, 81, 91]
+    text = ["starving", "very hungry", "hungry", "satiated", "full", "stuffed"]
+
+[prey_requirement]
+    leader = 3
+    deputy = 3
+    "medicine cat" = 2
+    "medicine cat apprentice" = 1.5
+    "mediator apprentice" = 1.5
+    mediator = 2
+    warrior = 3
+    apprentice = 1.5
+    elder = 1.5
+    "queen/pregnant" = 4
+    kitten = 0.5
+    newborn = 0.25
+
+    queen = 2
+    "queen's apprentice" = 1.5
+
+    loner = 3
+    rogue = 3
+    kittypet = 1
+
+[hunter_exp_bonus]
+    untrained = 0.1
+    trainee = 1
+    prepared = 2
+    competent = 3
+    proficient = 4
+    skilled = 5
+    expert = 6
+    master = 7
+
+[hunter_bonus]
+    1 = 1
+    2 = 2
+    3 = 3
+
+[patrol_balance]
+    [patrol_balance.Forest]
+        Newleaf = [2,5,5,2,1]
+        Greenleaf = [1,3,6,4,2]
+        Leaf-fall = [2,4,5,3,1]
+        Leaf-bare = [3,6,4,2,0]
+    [patrol_balance.Mountainous]
+        Newleaf = [2,5,5,2,1]
+        Greenleaf = [1,3,6,4,2]
+        Leaf-fall = [2,6,4,2,1]
+        Leaf-bare = [3,6,4,2,0]
+    [patrol_balance.Plains]
+        Newleaf = [2,5,5,2,1]
+        Greenleaf = [1,3,6,4,2]
+        Leaf-fall = [2,4,5,3,1]
+        Leaf-bare = [3,6,4,2,0]
+    [patrol_balance.Beach]
+        Newleaf = [2,5,5,2,1]
+        Greenleaf = [2,5,5,2,1]
+        Leaf-fall = [2,5,5,2,1]
+        Leaf-bare = [2,6,4,2,1]
+    [patrol_balance.Wetlands]
+        Newleaf = [2,5,5,2,1]
+        Greenleaf = [2,5,5,2,1]
+        Leaf-fall = [2,5,5,2,1]
+        Leaf-bare = [2,6,4,2,1]
+    [patrol_balance.Desert]
+        Newleaf = [2,6,4,2,1]
+        Greenleaf = [3,6,4,2,0]
+        Leaf-fall = [2,5,5,2,1]
+        Leaf-bare = [1,3,6,4,2]
+
+[patrol_weight_adaption]
+    1_prey_class_increase = 4
+    2_prey_class_increase = 3
+    3_prey_class_increase = 2
+    4_prey_class_increase = 1

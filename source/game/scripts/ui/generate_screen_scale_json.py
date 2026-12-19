@@ -1,0 +1,56 @@
+import json
+import math
+import os
+import re
+from io import StringIO
+
+
+def _multiply_numbers_in_string(s, multiplier):
+    def replace(match):
+        number = float(match.group())
+        multiplied = math.floor(number * multiplier)
+        return str(multiplied)
+
+    return re.sub(r"(?<![#0x])(?<![#0X])-?\b\d+\.?\d*\b", replace, s)
+
+
+def _multiply_numbers(data, multiplier):
+    if isinstance(data, dict):
+        result = {}
+        unscaled_keys = {
+            "prototype", "line_spacing", "colours", "bold",
+            "enable_arrow_buttons", "enable_close_button", "enable_title_bar",
+        }
+        for key, value in data.items():
+            if key in unscaled_keys:
+                result[key] = value
+            else:
+                result[key] = _multiply_numbers(value, multiplier)
+        return result
+    elif isinstance(data, list):
+        return [_multiply_numbers(element, multiplier) for element in data]
+    elif isinstance(data, str):
+        return _multiply_numbers_in_string(data, multiplier)
+    return data
+
+
+def read_scaled_theme(input_file, multiplier):
+    with open(input_file, "r", encoding="utf-8") as readfile:
+        return _multiply_numbers(json.load(readfile), multiplier)
+
+
+def scaled_theme_stream(multiplier):
+    data = read_scaled_theme("resources/theme/master_screen_scale.json", multiplier)
+    return StringIO(json.dumps(data))
+
+
+def generate_screen_scale(input_file, output_file, multiplier):
+    modified_data = read_scaled_theme(input_file, multiplier)
+
+    if not os.path.exists(output_file):
+        from pathlib import Path
+
+        p = Path(output_file)
+        os.makedirs(p.parent)
+    with open(os.path.abspath(output_file), "w", encoding="utf-8") as writefile:
+        json.dump(modified_data, writefile, indent=4)

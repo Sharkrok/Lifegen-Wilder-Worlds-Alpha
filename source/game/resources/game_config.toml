@@ -1,0 +1,609 @@
+
+lock_season = false
+
+dev_tools = false
+
+[relationship]
+  max_interaction = 4
+
+  max_interaction_special = 6
+
+  compatibility_effect = 5
+
+  passive_influence_div = 3
+
+  chance_for_neutral = 10
+
+  chance_of_special_group = 9
+
+  chance_romance_not_mate = 15
+
+  influence_condition_events = 20
+
+  [relationship.value_change_amount]
+    low = 8
+    medium = 12
+    high = 16
+
+  [relationship.value_intervals]
+      extreme_neg = -70
+      mid_neg = -25
+      low_neg = -6
+      neutral = 5
+      low_pos = 24
+      mid_pos = 69
+      extreme_pos = 100
+
+[mates]
+  age_range = 40
+
+  override_same_age_group = false
+
+  chance_fulfilled_condition = 5
+
+  chance_friends_to_lovers = 170
+
+  chance_to_move_on = 0.3
+
+
+
+  [mates.confession]
+    [mates.confession.make_confession]
+    romance = 30
+    like = 15
+    respect = 0
+    comfort = 10
+    trust = 0
+
+    [mates.confession.accept_confession]
+    romance = 17
+    like = 15
+    respect = 0
+    comfort = 10
+    trust = 0
+
+  [mates.mate_condition]
+    romance = 20
+    like = 30
+    respect = 0
+    comfort = 20
+    trust = 0
+
+  [mates.like_to_romance]
+    romance = 0
+    like = 30
+    respect = 0
+    comfort = 20
+    trust = 0
+
+  [mates.poly]
+    [mates.poly.current_mate_condition]
+      romance = 30
+      like = 0
+      respect = 0
+      comfort = 15
+      trust = 25
+
+    [mates.poly.mates_to_each_other]
+      romance = 0
+      like = 15
+      respect = 0
+      comfort = 15
+      trust = 20
+
+  [mates.breakup]
+    threshold = 120
+    variability = [-10, 10]
+    [mates.breakup.default_weights]
+      had_fight = 3
+      decided_to_be_friends = 3
+      lost_feelings = 2
+      bad_breakup = 5
+      chill_breakup = 5
+
+    [mates.breakup.reactions.had_fight]
+      romance = -20
+      like = -10
+      trust = -15
+    [mates.breakup.reactions.decided_to_be_friends]
+      romance = -50
+      like = 30
+      trust = 20
+      comfort = 10
+      respect = 10
+    [mates.breakup.reactions.lost_feelings]
+      romance = -30
+      like = -10
+      comfort = -10
+    [mates.breakup.reactions.bad_breakup]
+      romance = -20
+      like = -10
+      trust = -30
+      comfort = -20
+      respect = -10
+    [mates.breakup.reactions.chill_breakup]
+      romance = -20
+      comfort = -10
+      respect = 10
+
+
+[new_cat]
+  cat_amount_welcoming = 3
+
+  ext_relative_modifier = 2
+
+  [new_cat.parent_buff]
+    [new_cat.parent_buff.kit_to_parent]
+      romance = 0
+      like = 40
+      respect = 30
+      comfort = 70
+      trust = 60
+
+    [new_cat.parent_buff.parent_to_kit]
+      romance = 0
+      like = 60
+      respect = 30
+      comfort = 70
+      trust = 60
+
+  [new_cat.sib_buff]
+    [new_cat.sib_buff.cat1_to_cat2]
+      romance = 0
+      like = 40
+      respect = 10
+      comfort = 40
+      trust = 30
+
+    [new_cat.sib_buff.cat2_to_cat1]
+      romance = 0
+      like = 40
+      respect = 10
+      comfort = 40
+      trust = 30
+
+  [new_cat.rel_buff]
+    [new_cat.rel_buff.new_to_clan_cat]
+      romance = 0
+      like = 15
+      respect = 10
+      comfort = 15
+      trust = 15
+
+    [new_cat.rel_buff.clan_cat_to_new]
+      romance = 0
+      like = 15
+      respect = 5
+      comfort = 10
+      trust = 10
+
+[pregnancy]
+  birth_cooldown = 6
+
+  primary_chance_mated = 80
+
+  primary_chance_unmated = 130
+
+  random_affair_chance = 50
+
+  unmated_random_affair_chance = 10
+
+  min_kits = 1
+  max_kits = 6
+
+  [pregnancy.one_kit_possibility]
+    "young adult" = 8
+    adult = 9
+    "senior adult" = 10
+    senior = 4
+
+  [pregnancy.two_kit_possibility]
+    "young adult" = 10
+    adult = 13
+    "senior adult" = 15
+    senior = 3
+
+  [pregnancy.three_kit_possibility]
+    "young adult" = 17
+    adult = 15
+    "senior adult" = 5
+    senior = 1
+
+  [pregnancy.four_kit_possibility]
+    "young adult" = 12
+    adult = 8
+    "senior adult" = 2
+    senior = 0
+
+  [pregnancy.five_kit_possibility]
+    "young adult" = 6
+    adult = 2
+    "senior adult" = 0
+    senior = 0
+
+  [pregnancy.max_kit_possibility]
+    "young adult" = 2
+    adult = 0
+    "senior adult" = 0
+    senior = 0
+
+[cat_generation]
+  base_permanent_condition = 90
+
+  base_male_tortie = 13
+
+  base_female_tortie = 4
+
+  base_heterochromia = 120
+
+  direct_inheritance = 15
+
+  wildcard_tortie = 9
+
+  vit_chance = 8
+
+  random_point_chance = 5
+
+[cat_name_controls]
+  always_name_after_appearance = false
+
+  allow_eye_names = true
+
+
+  kittypet = [30, 50, 10, 10]
+  loner = [5, 15, 50, 30]
+  rogue = [3, 7, 35, 55]
+
+[accessory_generation]
+  base_acc_chance = 150
+
+
+  med_modifier = -80
+
+  baby_modifier = -20
+
+  elder_modifier = 20
+
+  happy_trait_modifier = -30
+
+  grumpy_trait_modifier = 30
+
+  ceremony_modifier = -20
+
+  multiple_acc_modifier = 50
+
+[transition_related]
+  base_trans_chance = 256
+
+
+  adolescent_modifier = -128
+
+  older_modifier = 256
+
+[fading]
+  age_to_fade = 202
+
+  opacity_at_fade = 20
+
+  visual_fading_speed = 5
+
+[roles]
+  mediator_app_chance = 50
+
+  base_medicine_app_chance = 41
+
+[roles."medicine cat apprentice"]
+  max_medcats_to_apps = 2
+
+  threshold_percentage_seniors = 30
+
+  threshold_moons_ancient = 150
+
+  threshold_percentage_ancient = 30
+
+[roles.become_mediator_chances]
+  warrior = 5000
+  elder = 400
+
+[roles.become_med_chances]
+  warrior = 5000
+  elder = 400
+
+[roles.become_queen_chances]
+  warrior = 5000
+  elder = 400
+
+[lost_cat]
+  rejoin_chance = 20
+
+[cat_ages]
+  newborn = [0, 0]
+  kitten = [1, 5]
+  adolescent = [6, 11]
+  "young adult" = [12, 47]
+  adult = [48, 95]
+  "senior adult" = [96, 119]
+  senior = [120, 300]
+
+[cat_sprites]
+  sick_sprites = true
+
+  lineart_color_sc = [47, 51, 64]
+  lineart_color_df = [30, 8, 11]
+
+[patrol_generation]
+  classic_difficulty_modifier = 1
+  expanded_difficulty_modifier = 2.5
+  "cruel season_difficulty_modifier" = 3
+
+  win_stat_cat_modifier = 10
+  better_stat_modifier = 5
+  best_stat_modifier = 10
+  fail_stat_cat_modifier = -15
+
+  chance_of_romance_patrol = 16
+
+  debug_ensure_patrol_id = ""
+
+  debug_override_patrol_stat_requirements = false
+
+  debug_ensure_patrol_outcome = ""
+
+[event_generation]
+  debug_ensure_event_id = ""
+
+  debug_type_override = ""
+
+  debug_override_requirements = false
+
+  debug_override_frequency = 0
+
+[death_related]
+  leader_death_chance = 50
+
+  classic_death_chance = 500
+  expanded_death_chance = 350
+  "cruel season_death_chance" = 300
+
+  war_death_modifier_leader = 35
+  war_death_modifier = 330
+
+  base_random_murder_chance = 25
+
+  base_murder_kill_chance = 80
+
+  old_age_death_start = 150
+
+  old_age_death_curve = 4.5
+
+[condition_related]
+  expanded_illness_chance = 250
+  "cruel season_illness_chance" = 200
+  classic_illness_chance = 500
+
+  classic_injury_chance = 450
+  expanded_injury_chance = 250
+  "cruel season_injury_chance" = 150
+
+  permanent_condition_chance = 15
+
+  war_injury_modifier = 225
+
+[clan_creation]
+  rerolls = 3
+
+[graduation]
+  base_app_timeskip_ex = [[3, 12], [5, 6]]
+  base_med_app_timeskip_ex = [[2, 7], [2, 3]]
+
+  min_graduating_age = 10
+
+  [graduation.max_apprentice_age]
+    "medicine cat apprentice" = 30
+    apprentice = 25
+    "mediator apprentice" = 25
+    "queen's apprentice" = 25
+
+[outside_ex]
+  base_adolescent_timeskip_ex = [[2, 10], [4, 5]]
+  base_adult_timeskip_ex = [[4, 12], [6, 7]]
+  base_senior_timeskip_ex = [[3, 9], [3, 4]]
+
+[focus]
+  duration = 3
+  requires_mediator = ["sabotage_other_clans", "aid_other_clans"]
+  requires_medicine_cat = ["herb_gathering"]
+
+  classic_disallows = ["herb_gathering", "hunting", "hoarding_resources", "raid_other_clans","hoarding"]
+
+  [focus.hunting]
+    warrior = 2
+    apprentice = 1
+
+  [focus.outsiders]
+    reputation = 5
+
+  [focus."other_clans"]
+    relation = 2
+
+  [focus."raid_other_clans"]
+    prey_warrior = 3
+
+    herb_medicine = 4
+
+    injury_chance_warrior = 18
+    "injury_chance_medicine cat" = 33
+
+    chance_increase_per_clan = 3
+
+    relation = 3
+
+    [focus."raid_other_clans".injuries]
+      claw-wound = 15
+      "cat bite" = 15
+      "torn pelt" = 15
+      "torn ear" = 15
+      bite-wound = 10
+      sprain = 10
+      bruises = 7
+      sore = 6
+      "small cut" = 4
+      "cracked pads" = 3
+
+  [focus.hoarding]
+    prey_warrior = 1
+
+    herb_medicine = 2
+
+    injury_chance_warrior = 25
+    "injury_chance_medicine cat" = 35
+
+    illness_chance = 35
+
+
+    [focus.hoarding.injuries]
+      "cracked pads" = 15
+      sore = 15
+      bruises = 15
+      sprain = 12
+      "small cut" = 10
+      "torn pelt" = 10
+      "torn ear" = 10
+      claw-wound = 5
+      bite-wound = 5
+      "cat bite" = 3
+
+    [focus.hoarding.illnesses]
+      "running nose" = 5
+      whitecough = 1
+
+  [focus.rest_and_recover]
+    injury_prevent = 4
+
+    illness_prevent = 6
+
+    outbreak_prevention = 2
+
+    moons_earlier_healed = 1
+
+[save_load]
+  load_integrity_checks = true
+
+[sorting]
+  sort_dead_by_total_age = true
+
+  sort_rank_by_death = true
+
+  sort_by_rel_total = true
+
+[fun]
+  april_fools = false
+  all_cats_are_newborn = false
+  newborns_can_roam = false
+  newborns_can_patrol = false
+  always_halloween = false
+
+[theme]
+
+  dark_mode_background = [57, 50, 36]
+  light_mode_background = [206, 194, 168]
+  dark_mode_clan_symbols = [239, 229, 206]
+  light_mode_clan_symbols = [87, 76, 45]
+  dark_mode_event_alternate = [87, 76, 55]
+  light_mode_event_alternate = [167, 148, 111]
+
+  fade = [23, 20, 15, 192]
+
+  [theme.fullscreen_background.light]
+    vignette_alpha = 10
+    fade_color = [150, 150, 148]
+    dropshadow_alpha = 30
+
+  [theme.fullscreen_background.dark]
+    vignette_alpha = 50
+    fade_color = [100, 100, 100]
+    dropshadow_alpha = 100
+    mainmenu_tint = [239, 229, 206]
+
+[clan_resources]
+  [clan_resources.herbs]
+    required_herbs_per_cat = 1
+    adequate = 3
+    excess = 2
+
+    primary_sense = 3
+    secondary_sense = 2
+
+    primary_clever = 3
+    secondary_clever = 2
+
+    base_mortality_effect = 3
+    base_duration_effect = 1
+    base_risk_effect = 3
+
+    general_amount_bonus = 2
+
+    [clan_resources.herbs.forest]
+      newleaf = [2, 3, 2]
+      greenleaf = [1, 2, 3]
+      leaf-fall = [2, 3, 2]
+      leaf-bare = [5, 2, 1]
+
+    [clan_resources.herbs.mountainous]
+      newleaf = [2, 3, 2]
+      greenleaf = [1, 2, 3]
+      leaf-fall = [2, 3, 2]
+      leaf-bare = [5, 2, 1]
+
+    [clan_resources.herbs.plains]
+      newleaf = [2, 3, 2]
+      greenleaf = [1, 2, 3]
+      leaf-fall = [2, 3, 2]
+      leaf-bare = [5, 2, 1]
+
+    [clan_resources.herbs.beach]
+      newleaf = [2, 3, 2]
+      greenleaf = [1, 2, 3]
+      leaf-fall = [2, 3, 2]
+      leaf-bare = [5, 2, 1]
+
+    [clan_resources.herbs.desert]
+      newleaf = [2, 3, 2]
+      greenleaf = [1, 2, 3]
+      leaf-fall = [2, 3, 2]
+      leaf-bare = [5, 2, 1]
+
+    [clan_resources.herbs.wetlands]
+      newleaf = [2, 3, 2]
+      greenleaf = [1, 2, 3]
+      leaf-fall = [2, 3, 2]
+      leaf-bare = [5, 2, 1]
+
+
+
+[lifegen]
+  [lifegen.debug]
+    debug_ensure_focus = ""
+    debug_ensure_dialogue = ""
+    debug_dialogue_override_filtering = false
+
+  [lifegen.shunned_cat]
+    max_forgiven_moons = 10
+    max_shunned_moons = 10
+    return_home_chance = 2
+    [lifegen.shunned_cat.exile_chance]
+      newborn = 500
+      kitten = 45
+      adolescent = 20
+      young_adult = 10
+      adult = 9
+      senior_adult = 8
+      senior = 8
+  
+  [lifegen.gen]
+    affair_relationship_change_lb = 10
+    affair_relationship_change_ub = 30
+    affair_success_chance = 1
+    affair_success_pregnancy_chance = 20
+    murder_chance = -1
+    accomplice_chance = -1

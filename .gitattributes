@@ -1,6 +1,4 @@
-# Auto detect text files and perform LF normalization
 * text=auto
 
-# Keep game data and scripts identical across checkouts.
 source/** -text
 source/**/*.py -text diff=python

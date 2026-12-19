@@ -1,0 +1,163 @@
+from copy import deepcopy
+
+from wilder_worlds_core.patrol_authority import command
+from wilder_worlds_core.services import optional_callback, rank
+
+PERIODS = ("dawn", "daytime", "dusk", "night")
+SURVEY_BONUS = 5
+
+
+def actor_token(tick, actor, period):
+    return str(tick) + "|" + actor.ID + "|" + period
+
+
+def receipt_actor(token, row):
+    parts = token.split("|")
+    return parts[1] if len(parts) in (2, 3) else None
+
+
+def recorded_outing(state, actor, clock, period):
+    if str(clock.moon) + "|" + actor.ID in state["used"]:
+        return "This cat already used a territory outing under the earlier monthly schedule."
+    rows = state.get("used_weeks", {})
+    key = str(clock.tick) + "|" + actor.ID
+    if key in rows:
+        return "This cat already went out this week. Their outing has no recorded time."
+    if period is None:
+        if any(token.startswith(key + "|") for token in rows):
+            return "This cat already went out this week. Choose a free time for the next outing."
+    elif period not in PERIODS:
+        return "Choose Dawn, Day, Dusk or Night."
+    elif actor_token(clock.tick, actor, period) in rows:
+        return (
+            "This cat has already used this territory time. Choose another free time."
+        )
+    return ""
+
+
+def spent(state, actor, clock, period, game):
+    if reason := recorded_outing(state, actor, clock, period):
+        return reason
+    rows = state.get("used_weeks", {})
+    if actor.ID not in {str(value) for value in game.patrolled}:
+        return ""
+    check = optional_callback(game, "weekly.activity.field-spent")
+    if check is not None:
+        return (
+            "This cat has already spent this patrol time."
+            if check(actor, period)
+            else ""
+        )
+
+    known = any(
+        row.get("period") in PERIODS
+        and receipt_actor(token, row) == actor.ID
+        and token.startswith(str(clock.tick) + "|")
+        for token, row in rows.items()
+    )
+    return (
+        ""
+        if known
+        else "This cat has already used an outing whose time was not recorded."
+    )
+
+
+def permission(owner, game, actor, period):
+    if period not in PERIODS:
+        return "Choose Dawn, Day, Dusk or Night."
+    player = game.clan.your_cat
+    if player is None or owner.all_cats.get(getattr(player, "ID", None)) is not player:
+        return "The current character is unavailable."
+    if actor is not player and command(owner, game) is None:
+        return "Only the current Clan leader or deputy can send another cat to survey or scout."
+    if actor.moons < 6 or rank(actor) in ("newborn", "kitten"):
+        return "Kits remain in camp."
+    if rank(actor) == "apprentice" or rank(actor).endswith(" apprentice"):
+        return "An apprentice must join a mentor-led outing; this action would send them alone."
+    check = optional_callback(game, "weekly.territory.error")
+    return check(actor, period) if check is not None else ""
+
+
+def observation(details, site):
+    return dict(
+        schema=1,
+        site=site["id"],
+        owner=details["owner"],
+        group=details["group"],
+        biome=details["biome"],
+        season=details["season"],
+        weather=details["weather"],
+        prey=deepcopy(details["prey"]),
+        herbs=deepcopy(details["herbs"]),
+        terrain=deepcopy(details["terrain"]),
+        reports=deepcopy(details["reports"]),
+    )
+
+
+def summary(value):
+    names = lambda rows: ", ".join(name.replace("_", " ") for name in rows)
+    parts = [value["weather"]]
+    if value["prey"]:
+        parts.append("Possible prey in this habitat: " + names(value["prey"]) + ".")
+    if value["herbs"]:
+        parts.append("Herbs supported here this season: " + names(value["herbs"]) + ".")
+    parts.extend(value["terrain"])
+    if value["reports"]:
+        parts.append(
+            "Existing territory warnings: "
+            + names([row["animal"] for row in value["reports"]])
+            + "; no new predator sighting is confirmed by this survey."
+        )
+    parts.append(
+        "The route notes help later field patrols here this week (up to +5 chance; does not stack)."
+    )
+    return " ".join(parts)
+
+
+def latest(state, tick, site_id, period=None):
+    return next(
+        (
+            row
+            for row in reversed(list(state.get("used_weeks", {}).values()))
+            if row.get("moon") * 4 + row.get("week", 0) == tick
+            and row.get("action") in ("observe", "scout")
+            and isinstance(row.get("survey"), dict)
+            and row["survey"].get("schema") == 1
+            and row["survey"].get("site") == site_id
+            and (
+                period is None
+                or row.get("period") in PERIODS
+                and PERIODS.index(row["period"]) <= PERIODS.index(period)
+            )
+        ),
+        None,
+    )
+
+
+def bonus(patrol, game, prepare):
+    context = getattr(patrol, "_ww_territory_route", None)
+    if (
+        not context
+        or context.get("category") != "clangen"
+        or context.get("expedition")
+        or context.get("kind") not in ("hunting", "border", "med")
+    ):
+        return 0
+    from integration.quarter_moon.clock import Calendar
+    from .patrol_native import read_route
+
+    state = read_route(prepare, context)
+    clock = Calendar.load(game.clan.age, getattr(game.clan, "_ww_weekly_clock", None))
+    departure = optional_callback(game, "weekly.activity.departure-period")
+    period = (
+        departure(patrol)
+        if departure is not None
+        else getattr(patrol, "_ww_activity_period", None) or "daytime"
+    )
+    found = latest(state, clock.tick, context["site"]["id"], period)
+    return SURVEY_BONUS if found is not None else 0
+
+
+def chance_adjustment(chance, boost):
+
+    return min(boost, max(0, 119 - chance)) if chance < 120 else 0

@@ -1,0 +1,127 @@
+import pygame
+import pygame_gui
+
+from scripts.cat.cats import Cat
+from scripts.game_structure.game.switches import switch_get_value, Switch
+from ..ui.elements.surface_image_button import UISurfaceImageButton
+from ..ui.theme import get_text_box_theme
+from ..ui.scale import ui_scale
+from .Screens import Screens
+from .enums import GameScreen
+from ..game_structure.game.settings import game_setting_get
+from ..game_structure.screen_settings import MANAGER
+from ..ui.generate_button import ButtonStyles, get_button_dict
+
+
+class CeremonyScreen(Screens):
+    def __init__(self, name=None):
+        super().__init__(name)
+        self.back_button = None
+        self.text = None
+        self.scroll_container = None
+        self.life_text = None
+        self.header = None
+        self.the_cat = None
+
+    def screen_switches(self):
+        super().screen_switches()
+        self.hide_menu_buttons()
+        self.show_mute_buttons()
+
+        self.the_cat = Cat.all_cats.get(switch_get_value(Switch.cat), "")
+
+        if self.the_cat.status.is_leader:
+            self.header = pygame_gui.elements.UITextBox(
+                "screens.ceremony.heading_leader",
+                ui_scale(pygame.Rect((100, 90), (600, -1))),
+                object_id=get_text_box_theme(),
+                manager=MANAGER,
+                text_kwargs={"m_c": self.the_cat},
+            )
+        else:
+            self.header = pygame_gui.elements.UITextBox(
+                "screens.ceremony.heading_none",
+                ui_scale(pygame.Rect((100, 90), (600, -1))),
+                object_id=get_text_box_theme(),
+                manager=MANAGER,
+                text_kwargs={"m_c": self.the_cat},
+            )
+        if self.the_cat.status.is_leader and not self.the_cat.dead:
+            self.life_text = self.the_cat.history.get_lead_ceremony()
+
+        else:
+            self.life_text = ""
+
+        self.scroll_container = pygame_gui.elements.UIScrollingContainer(
+            ui_scale(pygame.Rect((50, 150), (700, 500))),
+            allow_scroll_x=False,
+            manager=MANAGER,
+        )
+        self.text = pygame_gui.elements.UITextBox(
+            self.life_text,
+            ui_scale(pygame.Rect((0, 0), (650, -1))),
+            object_id=get_text_box_theme("#text_box_30_horizleft"),
+            container=self.scroll_container,
+            manager=MANAGER,
+        )
+        self.text.disable()
+        self.back_button = UISurfaceImageButton(
+            ui_scale(pygame.Rect((25, 25), (105, 30))),
+            "buttons.back",
+            get_button_dict(ButtonStyles.SQUOVAL, (105, 30)),
+            object_id="@buttonstyles_squoval",
+            manager=MANAGER,
+        )
+        self.scroll_container.set_scrollable_area_dimensions(
+            (
+                self.scroll_container.get_relative_rect()[2],
+                self.text.rect[3],
+            )
+        )
+
+    def display_change_save(self):
+        state = super().display_change_save()
+        rail = self.scroll_container.vert_scroll_bar
+        if rail is not None and rail.visible_percentage < 1:
+            state["ceremony_scroll"] = rail.start_percentage / (1 - rail.visible_percentage)
+        return state
+
+    def display_change_load(self, state):
+        super().display_change_load(state)
+        rail = self.scroll_container.vert_scroll_bar
+        position = state.get("ceremony_scroll", 0)
+        if rail is not None:
+            rail.set_scroll_from_start_percentage(position * (1 - rail.visible_percentage))
+
+    def exit_screen(self):
+        self.header.kill()
+        del self.header
+        self.text.kill()
+        del self.text
+        self.scroll_container.kill()
+        del self.scroll_container
+        self.back_button.kill()
+        del self.back_button
+
+    def on_use(self):
+        super().on_use()
+
+    def handle_event(self, event):
+        if event.type == pygame_gui.UI_BUTTON_START_PRESS:
+            if event.ui_element == self.back_button:
+                self.change_screen(GameScreen.PROFILE)
+            else:
+                self.mute_button_pressed(event)
+
+        elif event.type == pygame.KEYDOWN and game_setting_get("keybinds"):
+            if event.key == pygame.K_ESCAPE:
+                self.change_screen(GameScreen.PROFILE)
+            elif event.key in (pygame.K_PAGEUP, pygame.K_PAGEDOWN):
+                rail = self.scroll_container.vert_scroll_bar
+                if rail is not None:
+                    direction = 1 if event.key == pygame.K_PAGEDOWN else -1
+                    position = rail.start_percentage + direction * rail.visible_percentage
+                    rail.set_scroll_from_start_percentage(
+                        max(0, min(1 - rail.visible_percentage, position))
+                    )
+        return
