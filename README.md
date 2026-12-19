@@ -29,9 +29,15 @@ Keep `_internal` in the same folder as the game. If you want the game on your de
 
 ### First time on Windows
 
+**Getting “Could not open requirements file” in PowerShell?** You can fix this without reinstalling Python!
+
+1. Open the **extracted** folder in File Explorer. Keep opening folders until you see `run.bat`, `requirements.txt` and `game` together. Windows might show the names as **run** and **requirements**. If you see `Lifegen Wilder Worlds.exe` and `_internal`, you already have the playable version. Just double-click the game!
+2. Click the **address bar** where the folder path is, press **Ctrl+A**, type `powershell` and press **Enter**. Leave the search box alone.
+3. In the new blue or black window, type `Test-Path .\requirements.txt` and press **Enter**. If it says `True`, you're in the right place. Keep **that same window** open for the steps below. If it says `False`, go back to step 1. If you downloaded the whole repo, look inside the **source** folder.
+
 You'll need **64-bit Python 3.12** and an internet connection for setup. If you don't have Python, install the [Python Install Manager](https://www.python.org/downloads/windows/) first.
 
-1. In the folder with `requirements.txt`, click the address bar at the top of File Explorer, type `powershell` and press **Enter**. In VS Code you can use **Terminal → New Terminal** instead.
+1. Open PowerShell in the folder with `run.bat` as shown above, or use **Terminal → New Terminal** in VS Code. Check that `Test-Path .\requirements.txt` returns `True` before continuing.
 2. Type `py -3.12 --version` and press **Enter**. If you see `Python 3.12` followed by another number, you're good! If 3.12 is missing, use `py install 3.12` with the [Python Install Manager](https://docs.python.org/3/using/windows.html). Reopen PowerShell after installing it.
 3. Run these commands one at a time. Wait for the prompt to come back before starting the next one. The first creates a folder called `.venv` for this copy of the game. The second installs the packages it needs.
 
