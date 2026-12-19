@@ -74,11 +74,71 @@ def subject(report):
     return "patrol"
 
 
-def observation(report, age):
+NEST_RETURNS = {
+    "food": (
+        "A mew comes from the entrance, muffled by a mouthful of something. A moment later, you smell warm blood.",
+        "Something lands in the moss with a soft thump. Whiskers tickle your ear as a cat leans over you to eat.",
+        "A feather sticks to your nose. You shake your head, and it sticks to the other side.",
+        "A rich, warm smell fills the nest. Your belly gives a little squeeze and you nose about for milk.",
+    ),
+    "leaves": (
+        "A bitter scent prickles your nose. You sneeze so hard you roll onto your back.",
+        "A leaf brushes your cheek. For a moment you can smell it on the paw that tucks you back in.",
+        "Stems rustle just outside the den. You sniff, sneeze, then sniff again.",
+        "A cat ducks inside smelling of crushed leaves. You bury your nose in the moss until they go.",
+    ),
+    "warning": (
+        "Paws pound across the clearing. The purr beneath your ear stops.",
+        "A sharp yowl cuts through the den. A tail curls tight around you before you can squeak.",
+        "Someone hisses at the entrance. You wriggle beneath a warm chin and stay very still.",
+        "Voices rise outside. A tongue rasps over your head again and again, all the fur the wrong way.",
+    ),
+    "loss": (
+        "A long, low cry reaches you through the brambles. You mew back. Nobody answers.",
+        "The den goes still. You can feel a heartbeat fluttering fast against your cheek.",
+        "Someone settles beside the nest. Each breath catches a little on the way out.",
+        "A cat wails outside. The paws kneading the moss beside you go still.",
+    ),
+    "newcomer": (
+        "A thin squeak comes from the entrance. You open your mouth to answer it.",
+        "The nest dips. A little bundle of cold fur shivers against your side.",
+        "There's a strange scent in the moss. You nudge it with your nose and something nudges back.",
+        "A tiny paw presses into your belly. You squirm over to make room.",
+    ),
+    "training": (
+        "A burst of laughter wakes you. Someone shushes the noisy cats outside.",
+        "There's a scuffle, a thump, then two breathless voices talking over one another.",
+        "A puff of dust drifts in on a warm breeze. Your nose wrinkles.",
+        "Paws skid to a stop outside the den. A panting voice whispers, “Did I wake them?”",
+    ),
+    "patrol": (
+        "The moss trembles under your chin. Lots of paws, then just one set, padding away.",
+        "A draught slips through the brambles. You tuck your nose under the nearest warm paw.",
+        "Voices drift past the nest. One sounds familiar enough to make you lift your head.",
+        "The brambles rustle. For a moment the whole nest smells of damp earth and the world outside.",
+    ),
+}
+
+
+def nest_words(topic, when):
+    lines = NEST_RETURNS.get(topic, NEST_RETURNS["patrol"])
+    return lines[when % len(lines)]
+
+
+def report_week(record):
+    for prefix in ("observed_", ""):
+        moon, week = record.get(prefix + "moon"), record.get(prefix + "week")
+        if type(moon) is int and type(week) is int and 0 <= week < 4:
+            return moon * 4 + week
+    tick = record["patrol"].get("hub_report", {}).get("delivered_tick")
+    return max(0, tick - 1) if type(tick) is int else 0
+
+
+def observation(report, age, *, when=0):
     topic = subject(report)
     party = [cat for cat in report["participants"] if cat["id"] in report["witnesses"]]
     if age < 1:
-        return "In the nest", "Paws drum past the nest. You press closer to the warm fur beside you.", []
+        return "In the nest", nest_words(topic, when), []
     if topic == "loss":
         return "Quiet voices", "The older cats stop talking as you come close. Someone has died.", []
     if not party:
@@ -132,7 +192,7 @@ def glimpse(record, viewer, clan):
     if (not can_share(public) or not known(record, viewer)
             or str(public["group"]) != current_group(viewer, clan)):
         return None
-    return observation(public, age)
+    return observation(public, age, when=report_week(record))
 
 
 def hub(rows, game):

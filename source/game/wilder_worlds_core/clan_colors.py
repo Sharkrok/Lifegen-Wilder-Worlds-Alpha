@@ -211,12 +211,12 @@ def tabs(screen):
             tip = "Display, sound, controls and language for all your Clans."
         setattr(screen, field, ui.button(None, (left, 140, width, 30), title, style=style, tooltip=tip))
         left += width
-    from scripts.ui.scale import ui_scale_value
+    from scripts.ui.scale import ui_scale_blit
     screen.menu_buttons["clan_settings"].hide()
     right = screen.menu_buttons["allegiances"].rect.right
     for key in ("mute_button", "unmute_button"):
         button = screen.menu_buttons[key]
-        button.set_position((right - button.rect.width, ui_scale_value(675) - button.rect.height))
+        button.set_position((right - button.rect.width, ui_scale_blit((0, 675))[1] - button.rect.height))
 
 
 def install(screen_type):
@@ -245,9 +245,9 @@ def install(screen_type):
         original(screen)
         if screen.sub_menu == "general":
             from scripts.housekeeping.version import get_version_info
-            from scripts.ui.scale import ui_scale_offset
+            from scripts.ui.scale import ui_scale_blit
             if not get_version_info().is_sandboxed:
-                screen.open_data_directory_button.set_position(ui_scale_offset((311, 577)))
+                screen.open_data_directory_button.set_position(ui_scale_blit((311, 577)))
                 screen.open_data_directory_button.show()
         if screen.sub_menu != "customization":
             return

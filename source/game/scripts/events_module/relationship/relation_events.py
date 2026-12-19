@@ -135,8 +135,7 @@ class Relation_Events:
         same_age_cats = get_cats_same_age(
             Cat, cat, min(constants.CONFIG["mates"]["age_range"], int(cat.moons * 0.4))
         )
-        if [c for c in same_age_cats if c.age == CatAge.NEWBORN]:
-            pass
+        same_age_cats = [c for c in same_age_cats if c.moons > 0 and c.age != CatAge.NEWBORN]
         if len(same_age_cats) > 0:
             random_cat = choice(same_age_cats)
             if (

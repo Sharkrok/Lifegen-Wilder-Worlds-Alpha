@@ -242,13 +242,13 @@ class ProfileTools:
 
 
 def center_controls(controls, top):
-    from scripts.ui.scale import ui_scale_offset
+    from scripts.ui.scale import ui_scale_blit, ui_scale_offset
 
     controls = [item for item in controls if alive(item) and item.visible]
     if not controls:
         return
     gap = ui_scale_offset((6, 0))[0]
-    x, y = ui_scale_offset((400, top))
+    x, y = ui_scale_blit((400, top))
     x -= (sum(item.rect.width for item in controls) + (len(controls) - 1) * gap) // 2
     for item in controls:
         if item.rect.topleft != (x, y):
@@ -267,7 +267,8 @@ def arrange_profile(screen):
             feelings.hide()
 
     controls = [screen.profile_elements.get(key) for key in
-                ("brook_partner_kits", "flirt", "talk", "insult", "ww_spend")]
+                ("brook_partner_kits", "flirt", "talk", "insult", "ww_spend",
+                 "leader_ceremony", "queen", "half_moon", "exile_return", "story")]
     center_controls(controls, 31)
 
 

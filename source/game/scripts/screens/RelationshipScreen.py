@@ -575,6 +575,9 @@ class RelationshipScreen(Screens):
         else:
             self.all_relations = list(self.the_cat.relationships.values()).copy()
 
+        from wilder_worlds_core.relationship_options import visible_relations
+        self.all_relations = visible_relations(self.the_cat, self.all_relations)
+
         self.focus_cat_elements["header"] = pygame_gui.elements.UITextBox(
             "screens.relationship.heading",
             ui_scale(pygame.Rect((75, 75), (400, -1))),

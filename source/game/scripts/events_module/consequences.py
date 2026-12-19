@@ -457,7 +457,7 @@ def create_new_cat(Cat: Union['Cat', Type['Cat']], new_name: bool=False, kit: bo
     _ww_specialist_roles.initialize_pupils(Cat, game, cats=created_cats)
     return created_cats
 
-def gather_cat_objects(Cat, abbr_list: List[str], event, stat_cat=None, extra_cat=None, dialogue_dict={}, *, clan_group=None, clan_members=None) -> list:
+def gather_cat_objects(Cat, abbr_list: List[str], event, stat_cat=None, extra_cat=None, dialogue_dict={}, *, clan_group=None, clan_members=None, participants=None) -> list:
     """
     gathers cat objects from list of abbreviations used within an event format block
     :param Cat Cat: Cat class
@@ -514,6 +514,8 @@ def gather_cat_objects(Cat, abbr_list: List[str], event, stat_cat=None, extra_ca
             out_set.remove(found_cat)
             continue
         if not is_exclusionary and found_cat:
+            if participants is not None:
+                participants.add(found_cat)
             out_set.add(found_cat)
             continue
         found_cat_list = set()
@@ -549,6 +551,8 @@ def gather_cat_objects(Cat, abbr_list: List[str], event, stat_cat=None, extra_ca
             out_set -= found_cat_list
             continue
         if not is_exclusionary and found_cat_list:
+            if participants is not None and abbr not in ('clan', 'some_clan'):
+                participants.update(found_cat_list)
             out_set.update(found_cat_list)
             continue
         if abbr == 'high_social':
@@ -604,8 +608,9 @@ def unpack_rel_block(Cat, relationship_effects: List[dict], event=None, stat_cat
         amount = block.get('amount', 0) or 0
         values = [x for x in block.get('values', ()) if x in possible_values]
         is_clan_reaction = cats_from == ['clan'] or (len(cats_from) == 2 and 'clan' in cats_from and ('patrol' in cats_from))
-        cats_from_ob = gather_cat_objects(Cat, cats_from, event, stat_cat, extra_cat, dialogue_dict, clan_group=clan_group, clan_members=clan_members)
-        cats_to_ob = gather_cat_objects(Cat, cats_to, event, stat_cat, extra_cat, dialogue_dict, clan_group=clan_group, clan_members=clan_members)
+        participants = set()
+        cats_from_ob = gather_cat_objects(Cat, cats_from, event, stat_cat, extra_cat, dialogue_dict, clan_group=clan_group, clan_members=clan_members, participants=participants)
+        cats_to_ob = gather_cat_objects(Cat, cats_to, event, stat_cat, extra_cat, dialogue_dict, clan_group=clan_group, clan_members=clan_members, participants=participants)
         cats_from_ob = [c for c in cats_from_ob if c is not None]
         cats_to_ob = [c for c in cats_to_ob if c is not None]
         if not cats_from_ob or not cats_to_ob:
@@ -636,14 +641,14 @@ def unpack_rel_block(Cat, relationship_effects: List[dict], event=None, stat_cat
             else:
                 effect = 'neg'
             merge_logs({'clan': i18n.t(f'windows.{effect}_clan_rel_log', value_list=value_list, name_list=name_list)})
-            change_relationship_values(cats_to_ob, cats_from_ob, **value_changes, log=from_log)
+            change_relationship_values(cats_to_ob, cats_from_ob, participants=participants, **value_changes, log=from_log)
         else:
-            merge_logs(change_relationship_values(cats_to_ob, cats_from_ob, **value_changes, log=from_log))
+            merge_logs(change_relationship_values(cats_to_ob, cats_from_ob, participants=participants, **value_changes, log=from_log))
         if block.get('mutual'):
-            merge_logs(change_relationship_values(cats_from_ob, cats_to_ob, **value_changes, log=to_log if to_log else from_log, flip_log=True))
+            merge_logs(change_relationship_values(cats_from_ob, cats_to_ob, participants=participants, **value_changes, log=to_log if to_log else from_log, flip_log=True))
     return created_rel_logs
 
-def change_relationship_values(cats_to: list, cats_from: list, romance: int=0, like: int=0, respect: int=0, comfort: int=0, trust: int=0, log: str=None, flip_log: bool=False) -> dict:
+def change_relationship_values(cats_to: list, cats_from: list, romance: int=0, like: int=0, respect: int=0, comfort: int=0, trust: int=0, log: str=None, flip_log: bool=False, *, participants=None) -> dict:
     """
     changes relationship values according to the parameters.
 
@@ -661,10 +666,16 @@ def change_relationship_values(cats_to: list, cats_from: list, romance: int=0, l
     """
     'changed = False\n    if romance == 0 and like == 0 and respect == 0 and             comfort == 0 and trust == 0:\n        changed = False\n    else:\n        changed = True'
     created_rel_logs = {}
+    from wilder_worlds_core.relationship_options import can_share_effect, remember_conversation
+    player = getattr(game.clan, 'your_cat', None)
     for single_cat_from in cats_from:
         for single_cat_to in cats_to:
             if single_cat_from == single_cat_to:
                 continue
+            if not can_share_effect(single_cat_from, single_cat_to, player, participants):
+                continue
+            if (single_cat_from.moons == 0 or single_cat_to.moons == 0) and any((romance, like, respect, comfort, trust)):
+                remember_conversation(single_cat_from, single_cat_to)
             if single_cat_to.ID not in single_cat_from.relationships:
                 single_cat_from.create_one_relationship(single_cat_to)
             rel = single_cat_from.relationships[single_cat_to.ID]

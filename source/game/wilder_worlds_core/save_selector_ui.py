@@ -11,6 +11,7 @@ from scripts.housekeeping.datadir import get_save_dir
 from scripts.ui.elements.image_button import UIImageButton
 from scripts.ui.elements.surface_image_button import UISurfaceImageButton
 from scripts.ui.elements.text_box_tweaked import UITextBoxTweaked
+from scripts.ui.theme import get_text_box_theme
 from scripts.ui.generate_button import get_button_dict, ButtonStyles
 from scripts.ui.generate_box import get_box, BoxStyles
 from scripts.ui.icon import Icon
@@ -57,9 +58,9 @@ def install(owner, game):
             ui_scale(pygame.Rect(rect)),
             manager=MANAGER,
             container=container,
-            object_id="#text_box_26_horizcenter"
-            if centered
-            else "#text_box_26_horizleft",
+            object_id=get_text_box_theme(
+                "#text_box_26_horizcenter" if centered else "#text_box_26_horizleft"
+            ),
         )
         if tooltip:
             widget.set_tooltip(tooltip)

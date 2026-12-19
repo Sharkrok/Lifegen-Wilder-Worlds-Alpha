@@ -515,6 +515,13 @@ class Screens:
 
         if theme is None:
             theme = self.theme
+        version = scripts.screens.screens_core.screens_core.version_number
+        if version is not None:
+            paper = theme == "light" and self.active_bg in (None, "default")
+            colour = pygame.Color("#473826" if paper else "#f4ead3")
+            if version.text_colour != colour:
+                version.text_colour = colour
+                version.rebuild()
         if not self.active_bg:
             self.active_bg = "default"
         blur_bg = None

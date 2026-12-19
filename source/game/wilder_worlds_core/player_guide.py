@@ -241,7 +241,7 @@ def install(cls, main):
         result = enter(screen, *args, **kwargs)
         if main:
             entry = ui.button(None, (70, 10, 200, 30), "Player guide", style=ButtonStyles.MAINMENU)
-            entry.set_relative_position((screen.quit.rect.left, screen.quit.rect.bottom + ui_scale_value(10)))
+            entry.set_position((screen.quit.rect.left, screen.quit.rect.bottom + ui_scale_value(10)))
         else:
             entry = ui.button(None, (626, 60, 149, 30), "Player guide")
         screen._ww_guide_entry = entry

@@ -149,6 +149,8 @@ class ProfileScreen(Screens):
             self.the_cat.create_one_relationship(game.clan.your_cat)
         if self.the_cat.ID not in game.clan.your_cat.relationships:
             game.clan.your_cat.create_one_relationship(self.the_cat)
+        from wilder_worlds_core.relationship_options import remember_conversation
+        remember_conversation(game.clan.your_cat, self.the_cat)
         if talk_type == 'talk':
             if not self.the_cat.dead and (not game.clan.your_cat.dead) and (not game.clan.your_cat.status.is_shunned()):
                 _ww_week_reward_apply(game, self.the_cat.relationships[game.clan.your_cat.ID], 'like', randint(0, 5))

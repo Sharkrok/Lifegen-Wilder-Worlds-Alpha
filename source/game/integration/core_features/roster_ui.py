@@ -129,7 +129,7 @@ def refresh(screen):
     label = 'all recorded cats' if all_cats else 'this group'
     count = len(screen.current_listed_cats)
     noun = 'match' if count == 1 else 'matches'
-    status.set_text(f'{count} {noun} in {label}. Enter opens a unique exact match.')
+    status.set_text(f'{count} {noun} in {label}.')
     for widget in screen.cat_display.cat_sprites.values():
         cat = widget.return_cat_object()
         if cat is None:

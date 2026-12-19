@@ -40,14 +40,16 @@ def layout(owner):
     for widget in audio:align(widget,audio_left)
     left=ui_scale_value(12)
     for key in ('twitter_button','tumblr_button','discord_button'):
-        widget=owner.social_buttons[key];align(widget,left);left+=widget.rect.width+gap
+        widget = owner.social_buttons[key]
+        position(widget, left, baseline - widget.rect.height)
+        left += widget.rect.width + gap
     warning_left=left+gap
-    warning_width=audio_left-gap-warning_left
+    warning_width=audio_left-gap-ui_scale_value(56)-gap-warning_left
     if warning_width<ui_scale_value(160):raise ValueError('The native footer needs more horizontal space.')
     text=owner.warning_label.html_text
     owner.warning_label.kill();owner.warning_label_background.kill()
     owner.warning_label=pygame_gui.elements.UITextBox(text,pygame.Rect(warning_left,0,warning_width,-1),
-        wrap_to_height=True,object_id=ObjectID('#text_box_30_horizcenter','#dark'),manager=ss.MANAGER,starting_height=2)
+        wrap_to_height=True,object_id=ObjectID('#text_box_26_horizcenter','#dark'),manager=ss.MANAGER,starting_height=2)
     height=owner.warning_label.rect.height
     position(owner.warning_label,warning_left,baseline-height)
     scale=ss.screen_scale

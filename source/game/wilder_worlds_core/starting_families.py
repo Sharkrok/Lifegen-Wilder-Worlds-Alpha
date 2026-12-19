@@ -120,6 +120,17 @@ def ancestry(cat, owner):
     return seen
 
 
+def archival_ancestor(cat):
+    history = getattr(cat, "history", None)
+    record = (getattr(history, "beginning", None) or {}).get(ROOT)
+    return (
+        isinstance(record, dict)
+        and record.get("boundary") == "ancestral_generation_before_starting_roster"
+        and type(record.get("dead_before_start")) is int
+        and record["dead_before_start"] > 0
+    )
+
+
 def age_at_start(cat):
     return cat.moons + (cat.dead_for if cat.dead else 0)
 

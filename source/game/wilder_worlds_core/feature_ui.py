@@ -15,6 +15,9 @@ def text(container, rect, value, *, heading=False, centered=False, small=False):
         theme += "_horizcenter"
     elif not heading:
         theme += "_horizleft"
+    if container is None:
+        from scripts.ui.theme import get_text_box_theme
+        theme = get_text_box_theme(theme)
     return UITextBoxTweaked(
         value,
         ui_scale(pygame.Rect(rect)),

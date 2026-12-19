@@ -208,12 +208,7 @@ class SettingsScreen(Screens):
                         self.sub_menu == "general"
                         and event.ui_element is self.checkboxes["dark mode"]
                     ):
-                        self.toggled_theme = (
-                            "dark"
-                            if "@checked_checkbox"
-                            in self.checkboxes["dark mode"].get_object_ids()
-                            else "light"
-                        )
+                        self.toggled_theme = "dark" if game_setting_get("dark mode") else "light"
                         self.set_bg("default", "mainmenu_bg")
                         self.open_general_settings()
 
@@ -224,6 +219,7 @@ class SettingsScreen(Screens):
         super().screen_switches()
         self.show_mute_buttons()
         self.settings_changed = False
+        self.toggled_theme = "dark" if game_setting_get("dark mode") else "light"
         self._discord_at_open = game_setting_get("discord")
 
         self.general_settings_button = UISurfaceImageButton(

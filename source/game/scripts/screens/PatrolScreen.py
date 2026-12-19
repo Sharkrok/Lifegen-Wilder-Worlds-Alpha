@@ -634,9 +634,9 @@ class PatrolScreen(Screens):
             self.elements['prey_panel'] = pygame_gui.elements.UIImage(
                 ui_scale(pygame.Rect((507, 98), (260, 62))), get_box(BoxStyles.FRAME, (260, 62)), manager=MANAGER)
             self.elements['prey_panel'].disable()
-            self.elements['current_prey'] = pygame_gui.elements.UITextBox('screens.patrol.current_prey', ui_scale(pygame.Rect((512, 105), (125, 22))), object_id=get_text_box_theme('#text_box_22_horizcenter'), manager=MANAGER, text_kwargs={'prey': str(current_amount)})
+            self.elements['current_prey'] = pygame_gui.elements.UITextBox('screens.patrol.current_prey', ui_scale(pygame.Rect((512, 105), (125, 22))), object_id='#text_box_22_horizcenter', manager=MANAGER, text_kwargs={'prey': str(current_amount)})
             needed_amount = round(game.clan.freshkill_pile.amount_food_needed(), 2)
-            self.elements['needed_prey'] = pygame_gui.elements.UITextBox('screens.patrol.needed_prey', ui_scale(pygame.Rect((637, 105), (125, 22))), object_id=get_text_box_theme('#text_box_22_horizcenter'), manager=MANAGER, text_kwargs={'prey': str(needed_amount)})
+            self.elements['needed_prey'] = pygame_gui.elements.UITextBox('screens.patrol.needed_prey', ui_scale(pygame.Rect((637, 105), (125, 22))), object_id='#text_box_22_horizcenter', manager=MANAGER, text_kwargs={'prey': str(needed_amount)})
         self.update_cat_images_buttons()
         self.update_button()
 

@@ -45,7 +45,7 @@ class ChangelogWindow(GameWindow):
         )
 
         self.changelog_popup_subtitle = UITextBoxTweaked(
-            'Alpha v0.1.06 Update',
+            'Alpha v0.1.07 Update',
             ui_scale(pygame.Rect((0, 35), (500, -1))),
             line_spacing=1,
             object_id="#changelog_popup_subtitle",

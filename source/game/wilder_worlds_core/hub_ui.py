@@ -44,7 +44,7 @@ def portrait(cat, logo, manager):
 
     sprite = cat.sprite
     bounds = sprite.get_bounding_rect()
-    rect = logo.rect.copy()
+    rect = logo.relative_rect.copy()
     if bounds:
         scale = min(
             ui_scale_value(150) / sprite.get_height(),
@@ -52,11 +52,11 @@ def portrait(cat, logo, manager):
             ui_scale_value(140) / bounds.height,
         )
         rect.size = (max(1, round(bounds.width * scale)), max(1, round(bounds.height * scale)))
-        rect.midbottom = logo.rect.midbottom
+        rect.midbottom = logo.relative_rect.midbottom
         sprite = sprite.subsurface(bounds)
     control = UISpriteButton(rect, sprite, cat_id=cat.ID, manager=manager)
     control.button.set_dimensions(logo.rect.size)
-    control.button.set_relative_position(logo.rect.topleft)
+    control.button.set_relative_position(logo.relative_rect.topleft)
     return control
 
 
@@ -76,10 +76,9 @@ def _place(widget, x, y):
 
 def center_menu(menu):
     """Used at construction and on every page that shows the shared header."""
-    from scripts.game_structure import screen_settings
-    from scripts.ui.scale import ui_scale_value
+    from scripts.ui.scale import ui_scale_blit, ui_scale_value
 
-    center = screen_settings.screen.get_rect().centerx
+    center = ui_scale_blit((400, 0))[0]
     first = menu["events"]
     _place(first, header_left(menu, center), first.rect.y)
     menu["patrols"].update_containing_rect_position()
@@ -90,20 +89,20 @@ def center_menu(menu):
 
 
 def arrange_menu(menu):
-    from scripts.ui.scale import ui_scale_value
+    from scripts.ui.scale import ui_scale_blit, ui_scale_value
 
     center_menu(menu)
     def place(key, x, y):
         _place(menu[key], x, y)
 
     settings = menu["clan_settings"]
-    margin = ui_scale_value(25)
-    bottom = ui_scale_value(675)
+    left, top = ui_scale_blit((25, 25))
+    bottom = ui_scale_blit((0, 675))[1]
     sound = menu["mute_button"].rect
     place("clan_settings", menu["allegiances"].rect.right - settings.rect.width,
           bottom - (sound.height + settings.rect.height) // 2)
-    place("main_menu", margin, settings.rect.top)
-    place("back_to_camp", margin, margin)
+    place("main_menu", left, settings.rect.top)
+    place("back_to_camp", left, top)
     if settings.text != "Settings":
         settings.set_text("Settings")
     for key in ("mute_button", "unmute_button"):

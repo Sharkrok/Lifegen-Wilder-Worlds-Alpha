@@ -464,7 +464,7 @@ def linked_frame(screen, image, *, left):
     from scripts.ui.scale import ui_scale
 
     side = ui_scale(pygame.Rect(103 if left else 532, 166, 166, 170))
-    center = screen.elements["cat_frame"].rect
+    center = screen.elements["cat_frame"].relative_rect
     inset = ui_scale(pygame.Rect(0, 0, 6, 1)).width
     end = center.left + inset if left else center.right - inset
     width = end - side.left if left else side.right - end

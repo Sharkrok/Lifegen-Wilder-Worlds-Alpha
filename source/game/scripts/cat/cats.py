@@ -1989,7 +1989,9 @@ class Cat:
                 respect = 0
                 comfort = 0
                 trust = 0
-                if game_setting_get('random relation'):
+                if (self.moons >= 6 and the_cat.moons >= 6
+                        and getattr(game.clan, 'your_cat', None) not in (self, the_cat)
+                        and game_setting_get('random relation')):
                     if game.clan and the_cat == game.clan.instructor and (game.clan.instructor.dead_for >= self.moons):
                         pass
                     elif randint(1, 20) == 1 and romance < 1:

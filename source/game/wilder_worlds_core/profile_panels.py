@@ -207,7 +207,7 @@ def build(screen, game, owner, theme):
         ui.text(panel, (6, 4, width - 18, 26), f"<b>{heading}</b>", centered=True)
         screen.profile_elements[f"cat_info_column{index + 1}"] = UITextBoxTweaked(
             body, ui_scale(pygame.Rect(6, 27, width - 18, height - 31)),
-            object_id=theme("#text_box_22_horizleft"), line_spacing=1,
+            object_id="#text_box_22_horizleft", line_spacing=1,
             container=panel, manager=MANAGER, pre_parsing_enabled=index < 2,
         )
     top += height + 4
@@ -222,7 +222,7 @@ def build(screen, game, owner, theme):
         y = 15 if single else 6
         screen.profile_elements["health_summary"] = UITextBoxTweaked(
             health, ui_scale(pygame.Rect(88, y, 304 if nutrition else 420, 50 - y)),
-            object_id=theme("#text_box_22_horizleft"), line_spacing=1,
+            object_id="#text_box_22_horizleft", line_spacing=1,
             container=panel, manager=MANAGER, pre_parsing_enabled=False,
         )
         top += 60
@@ -234,7 +234,7 @@ def build(screen, game, owner, theme):
         ui.text(panel, (8, 5, 78, 27), "<b>Parents</b>", centered=True)
         screen.profile_elements["parent_names"] = UITextBoxTweaked(
             parents, ui_scale(pygame.Rect(88, 3, 426, 30)),
-            object_id=theme("#text_box_22_horizleft"), line_spacing=1,
+            object_id="#text_box_22_horizleft", line_spacing=1,
             container=panel, manager=MANAGER, pre_parsing_enabled=True,
         )
 
