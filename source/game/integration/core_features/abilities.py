@@ -1,9 +1,3 @@
-"""Explicit personality ability tradeoffs; native training and saves remain raw.
-
-A tagged integer carries the raw training amount through native += / -= writes.
-All comparisons, division, multiplication and serialization of a *save dict* use
-ordinary integers. No extra RNG draws, cat generation or skill tier changes are introduced.
-"""
 from functools import wraps
 from contextvars import ContextVar
 from numbers import Real
@@ -33,12 +27,7 @@ def rows(cat):
     return tuple(((stat, base_value(cat, stat), changes.get(stat, 0), base_value(cat, stat) + changes.get(stat, 0)) for stat in STATS))
 
 class AbilityValue(int):
-    """An effective read with provenance for a native training assignment.
 
-    Arithmetic used as a new training total retains its raw counterpart. A
-    conversion to int intentionally discards provenance, as ordinary arithmetic
-    consumers and probabilities should see the effective value.
-    """
 
     def __new__(cls, effective, raw):
         value = super().__new__(cls, effective)
@@ -102,19 +91,15 @@ def install(cls):
 _support = ContextVar('ww_compassion_mediation', default=None)
 
 def mediation_delta(actor, field, value):
-    """Adjust this action's care gain before adding it to a weekly budget."""
+
     context = _support.get()
     if context is not None and field in ('like', 'trust', 'comfort', 'respect') and ((getattr(getattr(actor, 'cat_from', None), 'ID', None), getattr(getattr(actor, 'cat_to', None), 'ID', None)) in context[0]) and (value > 0):
         return value * context[1]
     return value
 
 def install_support(cls):
-    """Scale the proposed native care delta before existing clamps/multipliers.
 
-    The context is limited to the two participants and cleared on every return,
-    including errors. Weekly cumulative budgets still use their native setter.
-    No second relationship assignment, random roll or romance gain is introduced.
-    """
+
     if cls.__dict__.get('_ww_compassion_installed', False):
         return
     for field in ('like', 'trust', 'comfort', 'respect'):

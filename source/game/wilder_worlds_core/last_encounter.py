@@ -1,5 +1,3 @@
-"""Direct Talk between the two cats in a recorded death."""
-
 from functools import wraps
 
 from dialogue.voices import disposition, temperament, upbringing
@@ -68,7 +66,7 @@ def install(owner, game):
 
 
 def secret(speaker, player, player_did_it, close, cold):
-    """A victim who hasn't been told can ask, but cannot accuse."""
+
     small = min(speaker.moons, player.moons) < 6
     if player_did_it:
         if speaker.moons < 6:
@@ -87,6 +85,7 @@ def secret(speaker, player, player_did_it, close, cold):
                         ("Tell them it was you", answer, "", 0),
                         ("I can’t talk about it.", "All right." if small else "Then I’ll keep wondering.", "", 0),
                         ("Leave", "[You turn away.]", "", 0)), "reply1"
+
 
     if cold:
         return exchange(["Don’t follow me."],

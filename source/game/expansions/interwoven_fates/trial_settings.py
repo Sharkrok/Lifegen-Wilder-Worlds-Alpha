@@ -28,7 +28,7 @@ def resolve(saved, cats):
             if not isinstance(pair, dict):
                 raise ValueError("Saved joining-trial record needs review")
             trial = pair.get("trials")
-            if trial is None:
+            if pair.get("stage") == "ended" or trial is None:
                 continue
             if not isinstance(trial, dict):
                 raise ValueError("Saved joining-trial plan needs review")

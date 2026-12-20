@@ -4,7 +4,7 @@ from html import escape
 from random import Random
 import re
 
-from .death_vigils import clock, present
+from .death_vigils import clock, comfort_changes, present, valid_comfort
 from .grouped_grief_text import REACTIONS
 from wilder_worlds_core.grief_reactions import wording
 from wilder_worlds_core.clan_relations import groups
@@ -40,6 +40,7 @@ def render(template, cause, recipient, body, kind, owner, adjust):
 
 
 def delivery(original, text, source):
+
     if source not in ("private_message", "Gathering") or not isinstance(original, ReactionText):
         return text
     tagged = ReactionText(text)
@@ -96,12 +97,7 @@ def review(value, cause, now=None):
                 and isinstance(pair.get("changes"), list)
                 and len(pair["changes"]) == 2
                 and all(
-                    isinstance(changes, dict)
-                    and set(changes) == {"like", "trust", "comfort"}
-                    and all(
-                        type(delta) is int and 0 <= delta <= 200
-                        for delta in changes.values()
-                    )
+                    valid_comfort(changes)
                     for changes in pair["changes"]
                 )
             )
@@ -144,10 +140,6 @@ def group_text(template, cause, members, clan, source):
     text = _replace_clan_name(
         text, "c_n", escape(i18n.t("general.clan", name=clan_name))
     )
-    if source == "Gathering":
-        text = "Word comes back from the Gathering. " + text
-    elif source == "private_message":
-        text = f"The news of {escape(str(cause.name))}’s death comes in private. " + text
     return text
 
 
@@ -173,14 +165,7 @@ def shared_comfort(members, cause, rng, graph):
             + "."
         )
         for rel in directed:
-            graph.object(rel)
-            changes = {}
-            for field in ("like", "trust", "comfort"):
-                before = getattr(rel, field)
-                setattr(rel, field, before + 1)
-                changes[field] = getattr(rel, field) - before
-            rel.log.append(log)
-            deltas.append(changes)
+            deltas.append(comfort_changes(rel, log, graph))
         receipts.append(dict(cats=[str(first.ID), str(second.ID)], changes=deltas))
     return receipts
 
@@ -280,6 +265,15 @@ def publish(owner, game, candidates, *, renderer=None, rng_factory=Random):
                 pair = comfort[0]["cats"]
                 labels = {str(cat.ID): escape(str(cat.name)) for cat in members}
                 text += f" {labels[pair[0]]} leans against {labels[pair[1]]} for a while."
+            if key[6] in ("Gathering", "private_message"):
+                lead = next((event._ww_grief_lead for event, _ in entries
+                             if getattr(event, "_ww_grief_lead", None)), None)
+                if lead:
+                    text = lead + " " + text
+                first._ww_event_unknown_fields = {
+                    **(getattr(first, "_ww_event_unknown_fields", None) or {}),
+                    "ww_grief_witnesses": [cat.ID for cat in members],
+                }
             first.text = text
             first.cats_involved = list(
                 dict.fromkeys(i for event, cat in entries for i in event.cats_involved)

@@ -63,7 +63,7 @@ class LeaderDenScreen(Screens):
             return
         if _ww_hearing_ui.handle_exile_visit(self, event, game):
             return
-        '\n        Handles button presses / events\n        '
+
         if self._ww_den.foreign and event.type == pygame.KEYDOWN and (event.key == pygame.K_ESCAPE):
             from scripts.game_structure.game.settings import game_setting_get
             if game_setting_get('keybinds'):
@@ -106,9 +106,8 @@ class LeaderDenScreen(Screens):
                 self.update_outsider_cats()
 
     def screen_switches(self):
-        """
-        Handle creating new elements when switching to this screen
-        """
+
+
         super().screen_switches()
         self._ww_hearing_visit = _ww_hearing_ui.exile_group(game)
         self._ww_den = _ww_resident.Residence(game, Cat, hearing_group=self._ww_hearing_visit)
@@ -204,7 +203,7 @@ class LeaderDenScreen(Screens):
 
     def exit_screen(self):
         _ww_hearing_ui.close(self)
-        '\n        Deletes all elements when this screen is closed\n        '
+
         self.back_button.kill()
         self.help_button.kill()
         for ele in self.screen_elements:
@@ -219,9 +218,8 @@ class LeaderDenScreen(Screens):
         self.outsider_selection_container.kill()
 
     def create_focus_frame(self):
-        """
-        handles the creation of focus_frame_container
-        """
+
+
         self.focus_frame_container = UIContainer(ui_scale(pygame.Rect((509, 61), (240, 398))), object_id='#focus_frame_container', starting_height=3, manager=MANAGER)
         self.focus_frame_elements['frame'] = pygame_gui.elements.UIImage(ui_scale(pygame.Rect((0, 31), (240, 364))), pygame.image.load('resources/images/lead_den_focus_frame.png').convert_alpha(), object_id='#lead_den_focus_frame', container=self.focus_frame_container, starting_height=1, manager=MANAGER)
         self.focus_frame_elements['clans_tab'] = UISurfaceImageButton(ui_scale(pygame.Rect((30, 2), (69, 34))), 'screens.leader_den.clans', get_button_dict(ButtonStyles.HORIZONTAL_TAB, (69, 34)), object_id='@buttonstyles_horizontal_tab', container=self.focus_frame_container, starting_height=2, manager=MANAGER)
@@ -229,9 +227,8 @@ class LeaderDenScreen(Screens):
         self.focus_frame_elements['outsiders_tab'] = UISurfaceImageButton(ui_scale(pygame.Rect((111, 2), (102, 34))), 'screens.leader_den.outsiders', get_button_dict(ButtonStyles.HORIZONTAL_TAB, (102, 34)), object_id='@buttonstyles_horizontal_tab', container=self.focus_frame_container, starting_height=2, manager=MANAGER, tab_movement={'hovered': False})
 
     def create_other_clan_selection_box(self):
-        """
-        handles the creation of other_clan_selection_container
-        """
+
+
         self.other_clan_selection_container = pygame_gui.elements.UIAutoResizingContainer(ui_scale(pygame.Rect((66, 451), (50, 50))), object_id='#other_clan_selection_container', starting_height=1, manager=MANAGER)
         self.other_clan_selection_elements['frame'] = pygame_gui.elements.UIImage(ui_scale(pygame.Rect((0, 0), (662, 194))), get_box(BoxStyles.FRAME, (662, 194)), container=self.other_clan_selection_container, starting_height=1, manager=MANAGER)
         for i, other_clan in enumerate(self._ww_den.targets):
@@ -253,9 +250,8 @@ class LeaderDenScreen(Screens):
         self.focus_outsider_container = pygame_gui.elements.UIAutoResizingContainer(ui_scale(pygame.Rect((0, 0), (0, 0))), object_id='#focus_outsider_container', container=self.focus_frame_container, starting_height=1, manager=MANAGER)
 
     def open_clans_tab(self):
-        """
-        handles opening clans tab and closing outsiders tab
-        """
+
+
         self.outsider_selection_container.hide()
         self.focus_outsider_container.hide()
         self.focus_clan_container.show()
@@ -265,9 +261,8 @@ class LeaderDenScreen(Screens):
         self.update_text(clan=True)
 
     def open_outsiders_tab(self):
-        """
-        handles opening outsiders tab and closing clans tab
-        """
+
+
         self.other_clan_selection_container.hide()
         self.focus_clan_container.hide()
         self.outsider_selection_container.show()
@@ -290,9 +285,8 @@ class LeaderDenScreen(Screens):
         self.update_text(clan=False)
 
     def update_other_clan_focus(self):
-        """
-        handles changing the clan that is currently in focus
-        """
+
+
         if self.focus_clan_container:
             self.focus_clan_container.kill()
         self.focus_clan_container = UIContainer(ui_scale(pygame.Rect((0, 0), (240, 398))), object_id='#focus_clan_container', container=self.focus_frame_container, manager=MANAGER)
@@ -314,10 +308,8 @@ class LeaderDenScreen(Screens):
         self.focus_frame_elements['positive_interaction'].show()
 
     def update_clan_interaction_choice(self, object_id, *, restoring=False):
-        """
-        handles changing chosen clan interaction. updates notice text.
-        :param object_id: the text in the button
-        """
+
+
         interaction = object_id.replace('#clan_', '')
         self.screen_elements['clan_notice_text'].set_text(f'screens.leader_den.action_clan_{interaction}', text_kwargs={'m_c': _ww_possession_voice(self, self._ww_den.leader), 'other_clan': self.focus_clan})
         if not restoring:
@@ -342,14 +334,8 @@ class LeaderDenScreen(Screens):
         set_clan_setting('lead_den_clan_event', {'cat_ID': gathering_cat.ID, 'other_clan': self.focus_clan.name, 'player_clan_temper': self.clan_temper, 'interaction_type': interaction_type, 'success': success})
 
     def _compare_temper(self, player_temper: str, other_temper: str, temper_dict: dict) -> float:
-        """
-        compares two temper ints and finds the chance of failure between them, adds additional modifiers for distance
-        between two tempers on the temperament chart.
-        :param player_temper: the temperament to compare from the player clan
-        :param other_temper: the temperament to compare from the other clan
-        :param temper_dict: the temper dict that pertains to the compared tempers
-        :return: the percent chance of failure
-        """
+
+
         player_temper_int = self._find_temper_int(temper=player_temper, temper_dict=temper_dict)
         other_temper_int = self._find_temper_int(temper=other_temper, temper_dict=temper_dict)
         fail_chance = abs(int(player_temper_int - other_temper_int)) / 10
@@ -382,9 +368,8 @@ class LeaderDenScreen(Screens):
 
     @staticmethod
     def _find_temper_int(temper: str, temper_dict: dict) -> int:
-        """
-        returns int value (social rank + aggression rank) of given temperament
-        """
+
+
         temper_int = 0
         temper_keys = list(temper_dict.keys())
         if temper in temper_dict[temper_keys[0]]:
@@ -424,10 +409,8 @@ class LeaderDenScreen(Screens):
             self.focus_outsider_button_container.disable()
 
     def update_text(self, clan=True):
-        """
-        changes between clan temper and clan rep text
-        :param clan: default True. True sets to other_clan text, False sets to outsider text
-        """
+
+
         if clan:
             self.screen_elements['outsider_notice_text'].hide()
             self.screen_elements['clan_notice_text'].show()
@@ -445,9 +428,8 @@ class LeaderDenScreen(Screens):
             self.screen_elements['temper_text'].set_text('screens.leader_den.outsider_rep', text_kwargs={'reputation': i18n.t(f'screens.leader_den.{reputation}')})
 
     def update_outsider_cats(self):
-        """
-        handles finding and displaying outsider cats
-        """
+
+
         outsiders = [i for i in Cat.all_cats.values() if not i.dead and i.status.is_outsider and i.status.is_near(self._ww_den.group) and (self._ww_den.foreign and i.status.is_lost(self._ww_den.group) or CatStanding.KNOWN in i.status.get_standing_with_group(self._ww_den.group) or CatStanding.MEMBER in i.status.get_standing_with_group(self._ww_den.group))]
         outsider_chunks = self.chunks(outsiders, 20)
         self.current_page = max(1, min(self.current_page, len(outsider_chunks)))
@@ -488,10 +470,8 @@ class LeaderDenScreen(Screens):
             i += 1
 
     def update_outsider_interaction_choice(self, action, *, restoring=False):
-        """
-        handles changing chosen outsider interaction. updates notice text.
-        :param action: the object ID of the interaction button
-        """
+
+
         if self._ww_den.foreign and (not restoring):
             if self.no_leader or not _ww_den_outsiders.queue(game, self._ww_den, self.focus_cat, action, random.random):
                 return
@@ -500,10 +480,8 @@ class LeaderDenScreen(Screens):
             self.handle_outsider_interaction(action.split('_')[0])
 
     def handle_outsider_interaction(self, action):
-        """
-        handles determining the outcome of an outsider interaction, returns result text
-        :param action: the object id of the interaction button pressed
-        """
+
+
         set_clan_setting('lead_den_interaction', True)
         success_chance = int(game.clan.reputation) / 100 / 1.5
         if self._ww_den.leader.not_working:

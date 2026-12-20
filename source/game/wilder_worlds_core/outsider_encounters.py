@@ -122,8 +122,9 @@ def prepare(event, owner, game):
     kind, template = EVENTS[event.event_id]
     if (
         not greetings.available(partner, owner, game)
-        or not partner.status.is_outsider
-        or str(partner.status.social) != kind
+        or not greetings.nearby_outsider(
+            partner, current_group(event.main_cat, game.clan), kind
+        )
     ):
         raise Unavailable()
     actor = event.main_cat

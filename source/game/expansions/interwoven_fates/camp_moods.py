@@ -1,5 +1,3 @@
-"""Short, private check-ins during ordinary camp conversations."""
-
 from hashlib import sha256
 
 from wilder_worlds_core import death_episodes, death_knowledge
@@ -53,6 +51,7 @@ def reason(cat, player, owner, game, now, group):
             if all(death_knowledge.known_episode(c, loss, episode, game) for c in (cat, player)):
                 return "grief", episode
         return None
+
 
     for ident in getattr(getattr(cat, "inheritance", None), "kits", {}) or ():
         kit = owner.all_cats.get(ident)

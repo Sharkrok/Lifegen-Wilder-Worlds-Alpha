@@ -400,10 +400,62 @@ def _healthy(cat):
     )
 
 
+def _separate(bond, tick):
+    bond.update(
+        secret=False, revealed=False, paired=False, meetings=0,
+        last_tick=tick, cooldown_until=tick + 12,
+    )
+    bond.pop("mate_reactions", None)
+
+
+def _previously_paired(world, bond):
+    if "paired" in bond:
+        return bond["paired"]
+    if not bond["secret"]:
+        return False
+    for row in reversed(world["events"]):
+        if row["kind"] in ("mates", "separation", "secret_relationship") and set(
+            row["cats"]
+        ) == set(bond["cats"]):
+            return row["kind"] != "secret_relationship"
+    return False
+
+
+def _encounter(a, b, warm, together, visit):
+    if str(a.status.group_ID) != str(b.status.group_ID):
+        if not warm:
+            return f"{a.name} asks what {b.name} is doing so close to the scent line. Neither gives ground."
+        if together:
+            return f"{b.name} touches noses with {a.name} at the border. For a little while they have the place to themselves."
+        if visit == 1:
+            return f"{a.name} and {b.name} trade names across the scent line. By the time they part, they’re both purring."
+        return f"{a.name} spots {b.name} across the border. They walk a little way together, a tail-length apart."
+    if not warm:
+        return f"{b.name} cuts in while {a.name} is talking. {a.name} gets up and leaves."
+    if together:
+        return f"{a.name} leans against {b.name} and purrs as {b.name} smooths the fur between their ears."
+    if visit % 2:
+        return f"{a.name} makes room for {b.name} in the sun. They’re still talking when the shade reaches them."
+    return f"{b.name} flicks a bit of moss at {a.name}. It comes straight back, and soon they’re both laughing."
+
+
 def _social(world, tick, a, b, clans, native, rng):
-    if not native.compatible(a, b):
-        return
+    from .social_residence import border_service, home_mate_reactions
+
     groups = [str(a.status.group_ID), str(b.status.group_ID)]
+    together = str(b.ID) in a.mate and str(a.ID) in b.mate
+    current = world["bonds"].get(_pair(a.ID, b.ID))
+    if current and not together and _previously_paired(world, current):
+        _separate(current, tick)
+        return
+    if groups[0] != groups[1]:
+        managed = border_service(native.game, "managed-courtship")
+        if managed and managed(a, b):
+            if current and current["secret"]:
+                _separate(current, tick)
+            return
+    if a is b or a.dead or b.dead or not _healthy(a) or not _healthy(b) or not native.compatible(a, b):
+        return
     ab, ba = native.relation(a, b), native.relation(b, a)
     bond = world["bonds"].setdefault(
         _pair(a.ID, b.ID),
@@ -421,9 +473,11 @@ def _social(world, tick, a, b, clans, native, rng):
         return
     bond["meetings"] += 1
     bond["last_tick"] = tick
-    together = str(b.ID) in a.mate and str(a.ID) in b.mate
+    bond["paired"] = together
     warm = rng.random() < 0.8
+    scene = _encounter(a, b, warm, together, bond["meetings"])
     for rel in (ab, ba):
+        rel.log.append(scene)
         rel.like += 2 if warm else -3
         rel.trust += 1 if warm else -2
         if warm:
@@ -435,7 +489,7 @@ def _social(world, tick, a, b, clans, native, rng):
         and rng.random() < 0.1
     ):
         native.breakup(a, b)
-        bond["cooldown_until"] = tick + 12
+        _separate(bond, tick)
         _event(
             world,
             tick,
@@ -457,6 +511,8 @@ def _social(world, tick, a, b, clans, native, rng):
             for c, other in ((a, b), (b, a))
             for m in c.mate
             if str(m) != str(other.ID)
+            and (mate := native.cats.get(str(m))) is not None
+            and not mate.dead and not mate.faded and c.ID in mate.mate
         ]
         affair = bool(existing)
         allowed = not affair or native.setting("affair")
@@ -466,6 +522,8 @@ def _social(world, tick, a, b, clans, native, rng):
             and min(ab.trust, ba.trust) >= 10
             and rng.random() < 0.08
         ):
+            bond["revealed"] = False
+            bond.pop("mate_reactions", None)
             if affair:
                 bond["secret"] = True
                 _event(
@@ -478,7 +536,7 @@ def _social(world, tick, a, b, clans, native, rng):
                 )
             else:
                 native.mate(a, b)
-                together = True
+                together = bond["paired"] = True
                 bond["secret"] = groups[0] != groups[1]
                 _event(
                     world,
@@ -497,33 +555,19 @@ def _social(world, tick, a, b, clans, native, rng):
         and rng.random() < 0.04
     ):
         bond["revealed"] = True
+        where = "both camps" if groups[0] != groups[1] else "camp"
+        news = "are mates" if together else "have been meeting in secret"
         _event(
-            world,
-            tick,
-            "relationship_revealed",
-            groups,
-            [a, b],
-            f"Word of {a.name} and {b.name}'s relationship has reached both camps. "
-            "Their Clanmates are divided between defending them and questioning their loyalties.",
+            world, tick, "relationship_revealed", groups, [a, b],
+            f"Word reaches {where} that {a.name} and {b.name} {news}.",
             public=True,
         )
-        for owner, partner in ((a, b), (b, a)):
-            for identifier in list(owner.mate):
-                other = native.cats.get(str(identifier))
-                if other is not None and other is not partner and not other.dead:
-                    rel = native.relation(other, owner)
-                    rel.trust -= 20
-                    rel.like -= 10
-                    _event(
-                        world,
-                        tick,
-                        "betrayal",
-                        [str(other.status.group_ID), *groups],
-                        [other, owner, partner],
-                        f"{other.name} confronts {owner.name} about the hidden relationship. "
-                        "Trust between them has been badly damaged.",
-                        public=True,
-                    )
+        for cats, text, details in home_mate_reactions(
+            a, b, native.cats, native.game, bond.setdefault("mate_reactions", {}),
+            promised=together,
+        ):
+            row = _event(world, tick, "betrayal", groups, cats, text, public=False)
+            row.update(details)
     willing = together or bond["secret"] and native.setting("affair")
     if (
         willing

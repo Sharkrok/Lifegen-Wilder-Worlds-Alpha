@@ -266,7 +266,7 @@ class Pelt:
     all_clangen_accessories = plant_accessories + wild_accessories + collar_accessories
     acc_list_of_lists = [aliveInsect_accessories, deadInsect_accessories, plant2_accessories, sophisticated_accessories, fruit_accessories, flower_crown_accessories, misc_accessories, misc2_accessories, harness_accessories, smallanimals_accessories, wild2_accessories]
     acc_data_list = [sprites.ALIVEINSECT_DATA, sprites.DEADINSECT_DATA, sprites.PLANT2_DATA, sprites.SOPHISTICATED_DATA, sprites.FRUIT_DATA, sprites.FLOWERCROWNS_DATA, sprites.MISC_ACCS_DATA, sprites.MISC2_ACCS_DATA, sprites.HARNESS_DATA, sprites.SMALLANIMALS_DATA, sprites.WILD2_DATA]
-    'Holds all appearance information for a cat. '
+
 
     def __init__(self, name: str='SingleColour', length: str='short', colour: str='WHITE', white_patches: str=None, eye_color: str='BLUE', eye_colour2: str=None, tortie_base: str=None, tortie_colour: str=None, tortie_marking: str=None, tortie_pattern: str=None, vitiligo: str=None, points: str=None, accessory: list=[], inventory: list=None, paralyzed: bool=False, opacity: int=100, scars: list=None, tint: str='none', skin: str='BLACK', white_patches_tint: str='none', newborn_sprite: str=None, kitten_sprite: str=None, adol_sprite: str=None, adult_sprite: str=None, senior_sprite: str=None, para_adult_sprite: str=None, reverse: bool=False) -> None:
         self.name = name
@@ -413,8 +413,8 @@ class Pelt:
         return new_pelt
 
     def check_and_convert(self, convert_dict):
-        """Checks for old-type properties for the appearance-related properties
-        that are stored in Pelt, and converts them. To be run when loading a cat in."""
+
+
         if self.white_patches == 'POINTMARK':
             self.white_patches = 'SEALPOINT'
         elif self.white_patches == 'PANTS2':
@@ -476,14 +476,8 @@ class Pelt:
         self.accessory = tuple(new_acc_list)
 
     def init_eyes(self, parents):
-        """Sets eye color for this cat's pelt. Takes parents' eye colors into account.
-        Heterochromia is possible based on the white-ness of the pelt, so the pelt color and white_patches must be
-        set before this function is called.
 
-        :param parents: List[Cat] representing this cat's parents
 
-        :return: None
-        """
         if not parents:
             self.eye_colour = choice(Pelt.all_eye_colours)
         else:
@@ -665,11 +659,8 @@ class Pelt:
         return chosen_white
 
     def init_pattern_color(self, parents, gender) -> bool:
-        """Initializes self.name, self.colour, self.length,
-        self.tortie_base and determines if the cat
-        will have white patche or not.
-        Return TRUE is the cat should have white patches,
-        false is not."""
+
+
         if parents:
             chosen_white = self.pattern_color_inheritance(parents, gender)
         else:
@@ -870,7 +861,7 @@ class Pelt:
             self.points = None
 
     def init_tint(self):
-        """Sets tint for pelt and white patches"""
+
         base_tints = sprites.cat_tints['possible_tints']['basic']
         if self.colour in sprites.cat_tints['colour_groups']:
             color_group = sprites.cat_tints['colour_groups'].get(self.colour, 'warm')
@@ -908,12 +899,8 @@ class Pelt:
 
     @staticmethod
     def describe_appearance(cat, short=False):
-        """Return a description of a cat
 
-        :param Cat cat: The cat to describe
-        :param bool short: Whether to return a heavily-truncated description, default False
-        :return str: The cat's description
-        """
+
         config = get_lang_config()['description']
         ruleset = config['ruleset']
         output = []
@@ -948,9 +935,8 @@ class Pelt:
         return Pelt.pattern_sprite_names[self.name]
 
     def is_wildcard_tortie(self):
-        """
-        LIFEGEN: Checks if a pelt is a wildcard for LG achievement purposes
-        """
+
+
         if self.name == 'Tortie' or self.name == 'Calico':
             is_base_black_white = self.colour in [self.white_colours, self.black_colours]
             is_base_ginger = self.colour in self.ginger_colours

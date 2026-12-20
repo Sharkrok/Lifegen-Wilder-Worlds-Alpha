@@ -1,5 +1,5 @@
 from wilder_worlds_core import df_meetings as _ww_df_meetings
-'Archive the results already produced for the native patrol interface.'
+
 from functools import wraps
 from html.parser import HTMLParser
 import logging
@@ -41,20 +41,15 @@ def append_result(game, patrol, path, result, participants, roll):
     narrative, effects, relationships, _art = result
     if not isinstance(narrative, str) or not isinstance(effects, str):
         return None
+    if path != 'decline':
+        from wilder_worlds_core.relationship_options import remember_patrol
+        remember_patrol(getattr(game.clan, 'your_cat', None), participants)
     actors = {str(cat.ID): {'name': str(cat.name), 'pronouns': {}} for cat in participants if cat is not None}
     for group in getattr(patrol, 'new_cats', ()):
         for cat in group if isinstance(group, (list, tuple)) else (group,):
             if hasattr(cat, 'ID'):
                 actors[str(cat.ID)] = {'name': str(cat.name), 'pronouns': {}}
-    blocks = [native_text(value) for value in (narrative, effects) if value.strip()]
-    if isinstance(relationships, dict):
-        for cat, text in relationships.items():
-            if not isinstance(text, str):
-                continue
-            if hasattr(cat, 'ID'):
-                actors[str(cat.ID)] = {'name': str(cat.name), 'pronouns': {}}
-            name = str(cat.name) if hasattr(cat, 'name') else 'Clan' if cat == 'clan' else 'Relationship change'
-            blocks.append(name + ': ' + native_text(text))
+    blocks = result_blocks(narrative, effects, relationships, actors, getattr(patrol, '_ww_rogue_track_pending', None))
     journal.capture(game)
     state = getattr(game.clan, '_ww_journal', None)
     if state is None or state.error:
@@ -128,6 +123,91 @@ from .dialogue_saved_context import attach as _ww_attach_dialogue_patrol
 import sys as _ww_war_history_sys
 from integration.core_features.dialogue_war_history import install_results
 install_results(_ww_war_history_sys.modules[__name__])
+
+def shared_notes(messages, actors):
+    names = [actor['name'] for actor in actors.values()]
+    distinct = [name for name in names if name and names.count(name) == 1]
+    pairs = {}
+    for text, owners in messages.items():
+        if len(owners) != 1:
+            continue
+        actor = next(iter(owners))
+        if not hasattr(actor, 'ID'):
+            continue
+        first = str(actor.name)
+        if first not in distinct:
+            continue
+        for second in distinct:
+            if first == second:
+                continue
+            a, b = (first + ' and ' + second + ' ', second + ' and ' + first + ' ')
+            if text.startswith(b):
+                a, b = (b, a)
+            if not text.startswith(a):
+                continue
+            tail = text[len(a):]
+            other = messages.get(b + tail, {})
+            if len(other) == 1 and next(iter(other.values())) == second:
+                pairs.setdefault(tail, {})[first, second] = text
+                break
+    for tail, entries in pairs.items():
+        group = [name for name in distinct if any((name == first for first, _ in entries))]
+        if not all(((second, first) in entries for first, second in entries)):
+            continue
+        for text in entries.values():
+            messages.pop(text)
+        if len(entries) == len(group) * (len(group) - 1):
+            subject = ', '.join(group[:-1]) + ' and ' + group[-1]
+            messages[subject + ' ' + tail] = {}
+        else:
+            for (first, second), text in entries.items():
+                if first < second:
+                    messages[text] = {}
+
+def result_blocks(narrative, effects, relationships, actors, tracking):
+    messages = {}
+    if isinstance(relationships, dict):
+        for cat, text in relationships.items():
+            if not isinstance(text, str):
+                continue
+            if hasattr(cat, 'ID'):
+                actors[str(cat.ID)] = {'name': str(cat.name), 'pronouns': {}}
+            name = str(cat.name) if hasattr(cat, 'name') else 'Clan' if cat == 'clan' else 'Relationship change'
+            for part in native_text(text).split('\n\n'):
+                part = part.strip()
+                if not part:
+                    continue
+                if tracking:
+                    part = part.removesuffix(' (positive effect)').removesuffix(' (negative effect)')
+                messages.setdefault(part, {})[cat] = name
+    summary = native_text(effects)
+    if messages:
+        summary = summary.removesuffix('Relationships changed.').strip()
+    reflection = tracking.get('_reflection') if isinstance(tracking, dict) else None
+    if reflection and messages:
+        narrative = tracking.get('_scene', narrative)
+        observer = actors.get(str(tracking['observer']))
+        if observer and summary == observer['name'] + ' has a claw wound.':
+            summary = 'You have a claw wound.'
+    blocks = [value for value in (native_text(narrative), summary) if value]
+    if reflection and messages:
+        return [*blocks, reflection]
+    if not tracking:
+        shared_notes(messages, actors)
+    notes = []
+    for message, owners in messages.items():
+        if tracking or not owners:
+            notes.append(message)
+            continue
+        names = list(owners.values())
+        if len(names) == 1 and message.startswith(names[0] + ' '):
+            notes.append(message)
+            continue
+        label = names[0] if len(names) == 1 else ', '.join(names[:-1]) + ' and ' + names[-1]
+        notes.append(label + ': ' + message)
+    if notes:
+        blocks.append((' ' if tracking else '\n').join(notes))
+    return blocks
 from wilder_worlds_core import patrol_evidence as _ww_patrol_evidence
 from wilder_worlds_core import hub_reports as _ww_hub_reports
 from wilder_worlds_core import border_marks as _ww_border_marks

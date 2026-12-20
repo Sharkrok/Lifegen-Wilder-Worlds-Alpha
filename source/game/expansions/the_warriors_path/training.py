@@ -53,7 +53,7 @@ def lesson_preview(game, owner, identifier, revision, *, focus=None):
     path = dict(drills(game)).get(focus)
     if path is None:
         raise activities.ActivityError("Choose an available training exercise.")
-    from .mentor_outings import learners
+    from .mentor_outings import learners, lesson_signal
     from .lesson_outcomes import prepare
     from wilder_worlds_core.ground_conditions import snapshot
 
@@ -77,6 +77,7 @@ def lesson_preview(game, owner, identifier, revision, *, focus=None):
                 cat=cat,
                 mentor=mentor,
                 estimate=estimate,
+                signal=lesson_signal(mentor, cat) if player is mentor or player is cat else None,
                 preparation=prepare(cat, mentor, path, ground),
                 assessment_goal=experience_target(cat, mentor)
                 if str(cat.status.rank) == "apprentice"

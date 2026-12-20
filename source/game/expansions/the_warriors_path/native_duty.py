@@ -153,11 +153,10 @@ def patrol_selection(screen):
 
     category = switch_get_value(Switch.patrol_category)
     patrol_type = screen.patrol_type
-    if category == "clangen":
-        if any(cat.status.rank.is_any_medicine_rank() for cat in screen.current_patrol):
-            patrol_type = "med"
-        elif patrol_type == "med":
-            patrol_type = "general"
+    if category == "clangen" and not getattr(screen.patrol_obj, "_ww_week_activity", None):
+        from wilder_worlds_core.patrol_authority import patrol_choices
+
+        patrol_type, _ = patrol_choices(game, screen.current_patrol, patrol_type)
 
     def selectable(cat):
         starts_herb_patrol = (
@@ -184,15 +183,16 @@ def patrol_selection(screen):
 
 def thought(cat):
     game, summary = _capability("duty-summary")
-    text = summary(cat, game) if summary else ""
-    if text:
-        cat.thought = "Feels disgruntled about tick duty. " + text
+    if summary and summary(cat, game):
+        from .duty import DUTY_THOUGHT
+
+        cat.thought = DUTY_THOUGHT
 
 
 def profile(cat, text):
     game, summary = _capability("duty-summary")
-    duty = summary(cat, game) if summary else ""
-    return text + ("\n" + escape(duty) + "\n" if duty else "")
+    duty = summary(cat, game, profile=True) if summary else ""
+    return text.rstrip() + "\n" + escape(duty) + "\n" if duty else text
 
 
 def camp_positions(screen):

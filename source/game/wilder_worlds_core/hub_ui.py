@@ -46,6 +46,8 @@ def portrait(cat, logo, manager):
     bounds = sprite.get_bounding_rect()
     rect = logo.relative_rect.copy()
     if bounds:
+
+
         scale = min(
             ui_scale_value(150) / sprite.get_height(),
             rect.width / bounds.width,
@@ -55,12 +57,14 @@ def portrait(cat, logo, manager):
         rect.midbottom = logo.relative_rect.midbottom
         sprite = sprite.subsurface(bounds)
     control = UISpriteButton(rect, sprite, cat_id=cat.ID, manager=manager)
+
     control.button.set_dimensions(logo.rect.size)
     control.button.set_relative_position(logo.relative_rect.topleft)
     return control
 
 
 def header_left(menu, center):
+
     width = sum(
         getattr(menu[key], "parent_button", menu[key]).rect.width
         for key in ("events", "supplies", "cats", "dens", "patrols")
@@ -75,7 +79,7 @@ def _place(widget, x, y):
 
 
 def center_menu(menu):
-    """Used at construction and on every page that shows the shared header."""
+
     from scripts.ui.scale import ui_scale_blit, ui_scale_value
 
     center = ui_scale_blit((400, 0))[0]
@@ -113,6 +117,7 @@ def arrange_menu(menu):
 
 
 def restore_sound(menu):
+
     for key in ("mute_button", "unmute_button"):
         button = menu.get(key)
         if hasattr(button, "_ww_standalone"):
@@ -121,6 +126,8 @@ def restore_sound(menu):
 
 
 def _center_header(screen):
+
+
     center = screen.events_frame.rect.centerx
     for label in (
         screen.clan_info["heading"],

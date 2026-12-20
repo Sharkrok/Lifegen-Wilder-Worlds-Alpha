@@ -155,6 +155,6 @@ def witness(game, owner, mate, partner, scene, rng):
             f"Then you spot your mate behind the trees, brushing whiskers with {partner_name}. "
             "Do you tell the Clans what you saw?"
         )
-        updated, _ = record_discovery(pair, first, second, player, game, text)
+        updated, _ = record_discovery(pair, first, second, player, game, text, owner=owner)
         records.store(updated, first, second, expected_revision=pair["revision"])
         return True

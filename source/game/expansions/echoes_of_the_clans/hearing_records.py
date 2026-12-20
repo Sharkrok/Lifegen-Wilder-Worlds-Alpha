@@ -1,5 +1,3 @@
-"""Core hearing review plus Echoes-owned Gathering demand provenance."""
-
 from wilder_worlds_core.hearing_record_review import review as review_core, FIELDS
 from wilder_worlds_core.hearing_jurisdiction import case_group
 from .leadership import report_absence

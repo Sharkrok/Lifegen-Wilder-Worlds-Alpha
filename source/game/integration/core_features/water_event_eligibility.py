@@ -1,4 +1,3 @@
-"""Accidental water stories need significant water and an appropriate actor."""
 from copy import copy,deepcopy
 from functools import wraps
 import re
@@ -38,6 +37,8 @@ def compatible(required,body):return required=='any' or required==body or requir
 
 def home_water(clan):
     biome=str(getattr(clan,'biome','')).lower();camp=str(getattr(clan,'camp_bg',''))
+
+
     bodies={'river'} if biome=='forest' and camp=='camp3' else {'sea'} if biome=='beach' else set()
     for source in (getattr(clan,'significant_water',()) or ()):
         if isinstance(source,dict) and source.get('significant') is True and source.get('kind') in BODIES:bodies.add(source['kind'])
@@ -59,6 +60,8 @@ def context(event,cat,game):
     saved=(getattr(game,'_poi_state',None) or {}).get('borders',{}).get('landscape',{}).get('groups',{}).get(group,{})
     if group!='1' and saved.get('biome')=='beach' and compatible(required,'sea'):return ''
     if any(source.get('significant') is True and compatible(required,source.get('kind')) for source in (saved.get('significant_water',[]) or []) if isinstance(source,dict)):return '' 
+
+
     receipt=getattr(event,'_ww_water_visit',None)
     if not isinstance(receipt,dict):return None
     from integration.quarter_moon.clock import Calendar

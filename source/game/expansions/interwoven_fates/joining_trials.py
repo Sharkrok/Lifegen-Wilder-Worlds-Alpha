@@ -163,6 +163,8 @@ def admission(pair, beginning, moon, *, manual, auto_enabled, opportunity_curren
         and not isinstance(beginning, dict)
     ):
         raise ValueError("Saved joining-trial history needs review")
+    if pair.get("stage") == "ended":
+        return "bond_ended"
     trial = pair.get("trials")
     if trial is None:
         return "no_trial"

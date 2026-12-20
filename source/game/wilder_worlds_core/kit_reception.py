@@ -71,6 +71,10 @@ def resident(cat, group=None):
 
 
 def close_relation(observer, carer):
+    from .clan_stories import willing_pair
+
+    if not willing_pair(observer, carer):
+        return None
     if observer.ID in carer.mate:
         return "mate"
     first, second = public_parents(observer), public_parents(carer)
@@ -90,6 +94,10 @@ def leader_response(leader, carer, unexplained, young, choose):
         and str(skill.path).split(".")[-1].upper() in ("MATCHMAKER", "COMFORTER")
         for skill in (leader.skills.primary, leader.skills.secondary)
     )
+    from dialogue.voices import disposition
+
+    if disposition(leader, carer) in ("guarded", "hostile"):
+        return f'“Get the {young} warm,” {name} calls. “{brought}, a word when you’re done.”', {}
     harsh = leader.personality.trait in ("bloodthirsty", "cold", "vengeful")
     settled = "is settled" if young == "kit" else "are settled"
     if unexplained and harsh and not perceptive:
@@ -138,7 +146,7 @@ def personal_response(observer, carer, relation, unexplained, young, choose):
         ), {"comfort": 3}
     return choose(
         (
-            f"“Go get something to eat, {brought}. I can watch the {young},” {name} offers.",
+            f"“I’ll bring you something to eat, {brought},” {name} offers.",
             f"{name} brings {brought} a mouthful of fresh moss for the nest.",
         )
     ), {"like": 2, "comfort": 3}
@@ -205,6 +213,7 @@ def describe(text, kits, owner, game, choose, change, *, group=None, patrol=None
     from .recovery_moments import present
     from .medical_care import patient_tab
 
+
     home = group or current_group(carers[0], game.clan)
     scene = patrol_scene(patrol, owner, game, home) if home else None
     party = scene["participants"] if scene else ()
@@ -254,7 +263,7 @@ def describe(text, kits, owner, game, choose, change, *, group=None, patrol=None
         for observer in roster
         if observer not in carers
         and observer is not leader
-        and observer.moons >= 6
+        and observer.moons >= 12
         and (kind := close_relation(observer, carer)) is not None
     ]
     if close:

@@ -20,7 +20,7 @@ def moment(game, people, event, kind, source, rng):
                     remembrance.remember_loss(cause, actor, game)
     line = remembrance.respond(actor, owner, game, cue, source, rng=rng)
     if line:
-        event.text += "\n\n" + line
+        remembrance._append_short_reflection(event, actor, source, line)
         reaction = remembrance.book(actor)["reactions"][source]
         event.cats_involved = list(
             dict.fromkeys([*event.cats_involved, reaction["cause"]])

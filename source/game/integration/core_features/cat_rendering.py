@@ -1,4 +1,3 @@
-"""Read-only native sprite validation shared by import and optional editors."""
 import logging
 from contextlib import redirect_stderr
 from io import StringIO

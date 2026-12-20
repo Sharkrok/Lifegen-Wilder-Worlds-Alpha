@@ -1,7 +1,7 @@
 from functools import wraps
 from copy import deepcopy
 import random
-from integration.quarter_moon.apprenticeship import PATHS, state, has_skill
+from integration.quarter_moon.apprenticeship import PATHS, state, has_skill, interests
 from integration.quarter_moon.clock import Calendar
 from .hearing_jurisdiction import current_group, member, shunned
 from .services import optional_callback, rank
@@ -78,7 +78,11 @@ def retraining_from(cat, role=None):
     if role is None:
         return None
     history = getattr(cat, "history", None)
-    progress = (getattr(history, "beginning", None) or {}).get(STUDY)
+    return training_origin(getattr(history, "beginning", None), role)
+
+
+def training_origin(beginning, role):
+    progress = (beginning or {}).get(STUDY)
     if not isinstance(progress, dict):
         return None
     course = progress.get("courses", {}).get(role)
@@ -97,6 +101,14 @@ def retraining_from(cat, role=None):
         ),
         None,
     )
+
+
+def naming_rank(cat):
+    if rank(cat) in PUPIL and retraining_from(cat):
+        return None
+    if getattr(cat.status, "is_former_clancat", False):
+        return cat.status.find_prior_clan_rank()
+    return cat.status.rank
 
 
 def install_names(cls):
@@ -513,7 +525,7 @@ def install_cat(cls, game):
                 raise ValueError("The specialist teacher assignment did not complete.")
             if graduating:
                 for skill in (cat.skills.primary, cat.skills.secondary):
-                    if skill is not None and skill.path.name in PATHS[role]:
+                    if skill is not None and skill.path.name in interests(role):
                         skill.interest_only = False
             if role is not None:
                 course = progress["courses"].setdefault(

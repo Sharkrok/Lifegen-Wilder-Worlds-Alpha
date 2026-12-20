@@ -11,7 +11,7 @@ from scripts.ui.scale import ui_scale_value
 
 
 class UISurfaceImageButton(pygame_gui.elements.UIButton):
-    """Subclass of the button class that allows you to pass in surfaces for the images directly."""
+
 
     def __init__(
         self,
@@ -144,6 +144,7 @@ class UISurfaceImageButton(pygame_gui.elements.UIButton):
             )
             self.join_focus_sets(self.text_layer)
             self.text_layer.disable()
+
 
             self.text_layer.check_hover = self.__text_layer_check_hover
 

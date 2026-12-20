@@ -113,6 +113,14 @@ def source_kind(row):
     return None
 
 
+def can_plan(clan):
+    actor = getattr(clan, "your_cat", None)
+    if actor is None or getattr(actor, "dead", False) or getattr(actor, "faded", False):
+        return False
+    return (getattr(actor, "moons", 6) >= 6
+            and str(getattr(getattr(actor, "status", None), "rank", "")) not in ("newborn", "kitten"))
+
+
 def eligible_leaders(cats, family=None):
     roles = (
         ("warrior", "deputy", "leader", "mediator")

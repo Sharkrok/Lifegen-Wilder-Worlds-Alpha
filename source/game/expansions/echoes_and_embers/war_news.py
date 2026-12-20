@@ -16,6 +16,8 @@ def _rows(owner, game):
     for cat in owner.all_cats_list:
         for row in (cat.history.beginning or {}).get("brook_life_events", ()):
             kind = row.get("kind")
+            if kind in ("dark_forest_mobilization", "dark_forest_campaign_aborted"):
+                continue
             if kind not in (
                 *PUBLIC,
                 "dark_forest_overthrow",

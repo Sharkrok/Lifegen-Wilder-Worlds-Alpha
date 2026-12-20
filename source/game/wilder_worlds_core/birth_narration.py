@@ -118,7 +118,9 @@ def attendance(kind, first, second, adoptive_ids, owner, game):
     one, two = (nearby + [None, None])[:2]
     if len(nearby) > 2:
         return one, two, tuple(nearby), MANY_NEARBY
-    if initial is not None and kind in UNNAMED | ONE:
+    if initial is not None and (kind in UNNAMED | ONE or kind in (
+        "birth_two_parents", "birth_one_adoptive_parent", "birth_two_adoptive_parents"
+    )):
         options = (
             TWO_NEARBY
             if len(nearby) == 2

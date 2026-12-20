@@ -242,26 +242,25 @@ def install(owner):
     def valid_mates(screen):
         if not allowed(screen) or screen.open_tab not in ("cross_clan", "outsider"):
             return native_candidates(screen)
+        from .event_visibility import known_mates
+
+        options = dict(
+            single_only=False,
+            have_kits_only=screen.have_kits_only,
+            same_sex_birth=get_clan_setting("same sex birth"),
+        )
         if screen.open_tab == "outsider":
             from .outsider_mates import candidates as outsiders
 
-            return outsiders(
-                screen.the_cat,
-                Cat.all_cats_list,
-                game.clan,
-                single_only=screen.single_only,
-                have_kits_only=screen.have_kits_only,
-                same_sex_birth=get_clan_setting("same sex birth"),
+            eligible = outsiders(screen.the_cat, Cat.all_cats_list, game.clan, **options)
+        else:
+            eligible = candidates(
+                screen.the_cat, Cat.all_cats_list, game.clan,
+                group=getattr(screen, "_ww_mate_clan_filter", None), **options,
             )
-        return candidates(
-            screen.the_cat,
-            Cat.all_cats_list,
-            game.clan,
-            single_only=screen.single_only,
-            have_kits_only=screen.have_kits_only,
-            same_sex_birth=get_clan_setting("same sex birth"),
-            group=getattr(screen, "_ww_mate_clan_filter", None),
-        )
+        if screen.single_only:
+            return [cat for cat in eligible if not known_mates(cat)]
+        return eligible
 
     @wraps(native_draw_tabs)
     def draw_tabs(screen):

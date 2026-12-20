@@ -230,6 +230,8 @@ def answer(game, owner, *, clan, witness, identifier, report):
 def refresh(screen, game, *, force=False):
     from .twoleg_food_ui import refresh as show
 
+    from . import parent_encounters
+
     return show(
         screen,
         game,
@@ -237,4 +239,4 @@ def refresh(screen, game, *, force=False):
         backend=sys.modules[__name__],
         attribute="origin",
         question=question,
-    )
+    ) or parent_encounters.refresh(screen, game, force=force)

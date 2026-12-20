@@ -1,5 +1,3 @@
-"""The two cats who exchanged herbs can catch up at their next Gathering."""
-
 from wilder_worlds_core import clan_wars, foreign_herb_aid as aid
 from wilder_worlds_core.hearing_jurisdiction import current_group
 from wilder_worlds_core.services import history_beginning, rank
@@ -40,6 +38,7 @@ def _recent(cat, week):
 
 def _present(owner, game, first, second):
     from .attendance import available
+
 
     runtime = getattr(game, "_wilder_worlds_runtime", None)
     key = "the-warriors-path.active-outside"
@@ -90,13 +89,19 @@ def _visit(owner, game, first, second):
         herb = row["herb"]
         stocks = [aid.stock(world.herb_supply, group) for group in groups]
         short = aid.total(stocks[1], herb) <= aid.request_thresholds(owner, groups[1])["adequate"]
+        from dialogue.voices import disposition
+
+        guarded = disposition(second, first) in ("guarded", "hostile")
         amount = 0
-        if (giving and short and rank(first) in ("leader", "deputy", "medicine cat")
+        if (giving and not guarded and rank(first) in ("leader", "deputy", "medicine cat")
                 and not clan_wars.at_war_with(world, home, away)):
             reserve = aid.request_thresholds(owner, home)["adequate"]
+            if any(getattr(cat, "illnesses", None) and str(cat.status.group_ID) == home
+                   for cat in owner.all_cats.values()):
+                reserve += len({row["cat"] for row in aid.request_patients(owner, home, herb)})
             amount = max(0, min(row["amount"], aid.total(stocks[0], herb) - reserve))
         return dict(receipt=receipt, groups=groups, herb=herb, week=week, giving=giving,
-                    short=short, amount=amount, original=row["amount"])
+                    short=short, guarded=guarded, amount=amount, original=row["amount"])
     return None
 
 
@@ -112,6 +117,8 @@ def options(owner, game, first, second):
     amount = offer["amount"]
     if amount:
         choices["herbs.give." + reference] = f"Share more {herb} ({amount})"
+        if amount > 1:
+            choices["herbs.part." + reference] = f"Offer a smaller bundle ({amount // 2})"
         choices["herbs.keep." + reference] = "Keep the rest for your Clan"
     return choices
 
@@ -124,7 +131,17 @@ def exchange(owner, game, first, second, topic):
     herb = offer["herb"]
     label = herb.replace("_", " ")
     amount = offer["amount"]
-    if choice == "give" and amount:
+    if choice == "ask" and offer["giving"] and offer["guarded"]:
+        text = f"You ask {second.name} if the {label} helped."
+        answer = "“It helped. If you’re about to ask what’s left in our den, don’t.”"
+        changes = {}
+    elif choice in ("give", "part") and amount and not offer["short"]:
+        text = f"You offer {second.name} some more {label}."
+        answer = "“Keep it. We’ve got enough now, and you might need it before we meet again.”"
+        changes = {"respect": 1}
+    elif (choice == "give" and amount) or (choice == "part" and amount > 1):
+        if choice == "part":
+            amount //= 2
         supply = game.clan.herb_supply
         groups = offer["groups"]
         before = [aid.stock(supply, group) for group in groups]

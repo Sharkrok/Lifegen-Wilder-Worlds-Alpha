@@ -73,7 +73,6 @@ class PrivateVisitsWindow:
         for widget in self.widgets:
             widget.kill()
         self.widgets, self.actions = [], {}
-        self.text((22, 5, 485, 42), "<b>Private visits</b>", heading=True)
         self.button((530, 9, 150, 32), "Save", ("save",))
         saved = None
         if self.selected is not None:
@@ -85,9 +84,10 @@ class PrivateVisitsWindow:
         if progress is not None:
             self.draw_visit(saved, progress)
             return
+        self.text((22, 5, 485, 42), "<b>Private visits</b>", heading=True)
         self.text(
             (22, 53, 650, 66),
-            "Meet an existing cross-Clan mate or trusted friend. Each cat can book one visit at Dusk and one at Night. Your companion may not come.",
+            "Meet a mate or a trusted friend across the border. You can see a different cat at dusk and at night.",
             small=True,
         )
         value = rules.current(self.game)
@@ -124,6 +124,7 @@ class PrivateVisitsWindow:
                 selected=identifier == self.partner,
             )
         lines = []
+        can_reserve = False
         if self.partner is not None:
             other = self.owner.all_cats[self.partner]
             lines.append("<b>" + escape(str(other.name)) + "</b>")
@@ -140,9 +141,16 @@ class PrivateVisitsWindow:
                 ),
                 None,
             )
-            lines.append(
-                "Dusk and Night are separate bookings. Cancelling before departure frees the time. Once you leave, that period stays spent."
-            )
+            if selected is None:
+                try:
+                    rules.reservation(self.owner, self.game, self.partner, self.period, offers=offers)
+                except ValueError as error:
+                    lines.append(escape(str(error)))
+                else:
+                    can_reserve = True
+                    lines.append("You can change your plans until you leave camp.")
+            elif selected["status"] == "planned":
+                lines.append("You can change your plans until you leave camp.")
         else:
             selected = None
             lines.append(
@@ -184,8 +192,7 @@ class PrivateVisitsWindow:
                 "Reserve this time",
                 ("reserve",),
                 container=self.card,
-                enabled=self.partner is not None
-                and any(offer["partner"] == self.partner for offer in offers),
+                enabled=can_reserve,
             )
         if rules.pending(self.game) is not None:
             self.notice = "A private visit is in progress. Continue or end it before advancing the week."
@@ -203,31 +210,12 @@ class PrivateVisitsWindow:
         partner = self.owner.all_cats[context["partner"]]
         self.revision = saved["revision"]
         self.session_revision = progress["revision"]
-        self.text(
-            (22, 54, 650, 85),
-            "<b>"
-            + escape(str(partner.name))
-            + "</b><br>"
-            + escape(context["place"]["name"]),
-        )
-        self.text(
-            (22, 139, 650, 30),
-            context["period"].capitalize()
-            + ": this time stays reserved for the visit.",
-            small=True,
-        )
+        ui.visit_scene(self, saved, progress, partner)
         panel = ui.panel(self.window, (20, 180, 660, 220))
         self.widgets.append(panel)
         if progress["phase"] == "approach":
             guard = self.owner.all_cats.get(context["guard"])
-            body = (
-                "You plan to meet "
-                + escape(str(partner.name))
-                + ". You have not told the Clan about this visit."
-            )
-            if guard is not None:
-                body += "<br><br>" + escape(str(guard.name)) + " is on the camp watch."
-            body += "<br><br>How will you leave?"
+            body = ui.leaving_camp(partner, guard)
             self.button((20, 418, 660, 34), "Leave quietly", ("choose", "quiet"))
             if guard is not None:
                 self.button((20, 460, 660, 34), "Speak to the guard", ("choose", "ask"))
@@ -252,17 +240,25 @@ class PrivateVisitsWindow:
         else:
             body = escape(progress["result"]).replace("\n", "<br>")
         if self.confirm and progress["phase"] != "completed":
-            body = "Turn back from this visit?<br><br>The time stays spent and your choices so far are preserved."
+            leaving = progress["phase"] == "conversation"
+            body = ("Head home now?<br><br>You’ll remember what you’ve said so far. This time is already spent."
+                    if leaving else "Turn back before you meet?<br><br>You won’t get this time back.")
             for widget, action in self.actions.items():
                 if action[0] == "choose":
                     widget.hide()
-            self.button((20, 420, 320, 36), "Turn back", ("choose", "end"))
+            self.button((20, 420, 320, 36), "Head home" if leaving else "Turn back", ("choose", "end"))
             self.button((360, 420, 320, 36), "Continue the visit", ("keep",))
         if self.notice:
             body += "<br><br>" + escape(self.notice)
         self.details = self.text((14, 8, 630, 202), body, container=panel)
+        kits = (progress.get("scene") or {}).get("kit_ids")
+        if kits:
+            from wilder_worlds_core.name_cards import set_context
+
+            litter = [self.owner.all_cats[key] for key in kits if key in self.owner.all_cats]
+            set_context(self.details, [partner, *litter], whole=False)
         if progress["phase"] != "completed":
-            self.button((20, 553, 230, 30), "End visit early", ("end",))
+            self.button((235, 595, 230, 32), "End visit early", ("end",))
         self.button((20, 595, 180, 32), "Visit plans", ("plans",))
         self.button((530, 595, 150, 32), "Close", ("close",))
 
@@ -316,11 +312,11 @@ class PrivateVisitsWindow:
             elif action[0] == "reserve":
                 saved = rules.reserve(self.owner, self.game, self.partner, self.period)
                 self.selected = saved["id"]
-                self.notice = "Time reserved. Leave when you are ready; booking alone does not play the meeting."
+                self.notice = "You’ve made plans. Choose Leave for visit when you’re ready."
             elif action[0] == "cancel":
                 rules.cancel(self.game, self.selected, self.revision)
                 self.selected = None
-                self.notice = "Booking cancelled; this time is free."
+                self.notice = "Visit cancelled. You’re free to make other plans."
             elif action[0] == "start":
                 if rules.row(self.game, self.selected)["status"] == "planned":
                     rules.choose(self.owner, self.game, self.selected, self.revision)

@@ -1,0 +1,56 @@
+LIFEGEN WILDER WORLDS | ALPHA v0.1.08
+Created by Sharkrok dba Kelpclaw Studios
+
+WHERE TO DOWNLOAD
+https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/releases
+Open v0.1.08 and scroll down to Assets. Click the word Assets if the list
+is closed. Look for the exact filenames below. You can skip both files
+that GitHub calls "Source code".
+
+UPDATING FROM v0.1.07
+Save your Clan and close the game. Back up your saves. Extract this version
+into a new folder and open the new copy. Keep your old folder until you've
+checked that your Clan loads. The source version uses separate saves.
+
+PLAY ON WINDOWS
+Download Lifegen-Wilder-Worlds-0.1.08-Alpha-Windows-x64.zip
+
+1. Press Ctrl+J in your browser. Find the Windows ZIP and choose Show in
+   folder. You can also open Downloads in File Explorer.
+2. Right-click the ZIP, choose Extract All, then Extract.
+3. Open the new folder. Look for Lifegen Wilder Worlds.exe beside the
+   _internal folder. Windows might hide .exe. Look for Application under Type.
+4. Double-click Lifegen Wilder Worlds.exe. Pick New Clan to start or Continue
+   to return to your Clan.
+
+Leave the game and _internal together. If you'd like an icon on your desktop,
+make a shortcut. If the folder has requirements.txt and no game application,
+go back to Assets and pick the Windows-x64 ZIP. You can play the Windows
+download without installing Python, Visual Studio or LifeGen.
+
+PLAY ON MAC
+Download Lifegen-Wilder-Worlds-v0.1.08-Source.zip
+Install Python 3.12 from https://www.python.org/downloads/macos/
+
+1. Double-click the ZIP in Finder. Open the extracted folder until you see
+   requirements.txt, ww-mac.sh and the game folder together.
+2. Open Terminal. Type cd followed by a space. Drag that folder from Finder
+   into Terminal and press Return. Type ls and press Return. Check that
+   requirements.txt and ww-mac.sh are both listed.
+3. Type sh ww-mac.sh setup and press Return. Wait for "Setup finished".
+4. Type sh ww-mac.sh and press Return to play. Next time, repeat steps 2
+   and 4. You only need to run setup once in each new folder.
+
+The 08 Source ZIP includes ww-mac.sh. If you can’t find it, download
+WW-Mac-setup.zip from Assets and put ww-mac.sh beside requirements.txt.
+
+If you see "No module named 'platformdirs'", repeat setup in that
+folder. If setup stops at pygame-ce, check that
+python3.12 --version shows Python 3.12. Send the first error above
+"metadata-generation-failed" with your Mac version if you're still stuck.
+
+RUN FROM SOURCE ON WINDOWS
+Extract Lifegen-Wilder-Worlds-v0.1.08-Source.zip. Open the folder with
+requirements.txt. Read README.md there. If PowerShell can't find
+requirements.txt, type powershell in that folder's address bar, press Enter
+and run Test-Path .\requirements.txt. It should say True before you start.

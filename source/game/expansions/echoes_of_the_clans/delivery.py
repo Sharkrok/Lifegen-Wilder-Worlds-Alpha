@@ -2,7 +2,7 @@ from html import escape
 
 from .state import news_summary, operational_summary, read
 from .transaction import changing
-from .feed_attendance import matches, tag
+from .feed_attendance import can_hear, matches, returning_cat, tag
 
 
 def deliver(owner, game, *, event_factory, record):
@@ -68,6 +68,15 @@ def _deliver(owner, game, record, event_factory, state):
             for event in game.cur_events_list
             if matches(event, report["id"], (text, previous_text, retained_text))
         ]
+        heard = can_hear(game, report)
+        if not report["attended"]:
+            source = returning_cat(game, owner, report) if heard else None
+            heard = source is not None
+            if heard:
+                report["return_speaker"], report["return_voice"] = source
+            report["heard_return"] = heard
+        if not heard:
+            text = ""
         if not text:
             for event in existing:
                 game.cur_events_list.remove(event)
@@ -80,16 +89,24 @@ def _deliver(owner, game, record, event_factory, state):
                 event.text = text
                 tag(event, report["id"])
         report["feed_text"] = text
-        for social in report.get("social", []):
+        from .feed_attendance import heard_exchanges
+
+        for social in heard_exchanges(game, report) if heard else ():
             diplomatic = social in report.get("diplomatic_outcomes", ())
             types = (
                 ["other_clans", "relation"]
                 if diplomatic
                 else ["interaction", "relation"]
             )
-            event = event_factory(
-                escape(social["text"]), types, cats_involved=social["ids"]
-            )
+            participants = list(social["ids"])
+            viewer = game.clan.your_cat.ID
+            words = escape(social["text"])
+            if viewer not in participants:
+                participants.append(viewer)
+                words = ("You hear voices rising above the crowd. " if not diplomatic
+                         else "You listen as the Clans speak. ") + words
+            event = event_factory(words, types, cats_involved=participants)
+
             if diplomatic and not report["feed_text"]:
                 tag(event, report["id"])
                 report["feed_text"] = event.text

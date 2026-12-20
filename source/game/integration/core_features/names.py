@@ -1,4 +1,3 @@
-"""Read-only name ideas from native cat objects. No random draws or save access."""
 from dataclasses import dataclass
 from itertools import zip_longest
 import re
@@ -25,6 +24,7 @@ TRIBUTES = {
 }
 
 CATEGORIES = ('Appearance', 'Family', 'Personality', 'Skills', 'Litter story')
+
 
 PERSONALITY_THEMES = (
     ('kind|compassionate|loving|sweet|trusting|sincere|honest|polite|humble', ('Dove', 'Bloom', 'Clover', 'Honey', 'Willow', 'Soft')),
@@ -81,6 +81,7 @@ def personality_prefixes(cat):
 
 
 def skill_prefixes(cat):
+
     if getattr(cat, 'moons', 1) < 1:
         return []
     groups = []
@@ -98,7 +99,8 @@ def skill_prefixes(cat):
 
 
 def suffixes(cat, custom_suffix=False):
-    special = cat.name.names_dict['special_suffixes'].get(cat.status.rank)
+    from wilder_worlds_core.specialist_roles import naming_rank
+    special = cat.name.names_dict['special_suffixes'].get(naming_rank(cat))
     if special is not None and not custom_suffix:
         return (special,)
     trait = str(cat.personality.trait).lower()
@@ -116,11 +118,8 @@ def suffixes(cat, custom_suffix=False):
 
 
 def name_ideas(cat, cats, custom_suffix=False, limit=8, hidden=None, category=None):
-    """Bounded ancestry walk; IDs, not names, determine relatives.
 
-    Suggestions are creative associations, not inheritance claims. Missing
-    ancestors are skipped; generating suggestions never loads or creates cats.
-    """
+
     if limit <= 0:
         return ()
     if category is not None and category not in CATEGORIES:
@@ -172,6 +171,8 @@ def name_ideas(cat, cats, custom_suffix=False, limit=8, hidden=None, category=No
         if re.search(pattern, eyes.upper()):
             prefixes.extend((part, f'Inspired by {eyes.lower()} eyes.') for part in values)
             break
+
+
     groups = (prefixes[:family_end], prefixes[family_end:coat_end],
               prefixes[coat_end:markings_end], prefixes[markings_end:])
     prefixes = [item for row in zip_longest(*groups) for item in row if item is not None]
@@ -186,6 +187,8 @@ def name_ideas(cat, cats, custom_suffix=False, limit=8, hidden=None, category=No
     elif category == 'Litter story':
         from .litter_experiences import ideas
         prefixes = ideas(cat, hidden)
+
+
     used = {str(other.name).casefold() for other in cats.values()}
     seen_prefixes = set()
     themed = []
@@ -196,7 +199,8 @@ def name_ideas(cat, cats, custom_suffix=False, limit=8, hidden=None, category=No
         themed.append((prefix, reason))
     ideas = []
     endings = suffixes(cat, custom_suffix)
-    special = cat.name.names_dict['special_suffixes'].get(cat.status.rank)
+    from wilder_worlds_core.specialist_roles import naming_rank
+    special = cat.name.names_dict['special_suffixes'].get(naming_rank(cat))
     if category in ('Appearance', 'Family', 'Skills') and (special is None or custom_suffix):
         endings = ('fur', 'tail', 'leaf', 'step', 'glow', 'song')
     for suffix in endings:

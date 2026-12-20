@@ -4,6 +4,7 @@ from random import choice
 import pygame.transform
 import pygame_gui.elements
 
+
 from scripts.cat.cats import Cat
 from scripts.game_structure import image_cache
 from scripts.game_structure import game
@@ -53,6 +54,7 @@ class ElderStoryScreen(Screens):
 
         self.stage = "cats"
         self.story_result = None
+
 
         self.selected_cat_sprites = {}
         self.selected_cat_sprite_buttons = {}
@@ -157,7 +159,7 @@ class ElderStoryScreen(Screens):
                     else:
                         if len(self.selected_cats) < 5:
                             self.selected_cats.append(cat_object)
-                            
+
                 if self.cat_selection is not None and self.cat_selection > len(self.selected_cats):
                     self.cat_selection = len(self.selected_cats) if len(self.selected_cats) > 0 else None
 
@@ -214,6 +216,7 @@ class ElderStoryScreen(Screens):
     def display_change_finalize_rebuild(self, state):
         if not state.get('elder_story_end_visible'):
             return
+
         panel = self.results_container
         rail = panel.vert_scroll_bar
         if rail and rail.visible:
@@ -238,6 +241,7 @@ class ElderStoryScreen(Screens):
         else:
             self.selected_elder = None
 
+
         self.back_button = UISurfaceImageButton(
             ui_scale(pygame.Rect((25, 25), (105, 30))),
             "buttons.back",
@@ -245,6 +249,7 @@ class ElderStoryScreen(Screens):
             object_id="@buttonstyles_squoval",
             manager=MANAGER,
         )
+
 
         self.next_page = UISurfaceImageButton(
             ui_scale(pygame.Rect((257, 180), (34, 34))),
@@ -338,6 +343,7 @@ class ElderStoryScreen(Screens):
             manager=MANAGER
         )
 
+
         if self.stage == "cats":
             self.results = None
             self.results_heading = None
@@ -349,6 +355,7 @@ class ElderStoryScreen(Screens):
                 object_id="@buttonstyles_rounded_rect",
                 manager=MANAGER,
             )
+
             self.selected_cat_containers[0] = pygame_gui.core.UIContainer(
                 ui_scale(pygame.Rect((0, 184), (150, 180))),
                 starting_height=1,
@@ -492,6 +499,7 @@ class ElderStoryScreen(Screens):
             viewport = self.results_container.get_relative_rect()
             height = self.results.rect.height
             if height > viewport.height:
+
                 track = self.results_container.vert_scroll_bar.scrollable_height
                 height += ceil(height / max(1, track - 1))
             self.results_container.set_scrollable_area_dimensions(
@@ -534,10 +542,11 @@ class ElderStoryScreen(Screens):
         else:
             elder = self.elders[self.selected_elder]
 
+
             if elder in self.selected_cats:
                 self.selected_cats.remove(elder)
                 self.update_selected_cats()
-        
+
             if self.stage == "cats":
                 switch_set_value(Switch.cat, elder.ID)
                 self.elder_elements["elder_container"] = pygame_gui.core.UIContainer(
@@ -667,7 +676,7 @@ class ElderStoryScreen(Screens):
                                 pygame.image.load(
                                     f"resources/images/fav_marker_{cat.favourite}.png").convert_alpha(),
                                 (50, 50))
-                        
+
                     self.cat_buttons.append(
                         pygame_gui.elements.UIImage(
                             ui_scale(pygame.Rect((x, y), (50, 50))), _temp
@@ -842,6 +851,7 @@ class ElderStoryScreen(Screens):
                 print(faith_changes)
                 change = 0
 
+
             if game_setting_get('dark mode'):
                 sc_colour = "#A8BBFF"
                 df_colour = "#FF9999"
@@ -879,7 +889,7 @@ class ElderStoryScreen(Screens):
                 anchors={"centerx": "centerx"},
                 manager=MANAGER
             )
-            
+
 
     def selected_cat_list(self):
         return self.selected_cats
@@ -954,16 +964,16 @@ class ElderStoryScreen(Screens):
             else:
                 self.elements["randomise_cat"].disable()
             self.elements["remove_cat"].enable()
-        
+
         for btn in self.selected_cat_sprite_buttons:
             if len(self.selected_cats) < btn:
                 self.selected_cat_sprite_buttons[btn].disable()
             else:
                 self.selected_cat_sprite_buttons[btn].enable()
-        
+
 
     def update_search_cats(self, search_text):
-        """Run this function when the search text changes, or when the screen is switched to."""
+
         self.current_listed_cats = []
         Cat.sort_cats(self.all_cats_list)
 
@@ -1065,6 +1075,7 @@ class ElderStoryScreen(Screens):
 
     def on_use(self):
         super().on_use()
+
         if self.search_bar.is_focused and self.search_bar.get_text() == "name search":
             self.search_bar.set_text("")
         if self.search_bar.get_text() != self.previous_search_text:

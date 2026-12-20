@@ -3,6 +3,7 @@ import re
 from wilder_worlds_core.services import history_beginning
 
 KEY = "brook_tick_duty"
+DUTY_THOUGHT = "Is starting to itch just thinking about ticks."
 
 
 def _record(cat):
@@ -67,27 +68,21 @@ def patrol_allowed(cat, patrol_type, category, game):
     )
 
 
-def duty_summary(cat, game):
+def duty_summary(cat, game, *, profile=False):
     if not tick_duty_active(cat, game):
         return ""
     record = _record(cat)
     current, deadline = _timing(record, game)
-    duration = "Saved deadline needs review."
+    duration = "end date unknown"
     if deadline is not None and current is not None:
         if "assigned_week_tick" in record:
-            remaining = max(0, deadline - current)
-            duration = (
-                str(remaining)
-                + (" week" if remaining == 1 else " weeks")
-                + " remaining."
-            )
+            remaining = deadline - current
+            duration = f"{remaining} week{'s' if remaining != 1 else ''} left"
         else:
-            duration = f"Until Clan moon {deadline}."
-    return (
-        "Tick duty - "
-        + duration
-        + " Medicine den work; herb-gathering patrols only. Mood: disgruntled."
-    )
+            duration = f"until moon {deadline}"
+    if profile:
+        return f"Tick duty: {duration}\nPatrols: herbs only"
+    return f"Tick duty in the medicine den ({duration}). Only herb-gathering patrols are allowed."
 
 
 class DutyRules:
@@ -176,9 +171,9 @@ class DutyRules:
         duty.update(status="completed", completed_moon=game.clan.age, mood="normal")
         if "assigned_week_tick" in duty:
             duty["completed_week_tick"] = _timing(duty, game)[0]
-        if str(getattr(cat, "thought", "")).startswith(
-            "Feels disgruntled about tick duty"
-        ):
+        if getattr(cat, "thought", "") == DUTY_THOUGHT or str(
+            getattr(cat, "thought", "")
+        ).startswith("Feels disgruntled about tick duty"):
             cat.thought = "Is relieved to have finished tick duty in the medicine den."
         game.cur_events_list.append(event)
         return True
@@ -338,11 +333,7 @@ class DutyRules:
             else (months, "moon" if months == 1 else "moons")
         )
         history_beginning(cat)[KEY] = duty
-        cat.thought = (
-            f"Feels disgruntled about tick duty: {amount} "
-            + unit
-            + " of work in the medicine den."
-        )
+        cat.thought = DUTY_THOUGHT
         return (
             str(authority.name)
             + " assigns "

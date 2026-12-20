@@ -1,17 +1,13 @@
 from copy import deepcopy
 from wilder_worlds_core.event_records import KNOWN
-'\n\nTODO: Docs\n\n\n'
+
 
 class Single_Event:
-    """A class to hold info regarding a single event"""
+
 
     def __init__(self, text, types=None, cats_involved=None, cat_dict=None):
-        """text: The event text.
-        types: Which types of event, in a list or tuple. Current options are:
-                "relation", "ceremony", "birth_death", "health", "other_clans", "misc"
-        cat_involved: list or tuples of the IDs of cats involved in the event
-        cat_dict: dict suitable for event_text_adjust containing the
-        """
+
+
         self.text = text
         if isinstance(types, str):
             self.types = []
@@ -33,9 +29,8 @@ class Single_Event:
         self._ww_rescue_fresh = True
 
     def to_dict(self):
-        """
-        Convert Single_Event to dictionary.
-        """
+
+
         cat_dict = deepcopy(getattr(self, '_ww_unresolved_cat_dict', {}))
         cat_dict.update(self.cat_dict.copy() if self.cat_dict else {})
         if self.cat_dict:
@@ -47,11 +42,8 @@ class Single_Event:
 
     @staticmethod
     def from_dict(record, Cat):
-        """
-        Return new Single_Event based on dict.
 
-        record: The dictionary to convert to Single_Event.
-        """
+
         if not isinstance(record, dict) or 'text' not in record:
             return None
         if not isinstance(record['text'], (str, list)) or (isinstance(record['text'], list) and any((not isinstance(part, str) for part in record['text']))):

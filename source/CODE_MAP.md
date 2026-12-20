@@ -4,6 +4,8 @@ I put the game in [game/](game/) so you can open the whole project without havin
 
 | I want to work on… | Start here |
 | --- | --- |
+| Neighboring Clans and names | [Clan setup](game/wilder_worlds_core/neighbor_setup.py), [Name dice](game/wilder_worlds_core/saved_names.py) and [Name lists](game/wilder_worlds_core/name_collection.py) |
+| What the MC knows | [Events](game/wilder_worlds_core/personal_feed.py), [Conversations](game/wilder_worlds_core/camp_whispers.py), [Family reunions](game/wilder_worlds_core/parent_encounters.py) and [Dark Forest news](game/expansions/echoes_and_embers/forest_news.py) |
 | Startup | [main.py](game/main.py) loads [init.py](game/init.py) first. Keep that import first so the game can find its files and saves. |
 | Main menu and launch notes | [StartScreen.py](game/scripts/screens/StartScreen.py) opens [changelog.py](game/scripts/ui/windows/changelog.py). Edit [changelog.txt](game/changelog.txt) for the wording. The popup appears once per build if enabled. |
 | Settings and credits | [SettingsScreen.py](game/scripts/screens/SettingsScreen.py), [Mod Info](game/resources/credits_text.json) and [Clan settings](game/scripts/screens/ClanSettingsScreen.py) |
@@ -32,4 +34,4 @@ The Python files in `game/` match the files under `_internal/wilder-worlds/sourc
 
 [contributor_launcher.py](launcher/contributor_launcher.py) starts the packaged game. [core_source_snapshot.py](game/core_source_snapshot.py) checks the copy the launcher runs against the readable files. [check_build.py](game/check_build.py) is for an isolated save check. To play, use [main.py](game/main.py).
 
-[Files changed since v0.1.06](docs/CHANGED_FILES.md) lists the files updated in this hotfix.
+[Files changed since v0.1.07](docs/CHANGED_FILES.md) lists the changes in 08.

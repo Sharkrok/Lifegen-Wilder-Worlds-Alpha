@@ -183,7 +183,7 @@ def available(cat, actor, owner, game):
 
     if actor.illnesses and contagious(actor):
         _, carer = kit_care.feeding_carer(
-            actor, list(owner.all_cats.values()), game=game
+            actor, list(owner.all_cats.values()), game=game, direct_only=True
         )
         if cat is not carer and rank(cat) != "medicine cat":
             return False
@@ -227,7 +227,9 @@ def companion(actor, kind, owner, game):
         elders = [cat for cat in adults if rank(cat) == "elder"]
         if elders:
             return min(elders, key=order)
-    _, carer = kit_care.feeding_carer(actor, list(owner.all_cats.values()), game=game)
+    _, carer = kit_care.feeding_carer(actor, list(owner.all_cats.values()), game=game, direct_only=True)
+    if kind == "care" and actor.moons < 3:
+        return next((cat for cat in kit_care.direct_carers(actor, owner) if cat in adults), None)
     if carer in adults:
         return carer
     return min(adults, key=order, default=None)
@@ -282,6 +284,8 @@ def ordinary(owner, game):
                 )
                 break
     name = str(other.name) if other is not None else ""
+
+
     remembered = next(
         (
             row
@@ -364,7 +368,7 @@ def news_people(fact):
 
 
 def news_names(fact, cats, clan):
-    """Recover the names in a patrol account even if the kit has grown up."""
+
     origin = fact.get("origin", {})
     snapshots = {}
     if origin.get("kind") == "patrol" and isinstance(origin.get("record"), str):
@@ -425,8 +429,10 @@ def _commit(owner, game, proposal, choice):
         conversation = childhood_context.heard(current, choice, owner, game)
         people = [actor, *company]
         reminder, reaction = childhood_context.remember(current, people, owner, game)
+
+
         text = selected["text"]
-        if current["opportunity"] == "ordinary" or current["scene"] == "patrol_trail":
+        if current["opportunity"] == "ordinary" or current["scene"] in ("patrol_trail", "returned_hunters"):
             text = current["opening"] + " " + text
         if reminder:
             text += "\n\n" + reminder
@@ -524,6 +530,8 @@ def _commit(owner, game, proposal, choice):
             if not offered(event, actor.ID, current["tick"])
         ]
         involved = list(ids)
+        if current["scene"] == "returned_hunters" and choice == 1:
+            involved.extend(current["source"]["proof"]["catch"]["cats"])
         if conversation is not None:
             involved.extend(news_people(fact))
         if reaction is not None and reaction.get("cause") in owner.all_cats:
@@ -562,6 +570,7 @@ def offered(event, actor, now):
 def past_event(event, actor, when):
     if not offered(event, actor, when) or not isinstance(event.text, str):
         return event
+
     story = copy(event)
     story.text = event.text.removesuffix(INVITATION).removesuffix(_OLD_INVITATION)
     return story

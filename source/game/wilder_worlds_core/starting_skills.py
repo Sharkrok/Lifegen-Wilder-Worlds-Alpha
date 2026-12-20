@@ -1,5 +1,3 @@
-"""Starting interests for a custom kitten. Both use the normal skill save format."""
-
 import random
 
 

@@ -39,9 +39,10 @@ def handoff_reason(game,s):
         return 'Both Clanmates must still be ready for a patrol.'
     screen=native_screen()
     if any(getattr(screen,key,None) is not None and getattr(screen,key).is_alive() for key in ('start_patrol_thread','proceed_patrol_thread')):return 'Finish the current patrol operation first.'
-    cached=getattr(screen,'in_progress_data',None)
-    if isinstance(cached,dict) and cached.get('_ww_patrol_clan_object',game.clan) is game.clan and cached.get('_ww_patrol_clock',social.clock(game))==social.clock(game):
-        ids={str(c.ID) for c in cached.get('current_patrol',())}
+    from wilder_worlds_core.patrol_authority import pending_patrol
+    cached = pending_patrol(screen, game)
+    if cached is not None:
+        ids = {str(c.ID) for c in cached.get('current_patrol', ())}
         if cached.get('patrol_stage')!='choose_cats' or ids and (ids!=set(plan['formation']['members']) or cached.get('patrol_type')!='hunting'):
             return 'Finish or clear the other selected patrol first.'
     return ''
@@ -57,7 +58,10 @@ def request(game,teacher,graduate,uid):
     error=handoff_reason(game,s)
     if error:raise ValueError(error)
     if getattr(game,TICKET,None) is not None:raise ValueError('Another former-mentor patrol is opening.')
-    install(type(native_screen()))
+    from wilder_worlds_core.patrol_authority import pending_patrol
+    screen = native_screen()
+    install(type(screen))
+    screen.in_progress_data = pending_patrol(screen, game)
     setattr(game,TICKET,dict(clan=game.clan,player=game.clan.your_cat,clock=list(social.clock(game)),session=uid,teacher=str(teacher.ID),
         graduate=str(graduate.ID),members=list(s['patrol']['formation']['members']),source=s['patrol']['source'],kind='hunting'))
 
@@ -175,6 +179,51 @@ def mark_started(game,screen,ticket):
     return host.transaction(game,teacher,graduate,operation)
 
 
+def remembered_assessment(teacher, graduate):
+    from dialogue.voices import disposition, temperament
+
+    ceremony = graduation.ceremony(graduate)
+    history = graduate.history.beginning or {}
+    state = history.get("brook_warrior_assessment")
+    if not ceremony or not isinstance(state, dict):
+        return ""
+    attempts = state.get("attempts")
+    if not isinstance(attempts, list) or not attempts:
+        return ""
+    attempt = attempts[-1]
+    if (not isinstance(attempt, dict) or attempt.get("passed") is not True
+            or attempt.get("mentor") != teacher.ID or attempt.get("assessor") != teacher.ID
+            or type(attempt.get("moon")) is not int or not 0 <= attempt["moon"] <= ceremony["moon"]
+            or disposition(teacher, graduate) in ("guarded", "hostile")
+            or disposition(graduate, teacher) in ("guarded", "hostile")):
+        return ""
+    if attempt.get("case") == "patient_bird":
+        prey, stage, move = "bird", "intercept", "controlled"
+    elif attempt.get("case") == "sheltered_mouse":
+        prey, stage, move = "mouse", "catch", "low"
+    else:
+        return ""
+    steps, hunts = attempt.get("choices"), attempt.get("exercise_attempts")
+    if not isinstance(steps, list) or not isinstance(hunts, list):
+        return ""
+    if not any(isinstance(step, dict) and step.get("stage") == stage
+               and step.get("choice") == move for step in steps):
+        return ""
+    if not any(isinstance(hunt, dict) and hunt.get("prey") == prey
+               and hunt.get("success") is True and isinstance(hunt.get("witnesses"), list)
+               and teacher.ID in hunt["witnesses"] and graduate.ID in hunt["witnesses"]
+               for hunt in hunts):
+        return ""
+    wry = temperament(teacher) == "wry"
+    if prey == "bird":
+        words = ("Remember that bird you caught for your assessment? I nearly pounced with you." if wry else
+                 "I still remember that bird you caught for your assessment. You waited until just the right moment.")
+    else:
+        words = ("Remember that mouse you caught for your assessment? My belly was growling. I was sure it’d hear me." if wry else
+                 "The way you kept low when you caught that mouse for your assessment… Who taught you that?")
+    return f'On the way home, {teacher.name} falls into step beside {graduate.name}. “{words}”'
+
+
 def returning(game,patrol,ticket,*,checkpoint=None):
     if not valid(game,ticket):return ''
     teacher,graduate=actors(ticket)
@@ -190,6 +239,8 @@ def returning(game,patrol,ticket,*,checkpoint=None):
             or native.get('patrol',{}).get('id')!=source.get('metadata',{}).get('native_event')
             or str(getattr(getattr(patrol,'patrol_event',None),'patrol_id',''))!=source.get('metadata',{}).get('native_event')
             or {str(c.ID) for c in patrol.patrol_cats}!=set(ticket['members'])):return ''
+    from wilder_worlds_core.clan_stories import willing_pair
+    if not willing_pair(teacher, graduate) or not any(c is game.clan.your_cat for c in (teacher, graduate)):return ''
     observed=graduation.data(game);departures=observed['departures']
     first=next((uid for uid in plan.get('departure',()) if departures.get(uid,{}).get('mentor')==str(teacher.ID)
         and departures[uid].get('graduate')==str(graduate.ID) and observed['results'].get(uid,{}).get('native_record')==native['uid']
@@ -198,7 +249,8 @@ def returning(game,patrol,ticket,*,checkpoint=None):
     def operation(value,saved):
         s=value['sessions'][ticket['session']];plan=s['patrol']
         row=host.emit(value,saved,game,s,teacher,graduate,'first_fellow_hunt',f'{teacher.name} and {graduate.name} return from their first hunt as fellow warriors, following {graduate.name}’s route.',
-            facts=dict(departure=first,native_result=native['uid'],route_source=plan['route_source']))
+            facts=dict(departure=first,native_result=native['uid'],route_source=plan['route_source']),
+            context=remembered_assessment(teacher, graduate))
         plan['return_record']=row['uid'];host.seal(value,game,s,teacher,graduate)
         saved.records[native['uid']]['text']+='\n\n'+row['text'];return row['text']
     return host.transaction(game,teacher,graduate,operation,checkpoint)
@@ -211,7 +263,8 @@ def install_patrol(cls):
     @wraps(original)
     def completed(patrol,path,*args,**kwargs):
         result=original(patrol,path,*args,**kwargs);ticket=getattr(patrol,'_ww_peer_ticket',None)
-        if ticket and path!='decline':
+        from wilder_worlds_core.clan_stories import safe_return
+        if ticket and path=='proceed' and safe_return(patrol, hunt=True):
             from scripts.game_structure import game
             try:
                 addition=returning(game,patrol,ticket)

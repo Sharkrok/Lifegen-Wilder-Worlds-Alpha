@@ -27,6 +27,8 @@ def payload(key, row, cast):
 
 
 def audience(actor, owner, game):
+    from .clan_stories import willing_pair
+
     group = current_group(actor, game.clan)
     return sorted(
         (
@@ -34,6 +36,8 @@ def audience(actor, owner, game):
             for cat in owner.all_cats.values()
             if cat is not actor
             and str(cat.status.rank) == "kitten"
+            and cat.moons >= 1
+            and willing_pair(actor, cat)
             and present(cat, owner, game)
             and current_group(cat, game.clan) == group
         ),
@@ -47,15 +51,21 @@ def text(actor, listeners, player):
         names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
     )
     gather = "gathers" if len(names) == 1 else "gather"
-    if actor is player:
-        return (
-            f"As you return from a hunting patrol, {listed} {gather} around you, eager to hear how it went. "
-            "You indulge the questions with a smile, sharing the story of the hunt."
-        )
-    name = escape(str(actor.name))
+    from dialogue.voices import temperament
+
+    name = "you" if actor is player else escape(str(actor.name))
+    start = "As you return" if actor is player else f"As {name} returns"
+    first = names[0]
+    answer = {
+        "quiet": "Come closer. If I can hear your paws, so can a mouse.",
+        "blunt": "Tail down. Now try to sneak up on me.",
+        "wry": "I’ll be the mouse. Just remember I’m a very prickly one.",
+    }.get(temperament(actor), "Show me how you’d creep up on a mouse. I’ll tell you when I hear you.")
     return (
-        f"As {name} returns from a hunting patrol, {listed} {gather} close, eager to hear how it went. "
-        f"{name} indulges the questions with a smile, sharing the story of the hunt."
+        f"{start} to the clearing, {listed} {gather} around {name}. "
+        f"“How do you catch a mouse?” {first} asks. "
+        + ("You drop into a crouch." if actor is player else f"{name} drops into a crouch.")
+        + f" “{answer}”"
     )
 
 

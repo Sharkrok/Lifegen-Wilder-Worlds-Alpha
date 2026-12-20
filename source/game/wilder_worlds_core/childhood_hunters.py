@@ -40,7 +40,9 @@ def valid(source):
 
 
 def opportunity(base, owner, game):
-    from .childhood import available, present
+    from dialogue.voices import disposition
+    from .affectionate_gifts import public_parents
+    from .childhood import available, present, read
     from .childhood_context import proposal
     from .childhood_context_scenes import returning_hunters
     from .hearing_jurisdiction import current_group
@@ -56,8 +58,15 @@ def opportunity(base, owner, game):
         return None
     store = hunting_log.key(game)
     rows = hunting_log.read(game.clan, base["tick"])["records"]
+    parents = public_parents(actor)
+    discussed = {
+        entry["source"]["proof"]["catch"]["id"]
+        for entry in read(actor)["moments"]
+        if entry.get("source", {}).get("kind") == KIND
+    }
     for row in reversed(rows):
-        if row["store"] != store or not 0 <= base["tick"] - row["tick"] <= 1:
+        if (row["store"] != store or row["id"] in discussed or actor.ID in row["cats"]
+                or not 0 <= base["tick"] - row["tick"] <= 1):
             continue
 
         party = [owner.all_cats.get(identifier) for identifier in row["cats"]]
@@ -73,7 +82,12 @@ def opportunity(base, owner, game):
             and rank(cat) not in ("newborn", "kitten")
             and available(cat, actor, owner, game)
         ]
-        speakers.sort(key=lambda cat: (cat is not party[0], cat.ID))
+        speakers.sort(key=lambda cat: (
+            disposition(cat, actor) in ("guarded", "hostile"),
+            cat.ID not in parents,
+            disposition(cat, actor) not in ("close", "devoted"),
+            cat is not party[0], cat.ID,
+        ))
         if not speakers:
             continue
         speaker = speakers[0]
@@ -83,7 +97,8 @@ def opportunity(base, owner, game):
             names={cat.ID: str(cat.name) for cat in [actor, *party]},
         )
         return proposal(
-            base, returning_hunters(proof), [speaker], proof, KIND, owner, game
+            base, returning_hunters(proof, speaker, actor, parent=speaker.ID in parents),
+            [speaker], proof, KIND, owner, game
         )
     return None
 
@@ -98,6 +113,8 @@ def trail(base, returned, owner, game):
     if any(row["scene"] == TRAIL and base["tick"] - row["tick"] < 4
            for row in read(actor)["moments"]):
         return None
+
+
     carers = [row["carer"] for row in reversed(care_history(actor))
               if row["carer"] and row["group"] == base["group"] and row["tick"] <= base["tick"]]
     for identifier in dict.fromkeys([*carers, *actor.get_parents()]):

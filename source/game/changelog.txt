@@ -1,26 +1,92 @@
-Lifegen Wilder Worlds | Alpha v0.1.07 Hotfix
+Lifegen Wilder Worlds | Alpha v0.1.08
 
-Newborns and relationships
-- Fixed newborns having pages and pages of relationships with cats they haven't even met yet. This also applies to newborns in existing saves.
-- Your MC no longer gains or loses relationship points over a patrol they weren't even on. They'll still get to know cats they spend time with or share an event with.
-- Fixed the same line about paws going past the nest showing up week after week in the Journal. What your kit hears or smells now depends on what happened out on patrol.
+Cat profiles
+- When I joined Buttergen’s server, I mistook some of their profile features for updates to the dev version of LifeGen and added them to WW. Those features were Buttergen’s. I’m sorry to the Buttergen team for adding them without checking first.
+- Removed build, size, favorite prey, dislikes, mood, wants, honor, reputation and Clan trust from profiles and shared cat cards.
+Download Buttergen (ZIP)  https://github.com/Tropicaluwu/Buttergen/archive/refs/heads/stable.zip
+How to play  https://github.com/Tropicaluwu/Buttergen
+Join Buttergen’s Discord  https://discord.gg/Kxdvk5eXC9
+- Reorganized profiles into About and Clan life, with Health and Faith underneath.
+- Moved tick duty, time remaining and patrol restrictions under Clan life.
+- Fixed overlapping thoughts, buttons and tabs on profiles at Gatherings.
+- Changed how Share works on Mac and Linux. You can cancel, save a PNG or open the saved_images folder. Saving another picture keeps both copies.
 
-Cat profiles and lists
-- Fixed Unknown Residence filling up with pages of cats before you'd even started playing. You can still find those cats in their family trees.
-- Shortened the search results text so it fits between the menu buttons.
-- Fixed the leader ceremony, story and other role buttons covering your cat's name.
-- Fixed Talk, Flirt, Insult and Spend Time getting shoved up against Previous Cat.
-- Fixed Family Tree getting cut off and the buttons under Relations sitting on top of the tabs.
+Clan and cat creation
+- Added a choice of 4, 5 or 6 Clans total. The default is 4, including yours.
+- Added Clan customization to choose the names and symbols of the other Clans.
+- Added names from 15 of my saves to the randomizer. Appearance carries the most weight, followed by skills and personality. Names like Jaguarundi stay together.
+- Fixed Littermates so you can see which option you selected.
+- Added a choice when white patches cover a cat’s points and a preview of pronouns and family terms in Cat Settings.
+- Cats can wear up to three accessories. You can remove one at a time and swap collars without losing the old one.
 
-Patrols
-- Fixed Settings and the sound button covering +6 and Remove All.
-- Fixed the line from a mate, mentor or apprentice going straight through the selected cat's name.
+Relationships
+- Fixed kits, apprentices and outsiders having pages of relationships with cats they’d never met.
+- Cats now need to interact or share an event to develop a relationship. This applies to NPCs and cats in other Clans, too.
+- Private thoughts, dreams, unspoken crushes and events a cat missed no longer change relationship scores.
+- A cat’s feelings about a kit’s parents no longer determine how they feel about the kit.
+- Easier Relationships still applies when cats interact.
+- Older saves keep known family ties, mentors, mates and recorded encounters. If there’s no record of two cats meeting, their scores reset both ways. The old values stay in their histories. Please back up your saves before updating.
+- Fixed a crash when flirting with another apprentice. A cat’s trust in your MC affects their response.
+- Either cat can refuse mediation. Asking still uses your turn.
 
-Menus and dark mode
-- Moved Settings and sound clear of the Events border and the Clan Allegiances scrollbar.
-- Fixed your MC sliding off the Clan symbol and the Player guide moving out of place in fullscreen.
-- Fixed the content warning covering the Discord button on the main menu.
-- Made the text easier to read on Patrols, Switch Clan, cat profiles and in the warriors' den.
-- Fixed Settings showing light text on a light background when switching themes.
+Unknown parents
+- MCs with an unknown living parent can run into them from six moons onward, including MCs who were adopted.
+- Added conversations about age, names, appearance, littermates and where the MC grew up. Once enough details match, you can ask if you’re their kit.
+- Both cats can decide whether to reconnect. Added follow-up visits and a chance for a parent to join your Clan.
+- Finding one parent keeps the other parent’s identity private and leaves adoptive parents in place.
 
-Thank you for all the screenshots!! They helped a ton.
+Events and Clan news
+- Updated Events to account for what your MC witnessed, overheard or was told. Secondhand news identifies who told you and how much they knew.
+- Added more ways to share patrol news, confide in a friend, ask for help and keep a secret.
+- Added the option to ask another cat to speak up with you during a murder investigation. They can refuse, change their mind or release you from a promise to keep quiet.
+- Fixed Dark Forest ceremonies appearing in Events without your MC knowing about them. You can recognize a mentor and apprentice you’ve overheard training together.
+- Deaths from wartime punishments now count against the leader or deputy responsible in both cats’ histories. Older saves are included when the original injury names the attacker.
+- Fixed a week skip crash that could happen when two cats comforted each other at a vigil.
+
+Nursery and camp life
+- Added nursery visits, family stories, conversations about crushes and more camp events for apprentices and warriors.
+- Limited nest care to the kits’ caretakers. If their father takes over, the event explains where their mother went.
+- Moved nursery memories out of Events. They’re under Nursery life, then Memories.
+- Updated how Clanmates explain patrol news to kits and how kits experience weather from the nursery.
+- Fixed missing cat links, separated apostrophes, camp duty wording and unclear absences at ceremonies.
+- Updated events to name the cat bringing honey, the den being visited and the Clan a kittypet joined. Added reasons for heat exhaustion.
+- Fixed weather entries carrying over when switching MCs. The game also checks both parents’ recovery time before another litter.
+
+Cross-Clan mates and Gatherings
+- Added separate reactions for both cats’ mates at home when a cross-Clan affair comes out.
+- Witnesses can warn your MC privately. If you saw the pair together, you can warn them, ask a friend for advice or keep quiet.
+- Added conversations about telling both Clans and consequences for breaking a promise. Gossip alone won’t count as breaking it.
+- Conversations about kits can continue at the next meeting. Custody decisions apply to the litter you discussed.
+- Added follow-up dialogue for private visits, reduced repeated topics and fixed the fourth reply getting cut off.
+- Added a chance to discuss a recent border fight at a Gathering, apologize or offer a truce.
+- Fixed long names losing their Clan color and private conversations reaching cats who couldn’t hear them.
+
+Medicine cats and training
+- Kits interested in plants can discuss medicine training at their ceremony if a mentor is available. Eligible warrior apprentices can switch under Cat Settings, then Manage roles.
+- Added medicine training and half-moon meeting instructions to the Player guide. Medicine cats can share herbs at Gatherings while keeping supplies for their Clan.
+- Updated mentor dialogue after solo hunts and assessments to reflect your choices. Former mentors can remember catches they witnessed.
+- Added mentor influence during assessments, practice demonstrations and training cues using sight, scent and touch.
+- Fixed apprentice sprite sizes, names overlapping sprites and formatting tags showing up after hunts and assessments.
+- Fixed grammar and punctuation in hunting, sparring and apprentice dialogue.
+
+Patrols and Clan activities
+- After finishing your duties, you can use a free time slot for a solo patrol or ask Clanmates to join you.
+- Fixed medicine cat apprentices getting switched to herb gathering on approved hunts and border patrols. Herb gathering and Medicine den duties now have separate labels.
+- Fixed old patrols blocking new outings after a week skip or a change of Clan or MC. Unfinished patrols can be resumed through Clan activities.
+- Fixed searches for a missing apprentice being offered before the MC’s last duty of the day.
+- Fixed overlapping instructions, sprites sticking out of Able Cats and Start date staying on screen after switching patrol types.
+- Fixed the Patrols exclamation mark staying up after all reports were read.
+- Fixed a crash when selecting a cat with a mentor or apprentice. Removed expedition controls for kits.
+- Fixed Clan leaders being treated as absent when an apprentice asked to join their Clan on patrol. Cats leading outings no longer welcome themselves to the group.
+- Border injuries now name the area, Clan and attacking warrior. The fight affects both cats’ relationships.
+- Added names and links for rogues on patrol. Updated which cats can appear near a border and how they greet each other.
+- Fixed unrelated dialogue being added to patrol results, including the garden fence and dog warning after the skua encounter.
+
+Downloads and saves
+- Added Copy WW save for compatible Wilder Worlds saves.
+- Added a Mac setup helper to the Source ZIP and troubleshooting for pygame-ce and platformdirs.
+- Updated the Windows and source instructions for first-time players.
+
+Thank you for all the screenshots and crash reports!!
+
+https://discord.gg/26ccZuJUK

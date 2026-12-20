@@ -10,9 +10,8 @@ from scripts.game_structure import game
 from scripts.events_module.text_adjust import adjust_list_text
 
 class History:
-    """
-    this class handles the cat's history!
-    """
+
+
     history_options = {}
     if os.path.exists('resources/dicts/history_options.json'):
         with open('resources/dicts/history_options.json', encoding='utf-8') as f:
@@ -45,17 +44,15 @@ class History:
                 if isinstance(death['revealed'], bool):
                     new_dict = {'to_clan': death['revealed'], 'aware_individuals': []}
                     death['revealed'] = new_dict
-        ' \n        want save to look like\n        {\n        "beginning": {\n            "clan_born": bool,\n            "birth_season": season,\n            "age": age,\n            "moon": moon\n            },\n        "mentor_influence": {\n            "trait": {\n                "mentor_id": {\n                    "lawfulness": 0\n                    ...\n                    "strings": []\n                }\n            },\n            "skill": {\n                "mentor_id": {\n                    "path": 0,\n                    string: []\n                }\n            }\n        "app_ceremony": {\n            "honor": honor,\n            "graduation_age": age,\n            "moon": moon\n            },\n        "lead_ceremony": full ceremony text,\n        "possible_history": {\n            "condition name": {\n                "involved": ID\n                "death_text": text\n                "scar_text": text\n                },\n            "condition name": {\n                "involved": ID\n                "death_text": text\n                "scar_text": text\n                },\n            },\n        "died_by": [\n            {\n                "involved": ID,\n                "text": text,\n                "moon": moon\n            }\n            ],\n        "scar_events": [\n            {\n                \'involved\': ID,\n                \'text\': text,\n                "moon": moon\n            },\n            {\n                \'involved\': ID,\n                "text": text,\n                "moon": moon\n            }\n            ]\n        "murder": {\n            "is_murderer": [\n                    {\n                    "victim": ID,\n                    "moon": moon the murder occurred\n                    "revealed": {\n                        "to_clan": bool,\n                        "aware_individuals": [ID]\n                        },\n                    },\n                ]\n            "is_victim": [\n                    {\n                    "murderer": ID,\n                    "moon": moon the murder occurred\n                    "revealed": {\n                        "to_clan": bool,\n                        "aware_individuals": [ID]\n                        },\n                    },\n                ]\n            }\n        }\n        '
+
 
     def make_dict(self):
         history_dict = {'beginning': self.beginning, 'mentor_influence': self.mentor_influence, 'app_ceremony': self.app_ceremony, 'lead_ceremony': self.lead_ceremony, 'afterlife_acceptance': self.afterlife_acceptance, 'possible_history': self.possible_history, 'died_by': self.died_by, 'scar_events': self.scar_events, 'murder': self.murder, 'wrong_placement': self.wrong_placement}
         return opaque_records.saved(self, history_dict, 'history')
 
     def add_beginning(self, df=False, clan_born=False):
-        """
-        adds joining age and moon info to the cat's history save
-        :param clan_born: default False, set True if the cat was not born in the Clan
-        """
+
+
         if not game.clan:
             return
         if df is True:
@@ -64,9 +61,8 @@ class History:
             self.beginning = preserve_beginning(self.beginning, {'clan_born': clan_born, 'birth_season': game.clan.current_season if clan_born else None, 'age': self.cat.moons, 'moon': game.clan.age})
 
     def add_mentor_facet_influence_strings(self):
-        """
-        adds mentor influence to the cat's history save
-        """
+
+
         if not self.mentor_influence['trait']:
             return
         if any((t in self.mentor_influence['trait'] for t in ('Benevolent', 'Abrasive', 'Reserved', 'Outgoing'))):
@@ -83,9 +79,8 @@ class History:
                         self.mentor_influence['trait'][_ment]['strings'].append(random.choice(facet_influence_text[_fac + '_lower']))
 
     def add_mentor_skill_influence_strings(self):
-        """
-        adds mentor influence to the cat's history save
-        """
+
+
         if not self.mentor_influence['skill']:
             return
         skill_influence_text = {SkillPath.TEACHER: ['teaching'], SkillPath.HUNTER: ['hunting'], SkillPath.FIGHTER: ['fighting'], SkillPath.RUNNER: ['running'], SkillPath.CLIMBER: ['climbing'], SkillPath.SWIMMER: ['swimming'], SkillPath.SPEAKER: ['arguing'], SkillPath.MEDIATOR: ['resolving arguments'], SkillPath.CLEVER: ['solving problems'], SkillPath.INSIGHTFUL: ['providing insight'], SkillPath.SENSE: ['noticing small details'], SkillPath.KIT: ['caring for kittens'], SkillPath.STORY: ['storytelling'], SkillPath.LORE: ['remembering lore'], SkillPath.CAMP: ['caring for camp'], SkillPath.HEALER: ['healing'], SkillPath.STAR: ['connecting to StarClan'], SkillPath.OMEN: ['finding omens'], SkillPath.DREAM: ['understanding dreams'], SkillPath.CLAIRVOYANT: ['predicting the future'], SkillPath.PROPHET: ['understanding prophecies'], SkillPath.GHOST: ['connecting to the afterlife'], SkillPath.EXPLORER: ['exploring unknown areas'], SkillPath.TRACKER: ['tracking down scents'], SkillPath.ARTISTAN: ['decorating dens'], SkillPath.GUARDIAN: ['guarding the camp'], SkillPath.TUNNELER: ['tunneling'], SkillPath.NAVIGATOR: ['navigating unknown territory'], SkillPath.SONG: ['using their voice'], SkillPath.GRACE: ['watching where they step'], SkillPath.CLEAN: ['keeping themself tidy'], SkillPath.INNOVATOR: ['solving problems'], SkillPath.COMFORTER: ['comforting others'], SkillPath.MATCHMAKER: ['matchmaking'], SkillPath.THINKER: ['thinking outside of the box'], SkillPath.COOPERATIVE: ['being a team player'], SkillPath.SCHOLAR: ['learning new things'], SkillPath.TIME: ['managing their time'], SkillPath.TREASURE: ['finding gifts'], SkillPath.FISHER: ['fishing'], SkillPath.LANGUAGE: ['using their words'], SkillPath.SLEEPER: ['self-care'], SkillPath.GARDENER: ['taking care of plants'], SkillPath.DARK: ['connecting to the Dark Forest'], SkillPath.TWOLEGCARE: ['getting along with Twolegs'], SkillPath.CHARMER: ['charming others'], SkillPath.SHOWCAT: ['looking their best'], SkillPath.WANDERER: ['traveling long distances'], SkillPath.SCAVENGER: ['scavenging for resources'], SkillPath.SURVIVOR: ['surviving hardship'], SkillPath.BRAWLER: ['brawling'], SkillPath.INTIMIDATOR: ['intimidating others'], SkillPath.AMBUSHER: ['laying ambushes']}
@@ -101,7 +96,7 @@ class History:
                     print('issue', _path)
 
     def add_facet_mentor_influence(self, mentor_id, facet, amount):
-        """Adds the history information for a single mentor facet change, that occurs after a patrol."""
+
         if mentor_id not in self.mentor_influence['trait']:
             self.mentor_influence['trait'][mentor_id] = {}
         if facet not in self.mentor_influence['trait'][mentor_id]:
@@ -109,7 +104,7 @@ class History:
         self.mentor_influence['trait'][mentor_id][facet] += amount
 
     def add_skill_mentor_influence(self, mentor_id, path, amount):
-        """Adds mentor influence on skills."""
+
         if not isinstance(path, SkillPath):
             path = SkillPath[path]
         if mentor_id not in self.mentor_influence['skill']:
@@ -119,22 +114,15 @@ class History:
         self.mentor_influence['skill'][mentor_id][path.name] += amount
 
     def add_app_ceremony(self, honor):
-        """
-        adds ceremony honor to the cat's history
-        :param honor: the honor trait given during the cat's ceremony
-        """
+
+
         if not game.clan:
             return
         self.app_ceremony = {'honor': honor, 'graduation_age': self.cat.moons, 'moon': game.clan.age}
 
     def add_possible_history(self, condition: str, death_text: str=None, scar_text: str=None, other_cat=None):
-        """
-        this adds the possible death/scar to the cat's history
-        :param condition: the condition that is causing the death/scar
-        :param death_text: text for death history
-        :param scar_text: text for scar history
-        :param other_cat: cat object of other cat involved.
-        """
+
+
         if condition in self.possible_history:
             if death_text is not None:
                 self.possible_history[condition]['death_text'] = death_text
@@ -150,20 +138,14 @@ class History:
             self.possible_history[condition] = {'death_text': death_text, 'scar_text': scar_text, 'other_cat': other_cat.ID if other_cat else None}
 
     def remove_possible_history(self, condition):
-        """
-        use to remove possible death/scar histories
-        :param condition: condition linked to the death/scar you're removing
-        # :param scar: set True if removing scar
-        # :param death: set True if removing death
-        """
+
+
         if condition in self.possible_history:
             self.possible_history.pop(condition)
 
     def add_death(self, death_text, condition=None, other_cat=None):
-        """Adds death to cat's history. If a condition is passed, it will look into
-        possible_history to see if anything is saved there, and, if so, use the text and
-        other_cat there (overriding the
-        passed death_text and other_cat)."""
+
+
         from expansions.beneath_silverpelt.native_protection import protected_history as _ww_protected_history
         if _ww_protected_history(self.cat):
             return
@@ -172,6 +154,9 @@ class History:
         if other_cat is not None:
             other_cat = other_cat.ID
         if condition in self.possible_history:
+            from wilder_worlds_core.injury_history import fatal_punishment
+            from scripts.cat.cats import Cat
+            fatal_punishment(self.cat, self.possible_history[condition], Cat, game.clan.age)
             if self.possible_history[condition]['death_text']:
                 death_text = self.possible_history[condition]['death_text']
             other_cat = self.possible_history[condition].get('other_cat')
@@ -182,16 +167,8 @@ class History:
         remember(self.cat, Cat, game)
 
     def add_afterlife_acceptance(self, guide_afterlife: CatGroup, is_kit=False, contentious=False, rejected=False, misplaced=False):
-        """
-        Adds afterlife acceptance text to the cat's history. If using an optional parameter, should set only one out of
-        `is_kit`, `contentious`, `rejected`, and `misplaced` to `True`, since the rest will be ignored.
 
-        :param guide_afterlife: The afterlife the cat is residing in. Do NOT set to the opposite afterlife if rejected is `True`.
-        :param is_kit: `True` if the cat is a kit. Gives kinder acceptance text referring to kits.
-        :param contentious: `True` if the acceptance is supposed to be contentious. Afterlife will seem iffy about the cat.
-        :param rejected: `True` if cat is rejected from `guide_afterlife`. They will go to the opposite one instead.
-        :param misplaced: `True` if the cat was sent to `guide_afterlife` by mistake and doesn't belong there.
-        """
+
         afterlife = None
         if guide_afterlife == CatGroup.STARCLAN:
             afterlife = 'starclan'
@@ -248,12 +225,8 @@ class History:
         self.scar_events.append({'involved': other_cat, 'text': scar_text, 'moon': game.clan.age})
 
     def add_murder(self, murderer_id, victim):
-        """
-        This adds murder info for both the murderer and the victim. This should be called from the murderer's history
-        object.
-        :param victim: cat object for the victim
-        :param murderer_id: murderer's cat ID
-        """
+
+
         from expansions.beneath_silverpelt.native_protection import protected_history as _ww_protected_history
         if _ww_protected_history(victim):
             return
@@ -272,12 +245,8 @@ class History:
             self.cat.dark_forest_affinity += 100
 
     def reveal_murder(self, victim, murderer_id, clan_reveal: bool=False, aware_individuals: list=None, shunned_cat=None):
-        """
-        This adds reveal information to both the murderer and victim's history. This should be called from the murderer's history.
-        :param victim: cat object for the victim
-        :param clan_reveal: set to True if the whole Clan now knows about the murder
-        :param aware_individuals: if only individual cats are learning about the murder, give a list of their cat objects
-        """
+
+
         if aware_individuals is None:
             aware_individuals = []
         from wilder_worlds_core.death_disclosure import disclose
@@ -285,11 +254,8 @@ class History:
 
     @staticmethod
     def get_murder_status_text(murder: dict, Cat) -> str:
-        """
-        Returns the complete murder reveal status text for this cat.
-        :param murder: the murder history to pull status text from
-        :param Cat: cat object
-        """
+
+
         text = ''
         if murder['revealed']['to_clan']:
             return i18n.t('cat.history.murder_revealed_to_clan')
@@ -301,47 +267,20 @@ class History:
         return text
 
     def add_lead_ceremony(self):
-        """
-        generates and adds lead ceremony to history
-        """
+
+
         self.lead_ceremony = self.cat.generate_lead_ceremony()
 
     def get_lead_ceremony(self):
-        """
-        returns the leader ceremony text
-        """
+
+
         if not self.lead_ceremony:
             self.cat.generate_lead_ceremony()
         return str(self.lead_ceremony)
 
     def get_possible_history(self, condition=None):
-        """
-        Returns the requested death/scars dict, example of single event structure:
 
-        {
-        "involved": ID
-        "death_text": text
-        "scar_text": text
-        },
 
-        example of multi event structure:
-
-        {
-        "condition name": {
-            "involved": ID
-            "death_text": text
-            "scar_text": text
-            },
-        "condition name": {
-            "involved": ID
-            "death_text": text
-            "scar_text": text
-            },
-        },
-
-        if possible scar/death is empty, a NoneType is returned
-        :param condition: which condition that caused the death/scar, default None
-        """
         if condition in self.possible_history:
             return self.possible_history[condition]
         elif condition:
@@ -350,26 +289,8 @@ class History:
             return self.possible_history
 
     def get_death_or_scars(self, death=False, scar=False):
-        """
-        This returns the death/scar history list for the cat.  example of list structure:
 
-        [
-            {
-                'involved': ID,
-                'text': text,
-                "moon": moon
-            },
-            {
-                'involved': ID,
-                "text": text,
-                "moon": moon
-            }
-            ]
 
-        if scar/death is empty, a NoneType is returned
-        :param death: request a death, default False
-        :param scar: request scars, default False
-        """
         if not death and (not scar):
             print('WARNING: event type was not specified during scar/death history retrieval, did you remember to set scar or death as True?')
         elif scar:

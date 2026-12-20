@@ -1,4 +1,3 @@
-"""Read-only Core family disclosure records within the selected save."""
 from dataclasses import dataclass
 from pathlib import Path
 import json
@@ -28,6 +27,7 @@ def private_births(game):
         _, births, status = decode(json.loads(path.read_text(encoding='utf-8-sig')), game.clan.name, game.clan.age)
         return births, bool(status)
     except (OSError, ValueError, TypeError, KeyError):
+
         return (), True
 
 @dataclass(frozen=True)

@@ -7,10 +7,8 @@ from scripts.debug_commands.utils import add_output_line_to_log
 
 
 def set_cat_relationship_to_cat(cat_a: Cat, rel_type: str, cat_b: Cat, rel_value: int):
-    """
-    Sets the specified relationship type (rel_type)
-    of cat_a towards cat_b to a specified value (rel_value)
-    """
+
+
     cat_from_relationship: Relationship = cat_a.relationships.get(cat_b.ID)
     if not cat_from_relationship:
         return

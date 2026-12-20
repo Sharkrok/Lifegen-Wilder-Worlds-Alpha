@@ -12,6 +12,59 @@ TEXT = "Both m_c and r_c enthusiastically congratulate another Clanmate on somet
 _FRAME = ContextVar("ww_relationship_occasion", default=None)
 
 
+PRIVATE_LINES = (
+    "m_c had a dream about ", "m_c had a good dream about ",
+    "m_c had a terrible dream about ", "m_c had a lovely dream about ",
+    "m_c had a funny dream about ", "m_c has had a lot of good dreams about ",
+    "m_c keeps having bad dreams about ", "m_c hopes ",
+    "m_c wonders ", "m_c thinks ", "m_c realizes ", "m_c remembers ",
+    "m_c imagines ", "m_c can't stop thinking about ", "m_c believes ",
+    "m_c feels like ", "m_c is worried that ", "m_c is afraid that ",
+    "m_c dreams about ", "m_c daydreams about ", "m_c wishes ",
+    "m_c suspects ", "m_c is thinking about ", "m_c is admiring r_c from afar",
+    "m_c stayed up all night thinking ", "m_c doesn't think ", "m_c worries ",
+    "m_c can't imagine ", "m_c couldn't imagine ", "m_c is jealous ",
+    "m_c is developing a crush ", "m_c is starting to have doubts ",
+    "m_c is glad to have ", "m_c is disappointed in ", "m_c never realized ",
+    "m_c has a sudden realization ", "m_c immediately thinks ",
+    "m_c guiltily wonders ", "m_c guiltily imagines ", "m_c would give it all ",
+    "m_c can think of ", "m_c considers ", "m_c likes to think ",
+    "m_c wants ", "m_c is faced with a tough decision and wonders ",
+    "m_c knows that r_c is hiding ", "m_c can't help but admire ",
+    "m_c can't believe ", "m_c can't understand why ", "m_c feels ignored ",
+    "The bad dreams that m_c has about ", "Even though r_c is a respectable Clanmate, m_c ",
+    "When it comes down to it, m_c doesn't think ", "If it were a life-or-death situation, m_c thinks ",
+    "r_c caught a giant piece of prey that m_c wishes ", "r_c gets all the praise that m_c wishes ",
+    "r_c blurts out something. m_c wishes ", "m_c sees r_c stumble while hunting and thinks ",
+)
+
+
+def private_thinker(line):
+    if line.startswith(("r_c thinks ", "m_c is the first cat that r_c thinks of ")):
+        return "r_c"
+    if line.startswith(PRIVATE_LINES):
+        return "m_c"
+    return None
+
+
+def private_scene(game, relation, line):
+
+    role = private_thinker(line)
+    if role is None:
+        return None
+    from .relationship_options import have_met
+
+    if not have_met(relation.cat_from, relation.cat_to):
+        return False
+    from scripts.event_class import Single_Event
+
+    actors = {"m_c": relation.cat_from, "r_c": relation.cat_to}
+    event = Single_Event(relation.adjust_interaction_string(line), ["relation", "interaction"], cat_dict=actors)
+    event._ww_event_unknown_fields = {"ww_private_thought": str(actors[role].ID)}
+    game.cur_events_list.append(event)
+    return True
+
+
 def valid(row):
     return (
         isinstance(row, dict)
@@ -88,6 +141,8 @@ def shared(row, owner, game):
 
 
 def account(row):
+
+
     return dict(
         kind="congratulations", world=row["world"], tick=row["tick"],
         occasion=row["id"], role=row["ceremony"]["origin"]["role"],
@@ -244,6 +299,8 @@ def install(cls, game, rng):
         from . import camp_news
 
         frame = _FRAME.get()
+        if frame is not None and frame["relation"] is relation and isinstance(string, str):
+            frame["private"] = private_thinker(string)
         if (
             frame is not None and frame["relation"] is relation
             and camp_news.CHATS.get(getattr(relation.chosen_interaction, "id", None)) == string
@@ -301,6 +358,14 @@ def install(cls, game, rng):
         before, log_before = len(game.cur_events_list), len(relation.log)
         try:
             result = native_start(relation)
+            if frame.get("private"):
+                for event in game.cur_events_list[before:]:
+                    roles = getattr(event, "cat_dict", None) or {}
+                    if ("interaction" in event.types and roles.get("m_c") is relation.cat_from
+                            and roles.get("r_c") is relation.cat_to):
+                        fields = dict(getattr(event, "_ww_event_unknown_fields", None) or {})
+                        fields["ww_private_thought"] = str(roles[frame["private"]].ID)
+                        event._ww_event_unknown_fields = fields
             if "exchange" in frame:
                 from . import camp_news
 
@@ -372,6 +437,8 @@ def install(cls, game, rng):
                         ),
                         None,
                     )
+
+
                     if (
                         fact is not None
                         and "absence_contract" not in fact["origin"]

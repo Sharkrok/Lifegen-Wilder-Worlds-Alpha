@@ -1,4 +1,3 @@
-"""Read-only joined relationship repair history; no queue handlers."""
 from copy import deepcopy
 from . import native_interaction_repair as runtime
 

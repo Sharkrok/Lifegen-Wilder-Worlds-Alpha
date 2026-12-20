@@ -256,6 +256,22 @@ def center_controls(controls, top):
         x += item.rect.width + gap
 
 
+def arrange_relations(screen):
+    controls = []
+    for key in (
+        "family_tree_button", "see_relationships_button", "_ww_feelings_button",
+        "_ww_bonds_entry", "_ww_flirt_entry",
+    ):
+        item = getattr(screen, key, None)
+        if alive(item) and item.visible:
+            controls.append(item)
+    if len(controls) > 4:
+        center_controls(controls[:3], 461)
+        center_controls(controls[3:], 502)
+    else:
+        center_controls(controls, 475)
+
+
 def arrange_profile(screen):
 
     feelings = getattr(screen, "_ww_feelings_button", None)
@@ -265,6 +281,7 @@ def arrange_profile(screen):
                 feelings.show()
         elif feelings.visible:
             feelings.hide()
+
 
     controls = [screen.profile_elements.get(key) for key in
                 ("brook_partner_kits", "flirt", "talk", "insult", "ww_spend",
@@ -308,6 +325,89 @@ def history_tabs(screen):
         setattr(screen, field, tab)
 
 
+def accessory_slots(sprites, collars):
+    slots = {}
+    for group in ("PLANT", "WILD", "ALIVEINSECT", "DEADINSECT", "PLANT2", "SOPHISTICATED",
+                  "FRUIT", "FLOWERCROWNS", "MISC_ACCS", "MISC2_ACCS", "HARNESS", "SMALLANIMALS", "WILD2"):
+        data = getattr(sprites, group + "_DATA", {})
+        for sheet in data.get("sprite_list", ()):
+            if isinstance(sheet, dict):
+                for item, position in sheet.items():
+                    if position in ("tail", "head", "paws", "body", "collar"):
+                        slots[item] = position
+    slots.update(dict.fromkeys(collars, "collar"))
+    return slots
+
+
+def accessory_plan(worn, item, slots, scars):
+    if item in worn:
+        return tuple(value for value in worn if value != item), "Take off and keep in your inventory."
+    position = slots.get(item)
+    if position == "tail" and {"NOTAIL", "HALFTAIL"}.intersection(scars):
+        return None, "This cat can’t wear a tail accessory."
+    if position == "paws" and "NOPAW" in scars:
+        return None, "This cat can’t wear a paw accessory."
+    keep = tuple(value for value in worn if not position or slots.get(value) != position)
+    if len(keep) >= 3:
+        return None, "Take something off first. A cat can wear up to three accessories."
+    if keep != tuple(worn):
+        return keep + (item,), f"Swap the {position} accessory. You’ll keep both items."
+    return keep + (item,), "Wear this accessory."
+
+
+def install_accessories(cls):
+    if not hasattr(cls, "generate_inventory") or not hasattr(cls, "inventory_display"):
+        return
+    display, select = cls.inventory_display, cls.generate_inventory
+    slots = None
+
+    def plan(cat, item):
+        nonlocal slots
+        if slots is None:
+            from scripts.cat.pelts import Pelt
+            from scripts.cat.sprites.load_sprites import sprites
+
+            slots = accessory_slots(sprites, Pelt.collar_accessories)
+        return accessory_plan(cat.pelt.accessory, item, slots, cat.pelt.scars)
+
+    @wraps(display)
+    def show(screen, cat, accessory, pos_x, pos_y):
+        result = display(screen, cat, accessory, pos_x, pos_y)
+        button = screen.accessory_buttons[str(accessory) + "_select"]
+        after, hint = plan(cat, accessory)
+        button.set_tooltip(str(screen.get_acc_name(accessory)) + "\n" + hint)
+        if after is None:
+            button.disable()
+        return result
+
+    @wraps(select)
+    def choose(screen, value, pos_x, pos_y):
+        from scripts.game_structure.game.switches import Switch, switch_set_value
+
+        if not 0 <= value < len(screen.accessories_list):
+            return
+        cat, item = screen.the_cat, screen.accessories_list[value]
+        after, _ = plan(cat, item)
+        if after is None:
+            return
+        pelt = cat.pelt
+        before, inventory = pelt.accessory, list(pelt.inventory)
+        try:
+            for worn in (*before, item):
+                if worn not in pelt.inventory:
+                    pelt.inventory.append(worn)
+            if item not in before:
+                pelt.accessory = after[:-1]
+            result = select(screen, value, pos_x, pos_y)
+            switch_set_value(Switch.saved_clan, False)
+            return result
+        except Exception:
+            pelt.accessory, pelt.inventory = before, inventory
+            raise
+
+    cls.inventory_display, cls.generate_inventory = show, choose
+
+
 def install(cls, game):
     if cls.__dict__.get("_ww_profile_tools_installed", False):
         return
@@ -332,9 +432,6 @@ def install(cls, game):
             setattr(screen, name, None)
 
     def sync(screen):
-        if getattr(game, "_echoes_profile_context", None) is not None:
-            close(screen)
-            return
         for key, attribute, _, _ in (*RECORDS, *BONDS):
             if attribute is None:
                 continue
@@ -356,6 +453,11 @@ def install(cls, game):
                     if entry is not None:
                         MANAGER.set_focus_set(entry.get_focus_set())
         arrange_profile(screen)
+        if getattr(game, "_echoes_profile_context", None) is not None:
+            close(screen)
+            if screen.open_tab == "relations":
+                arrange_relations(screen)
+            return
         records = getattr(screen, "_ww_records_entry", None)
         if screen.open_tab == "history":
             history_tabs(screen)
@@ -381,9 +483,17 @@ def install(cls, game):
             bonds.kill()
             screen._ww_bonds_entry = None
         if screen.open_tab == "relations":
-            center_controls([getattr(screen, key, None) for key in (
-                "family_tree_button", "see_relationships_button", "_ww_feelings_button", "_ww_bonds_entry"
-            )], 475)
+            arrange_relations(screen)
+
+    relations = cls.toggle_relations_tab
+
+    @wraps(relations)
+    def toggle_relations_tab(screen, *args, **kwargs):
+        result = relations(screen, *args, **kwargs)
+        sync(screen)
+        return result
+
+    cls.toggle_relations_tab = toggle_relations_tab
 
     @wraps(build)
     def build_profile(screen, *args, **kwargs):
@@ -436,6 +546,14 @@ def install(cls, game):
         popup = getattr(screen, "_ww_profile_tools", None)
         if popup is not None and popup.window.alive():
             return popup.handle(ev)
+        from scripts.game_structure.game.switches import Switch, switch_get_value
+
+        if switch_get_value(Switch.window_open) or any(
+            alive(getattr(screen, key, None)) for key in CHILDREN
+        ):
+            result = event(screen, ev)
+            sync(screen)
+            return result
         for mode, field in (
             ("records", "_ww_records_entry"),
             ("bonds", "_ww_bonds_entry"),
@@ -487,4 +605,5 @@ def install(cls, game):
         save_display,
         restore_display,
     )
+    install_accessories(cls)
     cls._ww_profile_tools_installed = True

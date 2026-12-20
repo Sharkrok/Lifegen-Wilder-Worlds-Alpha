@@ -266,7 +266,9 @@ def install(route):
                 for key in ("start_patrol_thread", "proceed_patrol_thread")
             ):
                 return "Finish the current patrol operation first."
-            cached = getattr(screen, "in_progress_data", None)
+            from .patrol_authority import pending_patrol
+
+            cached = pending_patrol(screen, game)
             if isinstance(cached, dict) and cached.get("patrol_stage") not in (
                 None,
                 "choose_cats",

@@ -1,4 +1,3 @@
-"""Keep explicitly supplied actors stable through native eligibility filtering."""
 from contextvars import ContextVar
 from copy import deepcopy
 from functools import wraps
@@ -33,6 +32,7 @@ def install(module):
         if abbrev in pinned:
             chosen = pinned[abbrev]
             possible = [cat for cat in possible if cat is chosen]
+
         result=native_validate(abbrev, block, possible, your_cat, the_cat)
         spec=block.get(abbrev,{})
         if SERIOUS not in spec:return result
@@ -44,6 +44,8 @@ def install(module):
         for alias, cat in ((to_abbrev, to_cat), (from_abbrev, from_cat)):
             if alias in cat_dict and (cat_dict[alias] is not cat or not current(cat)):
                 return False
+
+
         remaining = {key: value for key, value in cat_dict.items() if key not in (to_abbrev, from_abbrev)}
         return native_check(to_abbrev, to_cat, from_abbrev, from_cat, selected, your_cat, the_cat, remaining)
 
@@ -55,6 +57,8 @@ def install(module):
         if ('y_c' in pinned and pinned['y_c'] is not your_cat
                 or 't_c' in pinned and pinned['t_c'] is not the_cat):
             return {}
+
+
         with lock:
             previous = module.possible_cats_dict
             module.possible_cats_dict = {}

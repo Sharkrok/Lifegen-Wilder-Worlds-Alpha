@@ -17,6 +17,7 @@ def get_alive_clan_queens(living_cats, *, resident=None):
     queen_dict = {}
     for cat in living_kits.copy():
         parents = cat.get_parents()
+
         parents = [
             cat.fetch_cat(i)
             for i in parents
@@ -54,13 +55,7 @@ def find_alive_cats_with_rank(
     sort: bool = False,
     *, clan_group=None,
 ) -> list:
-    """
-    returns a list of cat objects for all living cats with a listed rank in Clan
-    :param Cat Cat: Cat class
-    :param list ranks: list of ranks to search for
-    :param bool working: default False, set to True if you would like the list to only include working cats
-    :param bool sort: default False, set to True if you would like list sorted by descending moon age
-    """
+
 
     alive_cats = [
         i
@@ -79,10 +74,8 @@ def find_alive_cats_with_rank(
 
 
 def get_living_clan_cat_count(Cat):
-    """
-    Returns the int of all living cats within the Clan
-    :param Cat: Cat class
-    """
+
+
     count = 0
     for the_cat in Cat.all_cats.values():
         if not the_cat.status.alive_in_player_clan:
@@ -92,12 +85,8 @@ def get_living_clan_cat_count(Cat):
 
 
 def get_cats_same_age(Cat, cat_to_match, age_range=10):
-    """
-    Look for all cats in the Clan and returns a list of cats which are in the same age range as the given cat.
-    :param Cat: Cat class
-    :param cat_to_match: the given cat
-    :param int age_range: The allowed age difference between the two cats, default 10
-    """
+
+
     cats = []
     for inter_cat in Cat.living_clan_cats():
         if not inter_cat.status.alive_in_player_clan:
@@ -122,12 +111,8 @@ def get_cats_same_age(Cat, cat_to_match, age_range=10):
 
 
 def get_possible_mates(cat) -> Tuple[List["Cat"], List["Cat"]]:
-    """
-    Returns a list of available cats which are possible mates for the given cat,
-    and a second list of cats that are possible mates with pre-existing romantic interest.
-    :param cat: The cat
-    :return: possible mates and possible mates with existing romantic interest
-    """
+
+
     possible_mates = []
     existing_romance_mates = []
     for inter_cat in cat.living_clan_cats():

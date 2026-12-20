@@ -159,7 +159,7 @@ class SpriteInspectScreen(Screens):
             SaveAsImageWindow(image, name, resume=(scale, message, kwargs))
 
     def cat_setup(self):
-        """Sets up all the elements related to the cat"""
+
         for ele in self.cat_elements:
             self.cat_elements[ele].kill()
         self.cat_elements = {}
@@ -198,9 +198,8 @@ class SpriteInspectScreen(Screens):
         self.make_one_checkbox(ui_scale_offset((400, 625)), 'override_not_working', self.override_not_working, self.the_cat.not_working(), disabled_object_id='@checked_checkbox')
 
     def make_one_checkbox(self, location: tuple, name: str, stored_bool: bool, cat_value_to_allow=True, disabled_object_id='@unchecked_checkbox'):
-        """Makes a single checkbox. So I don't have to copy and paste this 5 times.
-        if cat_value_to_allow evaluates to False, then the unchecked checkbox is always used the the checkbox
-        is disabled"""
+
+
         if not cat_value_to_allow:
             self.checkboxes[name] = UIImageButton(pygame.Rect(location, ui_scale_dimensions((50, 50))), '', object_id=disabled_object_id, starting_height=2)
             self.checkboxes[name].disable()
@@ -210,7 +209,7 @@ class SpriteInspectScreen(Screens):
             self.checkboxes[name] = UIImageButton(pygame.Rect(location, ui_scale_dimensions((50, 50))), '', object_id='@unchecked_checkbox', starting_height=2)
 
     def make_cat_image(self):
-        """Makes the cat image"""
+
         if 'cat_image' in self.cat_elements:
             self.cat_elements['cat_image'].kill()
         self.cat_image = generate_sprite(_ww_preview_cat(self), life_state=self.valid_life_stages[self.displayed_life_stage], scars_hidden=not self.scars_shown, acc_hidden=not self.acc_shown, always_living=self.override_dead_lineart, disable_sick_sprite=self.override_not_working)
@@ -270,7 +269,7 @@ class SpriteInspectScreen(Screens):
             self.previous_life_stage.enable()
 
     def generate_image_to_save(self):
-        """Generates the image to save, with platform if needed."""
+
         if self.platform_shown:
             full_image = sprites.get_platform(biome=game.clan.override_biome if game.clan.override_biome else game.clan.biome, season=game.clan.current_season, show_nest=self.the_cat.age == 'newborn' or self.the_cat.not_working(), group=self.the_cat.status.group)
             full_image.blit(self.cat_image, (15, 0))

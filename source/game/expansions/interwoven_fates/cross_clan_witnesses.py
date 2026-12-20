@@ -210,8 +210,8 @@ def review_pair(pair, moon, lookup, *, reciprocal=False):
         raise ValueError("Unsupported pair witness map")
     for identifier, knowledge in witnesses.items():
         validate(knowledge, pair["key"], identifier, moon)
-        if knowledge["cats"] != pair["cats"]:
-            raise ValueError("Witness pair ordering disagrees")
+        if set(knowledge["cats"]) != set(pair["cats"]):
+            raise ValueError("Witness identities disagree with the pair")
         witness = lookup(identifier)
         if witness is None:
             raise ValueError("Missing retained witness")
@@ -243,6 +243,30 @@ def review_witness(witness, moon, lookup):
             raise ValueError("Witness knowledge has no matching pair record")
 
 
+def last_decision(witness, lookup, moon):
+    latest = None
+    for key, knowledge in mapping(witness).items():
+        validate(knowledge, key, witness.ID, moon)
+        if knowledge["resolution"] == "pending":
+            continue
+        first, second = (lookup(identifier) for identifier in knowledge["cats"])
+        if first is None or second is None or first.faded or second.faded:
+            continue
+        pair = records.find(first, second)
+        if pair is None or pair.get("witnesses", {}).get(witness.ID) != knowledge:
+            continue
+        if latest is None or knowledge["decision_moon"] >= latest[0]:
+            latest = knowledge["decision_moon"], knowledge["resolution"], first, second
+    if latest is None:
+        return None
+    when, decision, first, second = latest
+    if decision == "exposed":
+        account = f"You told both Clans you saw {first.name} and {second.name} together."
+    else:
+        account = f"You kept quiet about seeing {first.name} and {second.name} together."
+    return f"Moon {when} · {account}"
+
+
 def pending(witness, target, lookup, moon):
 
     if witness.dead or witness.faded:
@@ -264,5 +288,16 @@ def pending(witness, target, lookup, moon):
         if pair.get("witnesses", {}).get(witness.ID) != knowledge:
             raise ValueError("The witnessed bond needs review")
         if not pair["revealed"]:
-            choices.append(dict(key=key, cats=cats, revision=pair.get("revision", 0)))
+            reaction = None
+            for index, cat in enumerate(cats):
+                own = pair.get("mate_reactions", {}).get(f"{cat.ID}|{witness.ID}")
+                if own and own.get("moon") == knowledge["moon"]:
+                    reaction = own["reaction"]
+                    cats = [cat, cats[1 - index]]
+                    break
+            choices.append(dict(
+                key=key, cats=cats, revision=pair.get("revision", 0),
+                reaction=reaction, place=knowledge.get("meeting_place", {}).get("name"),
+                relatives=knowledge["relative_ids"],
+            ))
     return choices

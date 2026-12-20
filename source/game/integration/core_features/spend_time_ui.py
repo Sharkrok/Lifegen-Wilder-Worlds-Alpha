@@ -260,25 +260,27 @@ class SpendTime(Panel):
         text = self.error or self.visit.reply
         self.reading = self.text((20, 55, 500, 65), text)
         if self.reading_scroll is None:
-            self.add_choices(camp_visit.TOPICS, 122, 62, self.visit.reason)
+            self.add_choices(self.visit.choices(), 122, 62, self.visit.reason)
         else:
 
             self.reading.kill()
             self.widgets.remove(self.reading)
             self.reading = self.text((20, 55, 214, 345), text)
-            captions = dict(camp_visit.TOPICS, appreciate='Say you enjoy their company')
+            captions = self.visit.choices()
+            if 'appreciate' in captions:
+                captions['appreciate'] = 'Say you enjoy their company'
             self.add_choices(captions, 55, 67, self.visit.reason, x=250, width=270)
         self.text((20, 507, 166, 32), 'Choose twice to finish.', small=True)
 
     def draw_comfort(self):
-        text = ('Your companion makes room beside them. They seem ready to talk.'
-                if self.comfort.wants_to_talk else
-                'Your companion makes room beside them. They seem glad for quiet company.')
-        self.text((20, 55, 500, 85), text)
-        self.add_choices(spend_time.SUPPORT_CHOICES, 150, 62, self.comfort.reason)
+        self.text((20, 55, 500, 85), camp_visit.greeting(self.invitation, resting=True))
+        choices = {key: label for key, label in spend_time.SUPPORT_CHOICES.items()
+                   if not self.comfort.reason(key)}
+        self.add_choices(choices, 150, 62, self.comfort.reason)
+        help_text = ('You can listen, sit quietly or give them space.' if self.comfort.wants_to_talk
+                     else 'You can sit quietly or give them space to rest.')
         self.text((20, 300, 500, 65),
-                  'Quiet company builds comfort. Listening builds more trust. '
-                  'Giving them space still uses this week’s invitation.', small=True)
+                  help_text + ' This uses your invitation for the week.', small=True)
 
     def draw_stones(self):
         if self.stones.stone is None:

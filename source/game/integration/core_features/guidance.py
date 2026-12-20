@@ -1,4 +1,3 @@
-"""Read-only interpretations of public native skills, not eligibility formulas."""
 from dataclasses import dataclass
 
 
@@ -69,7 +68,7 @@ def role_ideas(skills):
 
 
 def health_context(cat):
-    """Expose the native health decision and its recorded non-minor conditions."""
+
     blocked = cat.not_working()
     conditions = tuple((name, entry['severity']) for collection in (cat.illnesses, cat.injuries)
                        for name, entry in collection.items() if entry['severity'] != 'minor')

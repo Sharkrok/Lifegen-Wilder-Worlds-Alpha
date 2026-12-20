@@ -1,4 +1,3 @@
-"""Convert supported accessory IDs and retain unavailable items without rendering them."""
 from copy import deepcopy
 
 KEY = 'ww_unavailable_cosmetics'
@@ -18,17 +17,14 @@ def _record(value):
 
 
 def prepare(row, available, aliases):
-    """Update one detached load row only after every value has been validated.
 
-    Unavailable items remain in a versioned save record. They are never inserted
-    into native sprite controls. Reappearing assets return to inventory without
-    silently changing the cat's currently equipped accessories.
-    """
+
     supported = frozenset(available)
     retained = _record(row[KEY]) if KEY in row else dict(schema=1, inventory=[], accessory=[])
     worn = _items(row.get('accessories', row.get('accessory', [])))
     inventory = _items(row.get('inventory', worn))
     converted_aliases = dict(aliases)
+
     converted_aliases.update({'LUNA MOTH': 'LUNAR MOTH', 'SMALL LUNA': 'LUNAR MOTH',
                               'LARGE LUNA': 'LUNAR MOTH'})
 
@@ -55,6 +51,7 @@ def prepare(row, available, aliases):
         target = active_worn if current in supported else unavailable_worn
         if current not in target:
             target.append(current)
+
     for item in retained['accessory']:
         current = resolve(item)
         if current not in supported and current not in unavailable_worn:
@@ -73,6 +70,8 @@ def restore(cat, row):
 
 
 def save(cat, row):
+
+
     if 'inventory' in row and 'accessory' in row:
         row['inventory'] = _items([*_items(row['inventory']), *_items(row['accessory'])])
     retained = getattr(cat, '_ww_unavailable_cosmetics', None)

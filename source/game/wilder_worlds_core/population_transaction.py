@@ -20,7 +20,7 @@ class Contacts:
 
 @contextmanager
 def meeting(game, rng):
-    """An established Clan can supply contacts without creating any cats."""
+
     if getattr(game, "_ww_population_transaction", False):
         raise ValueError("Population creation is already active")
     clan = game.clan

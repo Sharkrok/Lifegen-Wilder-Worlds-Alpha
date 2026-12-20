@@ -281,6 +281,7 @@ def encounter(game, actor, *, expected_clan, expected_tick, rng=random):
             text,
             dict(
                 context=text,
+                relationship_story=f"{actor.name} and {partner.name} {result['context']}.",
                 affection=result["affection"],
                 pair_key=result["pair"]["key"],
                 relationship_changes=changes,

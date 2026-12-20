@@ -1,4 +1,3 @@
-"""What a cat can tell you about a loss, and how they tell you."""
 from html import escape
 
 from dialogue.voices import disposition, temperament, upbringing
@@ -6,7 +5,7 @@ from .conversation_deaths import subject
 
 
 def messenger(speaker, player, lost):
-    """The bearer knew the bond. That doesn't make them a witness to the death."""
+
     name = escape(str(speaker.name))
     who = escape(str(lost.name))
     manner = temperament(speaker)
@@ -35,7 +34,7 @@ def messenger(speaker, player, lost):
 
 
 def account(fact, speaker, player, owner):
-    """Use the announcement and the actual chain of tellers, never the death history."""
+
     death = subject(fact)
     if not death or not speaker or not player or not owner or not fact.get("announcement"):
         return None
@@ -77,6 +76,7 @@ def account(fact, speaker, player, owner):
     guarded = disposition(player, speaker) in ("guarded", "hostile")
     clan = fact.get("announcing_clan")
     full = f"{name} of {clan}" if clan else name
+
     if young:
         intro = f"Do you want to sit by me, little one? {name} died." if warm else f"I’m sorry, little one. {name} died."
         question = "Will they come back?"
@@ -186,7 +186,7 @@ def attach(block, exchange):
 
 
 def can_repeat_cause(item, source, speaker, owner, game):
-    """A cat can pass on the cause only if each teller actually explained it."""
+
     from . import social_news as news
 
     if (not subject(item) or not source.get("source_explained")
@@ -212,6 +212,8 @@ def can_repeat_cause(item, source, speaker, owner, game):
         if rows[0]["spoken_source"] != rows[1]["spoken_source"]:
             return False
         listener = teller
+
+
     from .death_knowledge import reports
 
     if not any(r.get("id") == item["origin"]["gathering"] for r in reports(game)):

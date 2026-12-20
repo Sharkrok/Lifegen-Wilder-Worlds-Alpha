@@ -22,15 +22,8 @@ def get_resource_directory(fallback=False):
     return f"resources/lang/{(i18n.config.get('locale') if not fallback else i18n.config.get('fallback'))}/events/"
 
 def create_short_event(event_type: str, main_cat: Cat, random_cat: Cat=None, victim_cat: Cat=None, sub_type: list=None, future_event=None):
-    """
-    Handles everything involved in finding and executing an appropriate short event for the given args.
-    :param event_type: The type of event to find.
-    :param main_cat: The cat object that will take the role of m_c.
-    :param random_cat: The cat object that will take the role of r_c.
-    :param victim_cat: The cat object that will take the role of mur_c.
-    :param sub_type: The required subtypes for this event.
-    :param future_event: If this is being triggered by a future event, pass the future event object here.
-    """
+
+
     _ww_present = _ww_short_pool(Cat.all_cats_list, main_cat)
     if any((cat is not None and (not any((cat is present for present in _ww_present))) for cat in (main_cat, random_cat, victim_cat))):
         return None
@@ -104,12 +97,8 @@ def create_short_event(event_type: str, main_cat: Cat, random_cat: Cat=None, vic
             return
 
 def find_needed_events(frequency, event_type=None, main_cat=None, *, injury_residence=None) -> list:
-    """
-    Handles detecting the biome and collecting all events possible for biome and type
-    :param frequency: The event frequency to look for
-    :param event_type: The type of event to pull
-    :param main_cat: The main cat for this event
-    """
+
+
     residence = injury_residence or _ww_resident_injuries.context(event_type, main_cat, game, Cat)
     if residence is not None:
         result = list(generate_event_objects(event_type, 'general', frequency))
@@ -134,10 +123,8 @@ def find_needed_events(frequency, event_type=None, main_cat=None, *, injury_resi
     return event_list
 
 def get_event_dicts(file_path) -> list:
-    """
-    Opens and loads .json for the given file path.
-    :param file_path: The file path to open
-    """
+
+
     try:
         with open(get_resource_directory() + file_path, 'r', encoding='utf-8') as read_file:
             events = ujson.loads(read_file.read())
@@ -151,12 +138,8 @@ def get_event_dicts(file_path) -> list:
     return _ww_recoverable_heat(events)
 
 def generate_event_objects(event_triggered, biome, frequency) -> list:
-    """
-    Gets the event dicts for the given args and creates the short event objects for each entry in the dict.
-    :param event_triggered: The type of event triggered
-    :param biome: The biome to pull events for
-    :param frequency: The frequency to pull events for
-    """
+
+
     debug_freq = constants.CONFIG['event_generation']['debug_override_frequency']
     if debug_freq:
         frequency = debug_freq
@@ -204,18 +187,7 @@ def generate_event_objects(event_triggered, biome, frequency) -> list:
         return []
 
 def filter_events(possible_events, main_cat, random_cat, other_clan, sub_types: list=None, allowed_events: list=None, excluded_events: list=None, ignore_subtyping: bool=False, reduction_avoidance_chance: int=1, *, injury_residence=None) -> Tuple[Optional[ShortEvent], Optional[Cat]]:
-    """
-    Filters possible events to find an event that fits the given requirements
-    :param possible_events: list of possible events
-    :param main_cat: main cat for this event
-    :param random_cat: random cat for this event
-    :param other_clan: other clan for this event
-    :param sub_types: subtypes for this event
-    :param allowed_events: list of allowed event IDs
-    :param excluded_events: list of excluded event IDs
-    :param ignore_subtyping: ignores subtyping entirely
-    :param reduction_avoidance_chance: chance to avoid events that reduce supplies
-    """
+
 
     def brook_sleep_reveal_allowed(cat):
         return str(cat.personality.trait).strip().lower() in {'careless', 'obnoxious'}

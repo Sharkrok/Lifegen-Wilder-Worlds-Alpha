@@ -11,6 +11,17 @@ MOON_FEED = "ww_skip_moon"
 
 
 ORIGIN = "ww_event_origin"
+VIEWPOINT = "ww_alert_viewer"
+
+
+def valid_viewpoint(raw):
+    viewer = raw.get(VIEWPOINT)
+    return (
+        isinstance(viewer, str) and bool(viewer.strip())
+        and isinstance(raw.get("types"), (list, tuple)) and "alert" in raw["types"]
+        and isinstance(raw.get("cats_involved"), (list, tuple))
+        and viewer in raw["cats_involved"]
+    )
 
 
 def valid_origin(value):
@@ -44,6 +55,11 @@ def clan_notice(event, game, group=None):
 
 
 def capture_origin(event, owner, game):
+
+
+    viewer = getattr(getattr(getattr(game, "clan", None), "your_cat", None), "ID", None)
+    if viewer and "alert" in (getattr(event, "types", None) or ()) and viewer in event.cats_involved:
+        event._ww_alert_viewer = viewer
     bindings = getattr(event, "cat_dict", None) or {}
     subject = bindings.get("m_c")
     kinds = getattr(event, "types", ()) or ()
@@ -107,6 +123,7 @@ def _at_current_week(feed, clan):
 
 
 def _save_feed(archive, clan):
+
     if MOON_FEED in archive and not _valid_feed(archive[MOON_FEED]):
         return
     archive.pop(MOON_FEED, None)
@@ -117,6 +134,134 @@ def _save_feed(archive, clan):
         feed = run.saved_feed(clan)
     if feed and _valid_feed(feed) and _at_current_week(feed, clan):
         archive[MOON_FEED] = feed
+
+
+def _nursery_event(row, involved):
+    if (not isinstance(row, dict) or type(row.get("tick")) is not int or row["tick"] < 0
+            or not isinstance(involved, list) or not isinstance(row.get("actor"), str)
+            or not row["actor"] or row["actor"] not in involved):
+        return False
+    if set(row) == {"actor", "tick", "opportunity"}:
+        return row["opportunity"] is True
+    return (
+        set(row) == {"actor", "tick", "scene", "source", "participants", "learned"}
+        and isinstance(row["scene"], str) and bool(row["scene"])
+        and isinstance(row["participants"], list)
+        and row["actor"] in row["participants"]
+        and all(isinstance(uid, str) and uid and uid in involved for uid in row["participants"])
+        and all(v is None or isinstance(v, str) and v for v in (row["source"], row["learned"]))
+    )
+
+
+def _participants(raw):
+    cats = raw.get("cats_involved")
+    return (
+        isinstance(cats, list) and bool(cats)
+        and all(isinstance(uid, str) and uid.strip() for uid in cats)
+        and len(set(cats)) == len(cats)
+    )
+
+
+def _kit_care_event(raw):
+    care = raw.get("ww_dependent_kit_care")
+    if (not isinstance(care, dict) or set(care) != {"tick", "carer", "kits", "kind"}
+            or type(care["tick"]) is not int or care["tick"] < 0
+            or not isinstance(care["kits"], list) or not care["kits"]
+            or raw.get("types") != ["misc", "relation"] or not _participants(raw)):
+        return False
+    if care["kind"] in ("family", "nursery"):
+        return raw["cats_involved"] == [care["carer"], *care["kits"]]
+    return (care["kind"] in ("housefolk", "unavailable")
+            and care["carer"] is None and raw["cats_involved"] == care["kits"])
+
+
+def _rescue_event(raw):
+    rescue = raw.get("ww_newborn_rescue")
+    if (not isinstance(rescue, dict)
+            or set(rescue) != {"source", "carer", "kits", "kind", "introduced"}
+            or type(rescue["introduced"]) is not bool
+            or not _participants(raw)
+            or rescue["source"] not in (
+                "birth_no_parents", "birth_alone", "birth_one_parent", "birth_two_parents",
+                "birth_one_adoptive_parent", "birth_two_adoptive_parents",
+                "birth_one_parent_outsider", "birth_two_parent_outsiders",
+                "birth_two_kittypet_parents", "birth_two_rogue_parents",
+                "birth_two_loner_parents", "birth_mixed_outsider_parents",
+            )):
+        return False
+    if not rescue["introduced"] and rescue["source"] != "birth_alone":
+        return False
+    if rescue["kind"] == "housefolk":
+        return (not rescue["introduced"] and rescue["carer"] is None
+                and rescue["kits"] == raw["cats_involved"])
+    return (rescue["kind"] in ("family", "nursery")
+            and (not rescue["introduced"] or rescue["kind"] == "nursery")
+            and isinstance(rescue["kits"], list) and bool(rescue["kits"])
+            and [rescue["carer"], *rescue["kits"]] == raw["cats_involved"])
+
+
+def _pregnancy_event(raw):
+    news = raw.get("ww_public_pregnancy")
+    bindings = raw.get("cat_dict")
+    kinds = raw.get("types")
+    return (
+        isinstance(news, dict) and set(news) == {"schema", "subject", "group", "onset"}
+        and type(news["schema"]) is int and news["schema"] == 1
+        and type(news["onset"]) is int and news["onset"] >= 0
+        and isinstance(news["group"], str) and bool(news["group"].strip())
+        and isinstance(kinds, list) and "birth_death" in kinds
+        and all(isinstance(kind, str) and "private" not in kind for kind in kinds)
+        and isinstance(bindings, dict) and bindings.get("m_c") == news["subject"]
+        and _participants(raw) and news["subject"] in raw["cats_involved"]
+    )
+
+
+def _activity_fields(raw):
+    key = raw.get("ww_weekly_activity")
+    if not isinstance(key, str) or not _participants(raw):
+        return set()
+    parts = key.split("|")
+    if len(parts) != 4:
+        return set()
+    source, tick, group, serial = parts
+    if not (tick.isascii() and tick.isdecimal() and group.strip() and serial.strip()):
+        return set()
+    if source == "personal_activity":
+        crew = raw["cats_involved"]
+        if (serial not in ("dawn", "daytime", "dusk", "night")
+                or group not in crew and group != "npc:" + ",".join(sorted(crew))):
+            return set()
+    elif source == "weekly_activity":
+        if serial not in raw["cats_involved"]:
+            return set()
+    elif (source not in ("planned_patrol", "remaining_patrol", "report_followup")
+          or not serial.isascii() or not serial.isdecimal()):
+        return set()
+
+    if "ww_outing_kind" not in raw:
+        return {"ww_weekly_activity"} if raw.get("types") == ["patrol"] else set()
+    if (raw.get("types") == ["misc", "relation"]
+            and raw["ww_outing_kind"] in ("training", "hunting", "border", "med", "camp", "rest", "meeting")):
+        return {"ww_weekly_activity", "ww_outing_kind"}
+    return set()
+
+
+def _camp_exchange(raw):
+    keys = {"ww_camp_news", "ww_nursery_births"}.intersection(raw)
+    if (len(keys) != 1 or not _participants(raw) or not isinstance(raw.get("text"), str)
+            or not isinstance(raw.get("types"), (tuple, list)) or "interaction" not in raw["types"]):
+        return set()
+    row = raw[next(iter(keys))]
+    if not isinstance(row, dict) or set(row) != {"speaker", "listener", "source", "viewpoint"}:
+        return set()
+    source = row["source"]
+    pair = (row["speaker"], row["listener"])
+    if (not isinstance(source, str) or len(source) != 64
+            or any(c not in "0123456789abcdef" for c in source)
+            or pair[0] == pair[1] or row["viewpoint"] not in pair
+            or not all(i in raw["cats_involved"] for i in pair)):
+        return set()
+    return keys
 
 
 def review_for_game(game):
@@ -130,7 +275,46 @@ def review_for_game(game):
                 providers.append(runtime.get(key))
 
     def review(raw):
-        accepted = set()
+        accepted = _camp_exchange(raw)
+        if (isinstance(raw.get("ww_forest_viewer"), str) and raw["ww_forest_viewer"].strip()
+                and isinstance(raw.get("text"), str) and raw["text"]):
+            accepted.add("ww_forest_viewer")
+        from .personal_feed import ATTENDANCE, BIRTH_ATTENDANCE, valid_attendance
+
+        birth = raw.get(BIRTH_ATTENDANCE)
+        if (birth and valid_attendance(birth) and len(birth) <= 2
+                and isinstance(raw.get("types"), (list, tuple)) and "birth_death" in raw["types"]
+                and isinstance(raw.get("cats_involved"), (list, tuple))
+                and all(i in raw["cats_involved"] for i in birth)
+                and isinstance(raw.get("cat_dict"), dict)
+                and birth == [raw["cat_dict"].get(k) for k in ("m_c", "r_c")[:len(birth)]]):
+            accepted.add(BIRTH_ATTENDANCE)
+
+        if valid_attendance(raw.get(ATTENDANCE)):
+            accepted.add(ATTENDANCE)
+        if _rescue_event(raw):
+            accepted.add("ww_newborn_rescue")
+        if _kit_care_event(raw):
+            accepted.add("ww_dependent_kit_care")
+        if runtime is not None:
+            if "echoes-of-the-clans" in runtime.selected and _pregnancy_event(raw):
+                accepted.add("ww_public_pregnancy")
+            if "the-warriors-path" in runtime.selected:
+                accepted.update(_activity_fields(raw))
+        if "ww_weekly_weather" in raw:
+            from .weekly_weather import valid_observation
+            row = raw["ww_weekly_weather"]
+            if isinstance(row, dict) and valid_observation(row, row.get("group"), row.get("tick")):
+                accepted.add("ww_weekly_weather")
+                viewer = raw.get("ww_weather_viewer")
+                if isinstance(viewer, str) and viewer.strip():
+                    accepted.add("ww_weather_viewer")
+        if _nursery_event(raw.get("ww_childhood_moments"), raw.get("cats_involved")):
+            accepted.add("ww_childhood_moments")
+        if (runtime is not None and "echoes-of-the-clans" in runtime.selected
+                and isinstance(raw.get("gathering_report_id"), str)
+                and raw["gathering_report_id"].strip()):
+            accepted.add("gathering_report_id")
         for provider in providers:
             values = provider(raw)
             if (
@@ -147,7 +331,11 @@ def review_for_game(game):
 
 
 def unrecognized(raw, field_review):
+
+
     extra = set(raw) - KNOWN - (field_review(raw) if field_review is not None else set())
+    if valid_viewpoint(raw):
+        extra.discard(VIEWPOINT)
     if valid_origin(raw.get(ORIGIN)):
         extra.discard(ORIGIN)
     return extra

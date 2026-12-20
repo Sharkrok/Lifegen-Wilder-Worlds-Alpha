@@ -1,4 +1,3 @@
-"""First-save weekly migration and recovery through the native save writers."""
 from functools import wraps
 import json
 from pathlib import Path

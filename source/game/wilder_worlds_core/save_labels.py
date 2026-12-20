@@ -1,4 +1,3 @@
-"""Read-only labels that distinguish original, imported and copied Clans."""
 from collections import defaultdict
 from datetime import datetime, timezone
 from html import escape

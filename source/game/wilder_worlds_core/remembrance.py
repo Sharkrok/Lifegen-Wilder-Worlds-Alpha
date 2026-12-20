@@ -586,6 +586,8 @@ def ceremony_moment(subject, row, event, participants, owner, game):
     present = witnesses(row)
     if actor.ID not in present or subject.ID not in present:
         return
+
+
     active = {cat.ID: cat for cat in participants if cat is not None and cat.ID in present}
     attending = tuple(owner.all_cats[i] for i in present if i not in active)
     active = tuple(active.values())
@@ -671,7 +673,7 @@ def publish_pending(event, owner, game):
 def install_events(cls, owner=None, game=None):
     if getattr(cls, "_ww_remembrance_events", False):
         return
-    from .event_records import ORIGIN, capture_origin
+    from .event_records import ORIGIN, VIEWPOINT, capture_origin
 
     native = cls.__init__
     reading = ContextVar("reading_saved_event", default=False)
@@ -679,6 +681,7 @@ def install_events(cls, owner=None, game=None):
     @wraps(native)
     def create(event, *args, **kwargs):
         native(event, *args, **kwargs)
+
         if reading.get():
             return
         active_game, active_owner = (
@@ -696,6 +699,8 @@ def install_events(cls, owner=None, game=None):
         if getattr(event, "_ww_short_remembrance", None) is not None:
             short_public_narrative(event)
         value = native_save(event)
+        if hasattr(event, "_ww_alert_viewer"):
+            value[VIEWPOINT] = event._ww_alert_viewer
         if hasattr(event, "_ww_event_origin"):
             value[ORIGIN] = deepcopy(event._ww_event_origin)
         if getattr(event, "_ww_short_remembrance", None) is not None:
@@ -709,8 +714,12 @@ def install_events(cls, owner=None, game=None):
             event = native_load(record, Cat)
         finally:
             reading.reset(token)
+        if event is not None and VIEWPOINT in record:
+            event._ww_alert_viewer = deepcopy(record[VIEWPOINT])
+            getattr(event, "_ww_event_unknown_fields", {}).pop(VIEWPOINT, None)
         if event is not None and ORIGIN in record:
             event._ww_event_origin = deepcopy(record[ORIGIN])
+
             getattr(event, "_ww_event_unknown_fields", {}).pop(ORIGIN, None)
         if event is not None and EVENT_KEY in record:
             event._ww_short_remembrance = deepcopy(record[EVENT_KEY])
@@ -1160,8 +1169,15 @@ def completed_patrol(patrol, game, owner, path, result):
         before["site"],
     )
     source = f"patrol|{before['tick']}|{int(state.extra.get('interaction_sequence', 0)) + 1}|{before['event']}"
+    from .clan_stories import GROUP_HUNTS, SCENT_ROUND, safe_return
+
     bootstrap(actor, owner, game, cue)
-    line = respond(actor, owner, game, cue, source)
+    quiet = (before["kind"] in ("hunting", "border")
+             and (before["event"] in GROUP_HUNTS or before["event"] == SCENT_ROUND)
+             and not getattr(patrol, "_ww_peer_ticket", None)
+             and not getattr(patrol, "_ww_mentor_trust_ticket", None)
+             and safe_return(patrol))
+    line = respond(actor, owner, game, cue, source) if quiet else None
     remember_moment(actor, game, cue, source, before["people"])
     if not line:
         return result

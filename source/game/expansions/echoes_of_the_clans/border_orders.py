@@ -1,4 +1,3 @@
-"""A leader can give each contested border its own order for the coming moon."""
 from functools import wraps
 
 from wilder_worlds_core import clan_focus, clan_relations, clan_wars, mission_heat
@@ -120,7 +119,7 @@ def issue(owner, game, expected, plan):
 
 
 def resolve(owner, game, event_factory):
-    """At the moon boundary, before either side checks for peace or a new war."""
+
     world = game.clan
     book = getattr(world, "_ww_journal", None)
     if KEY not in (getattr(book, "extra", None) or {}):
@@ -150,6 +149,7 @@ def resolve(owner, game, event_factory):
             text = f"Our envoy met with {other} at the border. Both sides agreed to hear each other out."
         if home == current_group(world.your_cat, world):
             notices.append(clan_notice(event_factory(text, ["other_clans"], []), game, home))
+
     for home, rival, _ in updates:
         clan_relations.score(world, home, rival)
     for home, rival, delta in updates:

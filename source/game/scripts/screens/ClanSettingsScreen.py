@@ -31,9 +31,8 @@ logger = logging.getLogger(__name__)
 settings_dict = DISPLAY_SETTINGS['clan']
 
 class ClanSettingsScreen(Screens):
-    """
-    Screen handles all Clan-specific settings
-    """
+
+
     sub_menu = 'general'
     settings_at_open = {}
     settings_changed = False
@@ -45,6 +44,7 @@ class ClanSettingsScreen(Screens):
         self.opens = {'general': self.open_general_settings, 'relation': self.open_relation_settings, 'role': self.open_roles_settings}
 
     def handle_event(self, event):
+
         if event.type == pygame_gui.UI_TEXT_BOX_LINK_CLICKED:
             if platform.system() == 'Darwin':
                 subprocess.Popen(['open', '-u', event.link_target])
@@ -77,6 +77,7 @@ class ClanSettingsScreen(Screens):
             self.mute_button_pressed(event)
 
     def handle_checkbox_events(self, event):
+
         if event.ui_element in self.checkboxes.values():
             for key, value in self.checkboxes.items():
                 if value == event.ui_element:
@@ -99,6 +100,7 @@ class ClanSettingsScreen(Screens):
                     break
 
     def screen_switches(self):
+
         super().screen_switches()
         self.settings_changed = False
         self.show_menu_buttons()
@@ -145,6 +147,7 @@ class ClanSettingsScreen(Screens):
                 panel.vert_scroll_bar.set_scroll_from_start_percentage(scroll)
 
     def exit_screen(self):
+
         self.clear_sub_settings_buttons_and_text()
         self.general_settings_button.kill()
         del self.general_settings_button
@@ -161,7 +164,7 @@ class ClanSettingsScreen(Screens):
         del self.game_settings_button
 
     def open_general_settings(self):
-        """Opens and draws general_settings"""
+
         self.enable_all_menu_buttons()
         self.general_settings_button.disable()
         self.clear_sub_settings_buttons_and_text()
@@ -169,7 +172,7 @@ class ClanSettingsScreen(Screens):
         self.refresh_checkboxes()
 
     def open_roles_settings(self):
-        """Opens and draws relation_settings"""
+
         self.enable_all_menu_buttons()
         self.role_settings_button.disable()
         self.clear_sub_settings_buttons_and_text()
@@ -177,7 +180,7 @@ class ClanSettingsScreen(Screens):
         self.refresh_checkboxes()
 
     def open_relation_settings(self):
-        """Opens and draws relation_settings"""
+
         self.enable_all_menu_buttons()
         self.relation_settings_button.disable()
         self.clear_sub_settings_buttons_and_text()
@@ -185,6 +188,7 @@ class ClanSettingsScreen(Screens):
         self.refresh_checkboxes()
 
     def refresh_checkboxes(self):
+
         container_name = f'container_{self.sub_menu}'
         self.checkboxes_text[container_name] = UIModifiedScrollingContainer(ui_scale(pygame.Rect((0, 245), (700, 300))), allow_scroll_x=False, allow_scroll_y=True, manager=MANAGER)
         nests = settings_dict['nests'].get(self.sub_menu)
@@ -207,6 +211,7 @@ class ClanSettingsScreen(Screens):
         self.checkboxes_text['instr'] = pygame_gui.elements.UITextBox('Choose how cats and their names appear in this Clan.' if self.sub_menu == 'customization' else f'screens.clan_settings.{self.sub_menu}_info', ui_scale(pygame.Rect((100, 185), (600, 50))), object_id=get_text_box_theme('#text_box_30_horizcenter'), manager=MANAGER)
 
     def clear_sub_settings_buttons_and_text(self):
+
         for checkbox in self.checkboxes.values():
             checkbox.kill()
         self.checkboxes = {}
@@ -215,11 +220,13 @@ class ClanSettingsScreen(Screens):
         self.checkboxes_text = {}
 
     def enable_all_menu_buttons(self):
+
         self.general_settings_button.enable()
         self.relation_settings_button.enable()
         self.role_settings_button.enable()
 
     def on_use(self):
+
         super().on_use()
 _ww_refresh_relationship_settings = ClanSettingsScreen.refresh_checkboxes
 _ww_relationship_settings_event = ClanSettingsScreen.handle_event

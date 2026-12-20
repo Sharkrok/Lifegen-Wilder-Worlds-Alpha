@@ -366,13 +366,14 @@ def reunite(first, second, value, owner, game, chance):
     first.set_mate(second)
     changes = {}
     place = "StarClan" if str(first.status.group_ID) == "2" else "the Dark Forest"
-    text = f"{first.name} and {second.name} find each other in {place} and choose to become mates again. Their love from life endures."
+    text = (
+        f"“Did you save me a place?” {first.name} asks. "
+        f"{second.name} shifts over, just enough for two. "
+        f"Here in {place}, they’re mates again."
+    )
     if former:
-        text += (
-            " A stronger remembered bond changes their earlier afterlife choice, parting them from "
-            + ", ".join(str(cat.name) for cat in former)
-            + "."
-        )
+        names = " and ".join(str(cat.name) for cat in former)
+        text += f" It means saying goodbye to {names}."
     for cat, partner in ((first, second), (second, first)):
         rel = cat.relationships.get(partner.ID) or cat.create_one_relationship(partner)
         rel.mate = True
@@ -393,17 +394,22 @@ def reunite(first, second, value, owner, game, chance):
         ww_tick=clock(game).tick,
         private=True,
     )
+    player = game.clan.your_cat
+    present = player in (first, second) or same_afterlife(player, first)
+    cast = [first, second, *former]
+    if present and player not in cast:
+        cast.append(player)
     brook_record_life(
-        [first, second, *former],
+        cast,
         game.clan.age,
         game.clan.name,
         "afterlife_mates_reunited",
         text,
         details,
         key=f"afterlife-reunion:{first.ID}:{second.ID}:{clock(game).tick}",
+        observers=[cat.ID for cat in cast],
     )
-    player = game.clan.your_cat
-    if player in (first, second) or same_afterlife(player, first):
+    if present:
         game.cur_events_list.append(
             Single_Event(
                 text,

@@ -109,12 +109,22 @@ def preview(owner, game, row):
         apprentice="apprentice" in str(second.status.rank),
         official=str(second.status.rank) in ("leader", "deputy"),
         mates=pair["ww_meeting_kind"] == "mates",
-        comfortable=getattr(first.relationships.get(second.ID), "comfort", 0) >= 25,
+        comfortable=all(getattr(cat.relationships.get(other.ID), "comfort", 0) >= 25
+                        for cat, other in ((first, second), (second, first))),
         strained=getattr(first.relationships.get(second.ID), "trust", 0) < 0,
         border=False,
         can_dismiss=False,
     )
     context["neighbor"] = current_group(second, game.clan)
+    context["public_bond"] = bool(pair.get("revealed"))
+    neighbor = groups(game.clan).get(context["neighbor"])
+    if neighbor is not None and not context["public_bond"]:
+        from .bond_announcements import reaction
+
+        leader = official(owner, game.clan, context["neighbor"], "leader")
+        context["reception"] = reaction(neighbor, leader)
+        label = str(neighbor.name)
+        context["neighbor_name"] = label if label.endswith("Clan") else label + "Clan"
     context["border"] = context["place"]["border"]
     role = str(first.status.rank)
     context["can_dismiss"] = bool(
@@ -174,6 +184,34 @@ def _finish(owner, game, row, *, met, text, effects=None, shared_text=None):
             and context["mates"] == (pair["ww_meeting_kind"] == "mates")):
         revision = pair.get("revision", 0)
         updated = deepcopy(pair)
+        if met and effects and saved["log"]:
+            last = saved["log"][-1]
+            memory = meeting_scenes.recollection(last.get("scene"), last.get("choice"))
+            if memory:
+                receipt.update(memory=memory, speaker=first.ID, mates=context["mates"])
+        previous = pair.get(meetings.KEY) or {}
+        recent = previous.get("recent_topics", [])
+        topics = [topic for topic in recent if isinstance(topic, str)] if isinstance(recent, list) else []
+        if met:
+            opening = next((entry["scene"] for entry in saved["log"] if "scene" in entry),
+                           saved["scene"]["id"])
+            if any(scene["id"] == opening for scene in meeting_scenes.SCENES):
+                topics.append(opening)
+        if topics:
+            receipt["recent_topics"] = topics[-3:]
+        if not pair["revealed"] and previous.get("keep_private") == first.ID:
+            receipt["keep_private"] = first.ID
+        if previous.get("broken_by") == first.ID:
+            receipt["broken_by"] = first.ID
+        if met:
+            for exchange in saved["log"]:
+                key = exchange.get("scene"), exchange.get("choice")
+                if key == ("risk", "private") and not pair["revealed"]:
+                    receipt["keep_private"] = first.ID
+                elif key in (("risk", "together"), ("standing_by_you", "stand"), ("our_secret", "agree")):
+                    receipt.pop("keep_private", None)
+                if key[0] == "broken_confidence":
+                    receipt.pop("broken_by", None)
         updated[meetings.KEY] = receipt
         if met:
             updated.update(
@@ -197,6 +235,8 @@ def _finish(owner, game, row, *, met, text, effects=None, shared_text=None):
         relationship_changes=effects or {},
         relationship_story=f"{first.name} and {second.name} share a private conversation.",
     )
+    if met and saved["scene"]["id"] == "news_from_home":
+        details["home_news"] = saved["scene"]["home_news"]
     participants = [first, second] if met else [first]
     _event(
         game,
@@ -224,25 +264,54 @@ def _finish(owner, game, row, *, met, text, effects=None, shared_text=None):
     return deepcopy(saved)
 
 
+def watch_dialogue(guard, actor, approach, approved):
+    from dialogue.voices import disposition, temperament, upbringing
+
+    feeling = disposition(guard, actor)
+    wary = feeling in ("hostile", "guarded")
+    close = feeling in ("close", "devoted")
+    blunt = temperament(guard) == "blunt"
+    if approach == "dismiss":
+        if not approved:
+            return f"“And leave the entrance wide open?” {guard.name} plants both forepaws in your path. “I’m staying. So are you.”"
+        return f"“Get some sleep,” you tell {guard.name}. “I’ll see to things.” You wait until their tail vanishes into the den. No one’s watching the entrance when you slip out."
+    if approach == "quiet":
+        question = ("“Where do you think you’re going?”" if wary else
+                    "“Are you all right? Want me to wake someone?”" if close else "“Where are you off to?”")
+        return f"{guard.name} lifts their head. {question} You duck through the entrance without answering."
+    if not approved:
+        refusal = ("“You expect me to take your word for it?”" if wary else
+                   "“Please. I’d be worrying about you till dawn.”" if close else "“You can go when the sun’s up.”")
+        return f"{guard.name} blocks the entrance. {refusal} You turn back to your nest."
+    if wary:
+        line = "“Fine. But if anyone asks, I’ll tell them I saw you leave.”"
+    elif close:
+        line = ("“I’ll be listening for you. Don’t make me come looking.”" if blunt else
+                "“Come and touch noses with me when you get back. Just so I know you’re safe.”")
+    elif upbringing(guard) == "kittypet":
+        line = "“If a dog starts barking, find a fence. Most of them haven’t a clue how to climb.”"
+    else:
+        line = "“Mind the thorns on your way out. One caught me right across the nose.”"
+    return f"“I need a little air,” you tell {guard.name}. They shift aside. {line}"
+
+
 def step(owner, game, row, choice, *, revision=None, rng=random):
     saved, context, first, second = _people(owner, game, row)
     if revision is not None and revision != saved["revision"]:
         raise ValueError("That response belongs to an earlier part of the meeting.")
     with moving(game, owner, rng=rng):
-        if choice == "end" and saved["phase"] == "conversation" and saved["scene"]["id"].startswith("family_"):
-            text = " ".join([*saved.get("exchange", []), saved["scene"]["prompt"].format(partner=str(second.name)),
-                             f"You say goodbye to {second.name} and head home."])
-            return _finish(owner, game, row, met=True, text=saved["departure"] + " " + text, shared_text=text)
-        if choice == "end" and saved["phase"] == "conversation" and saved.get("exchange"):
-            text = " ".join(saved["exchange"]) + f" You say goodbye to {second.name} and head home."
-            return _finish(owner, game, row, met=True, text=saved["departure"] + " " + text, shared_text=text)
+        if choice == "end" and saved["phase"] == "conversation":
+            lines = [*saved.get("exchange", []), saved["scene"]["prompt"].format(partner=str(second.name))]
+            lines.append(f"You say goodnight to {second.name} and head home.")
+            text = "\n\n".join(lines)
+            return _finish(owner, game, row, met=True, text=saved["departure"] + "\n\n" + text, shared_text=text)
         if choice == "end":
             return _finish(
                 owner,
                 game,
                 row,
                 met=False,
-                text=f"You turn back before meeting {second.name}. This part of the week has been spent, but you can try again another week.",
+                text=f"You turn back before meeting {second.name}. By the time you reach your nest, the chance has passed.",
             )
         from . import border_friends
 
@@ -291,23 +360,19 @@ def step(owner, game, row, choice, *, revision=None, rng=random):
                         game,
                         row,
                         met=False,
-                        text=f"{guard.name} refuses to leave the camp watch or approve an unexplained departure. You stay in camp instead of going to meet {second.name}.",
+                        text=watch_dialogue(guard, first, choice, False),
                     )
                 if choice == "dismiss":
                     dismiss = optional_callback(game, "weekly.meeting.dismiss-watch")
                     if dismiss is None or not dismiss(row, first, guard):
                         raise ValueError("The guard’s actual watch assignment changed.")
-                    account = (
-                        f"You tell {guard.name} to go to bed early. {guard.name} glances back at the entrance before obeying your order. The watch is left uncovered while you go to "
-                        + context["place"]["name"]
-                        + "."
-                    )
+                    account = watch_dialogue(guard, first, choice, True)
                     witness_account = f"{first.name} orders {guard.name} to go to bed early. {guard.name} obeys, leaving the night watch uncovered."
                     _credit_exchange(
                         first, guard, witness_account, {}, dict(respect=-2)
                     )
                 else:
-                    account = f"You tell {guard.name} that you are going out. {guard.name} lets you pass and stays on watch."
+                    account = watch_dialogue(guard, first, choice, True)
                     witness_account = f"{first.name} tells {guard.name} about leaving camp, without naming a companion. {guard.name} lets {first.name} pass and stays on watch."
                 _event(
                     game,
@@ -333,7 +398,7 @@ def step(owner, game, row, choice, *, revision=None, rng=random):
                     )
                 )
                 if noticed:
-                    account += f" {guard.name} notices you leaving and asks where you are going. You give no name or destination."
+                    account = watch_dialogue(guard, first, choice, True)
                     witness_account = f"{guard.name} notices {first.name} leaving camp. {first.name} gives no name or destination."
                     _credit_exchange(first, guard, witness_account, {}, dict(trust=-2))
                     _event(
@@ -360,7 +425,7 @@ def step(owner, game, row, choice, *, revision=None, rng=random):
                     row,
                     met=False,
                     text=account
-                    + f" There is no sign of {second.name}. You return without learning why they could not come.",
+                    + f" You wait until your paws go numb. Still no sign of {second.name}. You take the long way back to camp.",
                 )
             edge = second.relationships.get(first.ID)
             chance = max(
@@ -381,16 +446,22 @@ def step(owner, game, row, choice, *, revision=None, rng=random):
                     row,
                     met=False,
                     text=account
-                    + f" There is no sign of {second.name} before you need to return. You cannot tell whether they were delayed or decided to stay away.",
+                    + f" Every rustle makes you lift your head. By the time you turn for home, there’s still no sign of {second.name}.",
                 )
-            choices = meeting_scenes.eligible(context)
+            choices = meeting_scenes.eligible(context, pair.get(meetings.KEY))
             seed = sha256((row["id"] + "|conversation").encode()).digest()
             from . import family_plans
             selected = family_plans.opening(first, second, game) if context["mates"] else None
             if selected is None:
+                selected = meeting_scenes.broken_confidence(pair, context, second, first)
+            if selected is None and context["mates"]:
+                selected = meeting_scenes.after_disclosure(first, second, pair, owner, game)
+            if selected is None:
                 selected = border_friends.reunion(first, second, game)
             if selected is None:
-                selected = choices[int.from_bytes(seed[:4], "big") % len(choices)]
+                selected = meeting_scenes.recall(pair.get(meetings.KEY), context, second, first)
+                if selected is None:
+                    selected = choices[int.from_bytes(seed[:4], "big") % len(choices)]
                 selected = meeting_scenes.opening(selected, context, second, first)
             saved.update(
                 phase="conversation",
@@ -432,7 +503,16 @@ def step(owner, game, row, choice, *, revision=None, rng=random):
             if scene != border_friends.reunion(first, second, game):
                 raise ValueError("That conversation has changed. End the visit and try again.")
             border_friends.remember(first, second, game, scene["id"], choice)
-        if scene["id"].startswith("family_"):
+        intimate = (scene["id"], choice) in (
+            ("mates", "affection"), ("together", "tender"), ("family_future_reply", "together")
+        )
+        if (intimate or (scene["id"], choice) == ("home", "miss")) and meeting_scenes.strained(context, second, first):
+            follow = meeting_scenes.pause()
+        elif scene["id"] == "news_from_home":
+            if scene != meeting_scenes.after_disclosure(first, second, pair, owner, game):
+                raise ValueError("Things have changed at home. End the visit and talk again next time.")
+            follow = None
+        elif scene["id"].startswith("family_"):
             from . import family_plans
             follow = family_plans.advance(first, second, game, scene["id"], answer)
         else:
@@ -444,11 +524,11 @@ def step(owner, game, row, choice, *, revision=None, rng=random):
             return deepcopy(saved)
         conversation = (
             scene["prompt"].format(partner=str(second.name))
-            + " "
+            + "\n\n"
             + answer["text"].format(partner=str(second.name))
         )
-        conversation = " ".join([*saved.get("exchange", []), conversation])
-        text = saved["departure"] + " " + conversation
+        conversation = "\n\n".join([*saved.get("exchange", []), conversation])
+        text = saved["departure"] + "\n\n" + conversation
         opinions = _opinions(first, second)
         for index, values in enumerate(opinions):
             relation = (
@@ -463,7 +543,7 @@ def step(owner, game, row, choice, *, revision=None, rng=random):
                 )
         effects = _apply(first, second, opinions, "share a private conversation")
         saved["log"].append(dict(scene=scene["id"], choice=choice))
-        if (context["mates"] and (scene["id"], choice) in (("mates", "affection"), ("together", "tender"), ("family_future_reply", "together"))
+        if (context["mates"] and intimate
                 and getattr(first, "gender", None) in ("male", "female")
                 and getattr(second, "gender", None) in ("male", "female")):
             from .cross_clan_pregnancy import private_visit

@@ -82,12 +82,7 @@ def review(value, identifier, now=None):
                 )
                 require(
                     all(
-                        isinstance(changes, dict)
-                        and set(changes) == {"like", "trust", "comfort"}
-                        and all(
-                            type(delta) is int and 0 <= delta <= 200
-                            for delta in changes.values()
-                        )
+                        valid_comfort(changes)
                         for changes in pair["changes"]
                     )
                 )
@@ -299,6 +294,31 @@ def plan_vigil(cause, row, roster, *, story=None):
     )
 
 
+def valid_comfort(changes):
+    return (
+        isinstance(changes, dict)
+        and set(changes) == {"like", "trust", "comfort"}
+        and all(type(delta) in (int, float) and 0 <= delta <= 200 for delta in changes.values())
+    )
+
+
+def comfort_changes(rel, log, graph):
+    graph.object(rel)
+    changes = {}
+    for field in ("like", "trust", "comfort"):
+        before = getattr(rel, field)
+        checkpoint = Graph()
+        checkpoint.object(rel)
+        setattr(rel, field, before + 1)
+        after = getattr(rel, field)
+        if after < before:
+            checkpoint.restore()
+            after = before
+        changes[field] = after - before
+    rel.log.append(log)
+    return changes
+
+
 def comfort(cats, cause, rng, graph):
 
     available = list(cats)
@@ -321,14 +341,7 @@ def comfort(cats, cause, rng, graph):
             f"{escape(cause)}’s vigil. They stayed that way until dawn."
         )
         for rel in directed:
-            graph.object(rel)
-            deltas = {}
-            for field in ("like", "trust", "comfort"):
-                before = getattr(rel, field)
-                setattr(rel, field, before + 1)
-                deltas[field] = getattr(rel, field) - before
-            rel.log.append(log)
-            changes.append(deltas)
+            changes.append(comfort_changes(rel, log, graph))
         receipts.append(dict(cats=[str(first.ID), str(second.ID)], changes=changes))
     return receipts
 

@@ -1,4 +1,3 @@
-"""Explicit Clan/ID-bound transfers from the Companion's plain-text catalogue."""
 from copy import deepcopy
 import hashlib, json, re
 

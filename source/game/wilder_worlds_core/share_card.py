@@ -23,12 +23,6 @@ def filename(name):
 
 
 def choose_path(name):
-    if os.name != "nt":
-        from tkinter.filedialog import asksaveasfilename
-
-        return asksaveasfilename(title="Save cat card", initialfile=name,
-                                 defaultextension=".png", filetypes=[("PNG", "*.png")])
-
     import ctypes as c
     from ctypes.wintypes import DWORD, HWND, WORD, LPCWSTR, LPWSTR
     import pygame
@@ -50,6 +44,7 @@ def choose_path(name):
         size=c.sizeof(FileDialog), owner=pygame.display.get_wm_info().get("window"),
         filters="PNG image\0*.png\0\0", index=1, file=c.cast(buf, LPWSTR),
         capacity=len(buf), title="Save cat card", default="png",
+
         flags=0x00000002 | 0x00000008 | 0x00000800 | 0x00080000,
     )
     api = c.windll.comdlg32
@@ -62,6 +57,7 @@ def choose_path(name):
 
 def lines(text):
     value = re.sub(r"<br\s*/?>", "\n", text, flags=re.I)
+    value = re.sub(r"^<b>([^<]+)</b>\s+", r"\1: ", value, flags=re.M | re.I)
     value = unescape(re.sub(r"<[^>]*>", "", value))
     return [line.strip() for line in value.splitlines() if line.strip()]
 
@@ -91,22 +87,23 @@ def render(screen, game):
         return pygame.font.Font(f"resources/fonts/NotoSans-{weight}.ttf", size)
 
     regular, bold = font(23), font(23, "Bold")
+
+
     columns = []
-    personal = screen.profile_elements.get("cat_info_column3")
-    extra = lines(personal.html_text) if personal is not None else []
-    for index, key in enumerate(("cat_info_column1", "cat_info_column2")):
+    repeated = {gender.casefold(), age.casefold(), f"{home} {rank}".casefold()}
+    for key in ("cat_info_column1", "cat_info_column2"):
         rows = []
-        for text in lines(screen.profile_elements[key].html_text) + (extra[4:] if index else extra[:4]):
-            if text.lower() in (gender.lower(), age.lower(), f"{home} {rank}".lower(), "???"):
+        panel = screen.profile_elements.get(key)
+        for text in lines(getattr(panel, "html_text", "")):
+            field, _, value = text.partition(": ")
+            if text == "???" or text.casefold() in repeated:
                 continue
+            if field in ("Age", "Gender", "Role") and value.casefold() in repeated:
+                continue
+            if field == "Age" and value.startswith(age + " (") and value.endswith(")"):
+                text = "Life stage: " + value[len(age) + 2:-1]
             if text.lower() == "parents: unknown parent and unknown parent":
                 text = "Parents: Unknown"
-            if key == "cat_info_column1" and not rows and ":" not in text:
-                text = "Life stage: " + text
-            elif text == str(cat.personality.trait):
-                text = "Personality: " + text
-            elif cat.moons >= 1 and text == cat.skills.skill_string():
-                text = "Skills: " + text
             field, _, value = text.partition(": ")
             if value and len(field) <= 24:
                 rows.append((field[:1].upper() + field[1:], True))
@@ -157,15 +154,107 @@ def render(screen, game):
     return card
 
 
-def save(screen, game):
+def png_data(screen, game):
+    import io
     import pygame
+
+    data = io.BytesIO()
+    pygame.image.save(render(screen, game), data, "card.png")
+    return data.getvalue()
+
+
+def save_copy(directory, name, data):
+    from itertools import count
+
+    directory = Path(directory)
+    directory.mkdir(parents=True, exist_ok=True)
+    stem = Path(filename(name)).stem
+    for n in count():
+        path = directory / (stem + (f"_{n}" if n else "") + ".png")
+        try:
+            stream = path.open("xb")
+        except FileExistsError:
+            continue
+        try:
+            with stream:
+                stream.write(data)
+        except OSError:
+            path.unlink(missing_ok=True)
+            raise
+        return path
+
+
+def card_prompt(screen, game):
+    import pygame
+    import pygame_gui
+    import subprocess
+    import sys
+    from html import escape
+    from scripts.housekeeping.datadir import get_saved_images_dir
     from scripts.ui.windows.window_base_class import GameWindow
     from scripts.ui.scale import ui_scale
     from . import feature_ui as ui
     from .name_cards import profile_known
 
+    cat = screen.the_cat
+
+    class CardWindow(GameWindow):
+        def __init__(self):
+            super().__init__(ui_scale(pygame.Rect(183, 251, 434, 198)))
+            self.path = None
+            ui.text(self, (16, 18, 398, 32), "<b>Save cat card</b>", centered=True)
+            self.message = ui.text(
+                self, (18, 56, 394, 77),
+                f"Save a PNG of {escape(str(cat.name))} in your saved_images folder?",
+                centered=True,
+            )
+            self.cancel = ui.button(self, (33, 142, 166, 32), "Cancel")
+            self.action = ui.button(self, (231, 142, 166, 32), "Save PNG")
+
+        def process_event(self, event):
+            if event.type != pygame_gui.UI_BUTTON_START_PRESS:
+                return super().process_event(event)
+            if event.ui_element is self.cancel:
+                self.kill()
+                return True
+            if event.ui_element is not self.action:
+                return super().process_event(event)
+            if self.path is not None:
+                command = "open" if sys.platform == "darwin" else "xdg-open"
+                try:
+                    subprocess.Popen([command, str(self.path.parent)])
+                except OSError:
+                    self.message.set_text("Your picture is in saved_images. To find it, click Open Data Directory in Settings.")
+                return True
+            if screen.the_cat is not cat or not profile_known(cat, game):
+                self.kill()
+                return True
+            try:
+                self.path = save_copy(get_saved_images_dir(), cat.name, png_data(screen, game))
+            except (OSError, ValueError, ImportError, pygame.error):
+                self.message.set_text("Couldn’t save the picture. Check that you have room on your drive and can save files in saved_images.")
+            else:
+                self.message.set_text(f"Saved in saved_images<br>{escape(self.path.name)}")
+                self.action.set_text("Open folder")
+                self.cancel.set_text("Close")
+            return True
+
+    return CardWindow()
+
+
+def save(screen, game):
+    from .name_cards import profile_known
+
     if not profile_known(screen.the_cat, game):
         return
+    if os.name != "nt":
+        return card_prompt(screen, game)
+
+    import pygame
+    from scripts.ui.windows.window_base_class import GameWindow
+    from scripts.ui.scale import ui_scale
+    from . import feature_ui as ui
+
     try:
         choice = choose_path(filename(screen.the_cat.name))
         if not choice:
@@ -173,16 +262,14 @@ def save(screen, game):
         path = Path(choice)
         if path.suffix.lower() != ".png":
             raise ValueError("Choose a PNG filename")
-        import io
-        data = io.BytesIO()
-        pygame.image.save(render(screen, game), data, "card.png")
+        data = png_data(screen, game)
         import tempfile
 
         temporary = None
         try:
             with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as stream:
                 temporary = Path(stream.name)
-                stream.write(data.getvalue())
+                stream.write(data)
             os.replace(temporary, path)
         finally:
             if temporary is not None:

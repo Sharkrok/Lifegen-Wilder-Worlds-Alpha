@@ -111,7 +111,17 @@ def parent_pair(first, second):
     return first.is_potential_mate(second, for_love_interest=True)
 
 
+def recovering(cat):
+    return bool(getattr(cat, "birth_cooldown", 0)
+                or "recovering from birth" in (getattr(cat, "injuries", None) or {})
+                or "recovering_from_birth" in (getattr(cat, "temporary_conditions", None) or {}))
+
+
 def conception_allowed(first, second):
+    return compatible_parents(first, second) and not recovering(first) and not recovering(second)
+
+
+def compatible_parents(first, second):
     if first is None or first.moons < 6 or first.dead or first.no_kits:
         return False
     if second is None:

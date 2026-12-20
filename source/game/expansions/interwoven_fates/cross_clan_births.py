@@ -293,6 +293,7 @@ def review_receipts(pair, moon, lookup):
 
 
 def guess_words(text, story):
+
     if "small litter" in text:
         estimate = "A flutter, then nothing. A small litter, you think. Maybe just one?"
     elif any(word in text for word in ("big litter", "large litter", "bloated")):
@@ -307,8 +308,10 @@ def guess_words(text, story):
 
 
 def local_news(game, mother, start, *, birth_group=None):
-    """Native reports describe what happens in the nursery, not across a border."""
-    if str(birth_group or mother.status.group_ID) == "1" or game.clan.your_cat is mother:
+
+    from .birth_revelation import hears_birth_news
+
+    if hears_birth_news(game, mother, birth_group or mother.status.group_ID):
         return
     game.cur_events_list[start:] = [
         event for event in game.cur_events_list[start:]

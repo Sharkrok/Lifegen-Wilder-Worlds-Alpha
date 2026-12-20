@@ -10,11 +10,13 @@ REQUEST_STATES = frozenset(
 
 def later_custody_needed(pair, receipt):
 
+    from .birth_custody import already_checked
+
     return (
         pair["revealed"]
-        and not pair.get("custody_checked")
         and receipt.get("custody", {}).get("status") == "hidden"
         and "later_custody" not in receipt
+        and not already_checked(pair, receipt.get("kit_ids", ()))
     )
 
 

@@ -1,4 +1,3 @@
-"""Route copied-save identity changes to explicitly registered feature owners."""
 from pathlib import Path,PurePosixPath
 import json,re
 

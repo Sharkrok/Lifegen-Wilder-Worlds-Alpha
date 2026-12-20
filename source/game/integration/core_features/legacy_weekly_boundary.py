@@ -1,4 +1,3 @@
-"""Shared turn isolation and precise saved-clock context for transferred edits."""
 from contextlib import contextmanager
 from copy import deepcopy
 from functools import wraps
@@ -15,6 +14,7 @@ def record_date(row):
     moon=row.get('moon');week=row.get('week')
     if type(moon) is not int or moon<0 or week is not None and (type(week) is not int or not 0<=week<4):
         raise ValueError('A transferred record has an invalid saved date.')
+
     return moon,-1 if week is None else week
 
 

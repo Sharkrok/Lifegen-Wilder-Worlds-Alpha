@@ -188,7 +188,8 @@ def finish_patrol(row, state, owner, game):
         value.update(stage="cancelled", reason="participant_context_changed")
         state.dirty = True
         return
-    result = apply("patrol:" + row["uid"], selected, owner, game)
+    result = apply("patrol:" + row["uid"], selected, owner, game,
+                   witnesses=value.get("witnesses", ()))
     value.update(stage="done", result=deepcopy(result))
     state.dirty = True
     if result.get("applied") and result["text"]:
@@ -252,6 +253,7 @@ def completed_patrol(game, patrol, path, uid):
                 game.clan.age, getattr(game.clan, "_ww_weekly_clock", None)
             ).tick,
             pairs=[[a.ID, b.ID] for a, b in found],
+            witnesses=[c.ID for c in patrol.patrol_cats if available(c)],
             groups={c.ID: str(c.status.group_ID) for pair in found for c in pair},
             war=deepcopy(game.clan.war),
             neighbor_wars=deepcopy(getattr(game.clan, clan_wars.FIELD, None)),
@@ -337,5 +339,8 @@ def after_turn(game):
             if available(first) and available(second)
         ]
         if surviving:
-            notify(apply("feed:" + row["uid"], surviving, Cat, game), game, after=event)
+            witnesses = [key for role, key in (row.get("roles") or {}).items()
+                         if role in ("m_c", "r_c") or role.startswith("n_c:")]
+            notify(apply("feed:" + row["uid"], surviving, Cat, game,
+                         witnesses=witnesses), game, after=event)
         event._ww_rescue_seen = True

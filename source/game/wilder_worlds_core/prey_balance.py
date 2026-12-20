@@ -1,5 +1,3 @@
-"""Prey that actually moved during a skip, in thousandths of a piece."""
-
 from contextvars import ContextVar
 from copy import deepcopy
 from functools import wraps
@@ -12,6 +10,8 @@ _HUNT = ContextVar("prey_hunt", default=False)
 
 
 def usable_portion(nutrition, allowed, required, manual):
+
+
     room = max(0, nutrition.max_score - nutrition.current_score)
     return min(allowed, room if manual else room + required)
 
@@ -52,6 +52,7 @@ def net(row):
 
 
 def restore(clan, data):
+
     if KEY in data:
         setattr(clan, FIELD, deepcopy(data[KEY]))
     elif hasattr(clan, FIELD):
@@ -75,6 +76,7 @@ def record_week(native):
                 or hasattr(clan, FIELD) and not valid(getattr(clan, FIELD))):
             return native(game, *args, **kwargs)
         store = key(game)
+
         stock = pile.pile.get(store)
         if stock is None or not valid_store(store):
             return native(game, *args, **kwargs)
@@ -127,7 +129,7 @@ def movement(native):
 
 
 class Detail(str):
-    """A native food note already included in the displayed balance."""
+    pass
 
 
 def note(game, category, quantity, text):
@@ -152,6 +154,8 @@ def finish(game, tick):
             or player != str(getattr(clan.your_cat, "ID", None))):
         return
     row["closing"] = units(sum(pile.pile[store].values()))
+
+
     row["other"] = row["closing"] - row["opening"] - net(row)
     report = dict(schema=1, player=player, store=store, start=tick - 1, weeks=[row])
     ref = getattr(clan, "_ww_moon_view", None)

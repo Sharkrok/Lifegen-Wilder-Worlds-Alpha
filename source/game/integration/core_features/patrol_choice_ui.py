@@ -36,7 +36,7 @@ class _PatrolChoiceTooltip:
         tip.set_position(bounds.topleft)
 
 
-class _ProceedButton(_PatrolChoiceTooltip, UISurfaceImageButton):
+class _SurfaceChoiceButton(_PatrolChoiceTooltip, UISurfaceImageButton):
     pass
 
 
@@ -51,7 +51,7 @@ def _button(route, choice, reviewed):
     text = choice.label if reviewed and choice else default_text
     tooltip = choice.description if reviewed and choice else None
     if route == 'proceed':
-        return _ProceedButton(
+        return _SurfaceChoiceButton(
             rect, text, get_button_dict(ButtonStyles.DROPDOWN, (width, height)),
             object_id='@buttonstyles_dropdown', starting_height=2,
             manager=MANAGER, tool_tip_text=tooltip,
@@ -59,6 +59,13 @@ def _button(route, choice, reviewed):
     if route == 'not_proceed':
         return _OtherChoiceButton(rect, text, object_id='#not_proceed_button', starting_height=2,
                                   manager=MANAGER, tool_tip_text=tooltip)
+    if reviewed and choice:
+        return _SurfaceChoiceButton(
+            ui_scale(pygame.Rect(x, y + 3, width, 30)), text,
+            get_button_dict(ButtonStyles.SQUOVAL, (width, 30)),
+            object_id='@buttonstyles_squoval', sound_id='antagonize',
+            manager=MANAGER, tool_tip_text=tooltip,
+        )
     return _OtherChoiceButton(rect, text, object_id='#antagonize_button', sound_id='antagonize',
                               manager=MANAGER, tool_tip_text=tooltip)
 

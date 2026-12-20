@@ -55,12 +55,17 @@ def add_frame(screen, key, rect):
 def add_bar(screen, key, title, danger, rect):
     x, y, width, height = rect
     score = '' if danger.score is None else f' · {danger.score}'
-    add_frame(screen, key, pygame.Rect(rect))
-    label_rect = ui_scale(pygame.Rect(x + 12, y + 7, width - 24, height - 22))
+    from wilder_worlds_core.feature_ui import inset_surface
+
+    bounds = ui_scale(pygame.Rect(rect))
+    panel = pygame_gui.elements.UIImage(bounds, inset_surface(bounds, width), manager=MANAGER)
+    panel.disable()
+    screen.elements[PREFIX + key + '_bg'] = panel
+    label_rect = ui_scale(pygame.Rect(x + 12, y + 4, width - 24, height - 20))
     screen.elements[PREFIX + key + '_label'] = pygame_gui.elements.UILabel(
         label_rect, f'{title}: {danger.label}{score}', object_id='#text_box_22_horizleft', manager=MANAGER,
     )
-    image_rect = ui_scale(pygame.Rect(x + 12, y + height - 15, width - 24, 8))
+    image_rect = ui_scale(pygame.Rect(x + 12, y + height - 14, width - 24, 8))
     screen.elements[PREFIX + key + '_bar'] = pygame_gui.elements.UIImage(
         image_rect, bar_surface(image_rect.width, image_rect.height, danger), manager=MANAGER)
     screen.elements[PREFIX + key + '_bar'].disable()
@@ -77,6 +82,8 @@ def selection_notice(screen):
     team=getattr(screen,'current_patrol',None) or []
     available=getattr(screen,'able_cats',None) or []
     if not team:
+        if category == 'date':
+            return ('Choose two cats for a date.',) if available else ('No eligible date partners.',)
         return ('Select a patrol team.',) if available else ('No eligible cats for this patrol.',)
     if len(team)<getattr(screen,'min_cats',1):
         if category=='date':return ('Select a date partner.',) if available else ('No eligible date partner.',)
@@ -165,5 +172,5 @@ def encounter(screen):
             title = choice.risk_label
         if not title.casefold().endswith(' risk'):
             title += ' risk'
-        add_bar(screen, str(index), title, danger, (510, 564 + index * 43, 235, 42))
+        add_bar(screen, str(index), title, danger, (510, 562 + index * 40, 235, 38))
     return rows

@@ -197,8 +197,8 @@ def apply_medicine_greeting(owner, actor, greeting):
     try:
         for guest in greeting.guests:
             text = f"{guest.name} {action.format(visitor=actor.name)} at the Moonpool."
-            change_relationship_values([guest], [actor], **visitor_changes, log=text)
-            change_relationship_values([actor], [guest], **guest_changes, log=text)
+            change_relationship_values([guest], [actor], participants=(guest, actor), **visitor_changes, log=text)
+            change_relationship_values([actor], [guest], participants=(guest, actor), **guest_changes, log=text)
     except BaseException:
         before.restore()
         raise

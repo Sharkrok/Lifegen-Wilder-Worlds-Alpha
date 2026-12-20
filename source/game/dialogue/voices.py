@@ -67,7 +67,7 @@ def voice(trait):
 
 
 def disposition(speaker, listener):
-    """Read only what the speaker feels. A mate or relative can still be an enemy."""
+
     bond = (getattr(speaker, "relationships", None) or {}).get(getattr(listener, "ID", None))
     if bond is None:
         return "neutral"
@@ -103,7 +103,7 @@ def temperament(cat):
 
 
 def upbringing(cat):
-    """Use lived experience. A kit with outsider parents can grow up in camp."""
+
     import sys
 
     status = getattr(cat, "status", None)
@@ -120,7 +120,7 @@ def upbringing(cat):
 
 
 def confiding(speaker, listener):
-    """Some cats need longer to open up, especially about another cat."""
+
     bond = speaker.relationships.get(listener.ID)
     if not bond or min(speaker.moons, listener.moons) < 6:
         return False
@@ -133,7 +133,7 @@ def confiding(speaker, listener):
 
 
 def prefer_bond(options, stance):
-    """Choose within the current situation, before checking recent lines."""
+
     if stance == "hostile":
         wanted = {"hostile"}
     elif stance == "guarded":

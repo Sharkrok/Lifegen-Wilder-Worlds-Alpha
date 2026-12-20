@@ -198,6 +198,7 @@ class MediationScreen(Screens):
         )
         self.cat_bg.disable()
 
+
         self.romance_checkbox = None
         self.romance_checkbox_text = pygame_gui.elements.UILabel(
             ui_scale(pygame.Rect((368, 325), (100, 20))),
@@ -343,6 +344,7 @@ class MediationScreen(Screens):
         ):
             x_value = 315
             mediator = self.mediators[self.selected_mediator]
+
 
             if mediator == self.selected_cat_1:
                 self.selected_cat_1 = None
@@ -501,6 +503,7 @@ class MediationScreen(Screens):
             object_id="#text_box_30_horizcenter",
         )
 
+
         if cat.genderalign == "female":
             gender_icon = image_cache.load_image(
                 "resources/images/female_big.png"
@@ -518,6 +521,7 @@ class MediationScreen(Screens):
                 "resources/images/transmasc_big.png"
             ).convert_alpha()
         else:
+
             gender_icon = image_cache.load_image(
                 "resources/images/nonbi_big.png"
             ).convert_alpha()
@@ -528,7 +532,9 @@ class MediationScreen(Screens):
         )
 
         related = False
-        if other_cat and len(cat.mate) > 0 and other_cat.ID in cat.mate:
+
+        known_mates = _ww_mates(cat)
+        if other_cat and other_cat.ID in known_mates:
             self.selected_cat_elements["mate_icon" + tag] = pygame_gui.elements.UIImage(
                 ui_scale(pygame.Rect((x + 14, y + 14), (22, 20))),
                 pygame.transform.scale(
@@ -539,6 +545,8 @@ class MediationScreen(Screens):
                 ),
             )
         elif other_cat:
+
+
             if get_clan_setting("first cousin mates"):
                 check_cousins = False
             else:
@@ -582,10 +590,10 @@ class MediationScreen(Screens):
         self.selected_cat_elements["col1" + tag].disable()
 
         mates = False
-        if len(cat.mate) > 0:
+        if known_mates:
             col2 = i18n.t("general.has_a_mate")
             if other_cat:
-                if other_cat.ID in cat.mate:
+                if other_cat.ID in known_mates:
                     mates = True
                     col2 = i18n.t("general.cats_mate", name=other_cat.name)
         else:
@@ -598,6 +606,7 @@ class MediationScreen(Screens):
             manager=MANAGER,
         )
         self.selected_cat_elements["col2" + tag].disable()
+
 
         if related and other_cat and not mates:
             relation = ""
@@ -700,14 +709,17 @@ class MediationScreen(Screens):
             else:
                 the_relationship = cat.create_one_relationship(other_cat)
 
+
             same_age = the_relationship.cat_to.age == cat.age
             both_adult = (
                 cat.age.can_have_mate() and the_relationship.cat_to.age.can_have_mate()
             )
             check_age = both_adult or same_age
 
+
             if not check_age or related:
                 allow_romance = False
+
                 if the_relationship.romance and related:
                     print(
                         f"WARNING: {cat.name} has {the_relationship.romance} romantic love towards their relative, {the_relationship.cat_to.name}"
@@ -795,7 +807,7 @@ class MediationScreen(Screens):
         )
 
     def update_search_cats(self, search_text):
-        """Run this function when the search text changes, or when the screen is switched to."""
+
         self.current_listed_cats = []
         if self.all_cats_list:
             Cat.sort_cats(self.all_cats_list)
@@ -877,6 +889,7 @@ class MediationScreen(Screens):
 
     def on_use(self):
         super().on_use()
+
         if self.search_bar.is_focused and self.search_bar.get_text() == "name search":
             self.search_bar.set_text("")
         if self.search_bar.get_text() != self.previous_search_text:
@@ -885,3 +898,5 @@ class MediationScreen(Screens):
 
 from wilder_worlds_core.hearing_jurisdiction import current_group as _ww_clearing_residence, member as _ww_clearing_member
 from wilder_worlds_core.player_clan import eligible_mediator as _ww_eligible_mediator
+
+from expansions.interwoven_fates.event_visibility import known_mates as _ww_mates

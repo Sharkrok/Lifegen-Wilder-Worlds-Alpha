@@ -1,5 +1,3 @@
-"""Patrol suggestions use only skills and roles visible on the cat's profile."""
-
 TASKS = {
     "hunting": ("Hunt", {
         "HUNTER": "stalks prey", "TRACKER": "tracks prey", "FISHER": "catches fish",
@@ -31,6 +29,7 @@ def suggestion(cat, kind, team, player):
         return ""
     medicine = rank in ("medicine cat", "medicine cat apprentice")
     if medicine:
+
         kind = "med"
     own_lesson = (
         str(player.status.rank) in ("leader", "deputy", "warrior")
@@ -53,6 +52,7 @@ def suggestion(cat, kind, team, player):
         return "Herbs · learning to heal" if rank.endswith("apprentice") else "Herbs · trained healer"
     if kind in ("general", "training") and rank == "apprentice" and own_lesson:
         return "Train · still learning"
+
 
     skills = (cat.skills.primary, cat.skills.secondary)
     duties = ("hunting", "border", "training") if kind == "general" else (kind,)

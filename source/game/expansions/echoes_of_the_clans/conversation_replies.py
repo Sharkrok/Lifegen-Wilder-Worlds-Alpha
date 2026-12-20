@@ -28,6 +28,10 @@ def reply(owner, game, report, first, second, action):
         if min(first.moons, second.moons) < 12:
             return None
 
+        from dialogue.voices import disposition
+
+        if disposition(second, first) in ("hostile", "guarded"):
+            return None
         verified.add("accept")
     relation = second.relationships.get(first.ID)
     if relation is not None and relation.trust <= -30:

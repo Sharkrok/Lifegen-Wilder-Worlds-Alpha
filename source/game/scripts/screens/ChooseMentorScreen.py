@@ -236,7 +236,7 @@ class ChooseMentorScreen(Screens):
             _ww_embers_ui.leave(self, game)
 
     def update_apprentice(self):
-        """Updates the apprentice focused on."""
+
         for ele in self.apprentice_details:
             self.apprentice_details[ele].kill()
         self.apprentice_details = {}
@@ -275,7 +275,7 @@ class ChooseMentorScreen(Screens):
         self.update_cat_list()
 
     def update_selected_cat(self):
-        """Updates the image and information on the currently selected mentor"""
+
         for ele in self.selected_details:
             self.selected_details[ele].kill()
         self.selected_details = {}
@@ -290,7 +290,7 @@ class ChooseMentorScreen(Screens):
             self.selected_details['mentor_name'] = pygame_gui.elements.ui_label.UILabel(ui_scale(pygame.Rect((65, 115), (117, 32))), short_name, object_id='#text_box_34_horizcenter', manager=MANAGER)
 
     def update_cat_list(self):
-        """Updates the cat sprite buttons."""
+
         valid_mentors = self.chunks(self.get_valid_mentors(), 24)
         self.current_page = max(1, min(self.current_page, len(valid_mentors)))
         if len(valid_mentors) <= 1:
@@ -329,7 +329,7 @@ class ChooseMentorScreen(Screens):
             i += 1
 
     def update_buttons(self):
-        """Updates the status of buttons."""
+
         if not self.selected_mentor:
             self.remove_mentor.hide()
             self.remove_mentor.disable()

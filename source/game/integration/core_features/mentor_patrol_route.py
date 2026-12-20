@@ -24,12 +24,11 @@ def handoff_reason(game,s):
     screen=native_screen()
     if any(getattr(screen,key,None) is not None and getattr(screen,key).is_alive() for key in ('start_patrol_thread','proceed_patrol_thread')):
         return 'Finish the current native patrol operation first.'
-    cached=getattr(screen,'in_progress_data',None)
-    if isinstance(cached,dict):
-        same_world=cached.get('_ww_patrol_clan_object',game.clan) is game.clan and cached.get('_ww_patrol_clock',social.clock(game))==social.clock(game)
-        if same_world:
-            ids={str(c.ID) for c in cached.get('current_patrol',())}
-            if cached.get('patrol_stage')!='choose_cats' or ids and (ids!=set(plan['formation']['members']) or cached.get('patrol_type')!=plan['kind']):return 'Finish or clear the other selected native patrol first.'
+    from wilder_worlds_core.patrol_authority import pending_patrol
+    cached = pending_patrol(screen, game)
+    if cached is not None:
+        ids = {str(c.ID) for c in cached.get('current_patrol', ())}
+        if cached.get('patrol_stage')!='choose_cats' or ids and (ids!=set(plan['formation']['members']) or cached.get('patrol_type')!=plan['kind']):return 'Finish or clear the other selected native patrol first.'
     return ''
 
 
@@ -66,7 +65,10 @@ def request(game,teacher,pupil,uid):
     error=handoff_reason(game,s)
     if error:raise ValueError(error)
     if getattr(game,TICKET,None) is not None:raise ValueError('Another planned patrol is already opening.')
-    install(type(native_screen()))
+    from wilder_worlds_core.patrol_authority import pending_patrol
+    screen = native_screen()
+    install(type(screen))
+    screen.in_progress_data = pending_patrol(screen, game)
     setattr(game,TICKET,dict(clan=game.clan,player=game.clan.your_cat,clock=list(social.clock(game)),session=uid,
         mentor=str(teacher.ID),pupil=str(pupil.ID),source=s['social']['patrol']['source'],members=list(s['social']['patrol']['formation']['members']),kind=s['social']['patrol']['kind']))
 

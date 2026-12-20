@@ -181,6 +181,8 @@ def announcement(incoming, task, fact, moon, *, preparing, auto_enabled):
 
 def propose(pair, moon, fact):
 
+    if pair.get("stage") == "ended":
+        return None
     trial = joining_state._trial(pair, moon)
     if trial.get("complete") or trial.get("approved") or trial["next"] == 3:
         return None
@@ -263,7 +265,7 @@ def _publish(game, batch):
                 pair = records.find(*cats)
                 if pair is None:
                     raise ValueError("Trial pair has no reciprocal participant record")
-                if pair.get("trials") is None:
+                if pair["stage"] == "ended" or pair.get("trials") is None:
                     continue
                 fact = current(game, pair, events=batch, resolved=resolved)
                 preparing = False

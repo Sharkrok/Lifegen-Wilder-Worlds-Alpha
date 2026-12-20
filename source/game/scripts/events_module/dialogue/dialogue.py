@@ -20,9 +20,8 @@ class Dialogue:
         self.dialogue_cat_dict = {}
 
     def load_texts(self):
-        """
-        Loads dialogue depending on rank, group, age
-        """
+
+
         resource_dir = 'lifegen_talk'
         possible_texts = {}
         special_date = get_special_date()
@@ -50,10 +49,8 @@ class Dialogue:
         return possible_texts
 
     def filter_dialogue(self, possible_texts, flirt):
-        """
-        Filters possible dialogue for selection.
-        Season, biome, camp, and frequency are addressed here. Cats are validated later.
-        """
+
+
         _ww_dialogue_biome, _ww_dialogue_camp = _ww_dialogue_camp_context(game.clan)
         flirt_success = self.get_flirt_success()
         possible_dialogue = {}
@@ -88,16 +85,13 @@ class Dialogue:
         return possible_dialogue
 
     def get_cat_dict(self):
-        """
-        Returns the cat dict for use in TalkScreen
-        """
+
+
         return self.cat_dict
 
     def choose_dialogue(self, possible_dialogue, flirt=False):
-        """
-        Makes a final selection.
-        Returns the key and the dict object.
-        """
+
+
         possible_dialogue = self.filter_dialogue(possible_dialogue, flirt)
         if not possible_dialogue:
             possible_dialogue = load_lang_resource('lifegen_talk/general.json')
@@ -155,9 +149,8 @@ class Dialogue:
         return True
 
     def handle_scene_effects(self, current_scene, dialogue_object, cat_dict):
-        """
-        Handles scene effects such as accessories, relationship changes, and more.
-        """
+
+
         if f'{current_scene}_scene_effects' not in dialogue_object:
             return
         scene_effects = dialogue_object[f'{current_scene}_scene_effects']
@@ -217,6 +210,8 @@ import sys as _ww_war_history_sys
 from integration.core_features.dialogue_war_history import install_dialogue
 install_dialogue(Dialogue)
 
+from wilder_worlds_core.talk_replies import conversation_order as _ww_conversation_order
+
 from wilder_worlds_core.talk_replies import install as _ww_supplemental_talk
 _ww_supplemental_talk(Dialogue, game)
 
@@ -231,5 +226,3 @@ _ww_install_decision_dialogue(Dialogue,game,Cat)
 
 from wilder_worlds_core.social_news_ui import install_dialogue as _ww_social_news_install
 _ww_social_news_install(Dialogue,game,Cat)
-
-from wilder_worlds_core.talk_replies import conversation_order as _ww_conversation_order

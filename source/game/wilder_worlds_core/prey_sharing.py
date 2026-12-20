@@ -188,25 +188,10 @@ def secret_sources(first, second, game):
             for row in books[0].get("brook_life_events", ())
         ):
             sources.append("affair_meeting")
-    if second.ID in first.mate and first.ID in second.mate:
-        rows = [
-            book.get("brook_outsider_mates", {}).get(other.ID)
-            for book, other in zip(books, (second, first))
-            if isinstance(book.get("brook_outsider_mates", {}), dict)
-        ]
-        if (
-            len(rows) == 2
-            and all(isinstance(row, dict) for row in rows)
-            and all(
-                type(row.get("since")) is int
-                and 0 <= row["since"] <= game.clan.age
-                and row.get("status", "active") == "active"
-                and not row.get("revealed", False)
-                for row in rows
-            )
-            and rows[0]["since"] == rows[1]["since"]
-        ):
-            sources.append("outside_mates")
+    from .social_residence import outsider_promise
+
+    if outsider_promise(first, second, game, private=True):
+        sources.append("outside_mates")
     return tuple(sources)
 
 
@@ -273,7 +258,7 @@ def prepare(event, row, owner, game):
             method, source = "overheard_romance", row["id"] + "|romance_admission"
             row["opening"] += (
                 f" {escape(str(actor.name))} lowers their voice and tells {escape(str(target.name))}, "
-                "“I want to keep our romance between us.” "
+                "“I love you. I just can’t tell my Clan about us yet.” "
                 f"{escape(str(witness.name))} is close enough to hear the words."
             )
             row["text"] = row["opening"]
@@ -424,7 +409,7 @@ def resolve(row, actor, target, witness, owner, game, report):
         row["text"] = (
             f"{w} promises {a} and {b} to keep their relationship secret."
             if known
-            else f"{w} tells {a} and {b} that they will keep the shared meal quiet, without claiming to know more about their connection."
+            else f"“I didn’t see a thing,” {w} murmurs to {a} and {b}, then slips away."
         )
         row["confidence_changes"] = {
             f"{first.ID}|{second.ID}": shared._change(
@@ -453,9 +438,9 @@ def finish(event, displayed, owner, game):
     known = discovered(row, owner, game)
     if witness is game.clan.your_cat:
         row["text"] += (
-            f" {escape(str(witness.name))} must decide whether to keep the relationship confidential or expose it."
+            " Will you keep their secret?"
             if known
-            else f" {escape(str(witness.name))} must decide whether to report the shared meal. The meal alone does not establish a romance."
+            else " Will you tell the Clan who shared the catch?"
         )
     elif not known:
         resolve(row, actor, target, witness, owner, game, True)
@@ -540,13 +525,11 @@ def question(row, actor):
     if observation(row) is not None:
         return (
             unescape(row["opening"])
-            + "\n\nYou heard about the romance from one of the cats themselves. "
-            "Will you keep their confidence or expose the relationship to the Clan?"
+            + "\n\nWill you keep their secret or tell the Clan about the two of them?"
         )
     return (
         unescape(row["opening"])
-        + "\n\nYou saw a shared meal, which does not establish a romance. "
-        "Will you keep the meal quiet or report what you saw to the Clan?"
+        + "\n\nWill you tell the Clan you saw them sharing prey?"
     )
 
 

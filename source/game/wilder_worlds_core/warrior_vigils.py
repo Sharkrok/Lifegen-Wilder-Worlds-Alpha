@@ -127,8 +127,11 @@ def complete(cat, game, row):
             + " keeps"
         )
     text = (
-        label
-        + " a silent vigil through the night, guarding camp until dawn as a new warrior."
+        label + " a silent vigil at the camp entrance until dawn."
+        if row.get("postponed")
+        else ("You keep a silent vigil at the camp entrance until dawn, your first duty as a warrior."
+              if cat is game.clan.your_cat
+              else "That night, " + label + " a silent vigil at the camp entrance until dawn.")
     )
     from .life_events import brook_record_life
 
@@ -161,6 +164,7 @@ def published(event, cat, game):
     if row is None or row["state"] != "awaiting_ceremony":
         return event
     row.update(state="pending", ceremony_tick=tick(game))
+    event._ww_before_vigil = len(event.text)
     if available(cat, game, row["group"]):
         event.text += "\n\n" + complete(cat, game, row)
     else:

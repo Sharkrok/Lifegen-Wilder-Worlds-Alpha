@@ -116,6 +116,8 @@ def attempt(
 def judge(pair, moon, *, like, trust, rng, skip_third=False):
 
     trial = _trial(pair, moon)
+    if pair.get("stage") == "ended":
+        return dict(status="bond_ended")
     if type(skip_third) is not bool:
         raise ValueError("Invalid third-trial choice")
     if trial.get("complete") or trial.get("approved"):

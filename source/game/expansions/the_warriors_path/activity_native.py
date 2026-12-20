@@ -645,7 +645,9 @@ def lesson_details(row, owner, game):
     return dict(lesson_pairs=pairs, kept_promises=promises)
 
 
-def dispatch_note(row, game):
+def dispatch_note(row, game, schedule=None):
+
+
     actor = game.clan.your_cat
     if (
         not row.get("week_end_crew")
@@ -654,6 +656,12 @@ def dispatch_note(row, game):
         or row["kind"] not in ("hunting", "border")
         or row["status"] != "completed"
     ):
+        return ""
+    from .patrol_planning import occupied_times
+
+    if schedule is None:
+        schedule = activities.read(game)
+    if schedule and (row["tick"], row["period"]) in occupied_times(schedule, actor):
         return ""
     roster = row.get("names")
     if not isinstance(roster, dict) or not all(
@@ -709,7 +717,11 @@ def _publish(row, owner, game, text, *, effects=None, source=None, conditions=No
         observers=row["participants"],
     )
     if row.get("week_end_crew") and game.clan.your_cat.ID not in row["participants"]:
+        from wilder_worlds_core.nursery_patrols import remember_departure
+
         text = escape(dispatch_note(row, game))
+        if text:
+            remember_departure(row, owner, game)
     event = Single_Event(text, ["misc", "relation"], list(row["participants"]))
     event._ww_event_unknown_fields = {"ww_weekly_activity": row["id"], "ww_outing_kind": row["kind"]}
     if text and (
@@ -965,12 +977,9 @@ def camp_work(game, owner, identifier, revision):
                     (("respect", 1),),
                     f"{cat.name} helped with the assigned camp duties.",
                 )
-        names = ", ".join(escape(str(cat.name)) for cat in people)
-        text = (
-            names
-            + (" helps" if len(people) == 1 else " help")
-            + " with assigned duties around camp, tending the dens and clearing away old bedding."
-        )
+        from integration.quarter_moon.event_groups import bedding_text
+
+        text = bedding_text([escape(str(cat.name)) for cat in people])
         if row.get("mentor_cover"):
             from .mentor_cover import describe
 
@@ -1053,6 +1062,7 @@ def _report_transaction(patrol, row, owner, game):
     people = binding["people"]
     player = game.clan.your_cat
     if not binding["automatic"] or player.ID in row["participants"]:
+
         with savepoint(
             owner,
             game,
@@ -1070,6 +1080,7 @@ def _report_transaction(patrol, row, owner, game):
         switch_set_value,
     )
 
+
     if (owner.all_cats.get(player.ID) is not player
             or any(owner.all_cats.get(cat.ID) is not cat for cat in people)
             or {cat.ID for cat in people} != set(row["participants"])):
@@ -1083,6 +1094,8 @@ def _report_transaction(patrol, row, owner, game):
         graph.visit(cat.injuries)
         graph.visit(cat.illnesses)
         history = cat.history
+
+
         graph.shallow(vars(history))
         graph.shallow(history.beginning)
         if history.beginning:
@@ -1216,6 +1229,7 @@ def participant_time_error(owner, game, people, period):
 
 def refuge_task_time(owner, game, people, period, *, purpose="task"):
     if purpose == "escape":
+
         for cat in people:
             for row in time_slots.appointments(cat, game):
                 if row["status"] == "active" or row["period"] == period:
@@ -1308,6 +1322,20 @@ def assigned_patrol_execution(patrol, owner, game, people, kind):
     return True
 
 
+def apprentice_cleared(cat, game, category, period):
+    if not needs_permission(cat, game):
+        return True
+    if category == "clangen":
+        if cat is not game.clan.your_cat:
+            return False
+        from wilder_worlds_core.patrol_authority import work_limit
+
+        schedule = activities.current(game)
+        return bool(schedule and not work_limit(cat, schedule["plans"], period))
+    row = activities.assigned(cat, game)
+    return category in ("lifegen", "df", "date") and row is not None and row["status"] == "completed"
+
+
 def guard(cats, game, period=None):
     binding = EXECUTING.get()
     reserved = [cat for cat in cats if activities.busy(cat, game, period)]
@@ -1323,16 +1351,8 @@ def guard(cats, game, period=None):
         )
     from scripts.game_structure.game.switches import Switch, switch_get_value
 
-    personal = switch_get_value(Switch.patrol_category) in ("lifegen", "df", "date")
-    if any(
-        needs_permission(cat, game)
-        and not (
-            personal
-            and (row := activities.assigned(cat, game)) is not None
-            and row["status"] == "completed"
-        )
-        for cat in cats
-    ):
+    category = switch_get_value(Switch.patrol_category)
+    if any(not apprentice_cleared(cat, game, category, period) for cat in cats):
         raise RuntimeError("An apprentice’s mentor must approve their weekly outing.")
 
 
@@ -1345,27 +1365,19 @@ def selection(screen, game):
     time_selection(screen, owner, game)
     from scripts.game_structure.game.switches import Switch, switch_get_value
 
-    personal = switch_get_value(Switch.patrol_category) in ("lifegen", "df", "date")
-
+    category = switch_get_value(Switch.patrol_category)
     from wilder_worlds_core.patrol_authority import personal_limit
 
     actor = game.clan.your_cat
-    reserved = (
-        switch_get_value(Switch.patrol_category) == "clangen"
-        and personal_limit(game, screen.patrol_obj._ww_activity_period)
-    )
+    period = screen.patrol_obj._ww_activity_period
+    reserved = category == "clangen" and personal_limit(game, period)
 
     def free(cat):
         if reserved and cat is actor:
             return False
-        return not activities.busy(
-            cat, game, getattr(screen.patrol_obj, "_ww_activity_period", None)
-        ) and (
-            not needs_permission(cat, game)
-            or personal
-            and (row := activities.assigned(cat, game)) is not None
-            and row["status"] == "completed"
-        )
+        if category == "clangen" and time_slots.departure_error(cat, period, game):
+            return False
+        return not activities.busy(cat, game, period) and apprentice_cleared(cat, game, category, period)
 
     screen.able_cats = [cat for cat in screen.able_cats if free(cat)]
     screen.current_patrol = [cat for cat in screen.current_patrol if free(cat)]
@@ -1903,6 +1915,8 @@ def new_week():
     from wilder_worlds_core import hub_reports
 
     hub_reports.receive_returned(game, owner)
+
+
     audiences = {}
     value = activities.read(game)
     if value:
@@ -1945,6 +1959,21 @@ def returned_report_recipients(row, owner, game, *, audiences=None):
     return audiences[group]
 
 
+def witnessed_departures(game):
+    value = activities.read(game)
+    if not value:
+        return
+    actor = game.clan.your_cat
+    group = current_group(actor, game.clan)
+    now = activities.tick(game)
+    for row in value["plans"] + value.get("previous", []):
+        if (row["group"] != group or row["kind"] not in ("hunting", "border", "med")
+                or row["status"] != "completed" or not 0 <= now - row["tick"] <= 1):
+            continue
+        if actor.ID in row["participants"] or dispatch_note(row, game, value):
+            yield {key: row[key] for key in ("kind", "period", "leader", "participants", "mentors")}
+
+
 def hub_report_rows():
     owner, game = environment()
     value = activities.read(game)
@@ -1966,8 +1995,8 @@ def hub_report_rows():
             or row["group"] != group
         ):
             continue
-        if viewer not in [*row["participants"], *row.get("report_recipients", [])]:
-            if note := dispatch_note(row, game):
+        if viewer not in row["participants"]:
+            if note := dispatch_note(row, game, value):
                 reports.append(dict(
                     uid="departure|" + row["id"], activity=row["id"], tick=row["tick"],
                     title="Patrol sent out", text=note, cats=list(row["participants"]),
@@ -1975,17 +2004,6 @@ def hub_report_rows():
                 ))
             continue
         text = row.get("summary", "")
-        record = activities.journal(game).records.get(row.get("journal_patrol_uid"), {})
-        public = record.get("patrol", {}).get("public_report", {})
-        if viewer not in row["participants"] and public:
-            from wilder_worlds_core import patrol_evidence
-
-            if not patrol_evidence.can_share(public):
-                continue
-            patrol_evidence.review(public)
-            from wilder_worlds_core.patrol_accounts import text as report_text
-
-            text = report_text(public)
         reports.append(
             dict(
                 uid="weekly|" + row["id"],
@@ -2035,6 +2053,7 @@ def initialize(game=None):
             game,
             {
                 activities.OWN_ABSENCE: native_away,
+                "weekly.activity.on-patrol": out_on_patrol,
                 "native.territory.work": den_work,
                 "weekly.meeting.guard": meeting_guard,
                 "weekly.meeting.dismiss-watch": dismiss_meeting_watch,
@@ -2047,6 +2066,7 @@ def initialize(game=None):
                 "native.patrol.hunting-context": hunting_context,
                 "native.patrol.outing-context": outing_context,
                 "native.hub.patrol-reports": hub_report_rows,
+                "native.witnessed.departures": witnessed_departures,
             },
         )
         ensure(game, owner)
@@ -2148,6 +2168,16 @@ def outing_context(patrol, kind, *, owner=None, game=None):
     return training_context(
         patrol, owner=owner, game=game, kind=kind, require_live=False
     )
+
+
+def out_on_patrol(cat):
+    _, game = environment()
+    value = activities.current(game)
+    return bool(value and any(
+        row["status"] == "active" and row["kind"] in ("hunting", "border", "med")
+        and cat.ID in row["participants"]
+        for row in value["plans"] + value.get("personal_outings", [])
+    ))
 
 
 def native_away(cat):
@@ -2261,6 +2291,7 @@ def save_guard():
 
 
 def _start_outing(screen, row):
+
     if "mentor_lesson" in row or screen.patrol_stage != "choose_cats":
         return
     button = screen.elements.get("patrol_start")
@@ -2282,7 +2313,7 @@ def install_screen(cls, owner, game):
 
     @wraps(original_open)
     def open_screen(screen):
-        ensure(game, owner)
+        initialize(game)
         result = original_open(screen)
         pending = getattr(game, "_ww_activity_to_open", None)
         if pending is not None:

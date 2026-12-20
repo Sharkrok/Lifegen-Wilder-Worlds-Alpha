@@ -1,6 +1,3 @@
-"""Player milestone narratives follow the player's own birthday, once."""
-
-
 def senior_start():
     from scripts.game_structure import constants
     value = constants.CONFIG['cat_ages']['senior'][0]

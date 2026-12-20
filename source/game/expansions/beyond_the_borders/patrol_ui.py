@@ -4,6 +4,7 @@ import logging
 
 from integration.quarter_moon.clock import Calendar
 from wilder_worlds_core.clan_foundation import calendar_moon
+from wilder_worlds_core.patrol_authority import patrol_choices
 from wilder_worlds_core.services import rank
 from wilder_worlds_core.services import optional_callback
 from .patrol_expeditions import (
@@ -11,6 +12,7 @@ from .patrol_expeditions import (
     FAMILIES,
     FOLLOW_UPS,
     available as expedition_reports,
+    can_plan as can_plan_expedition,
     available_delegates,
     dispatch_moon,
     eligible_leaders,
@@ -48,6 +50,8 @@ def current_border_reports(game, snapshot):
 
 
 def mediator_outing_available(game):
+    if not can_plan_expedition(game.clan):
+        return False
     runtime = getattr(game, "_wilder_worlds_runtime", None)
     if runtime is None or game.clan is None:
         return False
@@ -81,19 +85,13 @@ class PatrolDestinationWindow(TerritoryWindow):
             for cat in self.team
         )
         self.has_mediator = any(rank(cat) == "mediator" for cat in self.team)
-        self.kind = (
-            ("life" if self.category == "lifegen" else "date")
-            if self.category != "clangen"
-            else (
-                "expedition"
-                if self.has_mediator
-                else "med"
-                if self.has_medic
-                else screen.patrol_type
-                if screen.patrol_type in ("hunting", "border", "training")
-                else None
-            )
-        )
+        self.kind, self.choices = patrol_choices(game, self.team, screen.patrol_type)
+        if self.category != "clangen":
+            self.kind = "life" if self.category == "lifegen" else "date"
+        elif self.has_mediator:
+            self.kind = "expedition"
+        elif self.kind not in self.choices:
+            self.kind = None
         super().__init__(game)
 
     def can_restore(self, screen):
@@ -133,7 +131,7 @@ class PatrolDestinationWindow(TerritoryWindow):
                 clock = Calendar.load(
                     self.clan.age, getattr(self.clan, "_ww_weekly_clock", None)
                 )
-                if not self.has_medic:
+                if not self.has_medic and can_plan_expedition(self.clan):
                     self.expeditions = expedition_reports(self.snapshot, clock)
                     if self.has_mediator:
                         self.expeditions = {
@@ -201,7 +199,7 @@ class PatrolDestinationWindow(TerritoryWindow):
                 allowed = (
                     kind == "expedition"
                     if self.has_mediator
-                    else (kind == "med" if self.has_medic else kind != "med")
+                    else kind in self.choices or kind == "expedition" and not self.has_medic
                 )
                 self.button(
                     (20 + step * n, 109 + extra, step - 10, 35),
@@ -534,6 +532,8 @@ class PatrolDestinationWindow(TerritoryWindow):
 
 def expedition_page(clan, clock, row, records, available, names):
     source = records[row["source"]]
+
+
     key = row["attempt"] or row["source"]
     site = available.get(key)
     due = dispatch_moon(source)
@@ -644,7 +644,7 @@ class ExpeditionReportsWindow(PatrolDestinationWindow):
         self.pagination(470, pages)
         can_plan = False
         hint = "No follow-up is available for this report."
-        if row and lead:
+        if row and lead and can_plan_expedition(self.clan):
             family = self.expeditions[lead]["expedition_kind"]
             minimum = FAMILIES[family]["event"]["min_cats"]
             if self.has_medic:
@@ -668,7 +668,7 @@ class ExpeditionReportsWindow(PatrolDestinationWindow):
         self.draw_keyboard_hint(game_setting_get("keybinds"))
 
     def activate(self, action, *, keyboard=False):
-        if action[0] == "plan" and action[1] in self.expeditions:
+        if action[0] == "plan" and action[1] in self.expeditions and can_plan_expedition(self.clan):
             self.dispatching = True
             self.report_page = self.page
             self.kind, self.site_id, self.page, self.notice = (
@@ -750,7 +750,7 @@ def install_screen(screen_class):
                 snapshot = game._wilder_worlds_runtime.get("beyond-the-borders.team-read")()
                 reports = current_border_reports(game, snapshot)
                 clock = Calendar.load(game.clan.age, getattr(game.clan, "_ww_weekly_clock", None))
-                has_expeditions = bool(expedition_history(snapshot, clock))
+                has_expeditions = can_plan_expedition(game.clan) and bool(expedition_history(snapshot, clock))
             except ValueError:
                 pass
         if has_expeditions:
@@ -892,6 +892,9 @@ def install_screen(screen_class):
             and category in ("lifegen", "date")
         )
         if category == "clangen" and button is screen.elements.get("ww_expeditions"):
+            if not can_plan_expedition(game.clan):
+                close(screen)
+                return True
             worker = getattr(screen, "start_patrol_thread", None)
             if worker is None or not worker.is_alive():
                 close(screen)

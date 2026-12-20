@@ -47,6 +47,7 @@ def profile_parents(cat, owner, known):
 def profile_names(parents, format_list):
     from html import escape
 
+
     if len(parents) > 1 and all(isinstance(parent, UnknownParent) for parent in parents):
         return "unknown"
     return format_list([escape(str(parent.name)) for parent in parents])
@@ -83,7 +84,7 @@ def bind_unknown(widget):
     )
 
 
-def family_groups(cat, cats, hidden=None, references=None):
+def family_groups(cat, cats, hidden=None, references=None, *, game=None, owner=None):
 
     from integration.core_features.family import family_groups as native, relative
     from integration.core_features.family_visibility import (
@@ -92,6 +93,13 @@ def family_groups(cat, cats, hidden=None, references=None):
     )
 
     result = native(cat, cats, hidden=hidden, references=references)
+    if game is not None and owner is not None:
+        from .relationship_knowledge import visible_mates
+
+        known = set(visible_mates(cat, game, owner, former=True))
+        result["Former mates"] = tuple(
+            row for row in result["Former mates"] if row.cat_id in known
+        )
     hidden = display_edges(cats) if hidden is None else hidden
     queue = [(cat, 0, frozenset({str(cat.ID)}))]
     rows = []

@@ -1444,7 +1444,7 @@ def request(owner, game, identifier, revision, *, rng=None):
     if row["kind"] == "meeting":
         answer = dict(
             status="approved",
-            text=f"{time_slots.LABELS[row['period']]} is reserved for your private meeting attempt.",
+            text="You’ve set aside dusk for the visit." if row["period"] == "dusk" else "You’ve set aside tonight for the visit.",
             mentor=None,
             revision=row["revision"],
             authorities=[],
@@ -1490,17 +1490,16 @@ def request(owner, game, identifier, revision, *, rng=None):
             if not passed:
                 break
         passed = all(answer for _, answer in approvals)
-        text = (
-            "Your mentor " + str(mentor.name) + " agrees that you can join. "
-            if mentor is not None and passed
-            else ""
-        )
-        text += (
-            str(leader.name) + " welcomes you into the group."
-            if passed
-            else str(approvals[-1][0].name)
-            + " asks you to keep to your assigned duties this week."
-        )
+        if not passed:
+            text = str(approvals[-1][0].name) + " asks you to keep to your assigned duties this week."
+        elif leader is player:
+            text = "You’re leading this outing." if len(row["participants"]) > 1 else "You’re going on your own."
+        elif leader is mentor:
+            text = f"“Come on, then,” {mentor.name} calls. “Stay close to me.”"
+        elif mentor is not None:
+            text = f"Your mentor, {mentor.name}, nods. {leader.name} beckons you over."
+        else:
+            text = f"{leader.name} makes room for you in the patrol."
         decision = dict(
             status="approved" if passed else "declined",
             text=text,

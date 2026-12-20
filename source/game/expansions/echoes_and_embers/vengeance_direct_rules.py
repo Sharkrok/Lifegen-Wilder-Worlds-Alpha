@@ -22,7 +22,7 @@ def resolve_assault(state, owner, game, record):
     return vengeance_assault.commit(request, owner, game, record=record)
 
 
-def brook_vengeance_campaign_month(state, owner, game, rng, record):
+def brook_vengeance_campaign_month(state, owner, game, rng, record, *, find=None):
 
     moon = int(game.clan.age)
     if (
@@ -48,7 +48,8 @@ def brook_vengeance_campaign_month(state, owner, game, rng, record):
         }
         state["recruit_ids"] = [i for i in state["recruit_ids"] if i in eligible]
         defenders = [c for c in roster if vclans.local(c, state) and c.moons >= 6]
-        if len(state["recruit_ids"]) >= max(5, int(len(defenders) * 0.7)):
+        needed = max(5, int(len(defenders) * 0.7))
+        if len(state["recruit_ids"]) >= needed:
             state.update(stage="assault_ready", last_moon=moon)
             return True
         from .vengeance_recruitment import refusals, propose
@@ -56,6 +57,15 @@ def brook_vengeance_campaign_month(state, owner, game, rng, record):
         candidates = sorted(
             eligible - set(state["recruit_ids"]) - set(refusals(state, moon))
         )
+        if not candidates and find and defenders and villain in roster and villain.status.is_outsider:
+            count = state.get("trail_contacts", 0)
+            if type(count) is not int or count < 0:
+                raise ValueError("The number of outsiders approached needs review.")
+            if count < 2 * needed:
+                recruit = find()
+                state["trail_contacts"] = count + 1
+                if vengeance_recruits([brook_vengeance_snapshot(recruit)], groups, villain.ID):
+                    candidates.append(recruit.ID)
         if candidates:
             recruit_id = rng.choice(candidates)
             recruit = owner.fetch_cat(recruit_id)
@@ -98,12 +108,18 @@ def recruit_attempt(state, villain, recruit, game, record):
     recruit_id = recruit.ID
     state["recruit_ids"].append(recruit_id)
     state["actions"].append({"moon": moon, "kind": "recruit", "id": recruit_id})
+    accounts = (
+        f"{villain.name} promises {recruit.name} a place in camp and a say in how the Clan is run.",
+        f"“And when the fighting’s over?” {recruit.name} asks. “A warm nest,” {villain.name} promises. “And no one to drive you out.”",
+        f"{recruit.name} agrees to fight for {villain.name} in exchange for a share of the hunting grounds.",
+        f"“You’ll want someone to watch your back,” {recruit.name} says. {villain.name} makes room beside the others.",
+    )
     record(
         [villain, recruit],
         moon,
         vclans.name(state, game),
         "vengeance_recruitment",
-        f"{villain.name} wins {recruit.name}'s allegiance with promises of power and a new home.",
+        accounts[(len(state["recruit_ids"]) - 1) % len(accounts)],
         {
             "campaign_trial": state["trial_key"],
             "recruit_id": recruit_id,

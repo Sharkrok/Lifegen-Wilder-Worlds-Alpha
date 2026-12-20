@@ -6,7 +6,7 @@ import pygame_gui
 from scripts.game_structure import game
 from scripts.game_structure.screen_settings import MANAGER
 from scripts.ui.elements.dropdown import UIDropDown
-from scripts.ui.scale import ui_scale
+from scripts.ui.scale import ui_scale, ui_scale_offset
 from .buttons import button
 from .names import name_ideas
 
@@ -39,6 +39,11 @@ def paint(window,rows):
         widget=button((15+index%2*190,235+index//2*40,180,30),label,window,tooltip)
         window._ww_name_ideas[widget]=idea
     message='Select an idea to fill the fields. Done confirms the name.'
+    if getattr(window.the_cat.status, "is_former_clancat", False):
+        if window.toggle_spec_block_on.visible:
+            message = "To change the ending of your name, check Custom suffix. Select Done to confirm."
+        elif window.toggle_spec_block_off.visible:
+            message = "For a one-word name, leave the second box empty. Uncheck Custom suffix to go back to your Clan suffix."
     if not rows:
         message='No unused ideas in this category. Try another filter.'
         if window._ww_name_category=='Skills' and window.the_cat.moons<1:message='Skills are not known yet. Try another filter.'
@@ -59,7 +64,23 @@ def refresh(window):
     finally:lock.release()
 
 
+def suffix_field(window):
+    entry = window.suffix_entry_box
+    entry.placeholder_text = "" if entry.is_enabled else window._ww_clan_suffix
+    entry.disabled_background_colour = pygame.Color("#d2c5a9")
+    entry.disabled_text_colour = pygame.Color("#251c12")
+    entry.rebuild()
+
+
 def attach(window):
+    if window.toggle_spec_block_on.visible or window.toggle_spec_block_off.visible:
+        window._ww_clan_suffix = window.suffix_entry_box.placeholder_text
+        window._ww_custom_label = pygame_gui.elements.UITextBox(
+            "Custom suffix", ui_scale(pygame.Rect(274, 100, 112, 28)),
+            object_id="#text_box_22_horizleft", manager=MANAGER, container=window,
+        )
+        window.name_changed.set_relative_position(ui_scale_offset((37, 100)))
+        suffix_field(window)
     window._ww_name_clan=game.clan;window._ww_name_category='Appearance';window._ww_name_ideas={}
     window._ww_name_button=button((15,190,120,30),'Name ideas',window)
     filter_container = pygame_gui.core.UIContainer(
@@ -229,6 +250,11 @@ def install(cls):
                 refresh(window);return result
             finally:lock.release()
         result=original_event(window,event)
-        if event.type==pygame_gui.UI_BUTTON_START_PRESS and event.ui_element in (window.toggle_spec_block_on,window.toggle_spec_block_off):refresh(window)
+        if event.type == pygame_gui.UI_BUTTON_START_PRESS and event.ui_element in (
+            window.toggle_spec_block_on, window.toggle_spec_block_off
+        ):
+            if hasattr(window, "_ww_clan_suffix"):
+                suffix_field(window)
+            refresh(window)
         return result
     cls.__init__,cls.process_event,cls.update=init,event,update;cls._ww_name_inspiration_installed=True

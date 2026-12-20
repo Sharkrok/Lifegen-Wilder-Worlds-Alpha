@@ -28,15 +28,10 @@ class UISaveButton:
         anchors: Dict[str, Union[str, UIElement]] = None,
         visible: int = 1,
     ):
-        """
-        Creates a save button with unsaved, saving, and saved visual states.
-        :param position: The UNSCALED position of the button.
-        :param container: The container of the button.
-        :param starting_height: The layer height of the button.
-        :param anchors: The anchor dictionary.
-        :param visible: The visible state of the button.
-        """
+
+
         self.unsaved_state_dict = get_button_dict(ButtonStyles.SQUOVAL, self.DIMENSIONS)
+
         self.unsaved_state_dict["normal"] = pygame.transform.scale(
             image_cache.load_image("resources/images/buttons/save_clan.png"),
             ui_scale_dimensions(self.DIMENSIONS),
@@ -87,17 +82,15 @@ class UISaveButton:
         self.saved_state.disable()
 
     def kill(self):
-        """
-        Kills all elements in this button.
-        """
+
+
         self.unsaved_state.kill()
         self.saving_state.kill()
         self.saved_state.kill()
 
     def update_state(self):
-        """
-        Updates visual state of the buttons to match the game's current save state.
-        """
+
+
         if switch_get_value(Switch.saved_clan):
             self.unsaved_state.disable()
             self.saving_state.hide()
@@ -108,10 +101,8 @@ class UISaveButton:
             self.saved_state.hide()
 
     def save_game(self, current_screen):
-        """
-        Save the Clan and update the native Save control.
-        :param current_screen: object for the current game screen
-        """
+
+
         try:
             from integration.quarter_moon.acute_boundary import settle
             if settle(game,saving=True) is None:
@@ -141,8 +132,7 @@ class UISaveButton:
         game.switch_screens = True
 
     def reset_save(self):
-        """
-        Resets the saved_clan switch and updates visual state of this button.
-        """
+
+
         switch_set_value(Switch.saved_clan, False)
         self.update_state()

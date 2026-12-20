@@ -1,7 +1,6 @@
-"""The first trail into the Dark Forest. No invitation is a binding choice."""
 from random import Random
 
-from . import mentorship, dream_paths
+from . import mentorship, dream_paths, forest_news
 from .mentorship_rules import turned_away
 from wilder_worlds_core.afterlife_deeds import COUNT, condemned
 from dialogue.voices import disposition, temperament, upbringing
@@ -145,6 +144,12 @@ def invitation(spirit):
 
 
 def options(state):
+    if state.get("page") == "whispers":
+        return ("Stay and listen", "Walk away")
+    if state.get("page") == "heard":
+        return ("Slip away",)
+    if state.get("page") == "ring":
+        return ("Watch from the roots", "Slip away")
     return {
         "arrival": ("Hide and go back to sleep", "Explore", "Find another cat", "Examine your surroundings"),
         "look": ("Hide and go back to sleep", "Explore", "Find another cat"),
@@ -172,6 +177,13 @@ def respond(cat, state, index, owner, game, dark, rng):
     if not eligible(cat):
         state.update(page="end", text="The trail slips away beneath your paws.")
         return
+    if phase == "ring":
+        story = forest_news.ceremony(game, owner) if index == 0 else None
+        if story and story[0]["key"] == state.get("ceremony"):
+            state.update(page="outcome", text=forest_news.share(game, story))
+        else:
+            state.update(page="outcome", text="You slip back into the mist. The voices fade behind you.")
+        return
     if phase in ("caught", "spar"):
         dream_paths.finish(cat, state, owner, dark, index)
         return
@@ -181,7 +193,10 @@ def respond(cat, state, index, owner, game, dark, rng):
             state.update(page="end", text=HIDE[state["escapes"] % len(HIDE)])
             state["escapes"] += 1
         elif phase == "lesson":
-            dream_paths.watch(cat, state, owner, dark, rng, join=index == 2)
+            dream_paths.watch(cat, state, owner, dark, rng, join=index == 2, game=game)
+        elif area == "clearing" and index in (1, 3) and (news := forest_news.ceremony(game, owner)):
+            state.update(page="ring", ceremony=news[0]["key"],
+                         text="Beyond the oak, cats crowd shoulder to shoulder around a bare patch of earth. A tail lifts. The whole clearing falls silent.")
         elif index == 3 or (index == 1 and area == "clearing" and dream_paths.clearing(cat, state, owner, dark, rng)):
             dream_paths.examine(cat, state, owner, dark, rng)
         elif index == 1:
@@ -201,6 +216,8 @@ def respond(cat, state, index, owner, game, dark, rng):
                 "close": "You came all this way to see me?",
                 "devoted": "Oh, I’ve missed you. Let me get a good look at you.",
             }.get(feeling, f"They call me {spirit.name}.")
+            if hasattr(game.clan, "age"):
+                forest_news.df_meetings.remember((cat, spirit), game, "thorn_dream")
             state.update(page="question", teacher=spirit.ID, answers=list(answers), best=best,
                          text=f"A branch lifts. {spirit.name} steps out from under it.\n\n“{greeting} {prompt}”")
         return
@@ -222,6 +239,7 @@ def respond(cat, state, index, owner, game, dark, rng):
     if index == 1:
         state.update(page="outcome", text=f"“I’ve got a life to get back to.”\n\n{spirit.name} snorts. “Enjoy it while it lasts.”")
         return
+
     cat.df_mentor = spirit.ID
     cat.join_df()
     if cat.ID not in spirit.df_apprentices:

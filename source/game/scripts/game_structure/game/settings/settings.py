@@ -15,7 +15,7 @@ settings_path = Path(get_save_dir()) / 'settings.json'
 settings_txt_path = Path(get_save_dir()) / 'settings.txt'
 
 def game_settings_save(currentscreen=None):
-    """Save user settings for later use"""
+
     if settings_txt_path.exists():
         settings_txt_path.unlink()
     global settings_changed
@@ -29,7 +29,7 @@ def game_settings_save(currentscreen=None):
             currentscreen.change_screen(GameScreen.START)
 
 def game_settings_load():
-    """Load settings that user has saved from previous use"""
+
     global _preserved_game_settings
     _preserved_game_settings = {}
     try:
@@ -43,7 +43,7 @@ def game_settings_load():
             settings[key] = value
 
 def game_setting_toggle(setting_name):
-    """Call this function to change a setting given in the parameter by one to the right on it's list"""
+
     global settings_changed, settings
     settings_changed = True
     list_index = setting_lists[setting_name].index(settings[setting_name])

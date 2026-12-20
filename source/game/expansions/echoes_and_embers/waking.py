@@ -1,5 +1,3 @@
-"""Private choices after training in the Dark Forest."""
-
 from dialogue.voices import disposition, temperament, upbringing
 from wilder_worlds_core.clan_cases import trusted
 from wilder_worlds_core.services import history_beginning
@@ -12,7 +10,7 @@ HELP = "ww_private_practice"
 
 
 def remember(cat, game, source):
-    """Keep one unfinished conversation, including a lesson offered last week."""
+
     if cat.dead or cat.faded or cat.moons < 6:
         return False
     week = tick(game)
@@ -169,6 +167,7 @@ def act(cat, action, owner, game):
         else:
             line = ("You talk until the first birds begin to sing. It’s easier to breathe now."
                     if mode == "listen" else f"{cat.name} curls up against your flank. The trembling stops.")
+
         history_beginning(listener)[HELP] = dict(
             cat=cat.ID, week=tick(game), topic="bad dream",
             practiced=mode in ("practice", "teach"))

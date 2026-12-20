@@ -23,7 +23,7 @@ from ..ui.generate_button import ButtonStyles, get_button_dict
 from scripts.events_module.text_adjust import pronoun_repl, event_text_adjust, process_text
 
 class RelationType(Enum):
-    """An enum representing the possible age groups of a cat"""
+
     BLOOD = ''
     ADOPTIVE = 'adoptive'
     HALF_BLOOD = 'half sibling'

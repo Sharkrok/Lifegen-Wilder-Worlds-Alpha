@@ -61,10 +61,11 @@ def rebuild_core(*, should_rebuild_bgs=True):
 
     version_number = pygame_gui.elements.UILabel(
         ui_scale(pygame.Rect((0, 0), (-1, -1))),
-        'WW Alpha v0.1.07',
+        'WW Alpha v0.1.08',
         object_id="#dev_watermark",
         anchors={"bottom": "bottom", "right": "right"},
     )
+
     version_number.set_relative_position(
         (
             -version_number.relative_rect[2] - ui_scale_value(10),
@@ -77,9 +78,8 @@ def rebuild_core(*, should_rebuild_bgs=True):
 
 
 def rebuild_top_menu_buttons():
-    """
-    Rebuilds the top menu UI
-    """
+
+
     global menu_buttons
 
     if game.clan:
@@ -90,7 +90,9 @@ def rebuild_top_menu_buttons():
     for button in menu_buttons.values():
         button.kill()
 
+
     menu_buttons = dict()
+
     if mode != "classic":
         x_pos = 214
     else:
@@ -147,6 +149,7 @@ def rebuild_top_menu_buttons():
         open_on_hover=True,
     )
 
+
     menu_buttons["patrols"] = UISurfaceImageButton(
         ui_scale(pygame.Rect((0, 60), (86, 30))),
         "screens.core.patrol",
@@ -176,6 +179,7 @@ def rebuild_top_menu_buttons():
         anchors={"top_target": menu_buttons["main_menu"]},
         starting_height=5,
     )
+
     scale_rect = ui_scale(pygame.Rect((0, 0), (148, 30)))
     scale_rect.topright = ui_scale_offset((-25, 25))
     menu_buttons["allegiances"] = UISurfaceImageButton(
@@ -188,6 +192,7 @@ def rebuild_top_menu_buttons():
         starting_height=5,
         anchors={"top": "top", "right": "right"},
     )
+
     scale_rect = ui_scale(pygame.Rect((0, 0), (125, 30)))
     scale_rect.topright = ui_scale_offset((-25, 5))
     menu_buttons["clan_settings"] = UISurfaceImageButton(
@@ -227,11 +232,8 @@ def rebuild_top_menu_buttons():
 
 
 def rebuild_moon_n_season_indicator(change_moon: bool = False, visible: bool = False):
-    """
-    Rebuilds the UI elements for moons and seasons. This should be run on timeskip.
-    :param change_moon: Set True if the moon phase image should be changed.
-    :param visible: Set True if the UI elements should be created visible. If set to False, they will be created invisibly and will need to be manually made visible.
-    """
+
+
     if game.clan:
         season = game.clan.current_season.casefold().replace("-", "")
         clan_age = game.clan.age
@@ -292,9 +294,8 @@ def rebuild_moon_n_season_indicator(change_moon: bool = False, visible: bool = F
 
 
 def load_moon_phases():
-    """
-    Loads the images for the moon phases into the moon_phases list
-    """
+
+
     global moon_phases
 
     for i in range(0, 8):
@@ -304,9 +305,8 @@ def load_moon_phases():
 
 
 def start_moon_animation():
-    """
-    Starts the moon animation thread. If the thread is already alive, returns without starting a new one.
-    """
+
+
     global moon_animation_thread
 
     if moon_animation_thread and moon_animation_thread.is_alive():
@@ -320,14 +320,19 @@ def start_moon_animation():
 
 
 def run_moon_animation(indicator):
-    """Loops over the moon frames and displays the animation"""
+
     global chosen_moon_phase
     start = chosen_moon_phase
     frames = []
+
+
     for i in range(0, 5 + randint(0, 3)):
+
         i += start
 
         if i > 7:
+
+
             i -= 8
         frames.append(i)
 
@@ -649,12 +654,8 @@ def process_blur_bg(
 
 
 def feather_surface(surface, feather_width):
-    """
-    Run a per-pixel effect to make a fun fade-to-transparent border
-    :param surface: The surface to add a feathered edge to
-    :param feather_width: How fat to make the edge
-    :return: None
-    """
+
+
     width, height = surface.get_size()
     for x in range(width):
         for y in range(height):

@@ -291,7 +291,7 @@ class MurderScreen(Screens):
                     self.update_cat_list2()
 
     def update_murder_buttons(self):
-        """ updates the method, location and time buttons for the randomiser to work """
+
         if self.method == 'attack':
             self.attackmethod.disable()
             self.poisonmethod.enable()
@@ -717,7 +717,7 @@ class MurderScreen(Screens):
         self.change_screen(GameScreen.EVENTS)
 
     def get_death_chance(self, cat_to_murder, accomplice, accompliced):
-        """ chance for mc to bite the dust """
+
         you = game.clan.your_cat
         chance = 0
         if self.method == 'attack':
@@ -750,7 +750,7 @@ class MurderScreen(Screens):
         return chance
 
     def get_risk_chance(self, cat_to_murder, accomplice, accompliced):
-        """calculates chance for mc to be injured in the murder. out of 100"""
+
         you = game.clan.your_cat
         chance = 0
         you_healthy = not you.is_ill() and (not you.is_injured())
@@ -900,7 +900,7 @@ class MurderScreen(Screens):
         return chance
 
     def choose_murder_text(self, you, cat_to_murder, accomplice, accompliced):
-        """chooses murder text. nuff said also chooses whether the mc is injured or dies"""
+
         from expansions.beneath_silverpelt.native_protection import attempt_serial, protected_since, corrected_text, prevented_murder
         _ww_attacker_before = attempt_serial(you)
         _ww_murder_lives(you, game).remaining
@@ -1212,7 +1212,7 @@ class MurderScreen(Screens):
         game.clan.murdered = {'moon': game.clan.age, 'murderer': game.clan.your_cat.ID, 'victim': cat_to_murder.ID, 'accomplice': [accomplice.ID if accomplice else None, accompliced if accomplice else False], 'success': True, 'discovered': discovered, 'complication': comp}
 
     def choose_discover_punishment(self, you, cat_to_murder, accomplice, accompliced):
-        """determines punishment text, shunned and guilt outcomes"""
+
         event_text = ''
         if accomplice and accompliced:
             if game.clan.your_cat.dead:
@@ -1315,7 +1315,7 @@ class MurderScreen(Screens):
         return text
 
     def leader_death_chance(self, cat_to_murder, accomplice, accompliced):
-        """calculates chance for leader to lose all of their lives if the murder succeeds. out of 100"""
+
         chance = 50
         if cat_to_murder.status.rank != CatRank.LEADER:
             return
@@ -1331,7 +1331,7 @@ class MurderScreen(Screens):
         return chance
 
     def get_discover_chance(self, cat_to_murder, accomplice, accompliced):
-        """calculates chance for murder discovery out of 100"""
+
         chance = 5
         if self.location == 'camp':
             chance += 8
@@ -1404,7 +1404,7 @@ class MurderScreen(Screens):
         return chance
 
     def handle_murder_fail(self, you, cat_to_murder, accomplice, accompliced):
-        """ handles murders failing and victims becoming accidentally injured/sick as a result """
+
         switch_set_value(Switch.saved_clan, False)
         c_m = str(cat_to_murder.name)
         victim_injury_chance = 8
@@ -1861,7 +1861,7 @@ class MurderScreen(Screens):
             self.chancetext = None
 
     def update_selected_cat(self):
-        """Updates the image and information on the currently selected mentor"""
+
         for ele in self.selected_details:
             self.selected_details[ele].kill()
         self.selected_details = {}
@@ -1911,7 +1911,7 @@ class MurderScreen(Screens):
         return chance
 
     def update_selected_cat2(self):
-        """Updates the image and information on the currently selected mentor"""
+
         for ele in self.selected_details:
             self.selected_details[ele].kill()
         self.selected_details = {}
@@ -1932,7 +1932,7 @@ class MurderScreen(Screens):
             self.update_chance_text(self.cat_to_murder, accomplice=self.selected_cat)
 
     def update_cat_list(self):
-        """Updates the cat sprite buttons. """
+
         valid_mentors = self.chunks(self.get_valid_cats(), 30)
         if self.current_page > len(valid_mentors):
             self.current_page = max(1, len(valid_mentors))
@@ -1966,7 +1966,7 @@ class MurderScreen(Screens):
             i += 1
 
     def update_cat_list2(self):
-        """Updates the cat sprite buttons. """
+
         valid_mentors = self.chunks(self.get_valid_cats2(), 30)
         if self.current_page > len(valid_mentors):
             self.current_page = max(1, len(valid_mentors))

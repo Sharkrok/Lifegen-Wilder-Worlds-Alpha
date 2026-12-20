@@ -1,4 +1,3 @@
-"""Read explicit player murder history and the speaking cat's saved knowledge."""
 from contextvars import ContextVar
 from functools import wraps
 

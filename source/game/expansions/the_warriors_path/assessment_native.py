@@ -919,6 +919,51 @@ def field_feedback(row, learner, assessor, passed, outcome, goal=None):
     return f'{assessor.name} tells {learner.name}, “{lesson}”'
 
 
+LESSON_HABITS = {
+    "concealed_approach": ("strike", "wait", "stability", 1,
+        "You let a heartbeat pass before you spring. Funny how easy it is to wait now."),
+    "sheltered_mouse": ("catch", "low", "stability", 1,
+        "Even under those branches, you had time to put each paw just where you wanted it."),
+    "patient_bird": ("intercept", "controlled", "aggression", -1,
+        "You can still feel the bird’s heart fluttering against your pads. You’re glad you let it go."),
+    "watch_and_spar": ("report", "accurate", "sociability", 1,
+        "You spoke up before anyone had to ask twice. It felt good to have the others listen."),
+    "progress_hunt": ("return", "account", "lawfulness", 1,
+        "You told it all, right down to where you put your paws. There’s a comfort in that."),
+}
+
+
+def take_after_mentor(cat, mentor, row, when):
+    from dialogue.voices import disposition
+
+    plan = row["plan"]
+    habit = LESSON_HABITS.get(row["case"])
+    if (not habit or not mentor or mentor.dead or cat.dead or mentor is cat
+            or plan.get("observer") or row.get("npc_controlled")
+            or cat.mentor != mentor.ID or plan["mentor"] != mentor.ID
+            or plan["assessor"] != mentor.ID or mentor.ID not in plan["participants"]
+            or plan["actor"] != cat.ID or row["evidence"].get("false_report")
+            or disposition(cat, mentor) not in ("close", "devoted", "respectful")
+            or disposition(mentor, cat) in ("guarded", "hostile")):
+        return None
+    stage, move, facet, step, thought = habit
+    if not any(part["stage"] == stage and part["choice"] == move for part in row["log"]):
+        return None
+    traits = getattr(cat, "personality", None)
+    before = getattr(traits, facet, None)
+    model = getattr(getattr(mentor, "personality", None), facet, None)
+    if (type(before) is not int or type(model) is not int or (model - before) * step <= 0
+            or not callable(getattr(cat.history, "add_facet_mentor_influence", None))):
+        return None
+    memories = history_beginning(cat).setdefault("ww_mentor_habits", {})
+    if not isinstance(memories, dict) or facet in memories:
+        return None
+    setattr(traits, facet, before + step)
+    cat.history.add_facet_mentor_influence(mentor.ID, facet, step)
+    memories[facet] = dict(mentor=mentor.ID, tick=when, case=row["case"], change=step)
+    return f"{thought} You’re starting to take after {mentor.name}."
+
+
 def complete(row, passed, outcome, game, owner, event_factory, *, defer_group=False):
     from wilder_worlds_core.leadership_journey import change
     from wilder_worlds_core.life_events import brook_record_life
@@ -1341,6 +1386,10 @@ def complete(row, passed, outcome, game, owner, event_factory, *, defer_group=Fa
     from .assessment_news import exercise_attempts
 
     result["exercise_attempts"] = exercise_attempts(row)
+    if passed and cat is game.clan.your_cat and not defer_group:
+        memory = take_after_mentor(cat, assessor, row, now)
+        if memory:
+            result["personal_lesson"] = memory
     if progress_goal is not None:
         result["progress_goal"] = deepcopy(progress_goal)
     if outcome == "recovery_review" and plan.get("recovery_source") is not None:

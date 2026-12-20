@@ -1,4 +1,3 @@
-"""Choices a leader makes before an ordinary Clan ceremony."""
 from .hearing_jurisdiction import current_group, shunned
 from .patrol_authority import command
 from .services import history_beginning, rank

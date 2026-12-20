@@ -1,5 +1,3 @@
-"""Keep release players' Clans separate from the working game's save profile."""
-
 import json
 import os
 from pathlib import Path
@@ -10,6 +8,8 @@ def apply(environ=None):
     env = os.environ if environ is None else environ
     if env.get("WW_CONTRIBUTOR_CHECK_ROOT"):
         return
+
+
     if "WILDER_WORLDS_DATA_DIR" in env:
         data = Path(env["WILDER_WORLDS_DATA_DIR"])
         if not data.is_absolute():
@@ -27,6 +27,7 @@ def apply(environ=None):
         raise ValueError("Invalid alpha save profile")
     if env.get("WILDER_WORLDS_RELEASE_CHANNEL") == channel:
         return
+
     data = Path(env["WILDER_WORLDS_DATA_DIR"])
     if not data.is_absolute():
         raise ValueError("The game data directory must be absolute")

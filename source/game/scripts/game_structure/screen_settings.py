@@ -48,6 +48,7 @@ def set_display_mode(
 ):
     global display_change_in_progress
 
+
     if display_change_in_progress:
         return
 
@@ -86,6 +87,7 @@ def set_display_mode(
             else 0
         )
         display_size = display_sizes[screen_config["fullscreen_display"]]
+
 
         determine_screen_scale(display_size[0], display_size[1])
 
@@ -175,6 +177,7 @@ def set_display_mode(
         )
         new_screen.display_change_load(curr_variable_dict)
 
+
     if not MANAGER.ui_theme.get_font_dictionary().check_font_preloaded(
         f"notosans_bold_aa_{floor(11 * screen_scale)}"
     ):
@@ -245,6 +248,7 @@ def determine_screen_scale(x, y):
         screen_x = 800 * screen_scale
         screen_y = 700 * screen_scale
     else:
+
         scalex = x // 200
         scaley = y // 175
         screen_scale = min(scalex, scaley) / 4
@@ -276,14 +280,8 @@ def toggle_fullscreen(
     show_confirm_dialog: bool = True,
     ingame_switch: bool = True,
 ):
-    """
-    Swap between fullscreen modes. Wraps the necessary game save to store the new value.
-    :param fullscreen: Can be used to override the toggle to an explicit value. Leave as None to simply toggle.
-    :param source_screen: Screen requesting the fullscreen toggle.
-    :param show_confirm_dialog: True to show the confirm changes dialog, default True. Does nothing if source_screen is None.
-    :param ingame_switch: Whether this was triggered by a user. Default True
-    :return:
-    """
+
+
     if display_change_in_progress or _display_confirmation is not None:
         return
     if getattr(source_screen, "display_change_blocked", False):
@@ -327,6 +325,7 @@ def load_manager(res: Tuple[int, int], screen_offset: Tuple[int, int], scale: fl
                 languages.append(directory)
                 translation_paths.append(os.path.join(root, directory))
         break
+
 
     if settings_data["language"] not in languages:
         settings_data["language"] = "en"

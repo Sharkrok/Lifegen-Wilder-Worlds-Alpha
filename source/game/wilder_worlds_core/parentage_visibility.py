@@ -72,10 +72,76 @@ def public_blood(cat):
     )
 
 
-def display_blood(cat, viewer=None):
+def _knows_litter(cat, viewer, info):
+    mother, father = info.get("mother_id"), info.get("father_id")
+    kits = info.get("kit_ids")
+    child = getattr(cat, "ID", None)
+    if (
+        not isinstance(mother, str) or not isinstance(father, str) or mother == father
+        or not mother or not father or child in (mother, father)
+        or info.get("pair_key") != "|".join(sorted((mother, father)))
+        or not isinstance(kits, list) or child not in kits
+        or not all(isinstance(key, str) and key and key not in (mother, father) for key in kits)
+        or len(set(kits)) != len(kits)
+        or (getattr(cat, "parent1", None), getattr(cat, "parent2", None))
+        not in ((mother, father), (father, mother))
+    ):
+        return False
+    if getattr(viewer, "ID", None) == mother:
+        return True
+    if getattr(viewer, "ID", None) != father:
+        return False
+    history = getattr(viewer, "_history", None) or getattr(viewer, "history", None)
+    beginning = getattr(history, "beginning", None)
+    talks = beginning.get("ww_family_talks") if isinstance(beginning, dict) else None
+    if not isinstance(talks, dict):
+        return False
+    known = talks.get("confirmed_litters", {})
+    if isinstance(known, dict) and known.get(kits[0]) == {
+        "mother": mother, "father": father, "kits": kits
+    }:
+        return True
+    past = talks.get("litters")
+    story = past.get(mother) if isinstance(past, dict) else None
+    return (
+        isinstance(story, dict) and story.get("actor") == father
+        and story.get("mother") == story.get("partner") == mother
+        and type(story.get("born")) is int and story["born"] >= 0
+        and story.get("kits") == kits and story.get("shared") is True
+        and story.get("reunion") is False
+    )
+
+
+def display_blood(cat, viewer=None, *, masked=False):
+    known = () if masked else _known_blood(cat, viewer)
+    history = getattr(cat, "_history", None) or getattr(cat, "history", None)
+    if "ww_family_meetings" not in (getattr(history, "beginning", None) or {}):
+        return known
+    from .parent_encounters import confirmed
+
+    if viewer is None:
+        from scripts.game_structure import game
+
+        viewer = game.clan.your_cat
+    private = confirmed(cat, viewer)
+    if not private:
+        return known
+    return tuple(pid for pid in (cat.parent1, cat.parent2) if pid in known or pid in private)
+
+
+def _known_blood(cat, viewer=None):
 
     history = getattr(cat, "_history", None) or getattr(cat, "history", None)
     beginning = getattr(history, "beginning", None) or {}
+    cross = beginning.get("brook_cross_parentage") if isinstance(beginning, dict) else None
+    if (isinstance(cross, dict) and cross.get("known_to_clans") is False
+            and not any(key in beginning for key in ("brook_secret_birth", KEY, "ww_parentage_cover"))):
+        if viewer is None:
+            from scripts.game_structure import game
+
+            viewer = getattr(game.clan, "your_cat", None)
+        if _knows_litter(cat, viewer, cross):
+            return (cat.parent1, cat.parent2)
     if not any(
         key in beginning
         for key in (

@@ -1,4 +1,3 @@
-"""Weekly native feeding; retain native rationing, priorities and nutrition."""
 from functools import wraps
 from .clock import Calendar
 
@@ -60,7 +59,7 @@ def install_condition(owner, game):
     owner.handle_nutrient = staticmethod(nutrient)
 
 def feeding_rank(cat):
-    """Use a kit's age for food needs without changing its outsider rank."""
+
     rank = cat.status.rank
     if rank.is_baby() or cat.moons >= 6:
         return rank

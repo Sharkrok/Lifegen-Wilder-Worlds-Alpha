@@ -100,7 +100,7 @@ class AllegiancesScreen(Screens):
 
     @staticmethod
     def generate_one_entry(cat, extra_details=''):
-        """Extra Details will be placed after the cat description, but before the apprentice (if they have one)."""
+
         output = f'{escape(str(cat.name).upper())} - {cat.describe_cat()} {extra_details}'
         if len(cat.apprentice) == 0:
             return event_text_adjust(Cat, output, main_cat=cat)
@@ -110,7 +110,7 @@ class AllegiancesScreen(Screens):
         return event_text_adjust(Cat, output, main_cat=cat)
 
     def get_allegiances_text(self):
-        """Determine Text. Ouputs list of tuples."""
+
         living_cats = [i for i in Cat.all_cats.values() if not i.dead and i.status.alive_in_your_cat_group and (i.moons >= 0)]
         living_meds = []
         living_mediators = []

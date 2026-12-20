@@ -1,5 +1,9 @@
 from copy import copy
+from html import escape
 import re
+
+from wilder_worlds_core.litter_news import joined_names
+from wilder_worlds_core import name_mentions
 
 
 _PREDICATES = {
@@ -68,6 +72,7 @@ def grouped(events, cats):
     for (_, verb, rest), (index, names, count) in groups.items():
         if count < 2:
             continue
+
         entry = result[index] = copy(result[index])
         if len(names) > 1:
             subjects = list(names.values())
@@ -79,9 +84,123 @@ def grouped(events, cats):
     return result
 
 
+_EFFECT = re.compile(r" \((?:(?:low|medium|high) )?(?:positive|negative|neutral) effect\)$")
+_BEDDING = " with assigned duties around camp, tending the dens and clearing away old bedding."
+
+
+def _story(event):
+
+    if ("relation" not in event.types or "interaction" not in event.types
+            or not isinstance(event.text, str)):
+        return event
+    words = _EFFECT.sub("", event.text)
+    if not words or words == event.text:
+        return event
+    view = copy(event)
+    view.text = words
+    return view
+
+
+def _bedding_action(single):
+    verb = "pulls" if single else "pull"
+    lay = "lays" if single else "lay"
+    return f" {verb} the old bedding out of the dens and {lay} down fresh moss."
+
+
+def bedding_text(subjects, *, player=False):
+    return joined_names(subjects) + _bedding_action(len(subjects) == 1 and not player)
+
+
+def _camp_team(event, cats):
+    fields = getattr(event, "_ww_event_unknown_fields", None)
+    if (not isinstance(fields, dict) or fields.get("ww_outing_kind") != "camp"
+            or set(fields) - {"ww_weekly_activity", "ww_outing_kind", "ww_event_origin"}
+            or not isinstance(fields.get("ww_weekly_activity"), str)
+            or tuple(event.types) != ("misc", "relation") or getattr(event, "cat_dict", None)
+            or getattr(event, "_ww_hub_report_uid", None)):
+        return None
+    parts = fields["ww_weekly_activity"].split("|")
+    if (len(parts) != 4 or parts[0] != "weekly_activity" or not parts[1].isascii() or not parts[1].isdecimal() or len(parts[1]) > 16
+            or not parts[2] or parts[3] not in event.cats_involved):
+        return None
+    origin = getattr(event, "_ww_event_origin", fields.get("ww_event_origin"))
+    work_tick = int(parts[1])
+    if origin is not None and origin not in (
+        {"tick": work_tick, "groups": [parts[2]]},
+        {"tick": work_tick + 1, "groups": [parts[2]]},
+    ):
+        return None
+    ids = event.cats_involved
+    if not all(i in cats for i in ids) or len(set(ids)) != len(ids):
+        return None
+    names = [escape(str(cats[i].name)) for i in ids]
+    if not isinstance(event.text, str):
+        return None
+    if event.text == bedding_text(names):
+        return (parts[1], parts[2]), dict(zip(ids, names))
+    ending = _bedding_action(len(ids) == 1)
+    if event.text.endswith(ending):
+        roster = event.text[:-len(ending)]
+        saved = re.split(r", and | and |, ", roster)
+        if (len(saved) == len(ids) and all(re.fullmatch(r"[\w’'-]+", name) for name in saved)
+                and event.text == bedding_text(saved)):
+            return (parts[1], parts[2]), dict(zip(ids, saved))
+        return None
+
+    suffix = (" helps" if len(names) == 1 else " help") + _BEDDING
+    if not isinstance(event.text, str) or not event.text.endswith(suffix):
+        return None
+    roster = event.text[:-len(suffix)]
+    if roster != ", ".join(names):
+
+
+        names = roster.split(", ")
+        if len(names) != len(ids) or not all(re.fullmatch(r"[\w’'-]+", name) for name in names):
+            return None
+    return (parts[1], parts[2]), dict(zip(ids, names))
+
+
+def _camp_notices(events, cats, player):
+    result, teams, blocks = [], {}, []
+    for event in events:
+        match = _camp_team(event, cats)
+        if not match:
+            result.append(event)
+            continue
+        key, names = match
+        if key in teams:
+            index, others = teams[key]
+            if (len(set(names.values())) == len(names) and len(set(others.values())) == len(others)
+                    and len(others) + len(names) <= 6 and others.keys().isdisjoint(names)
+                    and set(others.values()).isdisjoint(names.values())):
+                others.update(names)
+                continue
+        teams[key] = len(result), names
+        blocks.append(teams[key])
+        result.append(copy(event))
+
+    for index, people in blocks:
+
+        subjects = ["You"] if player in people else []
+        for uid, name in people.items():
+            if uid == player:
+                continue
+            if name_mentions.available(cats[uid]):
+                name = f'<a href="{name_mentions.target([uid])}">{name}</a>'
+            subjects.append(name)
+        result[index].text = bedding_text(subjects, player=player in people)
+        result[index].cats_involved = list(people)
+    return result
+
+
 def group_visible(screen, game):
+
     cats = getattr(getattr(game, "cat_class", None), "all_cats", {})
-    for field in _FIELDS:
+    player = getattr(getattr(getattr(game, "clan", None), "your_cat", None), "ID", None)
+    for field in (*_FIELDS, "_ww_local_events"):
         entries = getattr(screen, field, None)
-        if entries and len(entries) > 1:
-            entries[:] = grouped(entries, cats)
+        if not entries:
+            continue
+        if field != "_ww_local_events":
+            entries[:] = _camp_notices(grouped(entries, cats), cats, player)
+        entries[:] = [_story(event) for event in entries]

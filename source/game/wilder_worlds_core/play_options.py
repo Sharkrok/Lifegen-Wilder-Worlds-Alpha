@@ -12,6 +12,16 @@ def register(display):
         settings = {"den labels": True, ENABLED: False, **general}
         general.clear()
         general.update(settings)
+    i18n.t("screens.change_gender.heading", locale="en", name="")
+    i18n.add_translation(
+        "screens.change_gender.demo",
+        "“Morning, m_c!”<br>"
+        "{PRONOUN/m_c/subject/CAP} {VERB/m_c/are/is} here. I’ll sit with {PRONOUN/m_c/object}.<br>"
+        "{PRONOUN/m_c/poss/CAP} nest is warm. That moss is {PRONOUN/m_c/inposs}. "
+        "m_c gathered it by {PRONOUN/m_c/self}.<br>"
+        "Family terms<br>{PRONOUN/m_c/parent}, {PRONOUN/m_c/sibling}",
+        locale="en",
+    )
     i18n.add_translation("settings.den labels", "Show den labels", locale="en")
     i18n.add_translation(
         "settings.den labels_tooltip",

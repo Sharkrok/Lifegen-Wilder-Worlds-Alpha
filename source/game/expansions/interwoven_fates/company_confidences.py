@@ -73,6 +73,68 @@ def account(speaker, other, player):
     )
 
 
+def confirmed_partners(cat, owner):
+    try:
+        entries = records.mapping(cat)
+    except records.PairError:
+        return []
+    partners = []
+    for key, row in entries.items():
+        if not isinstance(row, dict) or row.get("stage") != "secret_mates":
+            continue
+        ids = row.get("cats")
+        if not isinstance(ids, list) or len(ids) != 2 or cat.ID not in ids:
+            continue
+        identifier = ids[1] if ids[0] == cat.ID else ids[0]
+        if not isinstance(identifier, str) or identifier in cat.mate:
+            continue
+        other = owner.all_cats.get(identifier)
+        if other is None or other.faded or other.dead:
+            continue
+        try:
+            if key != records.pair_key(cat, other):
+                continue
+            pair = records.find(cat, other)
+        except records.PairError:
+            continue
+        if pair and pair["stage"] == "secret_mates":
+            partners.append(identifier)
+    return partners
+
+
+def confronted(pair, first, second, viewer, game):
+    if viewer is None or not (
+        pair["stage"] == "secret_mates"
+        or pair["stage"] == "ended" and "mates_since" in pair
+    ):
+        return False
+    reactions = pair.get("mate_reactions", {})
+    if not any(f"{cat.ID}|{viewer.ID}" in reactions for cat in (first, second)):
+        return False
+    return witnessed_meeting(pair, first, second, viewer, game)
+
+
+def living_group(cat):
+    if not getattr(cat, "dead", False):
+        return cat.status.group_ID
+    last = getattr(cat.status, "get_last_living_group", None)
+    return last() if last else None
+
+
+def saw_reunion(viewer, first, second):
+    from wilder_worlds_core.personal_history import witnesses
+
+    if not viewer or not (first.dead and second.dead):
+        return False
+    rows = (viewer.history.beginning or {}).get("brook_life_events", ())
+    for row in reversed(rows if isinstance(rows, list) else []):
+        if not isinstance(row, dict) or row.get("kind") != "afterlife_mates_reunited":
+            continue
+        if viewer.ID in witnesses(row) and set(row["involved"][:2]) == {first.ID, second.ID}:
+            return True
+    return False
+
+
 def mate_known(first, second, viewer, owner, game):
     if viewer in (first, second):
         return True
@@ -80,12 +142,15 @@ def mate_known(first, second, viewer, owner, game):
         pair = records.find(first, second)
     except records.PairError:
         return False
+    if saw_reunion(viewer, first, second):
+        return True
     if pair is not None:
-        if pair["revealed"]:
+        if pair["revealed"] or confronted(pair, first, second, viewer, game):
             return True
-        if pair["stage"] in ("secret_meetings", "secret_mates"):
+        if pair["stage"] in ("secret_meetings", "secret_mates", "ended"):
             return confided_mates(viewer, first, second, owner, game)
-    if str(first.status.group_ID) != str(second.status.group_ID):
+    home, away = living_group(first), living_group(second)
+    if home is None or away is None or str(home) != str(away):
         return confided_mates(viewer, first, second, owner, game)
     return True
 

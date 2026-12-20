@@ -43,10 +43,12 @@ class PatrolEvent:
         self.weight = 1
 
         self.patrol_id = patrol_id
+
         self.lifegen_cat_constraints = lifegen_cat_constraints
         self.lifegen_relationship_constraints = lifegen_relationship_constraints
 
         self.chosen_lifegen_cats = chosen_lifegen_cats
+
         self.frequency = frequency
         self.types = types if types is not None else []
 
@@ -55,6 +57,7 @@ class PatrolEvent:
 
         self.biome = biome if biome is not None else ["any"]
         if "any" not in self.biome:
+
             self.weight += 4 * (len(constants.BIOME_TYPES) - len(self.biome))
 
         self.camp = camp if camp is not None else ["any"]
@@ -63,6 +66,7 @@ class PatrolEvent:
 
         self.season = season if season is not None else ["any"]
         if "any" not in self.season:
+
             self.weight += 4 * (len(constants.SEASONS) - len(self.season))
 
         self.tags = tags if tags is not None else []
@@ -80,14 +84,17 @@ class PatrolEvent:
         self.relationship_constraints = (
             relationship_constraints if relationship_constraints is not None else []
         )
+
         self.weight += len(self.relationship_constraints) * 20
         self.pl_skill_constraints = (
             pl_skill_constraints if pl_skill_constraints is not None else []
         )
         if self.pl_skill_constraints:
             if "-" in self.pl_skill_constraints[0]:
+
                 self.weight += len(self.pl_skill_constraints)
             else:
+
                 self.weight += self.NUM_OF_SKILLS - len(self.pl_skill_constraints)
 
         self.pl_trait_constraints = (
@@ -95,8 +102,10 @@ class PatrolEvent:
         )
         if self.pl_trait_constraints:
             if "-" in self.pl_trait_constraints[0]:
+
                 self.weight += len(self.pl_trait_constraints)
             else:
+
                 self.weight += self.NUM_OF_SKILLS - len(self.pl_trait_constraints)
 
         self.intro_text = intro_text
@@ -113,8 +122,7 @@ class PatrolEvent:
 
     @property
     def new_cat(self) -> bool:
-        """Returns boolean if there are any outcomes that results in
-        a new cat joining (not just meeting)"""
+
 
         for out in (
             self.success_outcomes
@@ -130,7 +138,7 @@ class PatrolEvent:
 
     @property
     def other_clan(self) -> bool:
-        """Return boolean indicating if any outcome has any reputation effect"""
+
         for out in (
             self.success_outcomes
             + self.fail_outcomes
@@ -144,9 +152,8 @@ class PatrolEvent:
 
     @property
     def herbs_given(self) -> list:
-        """
-        returns list of herbs available to get from this patrol
-        """
+
+
         herb_list = []
         for out in (
             self.success_outcomes

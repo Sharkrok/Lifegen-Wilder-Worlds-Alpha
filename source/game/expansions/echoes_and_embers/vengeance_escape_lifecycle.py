@@ -88,6 +88,13 @@ def inspect(state, key, plan, owner, game):
             and isinstance(care.get("dependents"), dict),
             "The saved escape dependent-care plan needs review",
         )
+        staying = care.get("staying", [])
+        mentorship.require(
+            isinstance(staying, list)
+            and all(isinstance(i, str) and i in care["dependents"] and i not in ids for i in staying),
+            "A kit cannot be listed both at home and on the journey.",
+        )
+        wanted.difference_update(staying)
         carrying = {fugitive.ID, *wanted}
         for identifier, parents in care["dependents"].items():
             mentorship.require(

@@ -1,4 +1,3 @@
-"""Choose faith moments from the Clan roster and show only the player’s part."""
 from functools import lru_cache
 
 from dialogue.voices import confiding, disposition, temperament, upbringing
@@ -140,6 +139,8 @@ def pair_allowed(row, main, other, filters):
         return False
     if key == "gen_pos_sam1" and main.df_mentor != other.ID:
         return False
+
+
     ties = row["m_c"].get("relationship_status", ())
     required = [t for t in ties if not t.endswith("_only")]
     if required and not filters.filter_relationship_type([main, other], required):
@@ -222,8 +223,19 @@ def resolve(row, main, other, game, event_class, reward, change):
         game.cur_events_list.append(event)
 
 
+def companions(main, owner, game):
+    cats = [cat for cat in owner.all_cats_list
+            if cat.ID != main.ID and not getattr(cat, "faded", False)
+            and (cat.dead or cat.status.alive_in_player_clan)]
+    runtime = getattr(game, "_wilder_worlds_runtime", None)
+    if runtime is not None and "beneath-silverpelt" in runtime.selected:
+        from expansions.beneath_silverpelt.event_presence import pool
+
+        return pool(cats, main, owner, game)
+    return cats
+
+
 def generate(main, owner, game, event_class, rng):
-    from expansions.beneath_silverpelt.event_presence import native_pool
     from integration.quarter_moon.rewards import apply
     from scripts.events_module import event_filters
     from scripts.events_module.consequences import change_relationship_values
@@ -231,10 +243,9 @@ def generate(main, owner, game, event_class, rng):
 
     if main.dead or main.moons < 1 or main.no_faith or not main.status.alive_in_player_clan:
         return
-    pool = native_pool([cat for cat in owner.all_cats_list
-                        if cat.ID != main.ID and not getattr(cat, "faded", False)
-                        and (cat.dead or cat.status.alive_in_player_clan)], main)
+    pool = companions(main, owner, game)
     rng.shuffle(pool)
+
     batch = getattr(game, "_ww_faith_batch", None)
     if batch is None or batch[0] is not game.cur_events_list or batch[1] != game.clan.age:
         batch = game._ww_faith_batch = (game.cur_events_list, game.clan.age, set())

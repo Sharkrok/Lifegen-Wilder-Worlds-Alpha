@@ -1,4 +1,3 @@
-"""Archive native events at stable moon/save boundaries; no frame polling."""
 from collections import Counter
 from copy import deepcopy
 from dataclasses import dataclass, field
@@ -151,7 +150,7 @@ def merged(records, fresh):
     return result
 
 def legacy_rows(entries):
-    """Preserve Companion's native-save observations without guessing dates or names."""
+
     if not isinstance(entries, list):
         raise ValueError('Companion event archive must be a list')
     counters, rows = (Counter(), [])
@@ -273,7 +272,7 @@ def save(game):
         raise
 
 def view(game, cat_id=None, category='All'):
-    """Project live events without initializing state, writing or capturing."""
+
     from scripts.cat.cats import Cat
     from .health import is_health_record
     state = getattr(game.clan, '_ww_journal', None)

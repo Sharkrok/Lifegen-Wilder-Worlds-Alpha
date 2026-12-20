@@ -181,6 +181,7 @@ SCENES = {
 
 HISTORY_PLACES = {
     border_injuries.IDENTIFIER: "border",
+    border_injuries.TORN_EAR: "border",
     border_injuries.COASTAL: "home_coast",
     TEMPORARY_APPRENTICE: "home_visit",
     RIVAL: "border",

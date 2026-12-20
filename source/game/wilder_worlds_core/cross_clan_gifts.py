@@ -96,7 +96,7 @@ def detail(value):
 
 
 def feedback(value):
-    """Pair the compact reaction with the actual changes behind it."""
+
     labels = {
         "like": "Affection",
         "trust": "Trust",
@@ -192,6 +192,8 @@ def install(screen_class, game):
                 ) or first.create_one_relationship(second)
                 for field, delta in changes.items():
                     setattr(relation, field, getattr(relation, field) + delta)
+
+
         actual = [
             {field: after[field] - old[field] for field in FIELDS}
             for old, after in zip(

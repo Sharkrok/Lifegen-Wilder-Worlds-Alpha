@@ -81,17 +81,21 @@ def mate_link(cat):
     return f'<a href="{href}">{label}</a>'
 
 
-def visible_mates(cat, game, owner):
+def visible_mates(cat, game, owner, *, former=False):
     viewer = game.clan.your_cat
     runtime = getattr(game, "_wilder_worlds_runtime", None)
     name = "interwoven-fates.mate-known"
     provider = (
         runtime.get(name) if name in getattr(runtime, "capabilities", {}) else None
     )
-    if provider is None or viewer is cat:
-        return list(cat.mate)
+    candidates = list(getattr(cat, "previous_mates" if former else "mate", ()))
+    if provider is None:
+        return candidates
+    extra = "interwoven-fates.confirmed-partners"
+    if not former and extra in runtime.capabilities:
+        candidates.extend(runtime.get(extra)(cat, owner))
     result = []
-    for identifier in cat.mate:
+    for identifier in dict.fromkeys(candidates):
         other = owner.all_cats.get(identifier)
         if other is None and callable(getattr(owner, "fetch_cat", None)):
             other = owner.fetch_cat(identifier)
@@ -102,6 +106,19 @@ def visible_mates(cat, game, owner):
         ):
             result.append(identifier)
     return result
+
+
+def family_mate_changes(game, owner):
+    runtime = getattr(game, "_wilder_worlds_runtime", None)
+    if "interwoven-fates.mate-known" not in getattr(runtime, "capabilities", {}):
+        return {}
+    changes = {}
+    for cat in owner.all_cats.values():
+        current = visible_mates(cat, game, owner)
+        previous = visible_mates(cat, game, owner, former=True)
+        if current != list(getattr(cat, "mate", ())) or previous != list(getattr(cat, "previous_mates", ())):
+            changes[cat.ID] = current, previous
+    return changes
 
 
 def connection_note(cat, game, owner):

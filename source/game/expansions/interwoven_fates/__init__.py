@@ -12,7 +12,14 @@ def register_rules(core):
     core.provide(
         "interwoven-fates", "interwoven-fates.arrival-reports", arrival_appointments
     )
-    from .company_confidences import account, mate_known, known_connections
+    from .cross_clan_disclosure import managed_courtship, public_mates, public_separation
+
+    core.provide("interwoven-fates", "interwoven-fates.managed-courtship", managed_courtship)
+    core.provide("interwoven-fates", "interwoven-fates.public-mates", public_mates)
+    core.provide("interwoven-fates", "interwoven-fates.public-separation", public_separation)
+    from .company_confidences import account, mate_known, known_connections, confirmed_partners
+
+    core.provide("interwoven-fates", "interwoven-fates.confirmed-partners", confirmed_partners)
 
     core.provide("interwoven-fates", "interwoven-fates.company-account", account)
     core.provide("interwoven-fates", "interwoven-fates.mate-known", mate_known)

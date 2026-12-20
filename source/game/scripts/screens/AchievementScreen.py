@@ -1,15 +1,3 @@
-"""
-
-This file contains:
-  The start screen,
-  The switch clan screen,
-  The settings screen,
-  And the statistics screen.
-
-
-
-"""
-
 import logging
 from ..game_structure.game.settings import game_setting_get
 
@@ -32,20 +20,23 @@ has_checked_for_update = False
 update_available = False
 
 class AchievementScreen(Screens):
-    
+
 
     def screen_switches(self):
-        
+
         super().screen_switches()
-        
+
         self.show_menu_buttons()
         self.show_mute_buttons()
-        
+
+
         self.update_heading_text(game.clan.your_cat.status.get_group_heading_text())
+
 
         a_txt = load_lang_resource("achievements.json")
 
         check_achievements(Cat)
+
 
         self.heading = pygame_gui.elements.UITextBox(
             "<u>Achievements</u>",
@@ -60,6 +51,7 @@ class AchievementScreen(Screens):
             stats_text += (
                 f"\n <b>{a_txt[i[0]][0]}</b> - "
                 + f"{a_txt[i[0]][1]} "
+
                 )
 
         self.stats_box = pygame_gui.elements.UITextBox(
@@ -70,17 +62,17 @@ class AchievementScreen(Screens):
 
 
     def exit_screen(self):
-        
+
         self.stats_box.kill()
         del self.stats_box
         self.heading.kill()
         del self.heading
 
     def handle_event(self, event):
-        
+
         if event.type == pygame_gui.UI_BUTTON_START_PRESS:
             self.menu_button_pressed(event)
 
     def on_use(self):
-        
+
         super().on_use()

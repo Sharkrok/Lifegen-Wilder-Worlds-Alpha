@@ -55,6 +55,60 @@ _ACTOR = dict(
 HEAT_ILLNESSES = frozenset(("heat exhaustion", "heat stroke"))
 
 
+def heat_notice(cat, illness, original, game):
+    if illness not in HEAT_ILLNESSES or not original.startswith("m_c spent too long out in the sun."):
+        return original
+    from integration.quarter_moon.clock import Calendar
+    from .services import rank
+
+    now = Calendar.load(game.clan.age, getattr(game.clan, "_ww_weekly_clock", None)).tick
+    runtime = getattr(game, "_wilder_worlds_runtime", None)
+    key = "the-warriors-path.weekly-activities"
+    board = runtime.get(key)(game) if key in getattr(runtime, "capabilities", ()) else None
+    trips = []
+    if board and cat.moons >= 6:
+        for bucket in ("previous", "previous_personal", "plans", "personal_outings"):
+            for trip in board.get(bucket, ()):
+                if (trip["status"] == "completed" and cat.ID in trip["participants"]
+                        and trip["group"] == cat.status.group_ID and 0 <= now - trip["tick"] <= 1
+                        and trip.get("period") in ("dawn", "daytime", "dusk")
+                        and trip["kind"] in ("hunting", "border", "training", "med")
+                        and (trip["kind"] == "training" or trip.get("response") == "proceed")):
+                    trips.append(trip)
+    if trips:
+        last = max(trips, key=lambda row: (row["tick"], ("dawn", "daytime", "dusk").index(row["period"])))
+        patrols = {row["period"] for row in trips if row["tick"] == last["tick"] and row["kind"] != "training"}
+        if len(patrols) > 1:
+            reason = "Barely back from one patrol, m_c sets out on another without stopping to cool off."
+        else:
+            reason = {
+                "hunting": "One more mouse, then home. By the time m_c gives up the chase, the heat has taken its toll.",
+                "border": "On border patrol, m_c insists on checking the last stretch of scent markers before stopping for shade.",
+                "training": "Determined to get a tricky move right, m_c keeps practicing in the sun long after the ground grows hot.",
+                "med": "Intent on finding one last sprig of herbs, m_c spends too long searching in the open sun.",
+            }[last["kind"]]
+    else:
+        reasons = [
+            "m_c falls asleep in a patch of shade. By the time the sun creeps over the nest, the air is stifling.",
+            "m_c settles down to groom in the sun. A cool breeze dies away, but m_c stays put.",
+        ]
+        if cat.moons < 1:
+            reasons = ["The sun beats down on the nest. Buried in the warm bedding, m_c starts to squirm and pant."]
+        elif cat.moons < 6:
+            reasons = [
+                "m_c spends the hottest part of the day chasing a butterfly instead of resting in the shade.",
+                "A beetle disappears into a crack in a sunbaked stone. m_c crouches over it for ages, waiting for it to come out.",
+            ]
+        elif cat.in_camp and rank(cat) in ("apprentice", "warrior", "deputy", "leader"):
+            reasons.extend((
+                "m_c keeps working on a gap in the camp wall through the hottest part of the day.",
+                "m_c spends the afternoon dragging old bedding out of the dens without taking a break in the shade.",
+            ))
+        seed = f"{cat.ID}|{now}|{illness}".encode()
+        reason = reasons[sha256(seed).digest()[0] % len(reasons)]
+    return f"{reason} m_c now has {illness}."
+
+
 def heat_illness_active(cat):
     return any(
         name in getattr(cat, field, {})

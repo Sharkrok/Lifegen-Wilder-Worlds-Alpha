@@ -1,4 +1,3 @@
-"""Current-life interaction repairs projected through native links and caches."""
 from contextlib import contextmanager
 from copy import copy,deepcopy
 from types import SimpleNamespace
@@ -17,6 +16,7 @@ def canonical(value):return json.loads(json.dumps(value,ensure_ascii=False,allow
 
 
 def cat_data(cat):
+
     view=copy(cat);view._pronouns=deepcopy(getattr(cat,'_pronouns',None))
     if view._pronouns is None:view._pronouns={}
     raw=view.get_save_dict();raw['pronouns']=deepcopy(getattr(cat,'_pronouns',None))
@@ -139,6 +139,8 @@ def _stage(game,target):
         for other,row in rows.items():
             relation(row,owner,other)
             if before['relationships'].get(owner,{}).get(other)!=row:pairs.setdefault(owner,{})[other]=deepcopy(row)
+
+
     for owner,rows in list(pairs.items()):
         for other in list(rows):
             reverse=plan.relationships.get(other,{}).get(owner)
@@ -147,6 +149,8 @@ def _stage(game,target):
     plan.relationships=pairs
     plan.retained_by_owner={}
     for owner,rows in retained.items():
+
+
         after=[r for r in rows if r['cat_to_id'] not in pairs.get(owner,{})]
         if after!=before['retained'].get(owner,[]):plan.retained_by_owner[owner]=after
     plan.retained_unresolved=deepcopy(plan.retained_by_owner.get(target.ID,before['retained'].get(target.ID,[])))

@@ -211,15 +211,29 @@ class ParentageWindow(QPRWindow):
         from .family_plans import aside
         from .cross_clan_pregnancy import questions
 
-        self.compact = bool(aside(target, Cat, game) or next(questions(target, Cat, game), None)) and not known_cases(target, Cat, game)
-        rect = (100, 130, 600, 430) if self.compact else (100, 50, 600, 590)
+        self.reply_to = resume.get("reply_to") if resume else None
+        talking = aside(target, Cat, game) or self.reply_to
+        self.compact = bool(talking or next(questions(target, Cat, game), None)) and not known_cases(target, Cat, game)
+        self.shift = (70 if talking else 160) if self.compact else 0
+        rect = (100, 50 + self.shift // 2, 600, 590 - self.shift)
         self.open_window(target, rect, "Family secrets", resume=resume)
 
     def capture_display(self):
-        return dict(super().capture_display(), case_index=self.index)
+        return dict(super().capture_display(), case_index=self.index, reply_to=self.reply_to)
 
     def focus_context(self):
         return (self.case[1]["key"], signature(self.case[1])) if self.case else None
+
+    def companions(self, other, venue):
+        from wilder_worlds_core import feature_ui
+
+        for cat, x in ((self.actor, 35), (other, 455)):
+            self.widgets.append(feature_ui.portrait(self.window, cat, x, 12, 100))
+        place = {"Gathering": "At the Gathering", "border": "At the border"}.get(venue, "In private")
+        for y, line in ((44, f"With {other.name}"), (74, place)):
+            self.widgets.append(feature_ui.text(
+                self.window, (135, y, 320, 32), feature_ui.safe(line), centered=True
+            ))
 
     def draw(self):
         if not self.admit_frame():
@@ -232,7 +246,8 @@ class ParentageWindow(QPRWindow):
         self.widgets, self.actions = [], {}
         self.keyboard_focus = None
         self.case = self.question = self.aside = None
-        shift = 160 if self.compact else 0
+        shift = self.shift
+        top = 42
         lines = []
         try:
             from .cross_clan_pregnancy import questions
@@ -245,9 +260,18 @@ class ParentageWindow(QPRWindow):
             if self.aside:
                 page = self.aside["page"]
                 other = Cat.all_cats[self.aside["partner"]]
+                self.companions(other, self.aside["venue"])
+                top = 116
                 lines.append(page["prompt"].format(partner=str(other.name)))
                 for n, item in enumerate(page["replies"]):
                     self.button((30, 364 - shift + n * 39, 540, 33), item["label"].replace("’", "'"), item["id"])
+            elif self.reply_to and self.message:
+                other = Cat.all_cats.get(self.reply_to["partner"])
+                if other:
+                    self.companions(other, self.reply_to["venue"])
+                    top = 116
+                if count:
+                    self.button((165, 412 - shift, 240, 34), "Continue", "continue")
             elif self.index >= len(cases) and pending:
                 self.question, story, partner = pending[self.index - len(cases)]
                 lines.append(story["prompt"])
@@ -292,7 +316,7 @@ class ParentageWindow(QPRWindow):
         if self.question and self.message:
             lines = [self.message, "", *lines]
             self.message = ""
-        self.draw_text(lines, 318 - shift)
+        self.draw_text(lines, 360 - shift - top, top=top)
         self.button((165, 485 - shift, 240, 30), "Close", "close")
         self.draw_keyboard_hint(528 - shift)
 
@@ -300,7 +324,10 @@ class ParentageWindow(QPRWindow):
         if action == "close":
             self.close()
             return True
-        if action == "next":
+        if action == "continue" and self.reply_to:
+            self.reply_to = None
+            self.message = ""
+        elif action == "next":
             self.index += 1
             from scripts.cat.cats import Cat
             from scripts.game_structure import game
@@ -313,6 +340,11 @@ class ParentageWindow(QPRWindow):
             try:
                 with records.atomic(Cat, game, random):
                     self.message = respond(self.actor, Cat, game, self.aside, action)
+                if self.message:
+                    other = Cat.all_cats[self.aside["partner"]]
+                    self.reply_to = dict(
+                        partner=other.ID, venue=self.aside["venue"]
+                    )
                 switch_set_value(Switch.saved_clan, False)
             except ValueError as error:
                 self.message = str(error)

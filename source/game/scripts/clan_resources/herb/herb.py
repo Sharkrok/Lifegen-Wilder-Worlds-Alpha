@@ -28,9 +28,8 @@ class Herb:
         )
 
     def get_rarity(self, biome, season) -> int:
-        """
-        returns rarity of the herb within clan's current biome and season
-        """
+
+
         return _ww_native_herb_rarity(self._herb_dict, biome, season)
 
 

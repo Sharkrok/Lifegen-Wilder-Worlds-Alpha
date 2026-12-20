@@ -64,6 +64,7 @@ class UIImageVerticalScrollBar(pygame_gui.elements.UIVerticalScrollBar):
         )
         del bottom_button_rect
 
+
         self.button_height = max(self.top_button.rect.height, self.bottom_button.rect.height) + ui_scale_value(2)
         self.arrow_button_height = self.button_height
         self.redraw_scrollbar()
@@ -98,11 +99,8 @@ class UIImageVerticalScrollBar(pygame_gui.elements.UIVerticalScrollBar):
 
     def _check_should_handle_mousewheel_event(self) -> bool:
         def recursive_check_if_ignore(element):
-            """
-            If this is TRUE, we should ignore the scroll. This just helps with shortcutting
-            :param element: The UIElement to check
-            :return: True to ignore, False if we should care
-            """
+
+
             if (
                 isinstance(
                     element,
@@ -116,6 +114,7 @@ class UIImageVerticalScrollBar(pygame_gui.elements.UIVerticalScrollBar):
                     if recursive_check_if_ignore(sub_element):
                         return True
             return False
+
 
         if any(recursive_check_if_ignore(ele) for ele in self._container_to_scroll):
             return False

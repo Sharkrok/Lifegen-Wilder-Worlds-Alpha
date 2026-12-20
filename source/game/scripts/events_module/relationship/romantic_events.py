@@ -19,10 +19,8 @@ from scripts.events_module.event_filters import get_highest_romantic_relation, g
 from scripts.game_structure.game.switches import Switch, switch_get_value, switch_set_value, switch_append_list_value
 
 class RomanticEvents:
-    """
-    All events which are related to mates such as becoming mates and breakups,
-    but also for possible mates and romantic interactions.
-    """
+
+
     MATE_DICTS = {}
     BREAKUP_STRINGS = {}
     POLY_MATE_DICTS = {}
@@ -35,9 +33,8 @@ class RomanticEvents:
 
     @classmethod
     def rebuild_dicts(cls):
-        """
-        Rebuild the event dicts after a language change.
-        """
+
+
         if RomanticEvents.current_loaded_lang == i18n.config.get('locale'):
             return
         resources = [('MATE_DICTS', 'become_mates.json'), ('BREAKUP_STRINGS', 'breakup_mates.json'), ('POLY_MATE_DICTS', 'become_mates_poly.json')]
@@ -70,13 +67,8 @@ class RomanticEvents:
 
     @staticmethod
     def start_interaction(cat_from, cat_to):
-        """
-        Filters and triggers events which are connected to romance between these two cats.
 
-        Returns
-        -------
-        bool : if an event is triggered or not
-        """
+
         from wilder_worlds_core.social_scenes import scene_line
         from wilder_worlds_core.social_residence import local_pair
         if not local_pair(cat_from, cat_to, game.clan):
@@ -112,6 +104,11 @@ class RomanticEvents:
         value_change = 'increase' if positive else 'decrease'
         rel_type = RelType.ROMANCE
         relationship.chosen_interaction = chosen_interaction
+        from wilder_worlds_core.relationship_occasions import private_scene
+        interaction_str = scene_line(game, cat_from, chosen_interaction, choice)
+        private = private_scene(game, relationship, interaction_str)
+        if private is not None:
+            return private
         relationship.interaction_affect_relationships(positive, chosen_interaction.intensity, rel_type)
         if len(chosen_interaction.get_injuries) > 0:
             for abbreviations, injury_dict in chosen_interaction.get_injuries.items():
@@ -132,7 +129,6 @@ class RomanticEvents:
                 if possible_scar or possible_death:
                     for condition in injuries:
                         injured_cat.history.add_possible_history(condition, death_text=possible_death, scar_text=possible_scar)
-        interaction_str = scene_line(game, cat_from, chosen_interaction, choice)
         cat_dict = {'m_c': (str(cat_from.name), choice(cat_from.pronouns)), 'r_c': (str(cat_to.name), choice(cat_to.pronouns))}
         interaction_str = process_text(interaction_str, cat_dict)
         intensity = getattr(chosen_interaction, 'intensity', 'medium')
@@ -145,7 +141,7 @@ class RomanticEvents:
         relevant_event_tabs = ['relation', 'interaction']
         if len(chosen_interaction.get_injuries) > 0:
             relevant_event_tabs.append('health')
-        game.cur_events_list.append(Single_Event(interaction_str, relevant_event_tabs, [cat_to.ID, cat_from.ID], cat_dict={'m_c': cat_to, 'r_c': cat_from}))
+        game.cur_events_list.append(Single_Event(interaction_str, relevant_event_tabs, [cat_to.ID, cat_from.ID], cat_dict={'m_c': cat_from, 'r_c': cat_to}))
         relationship.log.append(i18n.t('relationships.age_postscript', text=interaction_str, name=cat_from.name, count=cat_from.moons))
         if not relationship.opposite_relationship and cat_from.ID != cat_to.ID:
             relationship.link_relationship()
@@ -154,7 +150,7 @@ class RomanticEvents:
 
     @staticmethod
     def handle_mating_and_breakup(cat):
-        """Handle events related to making new mates, and breaking up."""
+
         if cat.no_mates:
             return
         RomanticEvents.handle_moving_on(cat)
@@ -163,7 +159,7 @@ class RomanticEvents:
 
     @staticmethod
     def handle_new_mate_events(cat):
-        """Triggers and handles any events that result in a new mate"""
+
         flag = RomanticEvents.handle_confession(cat)
         if flag:
             return
@@ -180,7 +176,7 @@ class RomanticEvents:
 
     @staticmethod
     def handle_breakup_events(cat: Cat):
-        """Triggers and handles any events that results in a breakup"""
+
         for x in cat.mate:
             mate_ob = Cat.fetch_cat(x)
             if not isinstance(mate_ob, Cat):
@@ -191,24 +187,16 @@ class RomanticEvents:
 
     @staticmethod
     def handle_moving_on(cat):
-        """Handles moving on from dead or outside mates"""
-        for mate_id in cat.mate:
-            if mate_id not in Cat.all_cats:
-                print(f'WARNING: Cat #{cat} has a invalid mate. It will be removed.')
-                cat.mate.remove(mate_id)
-                continue
-            cat_mate = Cat.fetch_cat(mate_id)
-            if cat_mate.no_mates:
-                return
-            if cat_mate and 'grief stricken' not in cat.illnesses and (cat_mate.dead and cat_mate.dead_for >= 4 or cat_mate.status.is_outsider):
-                if not cat_mate.no_mates and random.random() <= constants.CONFIG['mates']['chance_to_move_on']:
-                    text = i18n.t('hardcoded.move_on_dead_mate', mate=str(cat_mate.name))
-                    game.cur_events_list.append(Single_Event(text, 'relation', cat_dict={'m_c': cat, 'r_c': cat_mate}))
-                    cat.unset_mate(cat_mate)
+        from wilder_worlds_core.social_residence import MOVING_ON, moving_on
+        for cat_mate, known in moving_on(cat, Cat, game, random, constants.CONFIG['mates']['chance_to_move_on']):
+            if known:
+                text = i18n.t('hardcoded.move_on_dead_mate', mate=str(cat_mate.name))
+                game.cur_events_list.append(Single_Event(text, ['relation', MOVING_ON], cat_dict={'m_c': cat, 'r_c': cat_mate}))
+            cat.unset_mate(cat_mate)
 
     @staticmethod
     def handle_new_mates(cat_from, cat_to) -> bool:
-        """More in depth check if the cats will become mates."""
+
         become_mates, mate_string = RomanticEvents.check_if_new_mate(cat_from, cat_to)
         if become_mates and mate_string:
             if cat_from.ID == game.clan.your_cat.ID or cat_to.ID == game.clan.your_cat.ID:
@@ -220,12 +208,14 @@ class RomanticEvents:
             else:
                 cat_from.set_mate(cat_to)
                 game.cur_events_list.append(Single_Event(mate_string, ['relation', 'misc'], [cat_from.ID, cat_to.ID]))
+                from wilder_worlds_core.social_residence import public_mates
+                public_mates(cat_from, cat_to, Cat, game)
                 return True
         return False
 
     @staticmethod
     def handle_breakup(cat_from: Cat, cat_to: Cat) -> bool:
-        """Handles cats breaking up their relationship"""
+
         RomanticEvents.rebuild_dicts()
         if cat_from.ID not in cat_to.mate:
             return False
@@ -243,7 +233,7 @@ class RomanticEvents:
             relationship_to: Relationship = cat_to.relationships[cat_from.ID]
         else:
             relationship_to: Relationship = cat_to.create_one_relationship(cat_from)
-        possible_breakups = constants.CONFIG['mates']['breakup']['default_weights']
+        possible_breakups = constants.CONFIG['mates']['breakup']['default_weights'].copy()
         if relationship_from.romance < 40 or relationship_to.romance < 40:
             possible_breakups['chill_breakup'] += 2
         if relationship_from.romance < 20 or relationship_to.romance < 20:
@@ -262,6 +252,8 @@ class RomanticEvents:
         cat_from.unset_mate(cat_to, breakup=False)
         text = choice(RomanticEvents.BREAKUP_STRINGS[breakup_type])
         text = event_text_adjust(Cat, text, main_cat=cat_from, random_cat=cat_to)
+        from wilder_worlds_core.social_replies import breakup as _ww_breakup_reply
+        text = _ww_breakup_reply(game, cat_from, cat_to, breakup_type, text)
         breakup_changes = constants.CONFIG['mates']['breakup']['reactions'][breakup_type]
         cat_from_change = breakup_changes.copy()
         for change in cat_from_change:
@@ -277,21 +269,16 @@ class RomanticEvents:
         cat_to_change['cats_from'] = [cat_to]
         cat_to_change['cats_to'] = [cat_from]
         cat_to_change['log'] = text
-        change_relationship_values(**cat_from_change)
-        change_relationship_values(**cat_to_change)
-        from wilder_worlds_core.social_replies import breakup as _ww_breakup_reply
-        text = _ww_breakup_reply(game, cat_from, cat_to, breakup_type, text)
+        change_relationship_values(participants=(cat_from, cat_to), **cat_from_change)
+        change_relationship_values(participants=(cat_from, cat_to), **cat_to_change)
         game.cur_events_list.append(Single_Event(text, ['relation', 'misc'], [cat_from.ID, cat_to.ID], cat_dict={'m_c': cat_from, 'r_c': cat_to}))
         return True
 
     @staticmethod
     def handle_confession(cat_from) -> bool:
-        """
-        Check if the cat has a high love for another and mate them if there are in the boundaries
-        :param cat_from: cat in question
 
-        return: bool if event is triggered or not
-        """
+
+        from wilder_worlds_core.social_residence import home_mates
         rel_list = cat_from.relationships.values()
         highest_romantic_relation = get_highest_romantic_relation(rel_list, exclude_mate=True)
         if not highest_romantic_relation:
@@ -304,8 +291,8 @@ class RomanticEvents:
             return False
         if not cat_to.is_potential_mate(cat_from) or not cat_from.is_potential_mate(cat_to):
             return False
-        alive_inclan_from_mates = [mate for mate in cat_from.mate if cat_from.status.alive_in_player_clan]
-        alive_inclan_to_mates = [mate for mate in cat_to.mate if cat_to.fetch_cat(mate).status.alive_in_player_clan]
+        alive_inclan_from_mates = [mate.ID for mate in home_mates(cat_from, Cat)]
+        alive_inclan_to_mates = [mate.ID for mate in home_mates(cat_to, Cat)]
         poly = len(alive_inclan_from_mates) > 0 or len(alive_inclan_to_mates) > 0
         if poly and (not RomanticEvents.current_mates_allow_new_mate(cat_from, cat_to)):
             return False
@@ -350,14 +337,14 @@ class RomanticEvents:
             game.cur_events_list.append(Single_Event(mate_string, ['relation', 'misc'], cat_dict={'m_c': cat_from, 'r_c': cat_to}))
             if become_mates:
                 cat_from.set_mate(cat_to)
+                from wilder_worlds_core.social_residence import public_mates
+                public_mates(cat_from, cat_to, Cat, game)
         return True
 
     @staticmethod
     def check_if_breakup(cat_from, cat_to):
-        """More in depth check if the cats will break up.
-        Returns:
-            bool (True or False)
-        """
+
+
         if cat_from.ID not in cat_to.mate:
             return False
         if not cat_from.status.alive_in_player_clan or not cat_to.status.alive_in_player_clan:
@@ -369,7 +356,8 @@ class RomanticEvents:
 
     @staticmethod
     def check_if_new_mate(cat_from, cat_to):
-        """Checks if the two cats can become mates, or not. Returns: boolean and event_string"""
+
+        from wilder_worlds_core.social_residence import home_mates
         if not cat_from or not cat_to:
             return (False, None)
         become_mates = False
@@ -394,8 +382,8 @@ class RomanticEvents:
         random_hit = int(random.random() * friends_to_lovers)
         if hit > 0 and random_hit > 0:
             return (False, None)
-        alive_inclan_from_mates = [mate for mate in cat_from.mate if cat_from.fetch_cat(mate).status.alive_in_player_clan]
-        alive_inclan_to_mates = [mate for mate in cat_to.mate if cat_to.fetch_cat(mate).status.alive_in_player_clan]
+        alive_inclan_from_mates = [mate.ID for mate in home_mates(cat_from, Cat)]
+        alive_inclan_to_mates = [mate.ID for mate in home_mates(cat_to, Cat)]
         poly = len(alive_inclan_from_mates) > 0 or len(alive_inclan_to_mates) > 0
         if poly and (not RomanticEvents.current_mates_allow_new_mate(cat_from, cat_to)):
             return (False, None)
@@ -418,35 +406,21 @@ class RomanticEvents:
 
     @staticmethod
     def relationship_fulfill_condition(relationship, condition):
-        """
-        Check if the relationship can fulfill the condition.
-        Example condition:
-            {
-            "romance": 20,
-            "like": 30,
-            "respect": 0,
-            "comfort": 20,
-            "trust": -10
-            }
 
-        VALUES:
-            - 0: no condition
-            - positive number: value has to be higher than number
-            - negative number: value has to be lower than number
 
-        """
         if not relationship:
             return False
         return relationship.relationship_qualifies(condition)
 
     @staticmethod
     def current_mates_allow_new_mate(cat_from, cat_to) -> bool:
-        """Check if all current mates are fulfill the given conditions."""
+
+        from wilder_worlds_core.social_residence import home_mates
         current_mate_condition = constants.CONFIG['mates']['poly']['current_mate_condition']
         current_to_new_condition = constants.CONFIG['mates']['poly']['mates_to_each_other']
         all_mates_fulfill_current_mate_condition = True
         all_mates_fulfill_current_to_new = True
-        alive_inclan_from_mates = [mate for mate in cat_from.mate if cat_from.fetch_cat(mate).status.alive_in_player_clan]
+        alive_inclan_from_mates = [mate.ID for mate in home_mates(cat_from, Cat)]
         if len(alive_inclan_from_mates) > 0:
             for mate_id in alive_inclan_from_mates:
                 mate_cat = cat_from.fetch_cat(mate_id)
@@ -462,7 +436,7 @@ class RomanticEvents:
             return False
         all_mates_fulfill_current_mate_condition = True
         all_mates_fulfill_current_to_new = True
-        alive_inclan_to_mates = [mate for mate in cat_to.mate if cat_to.fetch_cat(mate).status.alive_in_player_clan]
+        alive_inclan_to_mates = [mate.ID for mate in home_mates(cat_to, Cat)]
         if len(alive_inclan_to_mates) > 0:
             for mate_id in alive_inclan_to_mates:
                 mate_cat = cat_to.fetch_cat(mate_id)
@@ -480,50 +454,25 @@ class RomanticEvents:
 
     @staticmethod
     def prepare_relationship_string(mate_string, cat_from, cat_to):
-        """Prepares the relationship event string for display"""
-        if '[m_c_mates]' in mate_string:
-            mate_names = [str(cat_from.fetch_cat(mate_id).name) for mate_id in cat_from.mate if cat_from.fetch_cat(mate_id) is not None and cat_from.fetch_cat(mate_id).status.alive_in_player_clan]
-            mate_name_string = mate_names[0]
-            if len(mate_names) == 2:
-                mate_name_string = mate_names[0] + ' and ' + mate_names[1]
-            if len(mate_names) > 2:
-                mate_name_string = ', '.join(mate_names[:-1]) + ', and ' + mate_names[-1]
-            mate_string = mate_string.replace('[m_c_mates]', mate_name_string)
-        if '[r_c_mates]' in mate_string:
-            mate_names = [str(cat_to.fetch_cat(mate_id).name) for mate_id in cat_to.mate if cat_to.fetch_cat(mate_id) is not None and cat_to.fetch_cat(mate_id).status.alive_in_player_clan]
-            mate_name_string = mate_names[0]
-            if len(mate_names) == 2:
-                mate_name_string = mate_names[0] + ' and ' + mate_names[1]
-            if len(mate_names) > 2:
-                mate_name_string = ', '.join(mate_names[:-1]) + ', and ' + mate_names[-1]
-            mate_string = mate_string.replace('[r_c_mates]', mate_name_string)
-        if '(m_c_mate/mates)' in mate_string:
-            insert = 'mate'
-            if len(cat_from.mate) > 1:
-                insert = 'mates'
-            mate_string = mate_string.replace('(m_c_mate/mates)', insert)
-        if '(r_c_mate/mates)' in mate_string:
-            insert = 'mate'
-            if len(cat_to.mate) > 1:
-                insert = 'mates'
-            mate_string = mate_string.replace('(r_c_mate/mates)', insert)
-        mate_string = event_text_adjust(Cat, mate_string, main_cat=cat_from, random_cat=cat_to)
-        return mate_string
+        from wilder_worlds_core.social_residence import mate_words
+        mate_string = mate_words(mate_string, cat_from, cat_to, game, Cat)
+        return event_text_adjust(Cat, mate_string, main_cat=cat_from, random_cat=cat_to)
 
     @staticmethod
     def get_mate_string(key, poly, cat_from, cat_to):
-        """Returns the mate string with the certain key, cats and poly."""
+
         from wilder_worlds_core.social_residence import mate_text
         contextual = mate_text(key, poly, cat_from, cat_to, game.clan, random)
         if contextual is not None:
             return contextual
+        from wilder_worlds_core.social_residence import home_mates
         RomanticEvents.rebuild_dicts()
         if not poly:
             return choice(RomanticEvents.MATE_DICTS[key])
         else:
             poly_key = ''
-            alive_inclan_from_mates = [mate for mate in cat_from.mate if cat_from.fetch_cat(mate).status.alive_in_player_clan]
-            alive_inclan_to_mates = [mate for mate in cat_to.mate if cat_to.fetch_cat(mate).status.alive_in_player_clan]
+            alive_inclan_from_mates = [mate.ID for mate in home_mates(cat_from, Cat, game)]
+            alive_inclan_to_mates = [mate.ID for mate in home_mates(cat_to, Cat, game)]
             if len(alive_inclan_from_mates) > 0 and len(alive_inclan_to_mates) > 0:
                 poly_key = 'both_mates'
             elif len(alive_inclan_from_mates) > 0 and len(alive_inclan_to_mates) <= 0:
@@ -536,10 +485,8 @@ class RomanticEvents:
 
     @staticmethod
     def get_breakup_chance(cat_from: Cat, cat_to: Cat) -> int:
-        """Looks into the current values and calculate the chance of breaking up. The lower, the more likely they will break up.
-        Returns:
-            integer (number)
-        """
+
+
         if cat_to.ID in cat_from.relationships:
             relationship_from: Relationship = cat_from.relationships[cat_to.ID]
         else:

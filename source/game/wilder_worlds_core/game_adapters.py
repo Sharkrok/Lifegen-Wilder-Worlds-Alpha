@@ -1,16 +1,6 @@
-"""Game-facing call adapters. Callers still need porting from frozen wrappers.
-
-Baseline callbacks must come from the matching unmodified game behavior, not
-from an already-expanded wrapper chain. These adapters never patch game classes.
-"""
-
-
 def handle_herbs(runtime, outcome, patrol, baseline, available_herbs, rng):
-    """Preserve the existing habitat reward filtering and restore outcome state.
 
-`baseline` is a bound callback taking `patrol`. The real engine remains
-responsible for inventory quantities, events and patrol effects.
-"""
+
     capability = 'beyond-the-borders.habitat-herbs'
     if capability not in runtime.capabilities:
         return baseline(patrol)
@@ -30,7 +20,7 @@ responsible for inventory quantities, events and patrol effects.
 
 
 def receiver_weight(runtime, cat, baseline):
-    """Use the separated prophecy rule only when its provider is registered."""
+
     capability = 'beneath-silverpelt.receiver-weight'
     if capability not in runtime.capabilities:
         return baseline(cat)
@@ -38,12 +28,8 @@ def receiver_weight(runtime, cat, baseline):
 
 
 def promotion(runtime, cat, new_rank, game, baseline):
-    """An absent assessment expansion must not block native ceremonies.
 
-    The extracted assessment provider preserves the saved once-per-moon gate.
-    It must be explicitly registered with the game's cat and event adapters.
-`baseline` is a zero-argument closure over the native promotion arguments.
-"""
+
     capability = 'the-warriors-path.promotion-assessment'
     if capability in runtime.capabilities and not runtime.get(capability)(cat, new_rank, game):
         return False

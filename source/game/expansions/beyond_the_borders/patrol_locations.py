@@ -19,6 +19,7 @@ from .patrol_expeditions import (
     DIPLOMACY_FAMILIES,
     FAMILIES,
     available as expedition_reports,
+    can_plan as can_plan_expedition,
     available_delegates,
     eligible_leaders,
 )
@@ -744,6 +745,8 @@ class PatrolRoutes:
         clock = Calendar.load(clan.age, getattr(clan, "_ww_weekly_clock", None))
         family = None
         if expedition is not None:
+            if not can_plan_expedition(clan):
+                raise ValueError("You can plan an expedition once you become an apprentice.")
             report = expedition_reports(current, clock).get(expedition)
             if kind != "border" or report is None or report["id"] != site_id:
                 raise ValueError(

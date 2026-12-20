@@ -183,26 +183,58 @@ def nursery_scene(events, game):
         if away(player, Cat, game):
             return False
         parents = [cat for cat in parents if not away(cat, Cat, game)]
+    if getattr(player.status, "is_outsider", False):
+        from wilder_worlds_core.nursery_stories import OUTSIDE as stories
+        if player.status.group_ID is None:
+            from wilder_worlds_core.refuge_move import outside_together
+
+            parents = [cat for cat in parents if outside_together(player, cat)]
+    else:
+        stories = events.kit_events.get("kit_events", {})
     parents = parents[:2]
     if not parents:
         return False
     parent_count = "one_parent" if len(parents) == 1 else "two_parents"
-    templates = events.kit_events.get("kit_events", {}).get(
+    templates = stories.get(
         f"moon_{player.moons}_{parent_count}"
     )
     if not templates:
         return False
     roles = {f"parent{index}": cat for index, cat in enumerate(parents, 1)}
+    from wilder_worlds_core.nursery_stories import encounter
+
+    story, roles, memory, warm = encounter(player, roles, choice(templates))
     text = events.process_text(
-        choice(templates),
+        story,
         {
             role: (escape(str(cat.name)), choice(cat.pronouns))
             for role, cat in roles.items()
         },
     )
-    game.cur_events_list.insert(
-        0, events.Single_Event(text, "alert", cat_dict={"m_c": player, **roles})
-    )
+    event = events.Single_Event(text, "alert", cat_dict={"m_c": player, **roles})
+    if roles:
+        from scripts.events_module.consequences import change_relationship_values
+        from wilder_worlds_core.object_graph import Graph
+
+        participants = [player, *roles.values()]
+        graph = Graph()
+        for cat in participants:
+            graph.shallow(cat.relationships)
+            for other in participants:
+                graph.object(cat.relationships.get(other.ID))
+        try:
+            gain = 1 if warm else 0
+            for parent in roles.values():
+                change_relationship_values(
+                    [parent], [player], comfort=gain, trust=gain, log=memory, participants=participants
+                )
+                change_relationship_values(
+                    [player], [parent], like=gain, comfort=gain, log=memory, participants=participants
+                )
+        except Exception:
+            graph.restore()
+            raise
+    game.cur_events_list.insert(0, event)
     return True
 
 

@@ -9,6 +9,14 @@ def choose(pair, kits, rng):
     return "revealed" if _draw(rng) < 0.20 else "kept_secret"
 
 
+def hears_birth_news(game, mother, birth_group):
+    viewer = getattr(game.clan, "your_cat", None)
+    if viewer is mother:
+        return True
+    group = getattr(getattr(viewer, "status", None), "group_ID", "1")
+    return group is not None and str(group) == str(birth_group)
+
+
 def apply(
     pair, mother, father, kits, owner, game, rng, *, birth_group, birth_outside=False
 ):
@@ -19,7 +27,8 @@ def apply(
     if decision == "revealed":
         pair = disclose(pair, mother, father, owner, game)
     if decision == "kept_secret":
-        if not birth_outside and birth_group != "1" and getattr(game.clan, "your_cat", None) is not mother:
+        if not birth_outside and not hears_birth_news(game, mother, birth_group):
+
             return pair, decision
         living = [kit for kit in kits if not kit.dead]
         litter = "kit stays" if len(living) == 1 else "kits stay"

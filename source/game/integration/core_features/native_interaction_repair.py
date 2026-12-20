@@ -1,4 +1,3 @@
-"""Native relationship repair receipts, guarded commit and passive prior history."""
 from copy import deepcopy
 from dataclasses import dataclass
 from . import native_repair_format as queue,interaction_repair as repair,journal
@@ -158,8 +157,6 @@ class Review:
     row_digest: str
 
 
-
-
 def prepare_native(game,target,checked=None):
     from scripts.cat.cats import Cat
     if Cat.all_cats.get(target.ID) is not target:raise ValueError('The original cat is unavailable.')
@@ -186,6 +183,7 @@ def prepare_source(game,source,op,collection,checked=None):
     data=read(game)
     if any(later_save(r,game.clan) for r in data['records']):raise ValueError('Interaction recovery contains a later save.')
     counter=max(sequence,health,max((r['interaction_sequence'] for r in data['records']),default=0))+1
+
     fingerprint=journal.digest(world)
     pending=next((r for r in reversed(data['records']) if r['queue_repair']['source_queue']==source
         and r['queue_repair']['operation_id']==op['id'] and r['queue_repair']['source_fingerprint']==fingerprint
@@ -272,9 +270,8 @@ def _apply(game,review):
     return review.target
 
 
-
 def validate_passive(row,clan):
-    """Check common receipt integrity without interpreting optional operations."""
+
     if not isinstance(row,dict) or row.get('types')!=['legacy_queue_repair']:raise ValueError('Unsupported repair history record.')
     meta=row.get('queue_repair');source=meta.get('source_queue') if isinstance(meta,dict) else None
     data=source.get('data') if isinstance(source,dict) else None

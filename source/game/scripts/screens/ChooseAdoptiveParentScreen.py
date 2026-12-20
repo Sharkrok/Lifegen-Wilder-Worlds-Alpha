@@ -63,7 +63,7 @@ class ChooseAdoptiveParentScreen(Screens):
         self.work_thread = PropagatingThread()
 
     def handle_event(self, event):
-        """Handles events."""
+
         if event.type == pygame_gui.UI_BUTTON_START_PRESS:
             self.mute_button_pressed(event)
             if event.ui_element == self.back_button:
@@ -120,7 +120,7 @@ class ChooseAdoptiveParentScreen(Screens):
                 self.change_screen(GameScreen.PROFILE)
 
     def screen_switches(self):
-        """Sets up the elements that are always on the page"""
+
         super().screen_switches()
         self.show_mute_buttons()
         list_frame = get_box(BoxStyles.ROUNDED_BOX, (650, 194))
@@ -175,7 +175,7 @@ class ChooseAdoptiveParentScreen(Screens):
         self.update_selected_cat()
 
     def change_adoptive_parent(self):
-        """Make adoptive parent changes"""
+
         if not self.selected_cat:
             return
         if self.selected_cat.ID not in self.the_cat.adoptive_parents:
@@ -184,15 +184,15 @@ class ChooseAdoptiveParentScreen(Screens):
             self.the_cat.unset_adoptive_parent(self.selected_cat)
 
     def update_after_change(self):
-        """Updates that need to be run after setting an adoptive parent"""
+
         self.draw_tab_button()
         self.update_toggle_button()
         self.update_potential_parents_container()
         self.update_adoptive_parents_container()
 
     def update_birth_container(self):
-        """Updates everything in the mates container, including the list of current mates,
-        and the page"""
+
+
         for ele in self.birth_parents_buttons:
             self.birth_parents_buttons[ele].kill()
         self.birth_parents_buttons = {}
@@ -210,15 +210,14 @@ class ChooseAdoptiveParentScreen(Screens):
                 x_pos += 115
 
     def update_adoptive_parents_container(self):
-        """Updates everything in the mates container, including the list of current mates, checkboxes
-        and the page"""
+
+
         self.all_adoptive_parents = self.chunks([Cat.fetch_cat(i) for i in self.the_cat.adoptive_parents if isinstance(Cat.fetch_cat(i), Cat)], 30)
         self.update_adoptive_parents_container_page()
 
     def update_adoptive_parents_container_page(self):
-        """Updates just the current page for the mates container, does
-        not refresh the list. It will also update the disable status of the
-        next and last page buttons"""
+
+
         for ele in self.adoptive_parents_buttons:
             self.adoptive_parents_buttons[ele].kill()
         self.adoptive_parents_buttons = {}
@@ -259,8 +258,8 @@ class ChooseAdoptiveParentScreen(Screens):
             i += 1
 
     def update_potential_parents_container(self):
-        """Updates everything in the potential mates container, including the list of current mates, checkboxes
-        and the page"""
+
+
         if 'mates_current_parents' in self.checkboxes:
             self.checkboxes['mates_current_parents'].kill()
         if self.mates_current_parents:
@@ -280,9 +279,8 @@ class ChooseAdoptiveParentScreen(Screens):
         self.update_potential_mates_container_page()
 
     def update_potential_mates_container_page(self):
-        """Updates just the current page for the mates container, does
-        not refresh the list. It will also update the disable status of the
-        next and last page buttons"""
+
+
         for ele in self.potential_parents_buttons:
             self.potential_parents_buttons[ele].kill()
         self.potential_parents_buttons = {}
@@ -373,8 +371,8 @@ class ChooseAdoptiveParentScreen(Screens):
         self.adoptive_page_display = None
 
     def update_current_cat_info(self, reset_selected_cat=True):
-        """Updates all elements with the current cat, as well as the selected cat.
-        Called when the screen switched, and whenever the focused cat is switched"""
+
+
         self.the_cat = Cat.all_cats[switch_get_value(Switch.cat)]
         self.next_cat, self.previous_cat = self.the_cat.determine_next_and_previous_cats()
         self.next_cat_button.disable() if self.next_cat == 0 else self.next_cat_button.enable()
@@ -407,8 +405,8 @@ class ChooseAdoptiveParentScreen(Screens):
         self.update_adoptive_parents_container()
 
     def draw_tab_button(self):
-        """Draw the tab buttons, and will switch the currently open tab if the button is
-        not supposed to show up."""
+
+
         for x in self.tab_buttons:
             self.tab_buttons[x].kill()
         self.tab_buttons = {}
@@ -468,7 +466,7 @@ class ChooseAdoptiveParentScreen(Screens):
             self.toggle_adoptive_parent = UISurfaceImageButton(ui_scale(pygame.Rect((303, 310), (192, 30))), 'screens.choose_adoptive_parent.set_parent', get_button_dict(ButtonStyles.SQUOVAL, (192, 30)), object_id='@buttonstyles_squoval')
 
     def update_selected_cat(self):
-        """Updates all elements of the selected cat"""
+
         for ele in self.selected_cat_elements:
             self.selected_cat_elements[ele].kill()
         self.selected_cat_elements = {}
@@ -492,16 +490,13 @@ class ChooseAdoptiveParentScreen(Screens):
         self.loading_screen_on_use(self.work_thread, self.update_after_change)
 
     def get_valid_adoptive_parents(self):
-        """Get a list of valid parents for the current cat"""
+
         valid_parents = [inter_cat for inter_cat in Cat.all_cats_list if inter_cat.status.group_ID == self.the_cat.status.group_ID and inter_cat.ID != self.the_cat.ID and (inter_cat.moons - self.the_cat.moons >= 14) and (inter_cat.ID not in self.the_cat.mate) and (inter_cat.ID not in self.the_cat.get_parents()) and (not inter_cat.no_kits) and self.not_related_to_mate(inter_cat) and (not self.mates_current_parents or self.is_parent_mate(self.the_cat, inter_cat)) and (not self.unrelated_only or inter_cat.ID not in self.the_cat.get_relatives())]
         return valid_parents
 
     def not_related_to_mate(self, possible_parent) -> bool:
-        """
-        This should prevent weird combinations, till the pop-up is implemented.
-        It checks the potential parent is a relative of your mate.
-        Return if the cat is a possible adoptive parent.
-        """
+
+
         if len(self.the_cat.mate) > 0:
             for mate_id in self.the_cat.mate:
                 mate = Cat.fetch_cat(mate_id)
@@ -512,7 +507,7 @@ class ChooseAdoptiveParentScreen(Screens):
 
     @staticmethod
     def is_parent_mate(the_cat: Cat, other_cat: Cat):
-        """Checks to see if other_cat is the mate of any of current parents"""
+
         for x in _ww_adoption_visibility.display_parents(the_cat):
             ob = Cat.fetch_cat(x)
             if not isinstance(ob, Cat):

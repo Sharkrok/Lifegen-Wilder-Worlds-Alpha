@@ -142,7 +142,7 @@ def apply_discovery(
     else:
         text = f"{witness.name} catches sight of {first.name} meeting {second.name} {location}."
     updated, knowledge = record_discovery(
-        pair, first, second, witness, game, text, place=place
+        pair, first, second, witness, game, text, owner=owner, place=place
     )
     if place is not None:
         hideaways.remember_witness(place, witness, first, second, game, owner)
@@ -161,9 +161,13 @@ def apply_discovery(
 
 
 def record_discovery(
-    pair, first, second, witness, game, text, *, publish=True, place=None
+    pair, first, second, witness, game, text, *, owner=None, publish=True, place=None
 ):
 
+    if pair["cats"] == [second.ID, first.ID]:
+        first, second = second, first
+    if pair["cats"] != [first.ID, second.ID]:
+        raise ValueError("These cats don’t match the witnessed pair.")
     chance, modifiers = rules.risk(first, second)
     relatives = [
         cat.ID for cat in (first, second) if rules.close_relative(witness, cat)
@@ -199,6 +203,10 @@ def record_discovery(
             **options,
         )
         _prophecy_witness(witness, first, second, game)
+    if first.ID in witness.mate or second.ID in witness.mate:
+        if owner is None:
+            owner = game.cat_class
+        disclosure.react_to_bond(updated, first, second, owner, game, witness=witness)
     return updated, knowledge
 
 
@@ -280,4 +288,11 @@ def resolve(
         if status in ("already_decided", "already_revealed"):
             return dict(status=status, pair=pair)
         saved = records.store(updated, *cats, expected_revision=expected_revision)
-        return dict(status=status, pair=saved)
+        message = (
+            f"“I saw {cats[0].name} and {cats[1].name} together.” "
+            "By the time you finish speaking, the whole clearing has gone quiet. "
+            "Word reaches the other Clan, too."
+            if expose else
+            f"You tell no one about {cats[0].name} and {cats[1].name}."
+        )
+        return dict(status=status, pair=saved, message=message)

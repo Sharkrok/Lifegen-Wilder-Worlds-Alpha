@@ -99,8 +99,10 @@ def complete(owner, game, *, factory, change):
         return
 
     with creating(owner, game, random):
-        if needs_rescue:
-            carer = _create(owner, game)
+        if needs_rescue or any(row["kind"] == "communal" for _, _, row, _ in selected):
+            away = kit_care.optional_callback(game, "native.camp.away_on_journey")
+            carer = (_create(owner, game) if needs_rescue
+                     else kit_care._backup(actor, owner.all_cats.values(), away))
             if (
                 owner.all_cats.get(carer.ID) is not carer
                 or carer.moons < 12
@@ -119,15 +121,18 @@ def complete(owner, game, *, factory, change):
             for kit in kits:
                 history_beginning(kit)[KEY] = deepcopy(row)
             history_beginning(carer).setdefault(KEY, []).append(deepcopy(row))
-        kit_care.advance(owner, game, factory=factory, change=change)
+
+        kit_care.advance(
+            owner, game, factory=factory, change=change, introduced={kit.ID for kit in kits}
+        )
         care = kit_care.read(actor)[-1]
         if care["kind"] == "unavailable":
             raise ValueError("The initial newborn still has no available care.")
         event = game.cur_events_list[0]
         if care["kind"] == "housefolk":
             text = (
-                "Your housefolk keep you in a warm nest and help with your feeding. "
-                "Your eyes remain closed as you settle into the bedding. No parent is beside you."
+                "Something soft brushes your cheek. Your housefolk tuck the blanket "
+                "under your chin. Warm milk dribbles down your whiskers."
             )
             involved = [kit.ID for kit in kits]
         else:
@@ -135,15 +140,15 @@ def complete(owner, game, *, factory, change):
             name = escape(str(carer.name))
             if needs_rescue:
                 text = (
-                    f"A passing cat, {name}, hears your mews and shelters you in a warm nest. "
-                    f"With no parent able to care for you here, {name} stays to care for you."
+                    f"You mew until your throat hurts. A paw scuffs the ground nearby. "
+                    f"“There you are.” {name} lifts you by the scruff. For a few heartbeats "
+                    "your paws dangle in the air. Then there’s soft bedding under you "
+                    "and a warm belly to press against."
                 )
-                if actor.status.group_ID is not None:
-                    text += f" {name} joins your home."
             else:
                 text = (
-                    f"With no parent beside you, {name} settles around you in the nest. "
-                    "Your eyes remain closed as you nuzzle toward the warmth nearby."
+                    f"The nest rocks as {name} climbs in. You nose your way through "
+                    "soft fur until you find a warm spot. Your paws begin to knead."
                 )
             involved = [carer.ID, *(kit.ID for kit in kits)]
         if len(kits) > 1:
@@ -152,7 +157,10 @@ def complete(owner, game, *, factory, change):
             siblings = joined_names(
                 [escape(str(kit.name)) for kit in kits if kit is not actor]
             )
-            text += f" Your {'littermate is' if len(kits) == 2 else 'littermates are'} beside you: {siblings}."
+            if len(kits) == 2:
+                text += f" Your littermate {siblings} squirms against your side."
+            else:
+                text += f" Your littermates are a warm heap beside you. {siblings} wriggle closer."
 
         event.text = text
         event.cats_involved = involved

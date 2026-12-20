@@ -1,4 +1,3 @@
-"""Small things a Clanmate can bring up again, only with the other cat involved."""
 from dialogue.voices import temperament, upbringing
 from . import social_news
 from .talk_facts import beginning
@@ -48,8 +47,8 @@ def after_a_confidence(cat, row, stance):
     return "I’ve been thinking. It’s odd how much easier it is to tell you I’m fond of someone than to tell them."
 
 
-def follow_up(cat, player, game, stance, recent):
-    """Pick up one recent thread. A new conversation must wait at least one week."""
+def follow_up(cat, player, game, stance, recent, *, include_vigil=False):
+
     now = social_news.tick(game)
     world = str(game.clan.name)
     mine, theirs = beginning(player), beginning(cat)
@@ -86,6 +85,32 @@ def follow_up(cat, player, game, stance, recent):
                 and social_news.memory(player, row["id"]) == row):
             add("confidence", row["tick"], after_a_confidence(cat, row, stance))
             break
+
+    if include_vigil and not candidates and stance in ("close", "devoted") and "ww_warrior_vigil" in mine:
+        from .warrior_vigils import read
+        from .hearing_jurisdiction import current_group
+        from dialogue.voices import confiding
+
+        try:
+            vigil = read(player, game)
+        except ValueError:
+            return None
+        if (vigil and not vigil.get("discussed_with") and vigil["state"] == "completed" and vigil.get("ceremony_tick") is not None
+                and vigil["ceremony_tick"] <= vigil["completed_tick"]
+                and vigil["group"] == current_group(player, game.clan) == current_group(cat, game.clan)
+                and str(player.status.rank) == "warrior" and cat.moons >= 12
+                and confiding(player, cat)):
+            if upbringing(cat) == "kittypet":
+                line = "My housefolk tried three names on me before one stuck. Did yours feel like it fit by the end of your vigil?"
+            elif temperament(cat) == "wry":
+                line = "How long was it before you tried out your new name? Tell me you at least waited till your vigil was over."
+            elif temperament(cat) == "blunt":
+                line = "Be honest. Did you spend half your vigil saying your new name in your head?"
+            elif stance == "devoted":
+                line = "y_c. I like saying it. What was it like, sitting out there all night with a brand-new name?"
+            else:
+                line = "Once the Clan went quiet and you were out there on watch… did you feel like a warrior?"
+            add("vigil", vigil["completed_tick"], line)
 
     if candidates:
         _, key, text = max(candidates)

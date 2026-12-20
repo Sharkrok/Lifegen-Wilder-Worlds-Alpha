@@ -1,4 +1,3 @@
-"""Guarded single-cat import into the existing native User Notes file."""
 from copy import deepcopy
 from dataclasses import dataclass
 from pathlib import Path
@@ -35,7 +34,7 @@ def display(game,cat,text):
 
 
 def native_document(game,cat,new_notes):
-    """Retain literal spans still present after editing through native controls."""
+
     try:_,old,text=read(path(game,cat),str(cat.ID))
     except (OSError,ValueError):return new_notes
     if text is None:return new_notes
@@ -44,6 +43,8 @@ def native_document(game,cat,new_notes):
     outside=[]
     for left,right,_ in segments:outside.append(text[start:left]);start=right
     outside.append(text[start:])
+
+
     if segments and not ''.join(outside).strip():
         if fresh:new_notes=dict(new_notes,**{RANGES:[[0,len(fresh),hashlib.sha256(fresh.encode('utf-8')).hexdigest()]]})
         return new_notes
@@ -135,6 +136,8 @@ def apply(game, review):
     try:
         if review.source.read_bytes() != review.source_bytes or read(review.destination,str(review.cat.ID))[0] != review.before_bytes:
             raise ValueError('Source or native notes changed. Review the import again.')
+
+
         current = prepare(game,review.cat,review.source,review.status=='Append')
         if current != review: raise ValueError('The reviewed notes proposal changed.')
         review.destination.parent.mkdir(parents=True,exist_ok=True)

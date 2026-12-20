@@ -1,4 +1,3 @@
-"""Reserve recovery sequences above validated retained bookkeeping."""
 from .journal import digest
 
 

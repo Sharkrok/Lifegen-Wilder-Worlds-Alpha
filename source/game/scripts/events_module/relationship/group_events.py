@@ -32,20 +32,8 @@ class GroupEvents:
 
     @staticmethod
     def start_interaction(cat: Cat, interact_cats: list) -> list:
-        """Start to define the possible group interactions.
 
-        Parameters
-        ----------
-        cat : Cat
-            the main cat
-        interact_cats : list
-            a list of cats, which are open to interact with the main cat
 
-        Returns
-        -------
-        list
-            returns the list of the cat id's, which interacted with each other
-        """
         from wilder_worlds_core.social_scenes import scene_line
         from wilder_worlds_core.social_residence import candidates
         interact_cats = candidates(None, interact_cats, cat, game.clan)
@@ -86,24 +74,8 @@ class GroupEvents:
 
     @staticmethod
     def get_main_cat_interactions(interactions: list, abbreviations_cat_id: dict) -> list:
-        """Filter interactions for MAIN cat.
 
-        Parameters
-        ----------
-        interactions : list
-            the interactions which need to be filtered
-        biome : str
-            biome of the clan
-        season : str
-            current season of the clan
-        abbreviations_cat_id : dict
-            dictionary which contains all abbreviation with the belonging cat id
 
-        Returns
-        -------
-        filtered : list
-            a list of interactions, which fulfill the criteria
-        """
         filtered_interactions = []
         main_cat = Cat.all_cats[abbreviations_cat_id['m_c']]
         for interact in interactions:
@@ -129,23 +101,8 @@ class GroupEvents:
 
     @staticmethod
     def get_filtered_interactions(interactions: list, amount: int, interact_cats: list, abbreviations_cat_id: dict):
-        """First assign which cat is which abbreviation, then filtered interaction list based on all constraints, which include the other cats.
 
-        Parameters
-        ----------
-        interactions : list
-            the interactions which need to be filtered
-        amount : int
-            the amount of cats which are be needed for these interactions
-        interact_cats : list
-            a list of cats, which are open to interact with the main cat
 
-        Returns
-        -------
-        filtered : list
-            a list of interactions, which fulfill the criteria
-
-        """
         abbr_per_interaction, cat_abbreviations_counter = GroupEvents.get_abbreviations_possibilities(interactions, int(amount), interact_cats)
         abbr_per_interaction = GroupEvents.remove_abbreviations_missing_cats(abbr_per_interaction)
         abbreviations_cat_id = GroupEvents.set_abbreviations_cats(interact_cats, abbreviations_cat_id, cat_abbreviations_counter)
@@ -167,18 +124,8 @@ class GroupEvents:
 
     @staticmethod
     def get_abbreviations_possibilities(interactions: list, amount: int, interact_cats: list) -> tuple:
-        """Iterate over all pre-filtered interactions and
-        check which cat fulfills skill/trait/status condition of which abbreviation.
 
-        Parameters
-        ----------
-        interactions : list
-            the interactions which need to be filtered
-        amount : int
-            the amount of cats for the current interaction
-        interact_cats : list
-            a list of cats, which are open to interact with the main cat
-        """
+
         cat_abbreviations_counter = {}
         possibilities = {}
         base_dictionary = {}
@@ -220,10 +167,8 @@ class GroupEvents:
 
     @staticmethod
     def remove_abbreviations_missing_cats(abbreviations_per_interaction: dict):
-        """
-        Check which combinations of abbreviations are allowed and possible and which are not, only return a dictionary,
-        with possible combinations together with the id for the interaction.
-        """
+
+
         filtered_abbreviations = {}
         for interaction_id, dictionary in abbreviations_per_interaction.items():
             abbr_length = [len(val) for abr, val in dictionary.items()]
@@ -234,7 +179,7 @@ class GroupEvents:
 
     @staticmethod
     def set_abbreviations_cats(interact_cats: list, abbreviations_cat_id: dict, cat_abbreviations_counter: dict):
-        """Choose which cat is which abbreviations."""
+
         free_to_choose = [cat.ID for cat in interact_cats]
         shuffle(free_to_choose)
         for abbr_key in list(abbreviations_cat_id.keys()):
@@ -258,7 +203,7 @@ class GroupEvents:
 
     @staticmethod
     def relationship_allow_interaction(interaction: GroupInteraction, abbreviations_cat_id: dict):
-        """Check if the interaction is allowed with the current chosen cats."""
+
         for name, rel_constraint in interaction.relationship_constraint.items():
             abbre_from = name.split('_to_')[0]
             abbre_to = name.split('_to_')[1]
@@ -276,7 +221,7 @@ class GroupEvents:
 
     @staticmethod
     def cat_allow_interaction(interaction: GroupInteraction, abbreviations_cat_id: dict):
-        """Check if the assigned cats fulfill the constraints of the interaction."""
+
         all_fulfilled = True
         for abbr, constraint in interaction.status_constraint.items():
             if abbr == 'm_c':
@@ -336,9 +281,8 @@ class GroupEvents:
 
     @staticmethod
     def influence_general_relationship(amount, abbreviations_cat_id, chosen_interaction, log):
-        """
-        Influence the relationship between all cats with the same amount, defined by the chosen group relationship.
-        """
+
+
         dictionary = chosen_interaction.general_reaction
         amount_dict = {RelType.ROMANCE: 0, RelType.LIKE: 0, RelType.RESPECT: 0, RelType.TRUST: 0, RelType.COMFORT: 0}
         for key in amount_dict.keys():
@@ -348,13 +292,12 @@ class GroupEvents:
         for cat in abbreviations_cat_id.values():
             abbreviations_cat.append(Cat.fetch_cat(cat))
         for inter_cat in abbreviations_cat:
-            change_relationship_values(cats_from=[inter_cat], cats_to=list(abbreviations_cat), log=log, **amount_dict)
+            change_relationship_values(cats_from=[inter_cat], cats_to=list(abbreviations_cat), participants=abbreviations_cat, log=log, **amount_dict)
 
     @staticmethod
     def influence_specific_relationships(amount, abbreviations_cat_id, chosen_interaction, log):
-        """
-        Influence the relationships based on the list of the reaction of the chosen group interaction.
-        """
+
+
         if len(chosen_interaction.specific_reaction) <= 0:
             return
         for name, dictionary in chosen_interaction.specific_reaction.items():
@@ -368,13 +311,12 @@ class GroupEvents:
             for key in amount_dict.keys():
                 if key in dictionary:
                     amount_dict[key] = amount if dictionary[key] == 'increase' else amount * -1
-            change_relationship_values(cats_from=[cat_from], cats_to=[cat_to], log=log, **amount_dict)
+            change_relationship_values(cats_from=[cat_from], cats_to=[cat_to], participants=(cat_from, cat_to), log=log, **amount_dict)
 
     @staticmethod
     def injuring_cats(chosen_interaction, abbreviations_cat_id):
-        """
-        Injuring the cats based on the list of the injuries of the chosen group interaction.
-        """
+
+
         if not chosen_interaction.get_injuries.items:
             return
         for abbreviations, injury_dict in chosen_interaction.get_injuries.items():
@@ -396,7 +338,7 @@ class GroupEvents:
 
     @staticmethod
     def prepare_text(text: str, abbreviations_cat_id: dict) -> str:
-        """Prep the text based of the amount of cats and the assigned abbreviations."""
+
         replace_dict = {}
         for abbr, cat_id in abbreviations_cat_id.items():
             replace_dict[abbr] = (str(Cat.all_cats[cat_id].name), choice(Cat.all_cats[cat_id].pronouns))

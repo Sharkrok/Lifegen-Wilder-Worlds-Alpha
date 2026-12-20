@@ -69,6 +69,7 @@ def transaction(owner, game, people, rng):
     for cat in people:
         graph.object(cat)
         graph.object(cat.history)
+        graph.object(getattr(cat, "personality", None))
         graph.object(cat.skills)
         for skill in (cat.skills.primary, cat.skills.secondary):
             graph.object(skill)

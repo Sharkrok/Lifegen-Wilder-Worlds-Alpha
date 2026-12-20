@@ -1,4 +1,3 @@
-"""Weekly condition adapters retaining native healing and consequence events."""
 from copy import deepcopy
 from functools import wraps
 from math import expm1, log1p, isfinite
@@ -28,11 +27,8 @@ def supported(game, cat=None):
     return capacity and (cat is None or permission is None or permission(cat.ID))
 
 def course_probability(monthly, old_duration, new_duration):
-    """Preserve native course risk when its recovery window is retimed.
 
-    Chronic/no-expiry conditions retain a monthly hazard over four weeks.
-    Acute onset is evaluated separately once per episode, not by this function.
-    """
+
     if type(monthly) not in (int, float) or not 0 <= monthly <= 1:
         raise ValueError('Invalid native condition probability')
     if monthly == 1:

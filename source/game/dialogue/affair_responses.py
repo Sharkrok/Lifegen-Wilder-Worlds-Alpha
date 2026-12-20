@@ -1,4 +1,3 @@
-"""Reviewed consent responses; discovery is a separate outcome."""
 POOLS = ({'all': ('accept',),
   'expansion': None,
   'id': 'affair.accept',

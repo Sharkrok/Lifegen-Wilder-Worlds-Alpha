@@ -14,15 +14,13 @@ ALL_BACKSTORIES_LIST = set([story for s in BACKSTORIES['backstory_categories'].v
 ALL_TRAITS_LIST = set([trait for t in Personality.trait_ranges.values() for trait in t])
 
 def get_frequency() -> int:
-    """
-    Chooses an event frequency and returns it as an int. This is used by short and patrol events to determine what frequency of event to pull.
-    """
+
+
     return _companion_frequency(randint(1, 10))
 
 def find_new_frequency(used_frequencies: set) -> int:
-    """
-    Finds and returns the next most common unused frequency.
-    """
+
+
     possible_frequencies = (1, 2, 3, 4)
     sorted_f = sorted(list(used_frequencies), reverse=True)
     new_freq = sorted_f[0] + 1
@@ -35,9 +33,8 @@ def find_new_frequency(used_frequencies: set) -> int:
         return 4
 
 def event_for_location(locations: list, *, terrain=None) -> bool:
-    """
-    Checks if the clan is within the allowed locations.
-    """
+
+
     if terrain is not None:
         if 'any' in locations:
             return True
@@ -74,9 +71,8 @@ def event_for_location(locations: list, *, terrain=None) -> bool:
     return is_exclusionary
 
 def event_for_season(seasons: list) -> bool:
-    """
-    Checks if the clan is within the given seasons.
-    """
+
+
     if not seasons:
         return True
     if 'any' in seasons:
@@ -109,13 +105,8 @@ def clan_rank_tags(tags, cat, *, clan_group=None, clan_members=None):
     return True
 
 def event_for_tags(tags: list, cat, other_cat=None, mentor_tags_fulfilled: dict=None, *, clan_group=None, clan_members=None) -> bool:
-    """
-    Checks if current tags disqualify the event.
-    :param tags: Tags to check validity for.
-    :param cat: Main cat to compare against tags.
-    :param other_cat: Secondary cat to compare against tags.
-    :param mentor_tags_fulfilled: Dict of mentor values used to validate mentor tags. Only utilized by patrols.
-    """
+
+
     if not tags:
         return True
     mode = game.clan.game_mode
@@ -155,9 +146,8 @@ def event_for_tags(tags: list, cat, other_cat=None, mentor_tags_fulfilled: dict=
     return True
 
 def event_for_reputation(required_rep: list, *, reputation=None) -> bool:
-    """
-    checks if the clan has reputation matching required_rep
-    """
+
+
     if 'any' in required_rep:
         return True
     clan_rep = game.clan.reputation if reputation is None else reputation
@@ -170,18 +160,16 @@ def event_for_reputation(required_rep: list, *, reputation=None) -> bool:
     return False
 
 def event_for_clan_relations(required_rel: list, other_clan) -> bool:
-    """
-    checks if the clan has clan relations matching required_rel
-    """
+
+
     if not required_rel or 'any' in required_rel:
         return True
     current_standing = other_clan.get_standing()
     return current_standing in required_rel
 
 def event_for_freshkill_supply(pile, trigger, factor, clan_size) -> bool:
-    """
-    checks if clan has the correct amount of freshkill for event
-    """
+
+
     if game.clan.game_mode == 'classic':
         return False
     needed_amount = pile.amount_food_needed()
@@ -205,9 +193,8 @@ def event_for_freshkill_supply(pile, trigger, factor, clan_size) -> bool:
     return False
 
 def event_for_herb_supply(trigger, supply_type, clan_size) -> bool:
-    """
-    checks if clan's herb supply qualifies for event
-    """
+
+
     if 'always' in trigger:
         return True
     herb_supply = game.clan.herb_supply
@@ -233,15 +220,8 @@ def event_for_herb_supply(trigger, supply_type, clan_size) -> bool:
         return False
 
 def event_for_cat(cat_info: dict, cat, cat_group: list=None, event_id: str=None, p_l=None, injuries: list=None, *, clan_group=None) -> bool:
-    """
-    checks if a cat is suitable for the event
-    :param cat_info: cat's dict of constraints
-    :param cat: the cat object of the cat being checked
-    :param cat_group: the group of cats being included within the event
-    :param event_id: if event comes with an id, include it here
-    :param p_l: if event is a patrol, include patrol leader object here
-    :param injuries: list of injuries that the event may give this cat
-    """
+
+
     func_lookup = {'age': _check_cat_age, 'status': _check_cat_status, 'status_history': _check_cat_status_history, 'trait': _check_cat_trait, 'skill': _check_cat_skills, 'backstory': _check_cat_backstory, 'gender': _check_cat_gender, 'min_max_faith': _check_cat_faith, 'cluster': _check_cat_cluster}
     for param, func in func_lookup.items():
         try:
@@ -283,9 +263,8 @@ def event_for_cat(cat_info: dict, cat, cat_group: list=None, event_id: str=None,
     return True
 
 def _check_cat_age(cat, ages: list) -> bool:
-    """
-    Checks if a cat's age is within ages list.
-    """
+
+
     if cat.age == CatAge.NEWBORN and (not ages or CatAge.NEWBORN not in ages):
         return False
     if not ages or 'any' in ages:
@@ -302,9 +281,8 @@ def _check_cat_age(cat, ages: list) -> bool:
     return is_exclusionary
 
 def _check_cat_status(cat, statuses: list, group='1') -> bool:
-    """
-    Checks if cat's status is within statuses list.
-    """
+
+
     if not statuses or 'any' in statuses:
         return True
     if cat.status.rank in statuses or ('lost' in statuses and cat.status.is_lost(group)):
@@ -317,9 +295,8 @@ def _check_cat_status(cat, statuses: list, group='1') -> bool:
     return is_exclusionary
 
 def _check_cat_status_history(cat, statuses: list) -> bool:
-    """
-    Checks if cat's group_history contains any status within statuses list.
-    """
+
+
     if not statuses or 'any' in statuses:
         return True
     is_exclusionary = _check_for_exclusionary_value(statuses)
@@ -334,9 +311,8 @@ def _check_cat_status_history(cat, statuses: list) -> bool:
     return is_exclusionary
 
 def _check_cat_trait(cat, traits: list) -> bool:
-    """
-    Checks if cat has required trait.
-    """
+
+
     if not traits or 'any' in traits:
         return True
     is_exclusionary = _check_for_exclusionary_value(traits)
@@ -350,14 +326,8 @@ def _check_cat_trait(cat, traits: list) -> bool:
     return is_exclusionary
 
 def _check_cat_skills(cat, skills: list[str]) -> bool:
-    """
-    Checks if the cat has all required skills.
-    :param cat: Cat to check
-    :param skills: List of skills to check against
 
-    :raises TypeError: Inputs must be strings
-    :raises ValueError: Inputs must be split by one comma
-    """
+
     if not skills or 'any' in skills:
         return True
     for s in skills:
@@ -375,9 +345,8 @@ def _check_cat_skills(cat, skills: list[str]) -> bool:
     return is_exclusionary
 
 def _check_cat_backstory(cat, backstories: list) -> bool:
-    """
-    Checks if cat has the correct backstory.
-    """
+
+
     if not backstories:
         return True
     is_exclusionary = _check_for_exclusionary_value(backstories)
@@ -408,9 +377,8 @@ def _check_cat_cluster(cat, clusters: list) -> bool:
     return False
 
 def _check_cat_gender(cat, genders: list) -> bool:
-    """
-    Checks if cat has the correct gender.
-    """
+
+
     if not genders:
         return True
     for gender in genders:
@@ -421,18 +389,8 @@ def _check_cat_gender(cat, genders: list) -> bool:
     return False
 
 def cat_for_event(constraint_dict: dict, possible_cats: list, tags: list, comparison_cat=None, comparison_cat_rel_status: list=None, injuries: list=None, return_id: bool=True):
-    """
-    Checks the given cat list against constraint_dict to find any eligible cats.
-    Returns a single cat ID chosen from eligible cats.
-    :param constraint_dict: Can include age, status, skill, not_skill, trait, not_trait, relationship_status, and backstory lists
-    :param possible_cats: List of possible cat objects
-    :param comparison_cat: If you need to search for cats with a specific relationship status, then include a comparison
-     cat. Keep in mind that this will search for a possible cat with the given relationship toward comparison cat.
-    :param comparison_cat_rel_status: The relationship_status dict for the comparison cat
-    :param injuries: List of injuries a cat may get from the event
-    :param return_id: If true, return cat ID instead of object
-    :param tags: List of event tags
-    """
+
+
     func_dict = {'age': _get_cats_with_age, 'status': _get_cats_with_status, 'skill': _get_cats_with_skill, 'trait': _get_cats_with_trait, 'backstory': _get_cats_with_backstory}
     allowed_cats = possible_cats
     for param in func_dict:
@@ -513,9 +471,8 @@ def _get_cats_with_rel_status(cat_list: list, cat, rel_status_list: list) -> tup
     return (cat_list, rel_status_list)
 
 def _get_cats_with_age(cat_list: list, ages: tuple) -> list:
-    """
-    Checks cat_list against required ages and returns qualifying cats.
-    """
+
+
     if not ages or 'any' in ages:
         return cat_list
     is_exclusionary = _check_for_exclusionary_value(ages)
@@ -526,9 +483,8 @@ def _get_cats_with_age(cat_list: list, ages: tuple) -> list:
         return [kitty for kitty in cat_list if kitty.age in ages]
 
 def _get_cats_with_status(cat_list: list, statuses: tuple) -> list:
-    """
-    Checks cat_list against required statuses and returns qualifying cats.
-    """
+
+
     if not statuses or 'any' in statuses:
         return cat_list
     is_exclusionary = _check_for_exclusionary_value(statuses)
@@ -539,9 +495,8 @@ def _get_cats_with_status(cat_list: list, statuses: tuple) -> list:
         return [kitty for kitty in cat_list if kitty.status.rank in statuses]
 
 def _get_cats_with_skill(cat_list: list, skills: tuple) -> list:
-    """
-    Checks cat_list against required skills and returns qualifying cats.
-    """
+
+
     if not skills:
         return cat_list
     is_exclusionary = _check_for_exclusionary_value(skills)
@@ -562,9 +517,8 @@ def _get_cats_with_skill(cat_list: list, skills: tuple) -> list:
     return result
 
 def _get_cats_with_trait(cat_list: list, traits: tuple) -> list:
-    """
-    Checks cat_list against required traits and returns qualifying cats.
-    """
+
+
     if not traits:
         return cat_list
     is_exclusionary = _check_for_exclusionary_value(traits)
@@ -575,9 +529,8 @@ def _get_cats_with_trait(cat_list: list, traits: tuple) -> list:
         return [kitty for kitty in cat_list if kitty.personality.trait in traits]
 
 def _get_cats_with_backstory(cat_list: list, backstories: tuple) -> list:
-    """
-    Checks cat_list against required backstories and returns qualifying cats.
-    """
+
+
     if not backstories:
         return cat_list
     is_exclusionary = _check_for_exclusionary_value(backstories)
@@ -594,19 +547,13 @@ def _get_cats_with_backstory(cat_list: list, backstories: tuple) -> list:
         return [kitty for kitty in cat_list if kitty.backstory in allowed_stories]
 
 def _check_for_exclusionary_value(possible_values: List[str]) -> bool:
-    """
-    Checks the given list for an exclusionary value and returns True or False
-    """
+
+
     return any((value.find('-') == 0 for value in possible_values))
 
 def filter_relationship_type(group: list, filter_types: List[str], patrol_leader=None):
-    """
-    filters for specific types of relationships between groups of cat objects, returns bool
-    :param group: the group of cats to be tested (make sure they're in the correct order (i.e. if testing for
-    parent/child, the cat being tested as parent must be index 0)
-    :param filter_types: the relationship types to check for.
-    :param patrol_leader: if you are testing a patrol, ensure you include the self.patrol_leader here
-    """
+
+
     if not filter_types:
         return True
     if len(group) == 1:
@@ -805,7 +752,7 @@ def filter_relationship_type(group: list, filter_types: List[str], patrol_leader
     return True
 
 def get_highest_romantic_relation(relationships, exclude_mate=False, potential_mate=False):
-    """Returns the relationship with the highest romantic value."""
+
     max_love_value = 0
     current_max_relationship = None
     for rel in relationships:
@@ -821,13 +768,8 @@ def get_highest_romantic_relation(relationships, exclude_mate=False, potential_m
     return current_max_relationship
 
 def check_relationship_value(cat_from, cat_to, rel_value=None):
-    """
-    returns the value of the rel_value param given
-    :param cat_from: the cat who is having the feelings
-    :param cat_to: the cat that the feelings are directed towards
-    :param rel_value: the relationship value that you're looking for,
-    options are: romance, like, respect, comfort, trust
-    """
+
+
     if cat_to.ID in cat_from.relationships:
         relationship = cat_from.relationships[cat_to.ID]
     else:
@@ -845,11 +787,8 @@ def check_relationship_value(cat_from, cat_to, rel_value=None):
     return None
 
 def get_personality_compatibility(cat1, cat2):
-    """
-    Returns matching CatCompatibility enum according to personalitiesof given cat objects.
-    :param cat1: Cat object of first cat
-    :param cat2: Cat object of second cat
-    """
+
+
     personality1 = cat1.personality.trait
     personality2 = cat2.personality.trait
     if personality1 == personality2:

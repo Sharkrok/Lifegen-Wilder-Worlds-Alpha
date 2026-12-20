@@ -510,3 +510,6 @@ def advance(game, owner, *, rng=random):
                 row.update(stage="died" if cat.dead else "cancelled", finished=now)
         elif now >= row["due"]:
             finish(cat, game, owner, rng=rng)
+    from .parent_encounters import advance as family_meetings
+
+    family_meetings(game, owner, rng)

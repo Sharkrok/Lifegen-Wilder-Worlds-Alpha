@@ -11,10 +11,10 @@ from scripts.clan_package.settings import get_clan_setting
 from scripts.clan_package.get_clan_cats import get_alive_clan_queens
 
 class Nutrition:
-    """All the information about nutrition from one cat."""
+
 
     def __init__(self) -> None:
-        """Initialize the class."""
+
         self.max_score = 1
         self.current_score = 0
         self.percentage = 0
@@ -30,10 +30,8 @@ class Nutrition:
 
     @current_score.setter
     def current_score(self, value) -> None:
-        """Sets the current_score
 
-        :param int|float value: value to set current_score to
-        """
+
         if value > self.max_score:
             value = self.max_score
         if value < 0:
@@ -47,7 +45,7 @@ class Nutrition:
                 self.nutrition_text = i18n.t(f"conditions.nutrition.{text_config['text'][index]}")
 
 class FreshkillPile:
-    """Handle everything related to the freshkill pile of the clan."""
+
     PLAYER_CLAN_KEY = 'player_clan'
     OUTSIDE_GROUP_KEY = 'mc_outside_group'
     OUTSIDER_YIELD_DIVISOR = 10
@@ -58,7 +56,7 @@ class FreshkillPile:
 
     @staticmethod
     def _is_mc_outside() -> bool:
-        """True if the player cat exists and is currently in a non-clan group."""
+
         if not game.clan or not getattr(game.clan, 'your_cat', None):
             return False
         player = game.clan.your_cat
@@ -70,14 +68,8 @@ class FreshkillPile:
             return False
 
     def __init__(self, pile: dict=None) -> None:
-        """
-        Initialize the class.
 
-            Parameters
-            ----------
-            pile : dict
-                the dictionary of the loaded pile from files
-        """
+
         from wilder_worlds_core.residence_resources import install_clan_food
         from scripts.clan_resources.herb.herb_supply import HerbSupply
         from scripts.cat.status import Status as CatStatus
@@ -127,34 +119,16 @@ class FreshkillPile:
         self.pile.pop(self.OUTSIDE_GROUP_KEY, None)
 
     def add_freshkill(self, amount, apply_outsider_yield: bool=True) -> None:
-        """
-        Add new fresh kill to the pile.
 
-            Parameters
-            ----------
-            amount : int|float
-                the amount which should be added to the pile
-            apply_outsider_yield : bool
-                if True, an outsider player's gains are reduced by
-                OUTSIDER_YIELD_DIVISOR to model a lone cat hunting less than a
-                Clan.
-        """
+
         if apply_outsider_yield and self._is_mc_outside():
             amount = amount / self.OUTSIDER_YIELD_DIVISOR
         self.active_pile['expires_in_4'] += amount
         self.update_total_amount()
 
     def remove_freshkill(self, amount, take_random: bool=False) -> None:
-        """
-        Remove a certain amount of fresh kill from the pile.
 
-            Parameters
-            ----------
-            amount : int|float
-                the amount which should be removed from the pile
-            take_random : bool
-                if it should be taken from the different sub-piles or not
-        """
+
         if amount == 0:
             return
         order = ['expires_in_1', 'expires_in_2', 'expires_in_3', 'expires_in_4']
@@ -164,9 +138,8 @@ class FreshkillPile:
             amount = self.take_from_pile(key, amount)
 
     def update_total_amount(self):
-        """
-        Update the total amount of the prey pile
-        """
+
+
         self.total_amount = sum(self.active_pile.values())
 
     def _update_needed_food(self, living_cats: List[Cat]) -> None:
@@ -175,11 +148,8 @@ class FreshkillPile:
         self.needed_prey = sum((_ww_residence_requirement(cat, 'queen/pregnant' if cat in queens else _ww_feeding_rank(cat), game, PREY_REQUIREMENT, CONDITION_INCREASE) for cat in residents if cat not in fed_kits))
 
     def time_skip(self, living_cats: list, event_list: list) -> None:
-        """Handles the time skip for the freshkill pile. Decrements the timers on prey items and feeds listed cats
 
-        :param list living_cats: living cats which should be fed
-        :param list event_list: the current moonskip event list
-        """
+
         self.living_cats = living_cats
         previous_amount = 0
         active = self.active_pile
@@ -201,12 +171,8 @@ class FreshkillPile:
         self.update_total_amount()
 
     def feed_cats(self, cats_to_feed: list, is_manual_feeding=False) -> None:
-        """
-        Takes given cats and feeds them according to chosen tactics.
 
-        :param cats_to_feed: List of cat objects to feed
-        :param is_manual_feeding: If True, cats will only have nutrition added, not removed as they would on timeskip
-        """
+
         self.update_nutrition(cats_to_feed)
         self.is_manual_feeding = is_manual_feeding
         self.fed_kits, self.queens = self._find_kitten_and_queen(cats_to_feed)
@@ -231,28 +197,21 @@ class FreshkillPile:
         self.queens.clear()
 
     def amount_food_needed(self):
-        """Get the amount of freshkill the clan needs.
 
-        :return int|float needed_prey: The amount of prey the Clan needs
-        """
+
         living_cats = [cat for cat in feeding_cats(Cat) if cat.status.alive_in_your_cat_group]
         self._update_needed_food(living_cats)
         return self.needed_prey
 
     def clan_has_enough_food(self) -> bool:
-        """Check if the amount of the prey is enough for one moon
 
-        :return bool: True if there is enough food
-        """
+
         return self.amount_food_needed() <= self.total_amount
 
     @staticmethod
     def _find_kitten_and_queen(cats_to_feed) -> tuple[list, list]:
-        """
-        Helper to find queens, fed kittens, and pregnant cats.
-        :param cats_to_feed: List of cat objects to search through
-        :return: List of kittens who have been fed by a queen and list of queens/pregnant cats
-        """
+
+
         fed_kits = []
         relevant_queens = []
         queen_dict, kits = get_alive_clan_queens(cats_to_feed)
@@ -267,11 +226,8 @@ class FreshkillPile:
         return (fed_kits, relevant_queens)
 
     def _feed_by_rank(self, cats_to_feed: List[Cat], feed_high_rank_first: bool=False) -> None:
-        """Feed cats in order of rank, resolving ties by age.
 
-        :param list cats_to_feed: Cats to feed
-        :param feed_high_rank_first: If True, feeds from high rank to low. If False, the reverse.
-        """
+
         feed_order = _ww_residence_feeding_order(FEEDING_ORDER, cats_to_feed)
         if feed_high_rank_first:
             feed_order.reverse()
@@ -288,19 +244,14 @@ class FreshkillPile:
             self._feed_group(sorted_group)
 
     def _feed_by_age(self, cats_to_feed: List[Cat], feed_oldest_first: bool=False) -> None:
-        """Feed cats in order of age, youngest first.
 
-        :param list cats_to_feed: Cats to feed
-        :param feed_oldest_first: If True, feeds from oldest to youngest. If False, the reverse.
-        """
+
         sorted_cats = sorted(cats_to_feed, key=lambda x: x.moons, reverse=feed_oldest_first)
         self._feed_group(sorted_cats)
 
     def _feed_by_hungry_first(self, cats_to_feed: List[Cat]) -> None:
-        """Feed cats in order of nutrition, lowest first.
 
-        :param list cats_to_feed: Cats to feed
-        """
+
         if len(cats_to_feed) == 0:
             return
         hungry_cats = []
@@ -318,18 +269,14 @@ class FreshkillPile:
         self._feed_by_rank(satisfied_cats)
 
     def _feed_by_experience_first(self, cats_to_feed: List[Cat]) -> None:
-        """Feed cats in order of experience, highest first.
 
-        :param list cats_to_feed: Cats to feed
-        """
+
         sorted_cats = sorted(cats_to_feed, key=lambda x: x.experience, reverse=True)
         self._feed_group(sorted_cats)
 
     def _feed_hunters(self, cats_to_feed: List[Cat]) -> None:
-        """Feed cats with the hunter skill.
 
-        :param list cats_to_feed: Cats to feed
-        """
+
         best_hunter = []
         for search_rank in range(1, 4):
             for cat in cats_to_feed.copy():
@@ -344,18 +291,14 @@ class FreshkillPile:
         self._feed_group(best_hunter)
 
     def _feed_sick_injured(self, cats_to_feed: List[Cat]) -> None:
-        """Feed injured cats.
 
-        :param list cats_to_feed: Cats to feed
-        """
+
         sick_cats = [cat for cat in cats_to_feed if cat.is_ill() or cat.is_injured()]
         self._feed_group(sick_cats)
 
     def _feed_group(self, group: list) -> None:
-        """Feed a group of cats.
 
-        :param list group: Cats to feed
-        """
+
         if len(group) == 0:
             return
         ration_prey = get_clan_setting('ration_prey')
@@ -385,13 +328,8 @@ class FreshkillPile:
             self.__feed_individual(cat, amount_allowed, prey_required)
 
     def __feed_individual(self, cat: Cat, amount_allowed, prey_required) -> None:
-        """
-        Feeds a single cat
 
-        :param cat: Cat to feed
-        :param amount_allowed: Amount allowed for the cat
-        :param prey_required: Monthly prey requirement for this cat
-        """
+
         amount_allowed = _ww_week_feed_amount(game, amount_allowed)
         prey_required = _ww_week_feed_amount(game, prey_required)
         order_of_expiration = ['expires_in_1', 'expires_in_2', 'expires_in_3', 'expires_in_4']
@@ -408,21 +346,8 @@ class FreshkillPile:
             self.nutrition_info[cat.ID].current_score += consumed - prey_required
 
     def take_from_pile(self, pile_group: str, given_amount):
-        """
-        Take the amount from a specific pile group and returns the rest of the original needed amount.
 
-            Parameters
-            ----------
-            pile_group : str
-                the name of the pile group
-            given_amount : int|float
-                the amount which should be consumed
 
-            Returns
-            ----------
-            remaining_amount : int|float
-                the amount which could not be consumed from the given pile group
-        """
         if self.timeskip_feed and (not get_clan_setting('auto_feed')):
             return given_amount
         if given_amount == 0:
@@ -441,15 +366,8 @@ class FreshkillPile:
         return remaining_amount
 
     def update_nutrition(self, cats_to_feed: list) -> None:
-        """
-        Handles increasing or decreasing the max score of their nutrition
-        depending on their age. Automatically removes irrelevant cats.
 
-            Parameters
-            ----------
-            cats_to_feed : list
-                the list of the current living cats, where the nutrition should be stored
-        """
+
         queen_dict, kits = get_alive_clan_queens(self.living_cats)
         remove = []
         for cat_id in self.nutrition_info:
@@ -478,12 +396,8 @@ class FreshkillPile:
                 self.add_cat_to_nutrition(cat)
 
     def add_cat_to_nutrition(self, cat: Cat) -> None:
-        """
-        Parameters
-        ----------
-        cat : Cat
-            the cat, which should be added to the nutrition info
-        """
+
+
         nutrition = Nutrition()
         factor = 3
         if _ww_feeding_rank(cat) in [CatRank.NEWBORN, CatRank.KITTEN, CatRank.ELDER]:

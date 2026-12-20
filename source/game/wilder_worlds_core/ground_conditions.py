@@ -86,6 +86,10 @@ def snapshot(game, group, subject):
 
 
 def _valid(value, game, group, tick):
+    return valid_snapshot(value, str(game.clan.name), group, tick)
+
+
+def valid_snapshot(value, world, group, tick):
     if (
         not isinstance(value, dict)
         or set(value)
@@ -104,7 +108,7 @@ def _valid(value, game, group, tick):
         }
         or type(value["schema"]) is not int
         or value["schema"] != 1
-        or value["world"] != str(game.clan.name)
+        or value["world"] != world
         or value["group"] != group
         or type(value["tick"]) is not int
         or value["tick"] != tick

@@ -151,12 +151,24 @@ def text(value, *, first_person=False):
             "I wish they could've been there."
         )
     return (
-        f"{value['doctor_name']} explains that {names} had to stay in the medicine den to rest."
+        f"{value['doctor_name']} explains why {names} missed the ceremony. "
+        "They needed to rest in the medicine den."
     )
 
 
-def annotate(event, value):
-    event.text = event.text.rstrip() + " " + escape(text(value))
+def annotate(event, value, subject, viewer):
+    end = getattr(event, "_ww_before_vigil", len(event.text))
+    from .litter_news import joined_names
+
+    family = joined_names([escape(item["name"]) for item in value["absentees"]])
+    search = "You look" if subject is viewer else escape(str(subject.name)) + " looks"
+    doctor = escape(value["doctor_name"])
+    event.text = (
+        event.text[:end].rstrip()
+        + f" {search} for {family} in the crowd. "
+        + f"{doctor} explains that they had to miss the ceremony to rest in the medicine den."
+        + event.text[end:]
+    )
     event.cats_involved = list(
         dict.fromkeys(
             [

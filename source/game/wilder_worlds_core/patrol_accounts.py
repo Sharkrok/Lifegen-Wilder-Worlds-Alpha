@@ -143,11 +143,243 @@ def rescue(account):
     return match.groups() if match else None
 
 
+_PRACTICE = {
+    "read the wind": ("circled downwind and caught the {prey}", "let the wind carry cat scent straight to the {prey}", "circle downwind"),
+    "choose the pounce": ("waited one more heartbeat and caught the {prey}", "sprang a whisker short of the {prey}", "judge the length of a leap"),
+    "move quietly": ("picked a way past the dry twigs and caught the {prey}", "snapped a twig and scared off the {prey}", "set each hind paw where a forepaw landed"),
+    "follow the trail": ("followed the trail right to the {prey}", "lost the trail where the {prey} doubled back", "pick up a trail after a sharp turn"),
+    "read the markers": ("found the faintest scent mark on the trail", "walked right past a faded scent mark", "tell an old scent mark from a fresh one"),
+    "recognize the boundary": ("picked out every turn along the boundary", "hesitated where the border turned", "follow the bends in the border"),
+    "report clearly": ("recalled every turn on the way back", "left out part of the route", "describe the route one turn at a time"),
+    "observe before picking": ("spotted the difference between two similar leaves", "mixed up two leaf shapes", "check the stem before picking a leaf"),
+    "plan a careful harvest": ("explained which roots to leave alone", "missed the new shoots under the leaves", "leave enough shoots for the patch to grow back"),
+    "check a supply bundle": ("chose a broad, sturdy leaf for the bundle", "picked a leaf with a tear in it", "fold a leaf so nothing spills out"),
+    "block a strike": ("blocked the blow and landed squarely", "lifted a paw too late to block the blow", "turn a blow aside"),
+    "time a counter": ("saw an opening and tapped a shoulder with a sheathed paw", "struck back too soon", "wait for an opening"),
+    "keep a balanced stance": ("turned neatly without a stumble", "stumbled on the turn", "turn without crossing paws"),
+    "recover a stable stance": ("sidestepped and steadied in one breath", "needed another step to steady up", "find a steady stance after a sidestep"),
+    "choose suitable cover": ("crept right up to the practice target unseen", "rustled the cover on the way in", "creep through cover without stirring it"),
+    "keep a shadow from revealing an approach": ("kept low and reached the target unseen", "gave away the approach with a flicker of shadow", "keep a shadow out of sight"),
+    "break a hold": ("twisted free without showing a claw", "pushed the wrong way against the hold", "slip out of a hold"),
+    "stay upright through a feint": ("kept steady through the feint", "started to topple during the feint", "balance through a sudden feint"),
+}
+
+
+def lesson_view(report, actor):
+    account = report.get(FIELD)
+    if (not account or not matches(account, report) or len(account["actors"]) != 2
+            or actor not in account["actors"] or not report["patrol_id"].startswith("ww_mentor_")):
+        return None
+    pupil, teacher = account["actors"]
+    names = {cat["id"]: cat["name"] for cat in report["participants"]}
+    if pupil not in names or teacher not in names:
+        return None
+    prefix = f"{names[pupil]} practised how to "
+    end = f" at {report['territory']}, with {names[teacher]} supervising. "
+    if not account["text"].startswith(prefix):
+        return None
+    skill, separator, notes = account["text"][len(prefix):].partition(end)
+    if not separator or skill not in _PRACTICE:
+        return None
+    caught, missed, lesson = _PRACTICE[skill]
+    prey = ""
+    if report["patrol_id"].startswith("ww_mentor_hunting_"):
+        match = _LESSON.fullmatch(account["text"])
+        if not match:
+            return None
+        prey = report["patrol_id"].split("_", 4)[-1].replace("_", " ")
+        if (match["prey"] or match["left"] or prey).lower() != prey:
+            return None
+        prey = match["prey"] or match["left"] or prey
+    elif "{prey}" in caught:
+        return None
+    if report["path"] == "decline":
+        if not notes.startswith(f"{names[teacher]} demonstrated how to "):
+            return None
+        if actor == teacher:
+            return f"You slowed down to show {names[pupil]} how to {lesson}."
+        return f"You watched as {names[teacher]} showed you how to {lesson}."
+    if report["path"] != "proceed":
+        return None
+    if report.get("success") is True and notes.startswith((f"{names[pupil]} caught the ", f"{names[pupil]} completed the exercise,")):
+        action = caught.format(prey=prey)
+        if actor == teacher:
+            return f"{names[pupil]} {action}. You went over it together on the way back."
+        return f"You {action}. On the way home, {names[teacher]} pointed out what you’d done right."
+    if report.get("success") is False and notes.startswith(f"{names[pupil]} needed a correction."):
+        action = missed.format(prey=prey)
+        if actor == teacher:
+            return f"{names[pupil]} {action}. You slowed down to show how to {lesson}, then tried again together."
+        return f"You {action}. {names[teacher]} showed you how to {lesson}, then gave you another try."
+    return None
+
+
+def on_patrol(report, viewer):
+    raw = report["outcome"]
+    actor = str(viewer.ID)
+    if actor not in report["witnesses"]:
+        return raw
+    first, space, rest = raw.partition("\n\n")
+    attack = flank_attack(first)
+    if attack and first == attack[0]:
+        victims = [cat["id"] for cat in report["participants"] if cat["name"] == attack["victim"]]
+        if victims == [actor]:
+            first = (f"You catch a glimpse of {attack['attacker']}. Claws rake your flank. "
+                     "You whip around, but all that’s left is a fading scent.")
+    elif (report["patrol_id"] == "fst_bord_story1"
+            and report.get("intro_contract") == "cfd836f0b19d094cec73f5479339ba9f25bddc82ce3c354d505701934f42d64c"
+            and report["source_contract"] == "1edad1c4bbe62fb4548db49ed62864320b33764c155418ff8aa5101b2feaf174"
+            and first == "It keeps the cats' minds off their long shady walk. The patrol goes quickly and easily."):
+        leader = next((cat for cat in report["participants"] if cat["id"] == report.get("leader_id")), None)
+        if leader:
+            if actor == leader["id"]:
+                first = "You’re halfway through a tale about your ancestors when the last stretch of border comes into view. For once, nobody’s complained about the long walk."
+            else:
+                first = f"You’re so caught up in {leader['name']}’s tale about your ancestors that you nearly walk past the last scent mark."
+    else:
+        first = lesson_view(report, actor) or first
+    return first + space + rest
+
+
+_FLANK = re.compile(
+    r"(?P<victim>.+?) barely catches a glimpse of (?P<attacker>.+?) before claws catch \S+ flank\. "
+    r"By the time (?P=victim) turns, there['’]s only the sting of the wound and a fading scent\."
+)
+_SUMMARY = re.compile(
+    r"The (?P<purpose>herb-gathering|training|hunting|border|Clan) outing at (?P<site>.+?) involved .+?\. "
+    r"(?:The patrol reported (?P<success>a successful outcome|that the attempt did not go as planned)"
+    r"|The group chose not to attempt the encounter)\."
+)
+
+
+def flank_attack(account):
+    return _FLANK.fullmatch(account.partition("\n\n")[0])
+
+
+def short_account(fact, direct):
+    summary = _SUMMARY.fullmatch(fact["account"])
+    if not summary:
+        return None
+    place = summary["site"]
+    if " border - " in place:
+        place = "the " + place.replace(" - ", ", ").lower()
+    solo = len(fact.get("witnesses", ())) == 1
+    group = ("I" if solo else "We") if direct else "They"
+    purpose = {"hunting": "to hunt", "training": "to practice", "herb-gathering": "to look for herbs",
+               "border": "to check the scent marks", "Clan": "on patrol"}[summary["purpose"]]
+    start = f"{group} went out {purpose} at {place}."
+    if not summary["success"]:
+        return f"{start} {group} decided to leave it alone."
+    pronoun = group if group == "I" else group.lower()
+    if summary["success"] == "a successful outcome":
+        return f"{start} For once, everything went just the way {pronoun} hoped."
+    return f"{start} It didn’t go the way {pronoun} hoped."
+
+
+def trail_story(account, speaker, direct, close, guarded, voice):
+    story = re.sub(r"\n\n[^\n]+ refreshes the border scent marks on the return journey\.$", "", account)
+    name = str(getattr(speaker, "name", ""))
+    pair = re.fullmatch(
+        r"(\S+) tells (\S+) about an embarrassing moment from a recent patrol\. "
+        r"\2 laughs, and \1 is laughing too by the time they part ways\.", story
+    )
+    if pair:
+        first, other = pair.groups()
+        if direct and first == name:
+            return f"I told {other} about my last patrol. I thought I’d die of embarrassment, but then we both started laughing."
+        if direct and other == name:
+            return f"{first} told me what happened on that last patrol. I tried to keep a straight face. I really did."
+        if guarded:
+            return f"{first} told {other} about that last patrol. Ask them if you want the whole story."
+        if direct and (close or voice == "wry"):
+            return (f"{first} told {other} about that last patrol. "
+                    "I couldn’t tell which of them was laughing harder!")
+        return f"{first} told {other} what went wrong on that last patrol. They were still laughing when they parted."
+    if story == "It keeps the cats' minds off their long shady walk. The patrol goes quickly and easily.":
+        return ("We got to talking under the trees. I barely noticed how far we’d walked."
+                if direct else "They were talking the whole way. Sounds like the walk flew by.")
+    lesson = re.fullmatch(r"(\S+) completes the lesson with (\S+) watching and giving advice\.", story)
+    if lesson:
+        apprentice, mentor = lesson.groups()
+        if direct and apprentice == name:
+            return f"I did it! {mentor} talked me through the last bit."
+        if direct and mentor == name:
+            return f"{apprentice} got it. I only had to give a few pointers."
+        return f"{apprentice} did it! {mentor} was there to help."
+    retry = re.fullmatch(r"(\S+) needs another attempt\. (\S+) explains the correction and the group practises it together\.", story)
+    if retry:
+        apprentice, mentor = retry.groups()
+        if direct and apprentice == name:
+            return f"I didn’t get it the first time. {mentor} showed me where I went wrong, and we all tried again."
+        if direct and mentor == name:
+            return f"{apprentice} needed another go. I showed them how, and we all had a turn."
+        return f"{mentor} showed {apprentice} what to do differently. Then everyone had another go."
+    rabbit = re.fullmatch(r"(\S+) catches the rabbit hiding in its burrow\.", story)
+    if rabbit:
+        hunter = rabbit[1]
+        return ("I caught a rabbit right in its burrow!" if direct and hunter == name
+                else f"{hunter} caught a rabbit right in its burrow!")
+    return story
+
+
+_LESSON = re.compile(
+    r"(?P<pupil>.+?) practised how to (?P<skill>.+?) at (?P<site>.+?), with (?P<mentor>.+?) supervising\. "
+    r"(?:(?P=pupil) needed a correction\. (?P=mentor) explained it before the group practised again\."
+    r"|(?P=pupil) caught the (?P<prey>.+?); (?P=mentor) reviewed the attempt\."
+    r"|(?P=mentor) demonstrated how to (?P=skill) for (?P=pupil)\. The group practised together\. "
+    r"They did not attempt to catch the (?P<left>.+?)\.)"
+)
+_MISSES = {
+    "choose the pounce": ("sprang too soon", "wait till it comes a whisker closer"),
+    "read the wind": ("let the wind carry the scent straight to the prey", "circle round into the wind"),
+    "move quietly": ("stepped on a twig", "put each hind paw where the front paw went"),
+    "follow the trail": ("lost the trail where it doubled back", "go back to the last clear scent"),
+}
+
+
+def hunting_lesson(fact, speaker, owner, direct, guarded, close):
+    if "hunting" not in fact.get("outing", ()):
+        return None
+    match = _LESSON.fullmatch(fact["account"])
+    if not match or match["skill"] not in _MISSES:
+        return None
+    pupil, mentor, site = match["pupil"], match["mentor"], match["site"]
+    name = str(speaker.name)
+    witnesses = fact.get("witnesses", ())
+    cats = getattr(owner, "all_cats", {})
+    personal = (direct and speaker.ID in witnesses and pupil != mentor
+                and sum(str(cats[i].name) == name for i in witnesses if i in cats) == 1)
+    teacher = personal and name == mentor
+    student = personal and name == pupil
+    learner = "I" if student else pupil
+    guide = "I" if teacher else mentor
+    mistake, advice = _MISSES[match["skill"]]
+    if match["prey"]:
+        prey = match["prey"]
+        if teacher:
+            return f"You should’ve seen {pupil} at {site}. That {prey} never stood a chance."
+        if student:
+            return f"I caught a {prey} at {site}! {mentor} saw me do it."
+        return f"{pupil} caught a {prey} out at {site} with {mentor}."
+    target = "me" if student else pupil
+    if match["left"]:
+        group = "We" if direct else "They"
+        return f"{guide} showed {target} how to {advice} at {site}. {group} let the {match['left']} go."
+    if guarded and teacher:
+        return f"{pupil} and I went over it again at {site}. That’s between us."
+    start = f"{learner} {mistake} at {site}."
+    if student and close:
+        start += " I could’ve sunk into the ground."
+    return f"{start} {guide} showed {target} how to {advice}."
+
+
 def spoken(fact, speaker, listener, owner=None):
-    """Give the story and a separate answer to a question about its source."""
+
     from dialogue.voices import disposition, temperament, upbringing
 
     account = fact["account"]
+    if fact.get("quoted_report"):
+        return account, "Did you see it happen?", fact["source_text"]
     chain = fact.get("chain", ())
     source = fact.get("source_text", "")
     direct = fact.get("firsthand") and not chain
@@ -171,8 +403,8 @@ def spoken(fact, speaker, listener, owner=None):
             answer = f"{name} did. They went along."
     elif direct:
         lead = ("You’ll want to hear this." if close and voice == "blunt" else
-                "I’ve been looking for you." if close else
-                "All right. Once." if guarded else "Just got back from patrol.")
+                "Come sit with me a moment." if close else
+                "All right. Once." if guarded else "Did I tell you about our patrol?")
         question = "Where did you go?"
         prefix = "I was on that patrol in "
         answer = source.removeprefix(prefix)
@@ -208,11 +440,38 @@ def spoken(fact, speaker, listener, owner=None):
         else:
             ending = "The medicine cats got the little one back on their paws."
         return f"The new kit’s called {kit}. {brought} {ending}", question, answer
-    return f"{lead} {account}", question, answer
+    attack = flank_attack(account)
+    if attack:
+        victim, attacker = attack.groups()
+        witnesses = fact.get("witnesses", ())
+        cats = getattr(owner, "all_cats", {})
+        injured = (direct and speaker.ID in witnesses and str(speaker.name) == victim
+                   and sum(str(cats[i].name) == victim for i in witnesses if i in cats) == 1)
+        if injured:
+            words = f"I barely saw {attacker}. By the time I felt claws in my flank, they were gone."
+            if guarded:
+                words = f"{attacker[0].upper() + attacker[1:]} caught me in the flank. That’s all."
+            elif close and voice == "wry":
+                words += " I’ll turn faster next time."
+            elif close:
+                words += " I keep looking over my shoulder."
+        else:
+            words = f"{attacker[0].upper() + attacker[1:]} caught {victim} in the flank and vanished."
+        return (words if direct else f"{lead} {words}"), question, answer
+    summary = short_account(fact, direct)
+    if summary:
+        return (summary if direct else f"{lead} {summary}"), question, answer
+    lesson = hunting_lesson(fact, speaker, owner, direct, guarded, close)
+    if lesson:
+        return (lesson if direct else f"{lead} {lesson}"), question, answer
+    story = trail_story(account, speaker, direct, close, guarded, voice)
+    if direct and story != account and not guarded:
+        return story, question, answer
+    return f"{lead} {story}", question, answer
 
 
 def for_kit(fact, speaker, listener, owner=None):
-    """A kit can hear a small part of the story. Never read the patrol log aloud."""
+
     from dialogue.voices import disposition, temperament, upbringing
 
     bond = disposition(speaker, listener)

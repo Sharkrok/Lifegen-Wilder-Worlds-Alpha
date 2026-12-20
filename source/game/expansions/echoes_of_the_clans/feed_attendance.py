@@ -1,4 +1,6 @@
-from .state import read
+from wilder_worlds_core.services import optional_callback
+from .attendance import _lost
+from .state import living_player_group, player_group, read
 
 IDENTITY = "gathering_report_id"
 INSTRUCTION = "Select a Clan symbol below to see its attending cats and their roles."
@@ -80,6 +82,65 @@ def attendance(report):
     return report["attendance"]
 
 
+def heard_exchanges(game, report):
+    player = game.clan.your_cat
+    if (not player or report.get("mc_id", player.ID) != player.ID
+            or not report.get("attended")
+            or player.ID not in report.get("delegations", {}).get(player_group(report), ())):
+        return
+    for exchange in report.get("social", ()):
+        if (player.ID in exchange.get("ids", ()) or player.ID in exchange.get("witnesses", ())
+                or exchange in report.get("diplomatic_outcomes", ())):
+            if isinstance(exchange.get("heard"), str) and exchange not in report.get("diplomatic_outcomes", ()):
+                yield dict(exchange, text=exchange["heard"])
+            else:
+                yield exchange
+
+
+def returning_cat(game, owner, report):
+    from dialogue.voices import disposition, temperament
+
+    viewer = game.clan.your_cat
+    group = player_group(report)
+    away = optional_callback(game, "native.camp.away_on_journey")
+    choices = []
+    for key in report["delegations"].get(group, ()):
+        cat = owner.all_cats.get(key)
+        if (cat is None or cat.ID == viewer.ID or cat.dead
+                or getattr(cat, "faded", False) or getattr(cat, "example", False)
+                or not getattr(cat, "in_camp", True) or str(cat.status.group_ID) != group
+                or getattr(cat.status, "is_outsider", False) or _lost(cat, group)
+                or away and away(cat)):
+            continue
+        feeling = disposition(cat, viewer)
+        close = feeling in ("friendly", "close", "devoted")
+        distant = feeling in ("guarded", "hostile")
+        voice = "guarded" if distant else "close" if close else temperament(cat)
+        choices.append((2 if close else 0 if distant else 1, key, voice))
+    if choices:
+        _, speaker, voice = max(choices, key=lambda choice: choice[0])
+        return speaker, voice
+    return None
+
+
+def can_hear(game, report):
+    player = game.clan.your_cat
+    if player is None or report.get("mc_id", player.ID) != player.ID:
+        return False
+    group = player_group(report)
+    delegates = report.get("delegations", {}).get(group, ())
+    if report.get("attended") and player.ID in delegates:
+        return True
+    if not group or not delegates:
+        return False
+    if report.get("delivered") and "heard_return" in report:
+        return report["heard_return"] is True
+    if living_player_group(game) != group or not getattr(player, "in_camp", True):
+        return False
+    away = optional_callback(game, "native.camp.away_on_journey")
+    return not _lost(player, group) and not (away and away(player))
+
+
 def report_for_event(game, event, *, reports=None):
     if reports is None:
         value = read(game)
@@ -93,7 +154,7 @@ def report_for_event(game, event, *, reports=None):
         and row.get("delivered")
         and not row.get("superseded")
         and row["delivery_moon"] <= game.clan.age
-        and row.get("mc_id", game.clan.your_cat.ID) == game.clan.your_cat.ID
+        and can_hear(game, row)
     ]
     if identifier is not None:
         matches = [row for row in ready if row["id"] == identifier]

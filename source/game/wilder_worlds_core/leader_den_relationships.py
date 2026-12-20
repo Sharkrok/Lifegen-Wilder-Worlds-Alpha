@@ -713,10 +713,10 @@ def _record(
     try:
         for cat, (actor_changes, recipient_changes) in changes:
             if actor_changes:
-                change_relationship_values([cat], [actor], **actor_changes, log=text)
+                change_relationship_values([cat], [actor], participants=(cat, actor), **actor_changes, log=text)
             if recipient_changes:
                 change_relationship_values(
-                    [actor], [cat], **recipient_changes, log=text
+                    [actor], [cat], participants=(cat, actor), **recipient_changes, log=text
                 )
         if group == FOUNDING_GROUP:
             target.relations += amount

@@ -60,22 +60,41 @@ def capture(game, value):
 
 
 def message(request, game):
-    names = ", ".join(str(cat.name) for cat in request.cats)
+    from wilder_worlds_core.litter_news import joined_names
+    from wilder_worlds_core.refuge_family import parents
+
+    player = game.clan.your_cat
     fugitive = request.cats[0]
-    text = (
-        str(fugitive.name)
-        + " is preparing to flee the occupied Clan. The proposed group is: "
-        + names
-        + ". You are part of this group. If you leave, you'll travel together at night and live as loners. "
-        + "If you remain, this proposed escape will not go ahead. You can close this window to decide later."
-    )
+    others = [str(c.name) for c in request.cats if c is not player and c is not fugitive]
+    if player is fugitive:
+        text = "You know a way out of camp. If you leave tonight, you could be over the border by dawn."
+    elif player.moons < 6:
+        carriers = request.plan.get("dependent_care", {}).get("dependents", {}).get(player.ID, [])
+        adult = next((c for c in request.cats if c.ID in carriers), fugitive)
+        others = [str(c.name) for c in request.cats if c is not player and c is not adult]
+        text = f"“Keep your voice down, little one.” {adult.name} bends close. “I can carry you out tonight. We won’t be coming back.”"
+    else:
+        text = f"{fugitive.name} glances over one shoulder. “I’m getting out of here tonight. Will you come with me?”"
+    if others:
+        text += f" {joined_names(others)} will come too."
+    roster = getattr(player, "all_cats", {})
+    for key in request.plan.get("dependent_care", {}).get("staying", []):
+        kit = roster.get(key)
+        if kit is None or kit.dead or kit.moons >= 6:
+            continue
+        visible = parents(kit, player)
+        carers = [str(c.name) for i, c in roster.items()
+                  if i in visible and c not in request.cats and not c.dead and c.moons >= 12
+                  and vclans.member(c, request.plan["home_group"]) and vclans.on_site(c, game)
+                  and not c.not_working()]
+        company = f" with {joined_names(carers)}" if carers else " in the nursery"
+        text += f" {kit.name} will stay{company}."
+    if len(request.cats) == 1:
+        text += "\n\nIf you go, you’ll live as a loner."
+    else:
+        text += "\n\nIf you go, you’ll live as loners. If you stay, you’ll all spend tonight in camp."
     if request.deputy in request.cats:
-        text += " The deputy will also leave their office."
-    care = request.plan.get("dependent_care", {})
-    if care.get("dependents"):
-        text += " Dependent kits travel with their actual parent, or remain with another present parent who can care for them."
-    if game.clan.your_cat.moons < 6:
-        text += " You are too young to travel alone. This choice follows your family’s escape; it does not make you the organizer."
+        text += " The Clan will need a new deputy if you go."
     return text
 
 

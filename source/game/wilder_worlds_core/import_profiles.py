@@ -24,6 +24,18 @@ COMPLETE_COPY_PROVIDERS = frozenset(
     }
 )
 
+
+NON_GENETIC_SELECTION = tuple(
+    item for item in COMPLETE_COPY_SELECTION if item != "colors-of-the-clans"
+)
+NON_GENETIC_PROVIDERS = frozenset(
+    key for key in COMPLETE_COPY_PROVIDERS if not key.startswith("colors-of-the-clans.")
+)
+COPY_EDITIONS = {
+    COMPLETE_COPY_POLICY: (COMPLETE_COPY_SELECTION, COMPLETE_COPY_PROVIDERS),
+    "non-genetic-same-game-v1": (NON_GENETIC_SELECTION, NON_GENETIC_PROVIDERS),
+}
+
 ECHOES_CAPABILITIES = frozenset(
     "echoes-of-the-clans." + name
     for name in (
@@ -61,6 +73,30 @@ ECHOES_CAPABILITIES = frozenset(
 INTERWOVEN_CAPABILITIES = frozenset(
     "interwoven-fates." + name
     for name in (
+        "accept-declaration",
+        "allegiance-error",
+        "arrival-reports",
+        "border-partner",
+        "company-account",
+        "confirmed-partners",
+        "gathering-witness",
+        "gathering-witness-candidates",
+        "known-connections",
+        "managed-courtship",
+        "mate-known",
+        "private-pair",
+        "public-mates",
+        "public-mating-pairs",
+        "public-separation",
+        "rescue-bond",
+        "trial-appointments",
+        "weekly-meeting-available",
+        "weekly-meeting-complete",
+        "weekly-meeting-options",
+        "weekly-meeting-preview",
+        "weekly-meeting-session",
+        "weekly-meeting-start",
+        "weekly-meeting-step",
         "qpr-offer",
         "qpr-respond",
         "qpr-end",
@@ -133,17 +169,15 @@ LIFESPAN_CAPABILITIES = frozenset(
 
 def profile(runtime, *, source_kind="lifegen"):
     selected = frozenset(runtime.selected)
-    if source_kind == "wilder-worlds-copy" and selected == frozenset(
-        COMPLETE_COPY_SELECTION
-    ):
-        if not COMPLETE_COPY_PROVIDERS <= runtime.capabilities or any(
-            not callable(runtime.get(key)) for key in COMPLETE_COPY_PROVIDERS
-        ):
-            raise ValueError("Copy Save needs the complete edition record validators.")
-        return dict(
-            policy=COMPLETE_COPY_POLICY,
-            selected_expansions=list(COMPLETE_COPY_SELECTION),
-        )
+    if source_kind == "wilder-worlds-copy":
+        for policy, (selection, required) in COPY_EDITIONS.items():
+            if selected != frozenset(selection):
+                continue
+            if not required <= runtime.capabilities or any(
+                not callable(runtime.get(key)) for key in required
+            ):
+                raise ValueError("Copy Save needs this edition's record validators.")
+            return dict(policy=policy, selected_expansions=list(selection))
     if not selected:
         return dict(policy="core-only-v1", selected_expansions=[])
     if selected == frozenset({"echoes-of-the-clans"}):
@@ -307,11 +341,9 @@ def require_matching_reports(converted, reloaded, *, source_kind="lifegen"):
         dict(policy="colors-genetics-v4", selected_expansions=["colors-of-the-clans"]),
     )
     if source_kind == "wilder-worlds-copy":
-        allowed += (
-            dict(
-                policy=COMPLETE_COPY_POLICY,
-                selected_expansions=list(COMPLETE_COPY_SELECTION),
-            ),
+        allowed += tuple(
+            dict(policy=policy, selected_expansions=list(selection))
+            for policy, (selection, _) in COPY_EDITIONS.items()
         )
     if first not in allowed or second != first:
         raise ValueError(

@@ -138,7 +138,7 @@ def row(game, identifier, revision=None):
     return found
 
 
-def reserve(owner, game, partner, period):
+def reservation(owner, game, partner, period, *, offers=None):
     if not enabled(game):
         raise ValueError(
             "Use Clan activities to arrange visits with Warrior’s Path selected."
@@ -150,7 +150,7 @@ def reserve(owner, game, partner, period):
     offer = next(
         (
             offer
-            for offer in meetings.options(owner, game)
+            for offer in (meetings.options(owner, game) if offers is None else offers)
             if offer["partner"] == partner
         ),
         None,
@@ -161,8 +161,7 @@ def reserve(owner, game, partner, period):
     actor = game.clan.your_cat
     if any(
         item["status"] in ("planned", "active")
-        and item["leader"] == actor.ID
-        and item["partner"] == partner
+        and set(item["participants"]) == {actor.ID, partner}
         for item in value["rows"]
     ):
         raise ValueError(
@@ -188,6 +187,11 @@ def reserve(owner, game, partner, period):
         raise ValueError(
             "That time was spent on a joining trial. Choose another free time."
         )
+    return value, actor, other, offer
+
+
+def reserve(owner, game, partner, period):
+    value, actor, other, offer = reservation(owner, game, partner, period)
     saved = dict(
         id=f"private_visit|{value['tick']}|{actor.ID}|{partner}|{period}|{len(value['rows'])}",
         revision=0,

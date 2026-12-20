@@ -1,4 +1,3 @@
-"""Explicit family records without invoking lazy inheritance/save loaders."""
 from dataclasses import dataclass
 
 
@@ -12,7 +11,7 @@ class Relative:
 
 
 def historical_reference_names(record):
-    """Existing named/unnamed genealogy, without bodies or life-status guesses."""
+
     if not isinstance(record,dict) or record.get('cast_mode')!='canonical':return {}
     population=record.get('population',{});reproduction=record.get('reproduction',{})
     if not isinstance(population,dict) or not isinstance(reproduction,dict):return {}
@@ -40,11 +39,8 @@ def relative(identifier, cats, generation=0, references=None):
 
 
 def ancestors(cat, cats, generations=5, hidden=None, references=None):
-    """Breadth-first ancestry with path-local cycle guards.
 
-    Repeated relatives appear once per generation, including legitimate shared
-    ancestry at different depths. Missing records retain their ID and depth.
-    """
+
     if not 0 <= generations <= 5:
         raise ValueError('Ancestry supports zero through five generations')
     from .family_visibility import hidden_edges, blood_parents

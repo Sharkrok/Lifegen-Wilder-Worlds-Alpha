@@ -49,12 +49,28 @@ def review(value):
             raise ValueError("Unsupported custody leaders")
 
 
+def already_checked(pair, kit_ids):
+    if not pair.get("custody_checked"):
+        return False
+    litter = set(kit_ids)
+    if not litter or None in litter:
+        return True
+    other_decision = False
+    for birth in pair.get("ww_cross_births", {}).values():
+        decision = birth.get("later_custody", birth.get("custody", {}))
+        if decision.get("status") in ("placed", "undisputed", "already_checked"):
+            if litter.intersection(birth["kit_ids"]):
+                return True
+            other_decision = True
+    return not other_decision
+
+
 def dispute(pair, kits, rng):
     if not any(not kit.dead for kit in kits):
         return "no_living_kits"
     if not pair["revealed"]:
         return "hidden"
-    if pair.get("custody_checked"):
+    if already_checked(pair, (getattr(kit, "ID", None) for kit in kits)):
         return "already_checked"
     return "awaiting_leaders" if _draw(rng) < 0.45 else "undisputed"
 
@@ -135,22 +151,38 @@ def apply(pair, mother, father, kits, info, owner, game, rng, *, previous=None):
         f"{maternal.name} and {paternal.name} clash over where {mother.name} and "
         f"{father.name}’s {young} should live. In the end, the {young} will live in {label}."
     )
+    if maternal is mother or paternal is father:
+        from wilder_worlds_core.litter_news import joined_names
+
+        names = joined_names([str(k.name) for k in living])
+        text = (
+            f"{maternal.name} and {paternal.name} each want {names} in their own nursery. "
+            f"After a long argument, the leaders agree that the {young} will grow up in {label}."
+        )
     leader_account = text
     actor = getattr(game.clan, "your_cat", None)
     if actor is mother or actor is father:
-        from .family_plans import book
+        from .family_plans import book, tick
         from wilder_worlds_core.litter_news import joined_names
 
         mate = father if actor is mother else mother
         past = book(actor).get("litters", {}).get(mate.ID)
-        if past and set(past["kits"]) == {k.ID for k in kits}:
-            past.update(placed=target, reunion=True, settled=True)
+        if past and {k.ID for k in living}.issubset(past["kits"]):
+            past.update(placed=target, reunion=True, settled=True, placement_tick=tick(game),
+                        deciding_leaders=[maternal.ID, paternal.ID])
         names = joined_names([str(k.name) for k in living])
-        verdict = (f"Your first thought is of {mate.name}. How will you face them?"
-                   if str(actor.status.group_ID) == target else
-                   f"You try to picture the nursery without {names}.")
-        text = (f"{maternal.name} and {paternal.name} argue until their voices go hoarse. "
-                f"At last they agree. {names} will grow up in {label}. {verdict}")
+        if actor is maternal or actor is paternal:
+            rival = paternal if actor is maternal else maternal
+            meeting = f"You and {rival.name} argue until your throat aches."
+        else:
+            meeting = f"{maternal.name} and {paternal.name} argue until their voices go hoarse."
+        if str(actor.status.group_ID) == target:
+            verdict = f"You’ll get to watch every step. How much will {mate.name} miss?"
+        elif actor is mother:
+            verdict = f"How will you sleep tonight without {names} tucked against your belly?"
+        else:
+            verdict = "You wonder how long it’ll be before you get to see your own " + young + "."
+        text = f"{meeting} At last it’s settled. {names} will grow up in {label}. {verdict}"
     changes = {}
     for one, two in ((maternal, paternal), (paternal, maternal)):
         relation = _relation(one, two)
@@ -174,6 +206,7 @@ def apply(pair, mother, father, kits, info, owner, game, rng, *, previous=None):
             relationship_changes=changes,
             clan_relationship_change=clan_change,
         ),
+        history_text=leader_account,
     )
     pair["custody_checked"] = True
     pair["custody_destination"] = target

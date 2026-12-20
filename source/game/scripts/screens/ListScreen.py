@@ -247,9 +247,8 @@ class ListScreen(Screens):
             self.update_cat_list(self.cat_list_bar_elements['search_bar_entry'].get_text())
 
     def update_cat_list(self, search_text=''):
-        """
-        updates the cat list and display, search text is taken into account
-        """
+
+
         _ww_clan_roster.refresh(self, game, Cat)
         _ww_living_df.refresh(self, Cat)
         _ww_spirits.refresh(self, Cat)
@@ -278,9 +277,8 @@ class ListScreen(Screens):
         self._update_cat_display()
 
     def _update_cat_display(self):
-        """
-        updates the cat display, includes the page number display
-        """
+
+
         self.display_container_elements['page_entry'].change_object_id(get_text_box_theme('#page_entry_box') if self.death_status == 'living' else ObjectID('#dark', '#page_entry_box'))
         self.display_container_elements['page_entry'].set_text(str(self.current_page))
         self.display_container_elements['page_number'].change_object_id(get_text_box_theme('#text_box_30_horizcenter') if self.death_status == 'living' else '#text_box_30_horizcenter_light')
@@ -300,9 +298,8 @@ class ListScreen(Screens):
         refresh(self)
 
     def set_bg_and_heading(self):
-        """
-        sets the background and heading according to current group
-        """
+
+
         if _ww_clan_roster.heading(self, game):
             return
         if _ww_living_df.heading(self):
@@ -354,9 +351,8 @@ class ListScreen(Screens):
         return i18n.t('screens.list.temper', group=group, temper=temper)
 
     def get_cat_list(self, group=None):
-        """
-        grabs the correct cat list for current group
-        """
+
+
         if _ww_clan_roster.restore(self, group, game, Cat):
             return
         if _ww_living_df.restore(self, group, game, Cat):
@@ -387,17 +383,15 @@ class ListScreen(Screens):
             self.get_your_clan_cats()
 
     def get_your_clan_cats(self):
-        """
-        grabs clan cats
-        """
+
+
         self.current_group = 'your_clan'
         self.death_status = 'living'
         self.full_cat_list = [cat for cat in Cat.all_cats_list if not cat.dead and (not cat.faded) and (cat.moons >= 0) and (str(cat.status.group_ID) == self._ww_home_group)]
 
     def get_cotc_cats(self):
-        """
-        grabs cats outside the clan
-        """
+
+
         self.current_group = 'cotc'
         self.death_status = 'living'
         self.full_cat_list = []
@@ -406,9 +400,8 @@ class ListScreen(Screens):
                 self.full_cat_list.append(the_cat)
 
     def get_your_group_cats(self):
-        """
-        grabs cats in your group if youre an outsider
-        """
+
+
         self.current_group = 'your_group'
         self.death_status = 'living'
         self.full_cat_list = []
@@ -417,9 +410,8 @@ class ListScreen(Screens):
                 self.full_cat_list.append(the_cat)
 
     def get_sc_cats(self):
-        """
-        grabs starclan cats
-        """
+
+
         self.current_group = 'starclan'
         self.death_status = 'dead'
         self.full_cat_list = []
@@ -428,9 +420,8 @@ class ListScreen(Screens):
                 self.full_cat_list.append(the_cat)
 
     def get_df_cats(self):
-        """
-        grabs dark forest cats
-        """
+
+
         self.current_group = 'dark_forest'
         self.death_status = 'dead'
         self.full_cat_list = []
@@ -439,9 +430,8 @@ class ListScreen(Screens):
                 self.full_cat_list.append(the_cat)
 
     def get_ur_cats(self):
-        """
-        grabs unknown residence cats
-        """
+
+
         from wilder_worlds_core.starting_families import archival_ancestor
         self.current_group = 'unknown_residence'
         self.death_status = 'dead'

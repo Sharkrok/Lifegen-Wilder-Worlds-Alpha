@@ -1,5 +1,3 @@
-"""Player-facing explanation of relationship maintenance findings."""
-
 def summary(name, added, repaired, actors, unsaved):
     problems = bool(added or repaired or actors)
     if problems:

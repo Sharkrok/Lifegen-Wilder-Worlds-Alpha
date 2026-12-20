@@ -10,7 +10,7 @@ from scripts.ui.scale import ui_scale_value, ui_scale_dimensions
 
 
 class UIRelationStatusScaleBar(pygame_gui.elements.UIImage):
-    """Wraps together a status bar"""
+
 
     def __init__(
         self,
@@ -23,6 +23,7 @@ class UIRelationStatusScaleBar(pygame_gui.elements.UIImage):
         scale_position: int = 0,
         tool_tip_text: str = None,
     ):
+
         path = "resources/images/relation_bar.png"
 
         bar = pygame.transform.scale(
@@ -63,6 +64,7 @@ class UIRelationStatusScaleBar(pygame_gui.elements.UIImage):
         surf.fill(bar_colour)
         bar.blit(surf, (short_bar.left, short_bar.top))
 
+
         super().__init__(
             relative_rect,
             bar,
@@ -72,12 +74,14 @@ class UIRelationStatusScaleBar(pygame_gui.elements.UIImage):
             anchors=anchors,
         )
 
+
         image = pygame.transform.scale(
             image_cache.load_image(
                 "resources/images/relations_border_bars.png"
             ).convert_alpha(),
             (relative_rect[2], relative_rect[3]),
         )
+
 
         self.overlay = UIModifiedImage(
             relative_rect,
@@ -92,8 +96,11 @@ class UIRelationStatusScaleBar(pygame_gui.elements.UIImage):
         self.overlay.set_tooltip(tool_tip_text)
         self.overlay.tool_tip_delay = 0
 
+
         pointer_origin = (bar.width // 2 - ui_scale_value(7), 0)
+
         pointer_offset = int(scale_position / 200 * bar.width)
+
         pointer_x = max(
             0, min(pointer_offset + pointer_origin[0], bar.width - ui_scale_value(15))
         )

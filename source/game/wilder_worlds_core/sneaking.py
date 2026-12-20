@@ -23,7 +23,7 @@ def history(cat):
 
 
 def in_camp(cat, owner, game):
-    """A planned patrol reserves a cat's time, but they can still talk before leaving."""
+
     return present(cat, owner, game, before_departure=True)
 
 

@@ -1,4 +1,3 @@
-"""Human-readable native recovery values; widgets escape the resulting text."""
 FIELDS={'mentor':'Mentor','apprentice':'Apprentices','current_apprentice':'Apprentices','mate':'Mates',
     'former_mentor':'Former mentors','former_apprentices':'Former apprentices','leader':'Leader','deputy':'Deputy',
     'medicine_cat':'Primary medicine cat','med_cat_list':'Medicine cats','med_cat_number':'Medicine cat count',
@@ -53,4 +52,3 @@ def value(data,path,names,residences):
     if isinstance(data,list):return str(len(data))+' recorded entries'
     if isinstance(data,dict):return 'Recorded data retained'
     return str(data)
-

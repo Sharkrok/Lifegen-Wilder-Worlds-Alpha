@@ -1,4 +1,3 @@
-"""Native Core footer with one visible baseline and restored shared controls."""
 from functools import wraps
 
 
@@ -29,6 +28,7 @@ def layout(owner):
     shared=[version,*audio]
     owner._ww_core_footer_saved=[(widget,dict(widget.anchors),widget.relative_rect.topleft) for widget in shared if widget is not None and widget.alive()]
     if version is None:raise ValueError('The native version label is unavailable.')
+
     baseline=version.get_abs_rect().top+version.image.get_bounding_rect().bottom-offset_y
     def align(widget,left):
         ink=widget.image.get_bounding_rect()

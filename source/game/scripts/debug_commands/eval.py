@@ -50,9 +50,8 @@ class EvalCommand(Command):
             return
 
         def print(*args, **kwargs):
-            """
-            Overwrite the print function so that it prints to the console
-            """
+
+
             builtins.print(*args, **kwargs)
             add_output_line_to_log(" ".join([str(arg) for arg in args]))
 

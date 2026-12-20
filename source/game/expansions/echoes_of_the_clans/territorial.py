@@ -67,6 +67,8 @@ def significant(row):
 
 
 def _latest_threats(state, moon, group=None):
+
+
     latest = {}
     for patrol in state.get("patrol_reports", ()):
         stamp = patrol.get("reported_at")
@@ -83,6 +85,8 @@ def _latest_threats(state, moon, group=None):
             species = threat["species"]
             site = (patrol.get("group") or patrol["clan"], patrol["territory"], species)
             key = patrol["id"] + "|" + species
+
+
             unresolved = threat["status"] != "confirmed eliminated"
             latest[site] = max(latest.get(site, ()), (date, unresolved, stamp, key))
     return latest
@@ -137,6 +141,7 @@ def ambient(game, state, moon, rng):
 
 def public_event(event):
     from .private_lives import is_notice
+
 
     fields = getattr(event, "_ww_event_unknown_fields", {}) or {}
     return not (
@@ -334,13 +339,15 @@ INLINE_CHARACTERS = 260
 
 
 def patrol_digest(game, report):
-    """Return the short Events text and any accounts behind the reports button."""
+
     lines = published_patrols(game, report)
     answered = {
         note["id"] for note in report.get("agenda_updates", ())
         if note.get("status") == "received" and "id" in note
     }
     if answered:
+
+
         from .patrol_agendas import KEY, _matches
         from .state import KEY as gatherings
 
@@ -381,6 +388,8 @@ def patrol_digest(game, report):
 
 
 def published_patrols(game, report, selected=None):
+
+
     saved = {
         line.rstrip() for line in report.get("patrol_news") or () if isinstance(line, str)
     }
@@ -392,6 +401,7 @@ def published_patrols(game, report, selected=None):
     ):
         if selected is not None and selected != group:
             continue
+
         for clan in (game.clan, None):
             line = _line(row, speaker, clan)
             if line.rstrip() in saved:

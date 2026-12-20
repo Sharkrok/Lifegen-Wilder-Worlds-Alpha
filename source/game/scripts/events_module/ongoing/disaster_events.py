@@ -8,13 +8,12 @@ from scripts.game_structure import game
 from scripts.clan_package.get_clan_cats import find_alive_cats_with_rank
 
 class DisasterEvents:
-    """All events with a connection to disasters."""
+
 
     @staticmethod
     def handle_disasters(self):
-        """
-        This function handles the disasters
-        """
+
+
         if game.clan.primary_disaster or game.clan.secondary_disaster:
             if game.clan.secondary_disaster:
                 self.handle_current_secondary_disaster()
@@ -55,9 +54,8 @@ class DisasterEvents:
             _ww_fire.announce(game, game.cur_events_list[-1], model='ongoing', slot='primary_disaster')
 
     def handle_current_primary_disaster(self):
-        """
-        handles the progression for a primary disaster
-        """
+
+
         if not int(random.random() * 10):
             game.clan.primary_disaster.current_duration += 2
         else:
@@ -96,9 +94,8 @@ class DisasterEvents:
             return
 
     def handle_current_secondary_disaster(self):
-        """
-        handles the progression for a secondary disaster
-        """
+
+
         if not int(random.random() * 10):
             game.clan.secondary_disaster.current_duration += 2
         else:

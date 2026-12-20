@@ -1,9 +1,3 @@
-"""Passive retention of unrecognized root save fields; no optional imports or hooks.
-
-Recognized fields remain owned by their native/Core codecs, including fields
-that those codecs intentionally omit after clearing. The field inventory belongs
-to the supported native schema and must be updated alongside new save adapters.
-"""
 from copy import deepcopy
 
 KNOWN = {
@@ -36,6 +30,7 @@ def saved(owner,data,scope):
     known,attribute=_scope(scope)
     if not isinstance(data,dict):raise ValueError('The native saved record must be a mapping.')
     keys=captured_keys(owner,scope);retained=getattr(owner,attribute,{})
+
     for key in keys:
         if key not in data:data[key]=deepcopy(retained[key])
     return data

@@ -1,4 +1,3 @@
-"""Read-only conditional ranges through the game's shared chance methods."""
 from dataclasses import dataclass
 from math import ceil
 from collections import Counter
@@ -18,7 +17,7 @@ class PatrolRange:
     eligible: tuple = ()
 
 def outcome_pair_weights(successes, failures, initial_frequencies, fallback):
-    """Follow the native retained-choice frequency walk without random draws."""
+
     combined = Counter()
     for initial, mass in initial_frequencies.items():
         frequency, used = (initial, set())
@@ -46,7 +45,7 @@ def outcome_pair_weights(successes, failures, initial_frequencies, fallback):
     return dict(combined)
 
 def eligible_projection(patrol, successes, failures):
-    """Run native eligibility on private lists/outcomes, using a candidate witness."""
+
     from scripts.events_module.patrol.patrol_outcome import PatrolOutcome
     shadow = copy(patrol)
     shadow.patrol_cats = list(patrol.patrol_cats)
@@ -93,7 +92,7 @@ def weighted_ranges(patrol, category, forced=None):
     return tuple(rows)
 
 def reachable_outcomes(patrol, successes, failures):
-    """Private eligible outcomes reachable through native frequency/weight rules."""
+
     from scripts.events_module.event_filters import _companion_frequency, find_new_frequency
     initial = {key: count / 10 for key, count in Counter((_companion_frequency(roll) for roll in range(1, 11))).items()}
     _, successes, failures = eligible_projection(patrol, successes, failures)

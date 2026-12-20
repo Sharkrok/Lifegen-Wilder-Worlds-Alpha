@@ -278,7 +278,7 @@ class ImportWindow(GameWindow):
         self.actions = {}
         heading = 'Import LifeGen Save' if allow_lifegen_import else 'Copy Wilder Worlds Save'
         self.heading = self.text((20, 12, 620, 42), heading, '#text_box_30_horizcenter')
-        self.instructions = self.text((20, 55, 620, 48), 'Choose the Clan header file beside its save folder. Your original save stays unchanged.')
+        self.instructions = self.text((20, 55, 620, 48), 'Pick the file ending in clan.json beside your Clan’s folder. You’ll keep the original.')
         if allow_lifegen_import:
             self.lifegen_mode = self.action((25, 108, 295, 30), 'Import LifeGen', 'mode_lifegen')
             self.wilder_mode = self.action((335, 108, 295, 30), 'Copy Wilder Worlds', 'mode_wilder')
@@ -287,11 +287,11 @@ class ImportWindow(GameWindow):
         self.path = pygame_gui.elements.UITextEntryLine(ui_scale(pygame.Rect(25, 150 + offset, 475, 35)), manager=MANAGER, container=self)
         self.widgets.append(self.path)
         self.browse = self.action((510, 152 + offset, 130, 30), 'Browse', 'browse')
-        details = ('Choose the save type above, then browse to your Clan header file. The separate copy will be checked before it becomes playable.'
+        details = ('Pick the game your Clan came from, then click Browse and choose the file ending in clan.json.'
                    if allow_lifegen_import else
-                   'Copy a Clan created in Wilder Worlds with this same expansion selection. This does not import base-LifeGen saves or change expansions. Choose its Clan header file, then Review save. Create copy is enabled only after the save checks; your original stays separate.')
+                   'Pick a Wilder Worlds Clan that uses the same expansions as this game. For example, if you play PineClan, look for Pineclan.json beside the Pine folder. Click Review save, then Create copy. Base LifeGen saves won’t work here.')
         self.details = self.text((20, 195 + offset, 620, 195 - offset), details)
-        status = 'Select a save to begin.' if allow_lifegen_import else 'Select a Wilder Worlds save to begin.'
+        status = 'Click Browse to find your Clan.' if allow_lifegen_import else 'Click Browse to find your Clan.'
         self.status = self.text((20, 395, 620, 60), status)
         self.review_button = self.action((30, 480, 180, 30), 'Review save', 'review')
         label = 'Import copy' if allow_lifegen_import else 'Create copy'
@@ -310,8 +310,8 @@ class ImportWindow(GameWindow):
                 self.path.disable()
                 self.browse.disable()
                 self.review_button.disable()
-                self.instructions.set_text('Copy Save is unavailable for this expansion selection.')
-                self.details.set_text('A copy needs a verified save check for the selected expansions.')
+                self.instructions.set_text('You can’t copy a Clan with this mix of expansions yet.')
+                self.details.set_text('Open the version you used to play this Clan and try again.')
                 self.status.set_text('')
         if display_view is not None:
             self.restore_display(display_view)
@@ -382,9 +382,9 @@ class ImportWindow(GameWindow):
         self.heading.set_text('Copy Wilder Worlds Save' if copying else 'Import LifeGen Save')
         self.import_button.set_text('Create copy' if copying else 'Import copy')
         self.import_button.disable()
-        self.details.set_text('Copy a Wilder Worlds save into a separate Clan, keeping its cats, histories and saved progress.' if copying else
-                              'Import an unmodified LifeGen save into a separate Clan. Choose Copy Wilder Worlds for a Wilder Worlds save.')
-        self.status.set_text('Review the selected save before creating a copy.' if copying else 'Select a LifeGen save to begin.')
+        self.details.set_text('You’ll get a second copy of your Clan with the same cats, histories and progress.' if copying else
+                              'Choose a Clan from the original LifeGen. If you played this Clan in Wilder Worlds, click Copy Wilder Worlds.')
+        self.status.set_text('Click Review save to check your Clan.' if copying else 'Select a LifeGen save to begin.')
         self.sync_modes()
 
     @property
@@ -426,9 +426,9 @@ class ImportWindow(GameWindow):
             if any(row['status']=='possibly_active' for row in pending):
                 message='An earlier import or copy may still be running. Its files have been kept.'
             elif any(row['status'] in ('conflict','needs_review') for row in pending):
-                message='An earlier import or copy needs review because its saved data could not be verified. Existing files have been kept.'
+                message='The last copy couldn’t be checked. Your files are still there. Keep your original save.'
             else:
-                message='An unfinished import or copy is separate from playable Clans. Select its original save to start a new checked copy.'
+                message='The last copy didn’t finish. Pick your original save to try again.'
             self.status.set_text(escape(message))
 
     def set_busy(self, state, message):
@@ -453,14 +453,14 @@ class ImportWindow(GameWindow):
             return
         selected = self.path.get_text().strip()
         self.plan = None
-        self.set_busy('reviewing', 'Reading and checking the complete save…')
+        self.set_busy('reviewing', 'Checking your Clan’s files…')
         destination = Path(get_save_dir())
         copying = self.source_kind == 'wilder-worlds-copy'
 
         def operation():
             path = transfer.direct(selected)
             if not path.is_file() or not path.name.endswith('clan.json'):
-                raise ValueError('Choose the Clan header ending in clan.json.')
+                raise ValueError('Look beside your Clan’s folder for the file ending in clan.json.')
             if copying and not self.allow_lifegen_import:
                 from scripts.game_structure import game
                 from wilder_worlds_core.import_profiles import profile
@@ -482,13 +482,13 @@ class ImportWindow(GameWindow):
             self.plan = None
             self.state = 'select'
             self.import_button.disable()
-            self.status.set_text('Choose the save operation and review this save again.')
+            self.status.set_text('Choose what you’d like to do, then click Review save again.')
             return
         commit = transfer.commit_wilder_worlds_copy if plan.source_kind == 'wilder-worlds-copy' else transfer.commit_import
-        self.set_busy('importing', 'Copying the save and retaining the complete original…')
+        self.set_busy('importing', 'Copying your Clan. Your original save stays where it is.')
         def operation():
             self.area = transfer.stage(plan)
-            self.messages.put(('progress', 'Checking that the copied save opens correctly. This may take several minutes…'))
+            self.messages.put(('progress', 'Checking that the new copy opens. This can take a few minutes.'))
             return commit(plan, self.area, lambda working, save_id: native.validate(working, save_id, executable=Path(sys.executable)))
         self.launch(operation)
 
@@ -514,8 +514,8 @@ class ImportWindow(GameWindow):
                 self.plan = value
                 self.state = 'ready'
                 source_label = 'Wilder Worlds' if value.source_kind == 'wilder-worlds-copy' else 'LifeGen'
-                self.details.set_text(escape(f'Clan: {value.clan_name}\nSource: {source_label}\nRoster: {len(value.cat_ids)} cats\nA separate save will be created.\nYour original save stays unchanged.').replace('\n', '<br>'))
-                self.status.set_text('Review complete. Create the separate copy when you are ready.')
+                self.details.set_text(escape(f'Clan: {value.clan_name}\nSource: {source_label}\nRoster: {len(value.cat_ids)} cats\nYour cats and their histories will come with you.\nYour original save won’t change.').replace('\n', '<br>'))
+                self.status.set_text('Your Clan is ready to copy.')
                 self.import_button.enable()
             else:
                 self.state = 'complete'
@@ -529,8 +529,8 @@ class ImportWindow(GameWindow):
                 from wilder_worlds_core.save_labels import catalogue, label
                 row = catalogue(get_save_dir(), clans)[self.plan.destination_id]
                 name = label(i18n.t('general.clan', name=row['name']), row)
-                self.details.set_text(escape(f'In Switch Clan: {name}\nThe separate copy is ready to play.').replace('\n', '<br>'))
-                self.status.set_text('Copy complete. Find the new Clan in Switch Clan. Your original save is unchanged.' if self.source_kind == 'wilder-worlds-copy' else
+                self.details.set_text(escape(f'Look for {name} in Switch Clan.\nYour original save hasn’t changed.').replace('\n', '<br>'))
+                self.status.set_text('Your copy is ready. Open Switch Clan to play it.' if self.source_kind == 'wilder-worlds-copy' else
                                      'Import complete. Find the new Clan in Switch Clan. Your original save is unchanged.')
             self.sync_modes()
 
@@ -631,9 +631,17 @@ def install_start(cls, *, allow_lifegen_import=True):
         result = original_enter(owner, *args, **kwargs)
         from scripts.ui.elements.surface_image_button import UISurfaceImageButton
         from scripts.ui.generate_button import get_button_dict, ButtonStyles
+        if not allow_lifegen_import:
+            from scripts.game_structure import game
+            from wilder_worlds_core.import_profiles import profile
+            try:
+                profile(game._wilder_worlds_runtime, source_kind='wilder-worlds-copy')
+            except ValueError:
+                owner._ww_import_button = None
+                return result
         label = 'Import / Copy Saves' if allow_lifegen_import else 'Copy WW save'
         owner._ww_import_button = UISurfaceImageButton(ui_scale(pygame.Rect(70, 15, 200, 30)), label, get_button_dict(ButtonStyles.MAINMENU, (200, 30)), object_id='@buttonstyles_mainmenu', manager=MANAGER, anchors={'top_target': getattr(owner,'_ww_character_button',None) or getattr(owner,'campaign_button',None) or owner.new_clan_button})
-        owner._ww_import_button.set_tooltip('Review and copy a supported saved Clan; the original stays separate.' if allow_lifegen_import else 'Copy an existing Wilder Worlds Clan with the same expansions. Base-LifeGen saves are not supported by this alpha.')
+        owner._ww_import_button.set_tooltip('Review and copy a supported saved Clan; the original stays separate.' if allow_lifegen_import else 'Make a second copy of your Clan without changing the original.')
         owner.settings_button.set_anchors({'top_target': owner._ww_import_button})
         if not allow_lifegen_import:
             offset = ui_scale(pygame.Rect(70, 15, 200, 30)).topleft
@@ -659,7 +667,8 @@ def install_start(cls, *, allow_lifegen_import=True):
             if event.type == pygame.KEYDOWN and game_setting_get('keybinds'):
                 window.handle_key(event.key)
             return
-        if event.type == pygame_gui.UI_BUTTON_START_PRESS and event.ui_element is getattr(owner, '_ww_import_button', None) and not owner.error_open:
+        if (event.type == pygame_gui.UI_BUTTON_START_PRESS and event.ui_element is not None
+                and event.ui_element is getattr(owner, '_ww_import_button', None) and not owner.error_open):
             owner._ww_import_window = ImportWindow(owner, allow_lifegen_import=allow_lifegen_import)
             return
         return original_event(owner, event)

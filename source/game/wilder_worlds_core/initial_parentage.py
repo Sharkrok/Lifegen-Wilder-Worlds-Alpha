@@ -116,12 +116,12 @@ def eligible(cat, other=None, *, adoptive=False, owner=None, game=None):
     ):
         return False
     if not adoptive and other is not None:
-        from .young_parenthood import conception_allowed
+        from .young_parenthood import compatible_parents
 
         if (
             other.moons < 24
             or "apprentice" in rank(other)
-            or not conception_allowed(cat, other)
+            or not compatible_parents(cat, other)
         ):
             return False
     if (
@@ -185,7 +185,7 @@ def starting_choice(choice):
 
 
 def starting_parents(choice, kind, types, native, generate, pick, owner, game):
-    """Resolve an explicit start without letting a small roster change the player's choice."""
+
     route = BACKGROUNDS[choice][2]
     if route is None:
         return native(kind)
@@ -205,6 +205,7 @@ def starting_parents(choice, kind, types, native, generate, pick, owner, game):
 
     first = pick() or generate(group=CatGroup.PLAYER_CLAN_ID)
     if choice == "one":
+
         return kind, first, None, []
     second = mate_for(first, owner, game, get_clan_setting("same sex birth"))
     if second is None or second.dead or not second.status.alive_in_player_clan:
@@ -278,6 +279,7 @@ def resolve(owner, game, kind, birth_types, native, generate, pick=None):
                     cat.status.make_standing_unknown(group)
             cat.in_camp = False
     if BACKGROUNDS[choice][1] != "clancat":
+
         actor.specsuffix_hidden = True
         actor.change_name(new_prefix=actor.name.prefix, new_suffix="")
     members = [actor.ID]
@@ -304,6 +306,7 @@ def resolve(owner, game, kind, birth_types, native, generate, pick=None):
     history_beginning(actor)[KEY] = deepcopy(row)
     if choice != "random":
         actor.backstory = backstory(value, actor) or "clanborn"
+
     count = getattr(actor, "_ww_littermates", None)
     if type(count) is int and 0 <= count <= 4:
         history_beginning(actor)[LITTERMATES] = count
@@ -317,7 +320,7 @@ def resolve(owner, game, kind, birth_types, native, generate, pick=None):
 
 
 def littermate_count(actor, rng):
-    """Only the player's first birth uses this choice. Keep the original odds for Random."""
+
     choice = history_beginning(actor).get(LITTERMATES)
     if type(choice) is int and 0 <= choice <= 4:
         return choice
@@ -396,6 +399,7 @@ def backstory(native_kind, actor):
     if row is None:
         return None
     if not actor.status.group.is_any_clan_group():
+
         return {
             "birth_two_kittypet_parents": "current_kittypet3",
             "birth_two_loner_parents": "current_loner6",

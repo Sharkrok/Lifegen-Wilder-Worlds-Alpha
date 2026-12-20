@@ -156,21 +156,6 @@ def execute(book, request, owner, game, rng):
     if success and stealth:
         text += ' Careful planning lets the raiders escape without injuries.'
     state.emit(owner, game, [*party, *defenders, *chosen], 'evil_clan_raid', text, details)
-    for observer in owner.all_cats_list:
-        if not member(observer, group) or observer in party or observer.moons < 6 or evil(observer):
-            continue
-        changes = {}
-        for culprit in party:
-            relation = observer.relationships.get(culprit.ID) or observer.create_one_relationship(culprit)
-            actual = {}
-            for field, leader_penalty, ally_penalty in (('like', 25, 12), ('trust', 35, 20), ('respect', 20, 10)):
-                old = getattr(relation, field)
-                setattr(relation, field, max(-100, old - (leader_penalty if culprit is leader else ally_penalty)))
-                actual[field] = getattr(relation, field) - old
-            relation.log.append(text)
-            changes[culprit.ID] = actual
-        from wilder_worlds_core.life_events import brook_record_life
-        brook_record_life([observer, *party], game.clan.age, state.label(game, group), 'cruel_leader_disapproval', f'{observer.name} distrusts {leader.name} and the raiders after their attack on {state.label(game, target)}.', dict(clan_group=group, opinion_changes=changes))
     book['last_raid'][group] = game.clan.age
     from wilder_worlds_core.mission_heat import complete_raid
     complete_raid(request, details, owner, game)

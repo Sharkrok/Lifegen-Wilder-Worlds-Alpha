@@ -25,6 +25,8 @@ TRIAL_KEYS = frozenset(
         "chose_third_trial",
         "three_pass_reward",
         "declined_by_cat",
+        "admitting_leader_id",
+        "arrival",
         "ww_npc_final_consent",
         joining_automatic.KEY,
         joining_automatic.PAUSE,
@@ -56,6 +58,11 @@ TASK_KEYS = frozenset(
         "medicine_cat_names",
         "prey_delivered",
         "prey_delivery_group",
+        "attendance",
+        "preparation",
+        "location",
+        "conditions",
+        "injury_event",
     )
 )
 
@@ -87,6 +94,120 @@ def family(info, lookup):
     for key in ("mother_id", "father_id"):
         if key in info:
             participant(info[key], lookup)
+
+
+def review_site(record, group, tick):
+    from wilder_worlds_core.ground_conditions import valid_snapshot
+
+    place = record.get("location")
+    conditions = record.get("conditions")
+    if (
+        not isinstance(conditions, dict)
+        or not isinstance(conditions.get("world"), str)
+        or not conditions["world"]
+        or not valid_snapshot(conditions, conditions["world"], group, tick)
+        or not isinstance(place, dict)
+        or place.get("group") != group
+        or type(place.get("schema", 1)) is not int
+        or place.get("schema", 1) != 1
+        or not isinstance(place.get("name"), str)
+        or not place["name"]
+        or not isinstance(place.get("sites"), list)
+    ):
+        raise ValueError("Saved journey location or weather needs review")
+    if place.get("source") == "native":
+        if place["sites"] or place.get("revision") is not None:
+            raise ValueError("Unexpected map data for an unmapped journey")
+    elif (
+        place.get("source") != "mapped"
+        or type(place.get("revision")) is not int
+        or place["revision"] < 0
+        or not place["sites"]
+        or any(
+            not isinstance(site, dict)
+            or set(site) != {"id", "name", "category", "biome"}
+            or any(not isinstance(value, str) or not value for value in site.values())
+            for site in place["sites"]
+        )
+        or place["name"] != ", then ".join(site["name"] for site in place["sites"])
+    ):
+        raise ValueError("Saved journey disagrees with its route")
+
+
+def review_departure(pair, index, task, moon, lookup):
+    from . import joining_attendance, joining_injuries
+
+    trial = pair["trials"]
+    applicant = trial["incoming_id"]
+    joining_attendance.validate_rows([task["attendance"]], applicant, moon * 4 + 3)
+    source = task["attendance"]["source"]
+    if (
+        not task.get("attempted")
+        or source["pair"] != pair["key"]
+        or source["task"] != task["id"]
+        or source["index"] != index
+        or source["applicant"] != applicant
+        or source["group"] != trial["destination"]
+        or source["tick"] // 4 < trial["started"]
+    ):
+        raise ValueError("Saved trial attendance disagrees with the task")
+    participant(source["judge"], lookup)
+    for identifier in source["participants"]:
+        participant(identifier, lookup)
+    review_site(task, trial["destination"], source["tick"])
+    prep = task.get("preparation")
+    if (
+        not isinstance(prep, dict)
+        or type(prep.get("schema")) is not int
+        or prep["schema"] != 1
+        or prep.get("applicant") != applicant
+        or prep.get("task") != task["id"]
+        or prep.get("participants") != [applicant, *sorted(source["participants"][1:])]
+        or not isinstance(prep.get("components"), list)
+    ):
+        raise ValueError("Saved preparation disagrees with the trial team")
+    for row in prep["components"]:
+        if not isinstance(row, dict) or not isinstance(row.get("label"), str):
+            raise ValueError("Invalid trial preparation")
+        number(row["adjustment"], -1, 1)
+    number(prep["adjustment"], -1, 1)
+    if prep["adjustment"] != round(sum(row["adjustment"] for row in prep["components"]), 6):
+        raise ValueError("Trial adjustments do not add up")
+    if bool(task.get("injured")) != (joining_injuries.recorded(task) is not None):
+        raise ValueError("Trial injury does not match the recorded outcome")
+
+
+def review_arrival(pair, moon, lookup):
+    from .joining_arrival import PERIODS
+
+    trial = pair["trials"]
+    arrival = trial.get("arrival")
+    leader = trial.get("admitting_leader_id")
+    participant(leader, lookup)
+    if (
+        not trial["complete"] or not trial.get("approved") or trial.get("declined_by_cat")
+        or not isinstance(arrival, dict)
+        or arrival.get("pair") != pair["key"]
+        or arrival.get("leader") != leader
+        or arrival.get("destination") != trial["destination"]
+        or arrival.get("origin") not in pair["groups"]
+        or arrival["origin"] == trial["destination"]
+        or type(arrival.get("tick")) is not int
+        or not trial["started"] <= arrival["tick"] // 4 <= moon
+        or arrival["tick"] // 4 != pair.get("transfer_moon")
+        or arrival.get("period") not in PERIODS
+        or not isinstance(arrival.get("travellers"), list)
+        or not arrival["travellers"]
+        or arrival["travellers"][0] != trial["incoming_id"]
+        or not isinstance(arrival.get("participants"), list)
+        or not isinstance(arrival.get("names"), dict)
+        or set(arrival["participants"]) != set(arrival["names"])
+        or not {leader, *arrival["travellers"]} <= set(arrival["participants"])
+    ):
+        raise ValueError("Saved arrival disagrees with the approved move")
+    for identifier in arrival["participants"]:
+        participant(identifier, lookup)
+    review_site(arrival, trial["destination"], arrival["tick"])
 
 
 def trial_record(pair, moon, lookup):
@@ -160,7 +281,11 @@ def trial_record(pair, moon, lookup):
             raise ValueError("NPC consent predates request")
         if trial["complete"] and trial.get("declined_by_cat") is not choice["decline"]:
             raise ValueError("NPC completion disagrees with saved consent")
-    for task in trial["tasks"]:
+    if "arrival" in trial or "admitting_leader_id" in trial:
+        review_arrival(pair, moon, lookup)
+    for index, task in enumerate(trial["tasks"]):
+        if {"attendance", "location", "conditions", "preparation", "injury_event"}.intersection(task):
+            review_departure(pair, index, task, moon, lookup)
         if set(task) - TASK_KEYS:
             raise ValueError("Unreviewed joining-task fields")
         if not isinstance(task.get("title"), str) or not task["title"]:
@@ -416,7 +541,13 @@ def validate(cats, moon, *, resolve=None):
                         or set(reaction) != {"moon", "reaction"}
                         or reaction["reaction"]
                         not in ("welcome", "argument", "breakup")
-                        or not row["revealed"]
+                        or (
+                            not row["revealed"]
+                            and (
+                                identities[1] not in row.get("witnesses", {})
+                                or row["witnesses"][identities[1]]["moon"] != reaction.get("moon")
+                            )
+                        )
                     ):
                         raise ValueError("Unsupported saved mate reaction")
                     participant(identities[1], lookup)

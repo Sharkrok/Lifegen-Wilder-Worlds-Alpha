@@ -1,5 +1,3 @@
-"""Ordinary conversations around an expected litter, after native casting."""
-
 from .talk_replies import exchange
 from dialogue.voices import confiding, disposition, temperament, upbringing
 
@@ -109,7 +107,7 @@ FOREST = {
 }
 
 def guessing(block, mood):
-    """Keep the original three guesses, follow-up choices and cast."""
+
     result = dict(block)
     result.update(
         intro=["Three. I’m betting my share of the next rabbit on it.",
@@ -135,6 +133,7 @@ def guessing(block, mood):
 
 
 def guarded(key, expecting, hostile, manner, home):
+
     if expecting:
         if hostile:
             if key == "they_pregnant5":
@@ -244,7 +243,7 @@ def company(manner, home, close):
 
 
 def tentative(key, expecting, manner, mood):
-    """Even mates can be finding their feet with each other."""
+
     if expecting:
         if key in ("stable_mate_12", "stable_mate_12_2", "upstanding_they_expecting1"):
             return exchange(["How did the patrol go? I miss hearing all the arguments on the way home."],
@@ -279,6 +278,7 @@ def tentative(key, expecting, manner, mood):
 def partner(key, expecting, manner, home, devoted, parent):
     line = LINES[key]
     if not parent:
+
         if expecting:
             return exchange(["Can we talk about the kits without trying to work out what the whole Clan thinks?"],
                             ("I’m listening.", "I’d like to know what you want. Just you.", "trust", 2),
@@ -327,7 +327,7 @@ def partner(key, expecting, manner, home, devoted, parent):
     return dict(intro=[line, company(manner, home, devoted)])
 
 def scene(key, block, speaker, player, game):
-    """Apply only to the reviewed English pregnancy scenes, without changing cast checks."""
+
     if key not in LINES and key not in FOREST and key != "you_pregnant20":
         return None
     cast = block.get("cats", {})
@@ -345,6 +345,8 @@ def scene(key, block, speaker, player, game):
     story = row.get("ww_private_visit_family", {})
     if (story and not story.get("shared")
             and {story.get("actor"), story.get("partner")} == {speaker.ID, player.ID}):
+
+
         if cold:
             line = "I came here for a little peace. Can we leave it at that?"
         elif warm:

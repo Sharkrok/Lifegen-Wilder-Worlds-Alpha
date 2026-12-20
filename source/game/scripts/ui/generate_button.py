@@ -368,10 +368,8 @@ buttonstyles = {
 
 
 def __separate_icon_tabs() -> Tuple[str, str, Dict[str, Dict[str, pygame.Surface]]]:
-    """
-    A separate helper method to build the icon tabs since I shoved them all in one file. It just made sense, ok?
-    :return: a generator for the tab, status and associated surface
-    """
+
+
     source = pygame.image.load(
         "resources/images/generated_buttons/icon_tab.png"
     ).convert_alpha()
@@ -392,12 +390,8 @@ for tab, status, butt_surface in __separate_icon_tabs():
 
 
 def generate_button(base: pygame.Surface, scaled_dimensions: Tuple[int, int]):
-    """
-    Generate a surface of arbitrary length from a given input surface
-    :param base: the Surface to generate from
-    :param scaled_dimensions: the SCALED dimensions of the final button
-    :return: A surface of the correct dimensions, scaled automatically
-    """
+
+
     height = base.get_height()
     vertical_scale = scaled_dimensions[1] / height
     if vertical_scale < 0:
@@ -417,6 +411,7 @@ def generate_button(base: pygame.Surface, scaled_dimensions: Tuple[int, int]):
     del vertical_scale
     width_bookends = height * 2
 
+
     if scaled_dimensions[0] - width_bookends > 0:
         middle = pygame.transform.scale(
             middle, (scaled_dimensions[0] - width_bookends, middle.get_height())
@@ -431,6 +426,7 @@ def generate_button(base: pygame.Surface, scaled_dimensions: Tuple[int, int]):
             )
         )
     else:
+
         excess_width = left.get_width() * 2 - scaled_dimensions[0]
         surface = pygame.Surface(scaled_dimensions, pygame.SRCALPHA)
         surface.convert_alpha()
@@ -467,13 +463,8 @@ def generate_button(base: pygame.Surface, scaled_dimensions: Tuple[int, int]):
 def get_button_dict(
     style: ButtonStyles, unscaled_dimensions: Tuple[int, int], *, static=False
 ) -> Dict[str, pygame.Surface]:
-    """
-    Return a dictionary of surfaces suitable for passing into a UISurfaceImageButton.
-    :param style: The ButtonStyles style required for the button
-    :param unscaled_dimensions: The UNSCALED dimensions of the button
-    :param static: Whether to return only the normal surface, default False
-    :return: A dictionary of surfaces
-    """
+
+
     return _get_button_dict(
         style,
         unscaled_dimensions,
@@ -486,12 +477,7 @@ def get_button_dict(
 def _get_button_dict(
     style: ButtonStyles, unscaled_dimensions: Tuple[int, int], scale, static
 ) -> Dict[str, pygame.Surface]:
-    """
-    This wrapper exists so that we can cache the values to make toggling quicker.
-    :param style: The ButtonStyles style required for the button
-    :param unscaled_dimensions: The UNSCALED dimensions of the button
-    :return: A dictionary of surfaces
-    """
+
 
     dontdeletethatpls = scale
 

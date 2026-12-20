@@ -81,6 +81,12 @@ def schedule_rows(value, game, *, past=False):
     )
 
 
+def activity_title(row):
+    if row["focus"].casefold() == "herb gathering and practical medicine":
+        return "Herb gathering" if row["kind"] == "med" else "Medicine den duties"
+    return row["focus"].title()
+
+
 def not_chosen(row):
     return bool(
         row.get("optional")
@@ -119,25 +125,33 @@ def depart(screen, game, row, *, close):
     from scripts.screens import all_screens
     from scripts.screens.enums import GameScreen
 
+    from scripts.game_structure.game.switches import Switch, switch_set_value
+    from wilder_worlds_core.patrol_authority import pending_patrol
+
     target = all_screens.get_screen(GameScreen.PATROL)
-    cached = getattr(target, "in_progress_data", None)
+    for name in ("start_patrol_thread", "proceed_patrol_thread"):
+        worker = getattr(target, name, None)
+        if worker is not None and worker.is_alive():
+            raise activities.ActivityError("Wait for the current patrol to finish.")
+    cached = pending_patrol(target, game)
     if row["status"] == "active":
         pending = (cached or {}).get("patrol_obj")
-        if getattr(pending, activity_native.BOUND, {}).get("id") != row["id"]:
+        binding = getattr(pending, activity_native.BOUND, None) or {}
+        if (not cached or cached.get("patrol_stage") != "patrol_events"
+                or binding.get("id") != row["id"] or binding.get("revision") != row["revision"]):
             raise activities.ActivityError(
-                "The earlier outing is unavailable. Reload the last completed save."
+                "Can’t find that outing. Try opening your last save."
             )
+        context = cached.get("_ww_patrol_context")
+        if context:
+            switch_set_value(Switch.patrol_category, context[-1])
         close()
         screen.change_screen(GameScreen.PATROL)
         return
     if cached is not None and cached.get("patrol_stage") == "patrol_events":
         raise activities.ActivityError(
-            "Finish your current patrol before starting another outing."
+            "Return to Patrols to finish your current outing first."
         )
-    for name in ("start_patrol_thread", "proceed_patrol_thread"):
-        worker = getattr(target, name, None)
-        if worker is not None and worker.is_alive():
-            raise activities.ActivityError("Wait for the current patrol to finish.")
     target.in_progress_data = None
     game._ww_activity_to_open = (
         game.clan,
@@ -145,11 +159,30 @@ def depart(screen, game, row, *, close):
         row["id"],
         row["revision"],
     )
-    from scripts.game_structure.game.switches import Switch, switch_set_value
-
     switch_set_value(Switch.patrol_category, "clangen")
     close()
     screen.change_screen(GameScreen.PATROL)
+
+
+def visit_name(row, owner):
+    partner = owner.all_cats.get(row["partner"])
+    return str(partner.name) if partner else row.get("names", {}).get(row["partner"], "a friend")
+
+
+def visit_prompt(row, owner, *, past=False):
+    name = visit_name(row, owner)
+    if row["status"] == "completed":
+        return ""
+    if row["status"] == "cancelled":
+        return "You called off the visit."
+    if row["status"] == "active":
+        return "You can pick up where you left off."
+    if past:
+        return "You didn’t meet that week."
+    if time_slots.reserved(row):
+        return "You’ve made plans to meet " + name + ". You can still change your mind before you leave."
+    when = "at dusk" if row["period"] == "dusk" else "tonight"
+    return "Would you like to meet " + name + " " + when + "?"
 
 
 def description(row, owner, *, past=False):
@@ -157,13 +190,15 @@ def description(row, owner, *, past=False):
     name = (
         str(leader.name)
         if leader
-        else row.get("names", {}).get(row["leader"], "The recorded group leader")
+        else row.get("names", {}).get(row["leader"], "The cat who led the outing")
     )
     names = ", ".join(
         str(owner.all_cats[i].name)
         for i in row["participants"]
         if i != row["leader"] and i in owner.all_cats
     )
+    if missed_visit(row):
+        return "You didn’t get to meet " + visit_name(row, owner) + "."
     if row["status"] == "completed":
         return name + " — " + row["focus"] + " (finished)"
     if past and not_chosen(row):
@@ -187,12 +222,7 @@ def description(row, owner, *, past=False):
             )
         )
     if row["kind"] == "meeting":
-        when = time_slots.LABELS[row["period"]]
-        return (
-            when + " is reserved for a private meeting attempt."
-            if time_slots.reserved(row)
-            else "An optional private meeting. This invitation does not reserve time."
-        )
+        return visit_prompt(row, owner, past=past)
     if row["kind"] == "training":
         when = " at dawn" if row["period"] == "dawn" else ""
         return (
@@ -220,7 +250,7 @@ def description(row, owner, *, past=False):
             + "."
         )
     if row["kind"] == "rest":
-        return name + " is resting or attending to existing duties."
+        return name + " is resting or busy with another duty."
     if row["kind"] == "camp":
         return name + (
             " is supervising " + names + " in camp."
@@ -235,7 +265,14 @@ def description(row, owner, *, past=False):
     )
 
 
+def missed_visit(row):
+    return (row["kind"] == "meeting" and row["status"] == "completed"
+            and row.get("meeting", {}).get("met") is False)
+
+
 def status_label(row, owner, game, *, past=False):
+    if missed_visit(row):
+        return "Missed"
 
     if past and not_chosen(row):
         return "Not chosen"
@@ -277,6 +314,8 @@ def needs_reminder(owner, game, value):
 
     player = game.clan.your_cat
     group = current_group(player, game.clan)
+
+
     training = auto_train() and any(
         row["kind"] == "training" and row["status"] == "planned"
         and row["group"] == group and player.ID in row["participants"]
@@ -634,9 +673,9 @@ class WeeklyActivities:
             subtitle = (
                 "Reports from the week you just completed."
                 if self.past
-                else "Meet mates or trusted cats from another Clan. Reserve Dusk or Night after your duties."
+                else "Choose dusk or night to meet a mate or a trusted friend across the border."
                 if self.meetings
-                else "One activity per time. Available invitations are not booked. Empty times remain free."
+                else "Choose one activity for each part of the day. You can leave time free."
             )
         except activities.ActivityError as error:
             self.rows = []
@@ -675,12 +714,14 @@ class WeeklyActivities:
             + "</b>",
             container=left,
         )
+
         entries = []
         height = 0
         for row in self.rows:
             names = []
             recorded = row.get("names", {})
-            for ident in dict.fromkeys((row["leader"], *row["participants"])):
+            participants = row.get("attended", [row["leader"]]) if missed_visit(row) else row["participants"]
+            for ident in dict.fromkeys((row["leader"], *participants)):
                 cat = self.owner.all_cats.get(ident)
                 name = str(cat.name) if cat else recorded.get(ident, "Unknown")
                 pair = f"{names[-1]}, {name}" if names else ""
@@ -698,7 +739,10 @@ class WeeklyActivities:
             self.selected = self.rows[0]["id"] if self.rows else None
         self.row_buttons = {}
         for row, names, top, size in entries:
-            label = ui.fitted(row["focus"].title(), 169)
+            title = activity_title(row)
+            if row["kind"] == "meeting":
+                title = ("Missed " if missed_visit(row) else "Visit ") + visit_name(row, self.owner)
+            label = ui.fitted(title, 169)
             frame = ui.inset(
                 listing, (2, top, 205, size),
                 fill="#d1c4ab" if row["id"] == self.selected else "#beae87",
@@ -727,16 +771,16 @@ class WeeklyActivities:
         if not self.rows:
             self.text(
                 (12, 58, 218, 210),
-                "No activities were recorded."
+                "There’s nothing here yet."
                 if self.past
-                else "No private visits at this time. Choose Dusk or Night. Mates and cross-Clan cats who know and trust you can appear here."
+                else "No one can meet you then. You can get to know cats from other Clans at Gatherings."
                 if self.meetings
                 else "No activities or invitations at this time.",
                 container=left,
             )
         row = next((row for row in self.rows if row["id"] == self.selected), None)
         self.revision = row["revision"] if row else None
-        detail = "Select an activity to see its leader, participants and next step."
+        detail = "Choose an activity to see who’s going and what you can do."
         error = ""
         assigned = approved = active = continuing = camp_duty = False
         if row is not None:
@@ -753,7 +797,7 @@ class WeeklyActivities:
             )
             self.activity_heading = self.text(
                 (14, 8, 374, 34),
-                "<b>" + escape(row["focus"].title()) + "</b>",
+                "<b>Private visit</b>" if row["kind"] == "meeting" else "<b>" + escape(activity_title(row)) + "</b>",
                 container=right,
             )
             status = (
@@ -771,45 +815,26 @@ class WeeklyActivities:
                     str(recipient.name) if recipient else row["names"][row["recipient"]]
                 )
                 detail = "<b>Private audience with</b><br>" + escape(recipient_name)
-                detail += "<br><br>Night was used for this conversation and the journey. Only the two participants heard this request."
+                detail += "<br><br>The trip and the talk took all night. Only the two of you know what you asked."
             elif row.get("refuge_move"):
                 detail = "<b>Arrival</b><br>" + escape(row["destination"]["name"])
-                detail += "<br><br>You spent Night travelling here and being received by the leader. Your Clan membership changed on arrival."
+                detail += "<br><br>You traveled through the night. When you arrived, the leader welcomed you into the Clan."
             elif row.get("refuge_task"):
-                detail = "<b>Task participants</b><br>" + escape(
+                detail = "<b>Who helped</b><br>" + escape(
                     ", ".join(str(cat.name) for cat in people)
                 )
                 detail += "<br><br><b>Destination</b><br>" + escape(
                     row["destination"]["name"]
                 )
             elif row["kind"] == "meeting":
-                partner = self.owner.all_cats.get(row["partner"])
-                partner_name = (
-                    str(partner.name)
-                    if partner
-                    else row.get("names", {}).get(
-                        row["partner"], "The recorded companion"
-                    )
-                )
-                detail = "<b>Meeting with</b><br>" + escape(partner_name)
-                if (
-                    row["status"] == "planned"
-                    and not time_slots.reserved(row)
-                    or self.past
-                    and not_chosen(row)
-                ):
-                    detail += "<br><br>" + (
-                        "This meeting was not booked when the week ended."
-                        if self.past
-                        else "No time is reserved for this invitation."
-                    )
+                detail = escape(visit_prompt(row, self.owner, past=self.past))
             else:
                 detail = (
                     "<b>"
                     + (
                         "Assigned cat"
                         if row["kind"] in ("camp", "rest") and len(people) == 1
-                        else "Session leader"
+                        else "Who’s leading"
                     )
                     + "</b><br>"
                     + escape(name)
@@ -825,7 +850,7 @@ class WeeklyActivities:
             )
             if self.notice and self.notice != row.get("summary"):
                 detail += "<br><br><b>" + escape(self.notice) + "</b>"
-            elif answer:
+            elif answer and row["kind"] != "meeting" and leader is not self.game.clan.your_cat:
                 detail += "<br><br><b>Invitation</b><br>" + escape(answer["text"])
             if row.get("reason") and not (self.past and not_chosen(row)):
                 detail += "<br><br>" + escape(row["reason"])
@@ -837,7 +862,10 @@ class WeeklyActivities:
                 ):
                     detail += "<br><br><b>Patrol briefing</b><br>" + escape(briefing)
             if row.get("summary"):
-                detail += "<br><br><b>Activity report</b><br>" + row["summary"]
+                if row["kind"] == "meeting":
+                    detail += ("<br><br>" if detail else "") + row["summary"].replace("\n", "<br>")
+                else:
+                    detail += "<br><br><b>Activity report</b><br>" + row["summary"]
             if note := apprentice_search.lesson_note(row, self.game):
                 detail += "<br><br><b>On the way home</b><br>" + ui.safe(note)
             changes = []
@@ -891,9 +919,9 @@ class WeeklyActivities:
             )
             if not error and existing is not None and existing["status"] == "planned":
                 detail += (
-                    "<br><br>Approval will replace your "
+                    "<br><br>If they agree, this will replace your "
                     + time_slots.LABELS[row["period"]]
-                    + " plan. The earlier plan stays in place if permission is refused."
+                    + " plan. If they say no, you’ll keep your old plans."
                 )
             active = (
                 not self.past
@@ -919,7 +947,7 @@ class WeeklyActivities:
             detail += "<br><br><b>Training review request</b><br>" + escape(
                 progress_orders.describe(row)
             )
-            detail += "<br>Withdraw this request before changing temporary supervision."
+            detail += "<br>Take back your request before choosing another cat to lead."
         self.details = self.text((14, 78, 374, 240), detail, container=right)
         can_go = (
             continuing or camp_duty or active and not error and (approved or assigned)
@@ -931,13 +959,13 @@ class WeeklyActivities:
                 if row.get(progress_orders.KEY)
                 else "Request training progress review",
                 ("progress_order",), container=right,
-                tooltip="Keep this group’s route and time. The actual supervisor reviews each apprentice and reports back. This is separate from final graduation.",
+                tooltip="The cat leading the outing will tell you how each apprentice did. This won’t be their final assessment.",
             )
         elif can_go:
             label = (
                 "Continue assessment"
                 if row["kind"] == "assessment"
-                else "Attempt private meeting"
+                else "Leave camp"
                 if row["kind"] == "meeting"
                 else "Return to patrol"
                 if continuing
@@ -951,7 +979,7 @@ class WeeklyActivities:
         elif active:
             answered = bool(row["requests"].get(self.game.clan.your_cat.ID))
             label = (
-                "Plan this private meeting"
+                "Plan a visit"
                 if row["kind"] == "meeting"
                 else "Ask your mentor to join"
                 if activities.apprentice(self.game.clan.your_cat)
@@ -1036,7 +1064,7 @@ class WeeklyActivities:
         ):
             self.button(
                 (20, 565, 246, 32),
-                "Cancel private plan"
+                "Cancel visit"
                 if row["kind"] == "meeting"
                 else "Leave this group",
                 ("withdraw",),
@@ -1050,7 +1078,7 @@ class WeeklyActivities:
             if keys:
                 self.text((170, 606, 245, 32), "PgUp/PgDn to read details.", small=True)
         else:
-            notice = "Activities proceed when you advance the week."
+            notice = "The Clan will finish its work when you skip the week."
             if keys:
                 notice += " PgUp/PgDn to read details."
             self.text((175, 603, 500, 34), notice, small=keys)
@@ -1158,7 +1186,7 @@ class WeeklyActivities:
                     progress_orders.request(
                         self.owner, self.game, self.selected, self.revision
                     )
-                    self.notice = "The supervisor has a training review request for this group. NPC-only reviews resolve at the week skip and are reported after the group returns."
+                    self.notice = "You’ve asked how the apprentices are doing. If you’re staying in camp, check back after you skip the week."
                 activity_native.dirty()
                 self.draw(focus=("select", self.selected))
                 return True
@@ -1210,13 +1238,13 @@ class WeeklyActivities:
                 self.notice = (
                     "Saved."
                     if switch_get_value(Switch.saved_clan)
-                    else "The save did not complete. Check the save message before continuing."
+                    else "Your Clan didn’t save. Check the message before you leave."
                 )
                 self.draw(focus=action)
                 return True
             if action[0] == "ask":
                 answer = activity_native.request(self.selected, self.revision)
-                self.notice = answer["text"]
+                self.notice = "" if activities.plan(self.game, self.selected)["kind"] == "meeting" else answer["text"]
             elif action[0] == "change":
                 chosen = self.changes[self.change_dropdown.selected_list[0]]
                 kind, focus = chosen[:2]

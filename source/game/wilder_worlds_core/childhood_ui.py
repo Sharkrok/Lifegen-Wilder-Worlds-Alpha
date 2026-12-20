@@ -2,6 +2,31 @@ from html import escape
 from . import childhood, feature_ui as ui
 
 
+def memories(game, owner):
+    from .hub_reports import date, reports
+    from .name_mentions import recorded_text
+
+    rows = childhood.read(game.clan.your_cat)["moments"]
+    entries = []
+    for row in rows:
+        title = escape(row["title"])
+        entries.append((row["tick"], f"<b>{title} — {_memory_age(row['age'])}</b><br>"
+                        + memory_text(row, owner.all_cats, game.clan)
+                        + "<br><i>" + escape(row["choice"]) + "</i>"))
+    try:
+        glimpses = reports(game, memories=True)
+    except ValueError as error:
+        entries.append((-1, escape(str(error))))
+    else:
+        for row in glimpses:
+            when = date(row["tick"], row.get("precision", "week"))
+            words = recorded_text(row["text"], owner.all_cats, row["cats"], row.get("names", {}))
+            entries.append((row["tick"], f"<b>{escape(row['title'])} — {when}</b><br>" + words))
+    entries.sort(key=lambda item: item[0], reverse=True)
+    body = "<br><br>".join(text for _, text in entries)
+    return "<b>Your childhood memories</b><br><br>" + (body or "Your first nursery moment will show up here.")
+
+
 def memory_text(row, cats, clan=None):
     from .name_mentions import recorded_text
 
@@ -19,6 +44,13 @@ def memory_text(row, cats, clan=None):
                 involved.append(identifier)
                 if identifier in recorded:
                     names[identifier] = recorded[identifier]
+    source = row.get("source", {})
+    if source.get("kind") == "returning_hunters":
+        proof = source["proof"]
+        for identifier in proof["catch"]["cats"]:
+            if identifier not in involved:
+                involved.append(identifier)
+                names[identifier] = proof["names"][identifier]
     cause = row.get("remembrance", {}).get("cause")
     if cause and cause not in involved:
         involved.append(cause)
@@ -72,6 +104,7 @@ def den_rows(owner, game, area):
                 (rank(cat) == role if role else cat.status.rank.is_any_apprentice_rank())]
         cats.sort(key=lambda cat: (cat is not player, str(cat.name)))
         return [cats[i:i + 4] for i in range(0, len(cats), 4)]
+
 
     nests = {}
     for kit in here.values():
@@ -246,19 +279,7 @@ class NurseryLife:
         self.options = []
         try:
             if self.past:
-                rows = childhood.read(self.game.clan.your_cat)["moments"]
-                body = "<b>Your childhood memories</b><br><br>"
-                for row in reversed(rows):
-                    age = _memory_age(row["age"])
-                    body += f"<b>{escape(row['title'])} — {age}</b><br>"
-                    body += (
-                        memory_text(row, self.owner.all_cats, self.game.clan)
-                        + "<br><i>"
-                        + escape(row["choice"])
-                        + "</i><br><br>"
-                    )
-                if not rows:
-                    body += "Your first nursery moment will show up here."
+                body = memories(self.game, self.owner)
             else:
                 self.options = childhood.opportunities(self.owner, self.game)
                 self.proposal = next(
@@ -476,6 +497,7 @@ class NurseryLife:
             if control not in self.actions or not control.is_enabled:
                 return True
             action = self.actions[control]
+
             trigger = (
                 pygame_gui.UI_BUTTON_PRESSED
                 if action[0] in ("advance", "moon")

@@ -1,13 +1,3 @@
-"""
-
-This file is the file which contains information about the inheritance of a cat.
-Each cat has one instance of the inheritance class.
-The inheritance class has a dictionary for all instances of the inheritance class, to
-easily manipulate and update the inheritance. This class will be used to check for relations
-while mating and for the display of the family tree screen.
-
-"""
-
 import i18n
 from strenum import StrEnum
 
@@ -15,7 +5,7 @@ from scripts.events_module.text_adjust import adjust_list_text
 
 
 class RelationType(StrEnum):
-    """An enum representing the possible relationships of a cat"""
+
 
     BLOOD = ""
     ADOPTIVE = "adoptive"
@@ -54,13 +44,15 @@ class Inheritance:
         self.cat = cat
         self.update_inheritance()
 
+
         if born:
             self.update_all_related_inheritance()
+
 
         self.all_inheritances[cat.ID] = self
 
     def update_inheritance(self):
-        """Update inheritance of the given cat."""
+
         self.parents = {}
         self.mate = {}
         self.kits = {}
@@ -76,11 +68,15 @@ class Inheritance:
         self.all_but_cousins = []
         self.other_mates = []
 
+
         self.need_update = []
+
 
         self.init_parents()
 
+
         self.init_grandparents()
+
 
         self.init_mates()
 
@@ -88,19 +84,26 @@ class Inheritance:
             if inter_id == self.cat.ID:
                 continue
 
+
             self.init_kits(inter_id, inter_cat)
+
 
             self.init_siblings(inter_id, inter_cat)
 
+
             self.init_parents_siblings(inter_id, inter_cat)
 
+
             self.init_cousins(inter_id, inter_cat)
+
 
         for inter_id, inter_cat in self.cat.all_cats.items():
             if inter_id == self.cat.ID:
                 continue
 
+
             self.init_grand_kits(inter_id, inter_cat)
+
 
         self.init_faded_kits()
 
@@ -116,11 +119,15 @@ class Inheritance:
             for update_id in self.need_update:
                 if update_id in self.all_inheritances:
                     self.all_inheritances[update_id].update_inheritance()
+
                     self.need_update.remove(update_id)
 
     def update_all_related_inheritance(self):
-        """Update all the inheritances of the cats, which are related to the current cat."""
+
+
         for cat_id in self.all_involved:
+
+
             if (
                 cat_id in self.all_inheritances
                 and self.cat.fetch_cat(cat_id)
@@ -175,10 +182,8 @@ class Inheritance:
                     self.all_inheritances[cat_id].init_grand_kits(self.cat.ID, self.cat)
 
     def update_all_mates(self):
-        """
-        This function should be called, when the cat breaks up.
-        It renews all inheritances, where this cat is listed as a mate of a kit or sibling.
-        """
+
+
         self.update_inheritance()
         for inter_inheritances in self.all_inheritances.values():
             if (
@@ -188,7 +193,7 @@ class Inheritance:
                 inter_inheritances.update_inheritance()
 
     def get_cat_info(self, cat_id) -> dict:
-        """Returns a list of the additional information of the given cat id."""
+
         info = {
             "additional": [],
             "type": [],
@@ -229,19 +234,14 @@ class Inheritance:
         return info
 
     def remove_parent(self, cat):
-        """Remove the cat the parent dictionary - used to 'update' the adoptive parents."""
+
         if cat.ID in self.parents:
             del self.parents[cat.ID]
             self.update_all_related_inheritance()
 
     def add_parent(self, parent, rel_type=RelationType.ADOPTIVE):
-        """Add a parent entry with the given relation type.
 
-        Used to add adoptive parents, if the parent gets a new mate.
 
-        :param parent: the soon-to-be parent
-        :param RelationType rel_type: the type of relation, default `RelationType.ADOPTIVE`
-        """
         self.parents[parent.ID] = {"type": rel_type, "additional": []}
         if (
             rel_type == RelationType.ADOPTIVE
@@ -287,7 +287,7 @@ class Inheritance:
                     )
 
     def init_faded_grandkits(self):
-        """This must occur after all kits, faded and otherwise, have been gathered."""
+
         for inter_id in self.get_children():
             inter_cat = self.cat.fetch_cat(inter_id)
             if not inter_cat:
@@ -297,7 +297,7 @@ class Inheritance:
                 self.init_grand_kits(inter_grandkit_id, inter_grandkit)
 
     def init_faded_cousins(self):
-        """This must occur after all parent's siblings, faded and otherwise, have been gathered."""
+
         for inter_id in self.get_parents_siblings():
             inter_cat = self.cat.fetch_cat(inter_id)
             if not inter_cat:
@@ -307,7 +307,8 @@ class Inheritance:
                 self.init_cousins(inter_cousin_id, inter_cousin)
 
     def init_parents(self):
-        """Create parent relationships"""
+
+
         current_parent_ids = self.get_blood_parents()
         for relevant_id in current_parent_ids:
             relevant_cat = self.cat.fetch_cat(relevant_id)
@@ -317,8 +318,10 @@ class Inheritance:
             self.all_involved.append(relevant_id)
             self.all_but_cousins.append(relevant_id)
 
+
         current_parent_ids = self.get_adoptive_parents()
         for relevant_id in current_parent_ids:
+
             if relevant_id in self.parents.keys():
                 continue
             self.parents[relevant_id] = {
@@ -329,9 +332,10 @@ class Inheritance:
             self.all_but_cousins.append(relevant_id)
 
     def init_mates(self):
-        """Create a mate relationship"""
+
         for relevant_id in self.cat.mate:
             mate_rel = RelationType.NOT_BLOOD
+
             if relevant_id in self.all_involved:
                 mate_rel = self.get_exact_rel_type(relevant_id)
             self.mate[relevant_id] = {
@@ -342,6 +346,7 @@ class Inheritance:
 
         for relevant_id in self.cat.previous_mates:
             mate_rel = RelationType.NOT_BLOOD
+
             if relevant_id in self.all_involved:
                 mate_rel = self.get_exact_rel_type(relevant_id)
             self.mate[relevant_id] = {
@@ -351,7 +356,7 @@ class Inheritance:
             self.other_mates.append(relevant_id)
 
     def init_grandparents(self):
-        """Create a grandparent relationship."""
+
         for parent_id, value in self.parents.items():
             parent_cat = self.cat.fetch_cat(parent_id)
             if parent_cat is None:
@@ -383,9 +388,10 @@ class Inheritance:
                 )
 
     def init_kits(self, inter_id, inter_cat):
-        """Create a kit relationship."""
+
         if not inter_cat:
             return
+
         inter_blood_parents = self.get_blood_parents(inter_cat)
         if self.cat.ID in inter_blood_parents:
             self.kits[inter_id] = {"type": RelationType.BLOOD, "additional": []}
@@ -399,6 +405,7 @@ class Inheritance:
                     self.kits[inter_id]["additional"].append(
                         i18n.t("inheritance.second_parent", name=str(other_cat.name))
                     )
+
 
         if self.cat.ID in inter_cat.adoptive_parents:
             self.kits[inter_id] = {"type": RelationType.ADOPTIVE, "additional": []}
@@ -420,9 +427,11 @@ class Inheritance:
                     )
                 )
 
+
         if inter_id in self.kits:
             for mate_id in inter_cat.mate:
                 rel_type = RelationType.NOT_BLOOD
+
                 if mate_id in self.all_involved:
                     if mate_id in self.parents.keys():
                         rel_type = self.parents[mate_id]["type"]
@@ -436,16 +445,19 @@ class Inheritance:
                 }
 
     def init_siblings(self, inter_id, inter_cat):
-        """Create a sibling relationship."""
+
         if not inter_cat:
             return
+
 
         if inter_id in self.parents.keys():
             return
 
+
         current_parent_ids = self.get_blood_parents()
         inter_parent_ids = self.get_blood_parents(inter_cat)
         blood_parent_overlap = set(current_parent_ids) & set(inter_parent_ids)
+
 
         adoptive_overlap1 = set(current_parent_ids) & set(inter_cat.adoptive_parents)
         adoptive_overlap2 = set(self.cat.adoptive_parents) & set(inter_parent_ids)
@@ -494,6 +506,7 @@ class Inheritance:
 
             for mate_id in inter_cat.mate:
                 mate_rel = RelationType.NOT_BLOOD
+
                 if mate_id in self.all_involved:
                     if mate_id in self.parents.keys():
                         mate_rel = self.parents[mate_id]["type"]
@@ -506,6 +519,7 @@ class Inheritance:
                     ],
                 }
                 self.other_mates.append(mate_id)
+
 
             for _c in self.cat.all_cats.values():
                 _c_parents = self.get_parents(_c)
@@ -535,17 +549,22 @@ class Inheritance:
                     self.all_but_cousins.append(_c.ID)
 
     def init_parents_siblings(self, inter_id, inter_cat):
-        """Create an aunt/uncle (pibling) relationship."""
+
         if not inter_cat:
             return
         inter_parent_ids = self.get_parents(inter_cat)
         for inter_parent_id in inter_parent_ids:
+
             if (
                 inter_parent_id in self.grand_parents.keys()
                 and inter_id not in self.parents.keys()
             ):
+
+
                 if inter_id not in self.parents_siblings:
+
                     rel_type = RelationType.BLOOD
+
 
                     self.parents_siblings[inter_id] = {
                         "type": rel_type,
@@ -569,13 +588,14 @@ class Inheritance:
                     )
 
     def init_cousins(self, inter_id, inter_cat):
-        """Create a cousin relationship."""
+
+
         if not inter_cat:
             return
         inter_parent_ids = self.get_parents(inter_cat)
         parents_cats = [self.cat.fetch_cat(c_id) for c_id in inter_parent_ids]
         parent_cats_names = [str(c.name) for c in parents_cats if c is not None]
-        
+
         for inter_parent_id in inter_parent_ids:
             if inter_parent_id in self.parents_siblings.keys():
                 rel_type = RelationType.BLOOD
@@ -595,7 +615,8 @@ class Inheritance:
                 self.all_involved.append(inter_id)
 
     def init_grand_kits(self, inter_id, inter_cat):
-        """Create a grandkit relationship."""
+
+
         if not inter_cat:
             return
         inter_parent_ids = self.get_parents(inter_cat)
@@ -627,7 +648,7 @@ class Inheritance:
 
     @staticmethod
     def get_blood_relatives(relatives_dict):
-        """Returns the keys (ids) of the dictionary entries with a blood relation."""
+
         return [
             key
             for key, value in relatives_dict.items()
@@ -636,7 +657,7 @@ class Inheritance:
 
     @staticmethod
     def get_no_blood_relatives(relatives_dict):
-        """Returns the keys (ids) of the dictionary entries without a blood relation."""
+
         return [
             key
             for key, value in relatives_dict.items()
@@ -645,8 +666,8 @@ class Inheritance:
 
 
     def get_blood_parents(self, cat=None) -> list:
-        """Get the IDs of the biological parents of a cat.
-        :param cat: the cat whose parents you want to find, default None"""
+
+
         relevant_cat = self.cat
         if cat:
             relevant_cat = cat
@@ -657,14 +678,14 @@ class Inheritance:
         return []
 
     def get_adoptive_parents(self, cat=None) -> list:
-        """Returns a list of IDs which are adoptive parents of the current cat."""
+
         relevant_cat = cat if cat else self.cat
         return relevant_cat.adoptive_parents
 
-    
+
     def get_parents(self, cat=None) -> list:
-        """Returns a list of IDs which are parents to the cat, according to the inheritance hierarchy.
-        :param cat: The cat whose parents you want to return"""
+
+
         relevant_cat = self.cat
         if cat:
             relevant_cat = cat
@@ -674,109 +695,109 @@ class Inheritance:
 
 
     def get_blood_kits(self) -> list:
-        """Returns a list of blood related kits IDs."""
+
         return self.get_blood_relatives(self.kits)
 
     def get_not_blood_kits(self) -> list:
-        """Returns a list of IDs of adopted kits who are not related by blood to the cat."""
+
         return self.get_no_blood_relatives(self.kits)
 
     def get_children(self) -> list:
-        """Returns a list of IDs corresponding to the cat's kits, according to the inheritance hierarchy."""
+
         return self.get_blood_relatives(self.kits) + self.get_no_blood_relatives(
             self.kits
         )
 
 
     def get_blood_siblings(self) -> list:
-        """Returns a list of id's of blood related siblings."""
+
         return self.get_blood_relatives(self.siblings)
 
     def get_no_blood_siblings(self) -> list:
-        """Returns a list of id's of siblings, which are not directly related to the cat."""
+
         return self.get_no_blood_relatives(self.siblings)
 
     def get_siblings(self) -> list:
-        """Returns a list of id's which are siblings to the cat, according to the inheritance hierarchy."""
+
         return self.get_blood_relatives(self.siblings) + self.get_no_blood_relatives(
             self.siblings
         )
 
 
     def get_blood_parents_siblings(self) -> list:
-        """Returns a list of blood related parents_siblings id's."""
+
         return self.get_blood_relatives(self.parents_siblings)
 
     def get_not_blood_parents_siblings(self) -> list:
-        """Returns a list of id's of parents_siblings, which are not related by blood to the cat."""
+
         return self.get_no_blood_relatives(self.parents_siblings)
 
     def get_parents_siblings(self) -> list:
-        """Returns a list of id's which are parents_siblings to the cat, according to the inheritance hierarchy."""
+
         return self.get_blood_relatives(
             self.parents_siblings
         ) + self.get_no_blood_relatives(self.parents_siblings)
 
 
     def get_blood_cousins(self) -> list:
-        """Returns a list of id's of blood related cousins."""
+
         return self.get_blood_relatives(self.cousins)
 
     def get_no_blood_cousins(self) -> list:
-        """Returns a list of id's of cousins, which are not directly related to the cat."""
+
         return self.get_no_blood_relatives(self.cousins)
 
     def get_cousins(self) -> list:
-        """Returns a list of id's which are cousins to the cat, according to the inheritance hierarchy."""
+
         return self.get_blood_relatives(self.cousins) + self.get_no_blood_relatives(
             self.cousins
         )
 
 
     def get_blood_grandparents(self) -> list:
-        """Returns a list of blood related grand_parents id's."""
+
         return self.get_blood_relatives(self.grand_parents)
 
     def get_not_blood_grandparents(self) -> list:
-        """Returns a list of id's of grand_parents, which are not related by blood to the cat."""
+
         return self.get_no_blood_relatives(self.grand_parents)
 
     def get_grandparents(self) -> list:
-        """Returns a list of IDs which are grand_parents to the cat, according to the inheritance hierarchy."""
+
         return self.get_blood_relatives(
             self.grand_parents
         ) + self.get_no_blood_relatives(self.grand_parents)
 
 
     def get_blood_grand_kits(self) -> list:
-        """Returns a list of id's of blood related grand_kits."""
+
         return self.get_blood_relatives(self.grand_kits)
 
     def get_no_blood_grand_kits(self) -> list:
-        """Returns a list of id's of grand_kits, which are not directly related to the cat."""
+
         return self.get_no_blood_relatives(self.grand_kits)
 
     def get_grand_kits(self) -> list:
-        """Returns a list of id's which are grand_kits to the cat, according to the inheritance hierarchy."""
+
         return self.get_blood_relatives(self.grand_kits) + self.get_no_blood_relatives(
             self.grand_kits
         )
 
 
     def get_kits_mates(self) -> list:
-        """Returns a list of id's which are mates of a kit, according to the inheritance hierarchy."""
+
         return [key for key in self.kits_mates.keys()]
 
     def get_siblings_mates(self) -> list:
-        """Returns a list of id's which are mates of a sibling, according to the inheritance hierarchy."""
+
         return [key for key in self.siblings_mates.keys()]
 
     def get_siblings_kits(self) -> list:
-        """Returns a list of id's which are kits of a sibling, according to the inheritance hierarchy."""
+
         return [key for key in self.siblings_kits.keys()]
 
     def get_mates(self) -> list:
-        """Returns a list of id's which are kits of a sibling, according to the inheritance hierarchy."""
+
         return [key for key in self.mate.keys()]
 
     def get_exact_rel_type(self, cat_id):

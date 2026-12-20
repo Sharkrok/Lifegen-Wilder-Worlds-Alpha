@@ -237,7 +237,7 @@ class ClanScreen(Screens):
         return ((375, 300), (375, 300))
 
     def choose_cat_positions(self):
-        """Determines the positions of cat on the clan screen."""
+
         first_choices = deepcopy(self.layout)
         all_dens = ['nursery place', 'leader place', 'elder place', 'medicine place', 'apprentice place', 'clearing place', 'warrior place']
         for x in all_dens:

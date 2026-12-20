@@ -1,4 +1,3 @@
-"""Preserve passive nutrition metadata without reviving native feeding scores."""
 from pathlib import Path
 from copy import deepcopy
 import json

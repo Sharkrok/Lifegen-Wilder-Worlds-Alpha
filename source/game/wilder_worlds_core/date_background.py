@@ -659,15 +659,59 @@ def revise(row, *, npc=False):
     return value
 
 
-def player_events(native, rows):
-    """Keep each choice tied to the date it was written for."""
+TENTATIVE = {
+    "morning_stroll": (
+        "r_c is on the way out of camp. After the way things have been between you, it might be easier to talk while you walk.",
+        "“Could I come too?” you ask. r_c slows down. “All right. I don’t much feel like talking, though.”",
+        "“I’d rather walk alone.” r_c slips out of camp before you can reply.",
+    ),
+    "edge_leafbrush": (
+        "Neither of you has said a word since you left camp. A leaf clings to r_c’s shoulder.",
+        "You point with your tail. “There’s a… can I?” r_c nods. You brush the leaf away. “Thanks,” r_c murmurs. It’s a start.",
+        "“Don’t.” You draw your tail back. The leaf stays where it is.",
+    ),
+    "shunned_date_J1": (
+        "The Clan is still shunning you. There’s a patch of sunlight beside r_c, but you can’t tell if you’d be welcome.",
+        "“Can I sit here?” r_c glances at r_c:0, then moves over a whisker’s breadth. “If you like.” You sit, careful to leave a gap.",
+        "“I’d rather you didn’t.” You turn away before r_c:0 can see your face.",
+    ),
+    "poly_date_J2": (
+        "You walk along the water’s edge with r_c and o_c1. Nobody’s said a word in ages. A bright little stone catches your eye.",
+        "You nudge the pebble towards r_c. “See that stripe? It goes all the way round.” Even o_c1 stops to look.",
+        "“Look at this.” Neither r_c nor o_c1 turns around. You let the stone slip back into the water.",
+    ),
+    "shunned_poly_date_J2": (
+        "r_c and o_c1 are dozing in the sun. You’ve slept alone since the shunning began. You’re almost afraid to ask.",
+        "“Would you mind?” For a moment nobody moves. Then o_c1 draws in a tail. You settle on the edge of the warm patch.",
+        "“There’s no room,” r_c says. o_c1 won’t meet your eyes. You turn back to your nest.",
+    ),
+}
+
+
+def tentative_scene(key, scene):
+    intro, success, failure = TENTATIVE[key]
+    return dict(scene, intro_text=intro, success_outcomes=[success], fail_outcomes=[failure])
+
+
+def uneasy_party(party):
+    from itertools import combinations
+    from .clan_stories import willing_pair
+
+    return any(not willing_pair(a, b) for a, b in combinations(party, 2))
+
+
+def player_events(native, rows, *, party=()):
+
     from integration.core_features.patrol_choices import contract
     from integration.core_features.patrol_choice_content import REVIEWED
 
     revised = []
     choices = {}
+    uneasy = uneasy_party(party)
     for row in rows:
         key = row["patrol_id"]
+        if uneasy and key not in TENTATIVE and (key in EVENTS or matches_date(row)):
+            continue
         value = revise(row)
         revised.append(value)
         if key not in EVENTS and not matches_date(row):
@@ -681,7 +725,11 @@ def player_events(native, rows):
         else:
             scene = OUTINGS[key]
             value = revised[-1] = deepcopy(row)
-            apply_scene(value, scene)
+        if key == "shunned_poly_date_J1":
+            value["tags"] = ["shunned"]
+        if uneasy:
+            scene = tentative_scene(key, scene)
+        apply_scene(value, scene)
         labels = scene["labels"]
         options = []
         for choice in definition["choices"]:
@@ -758,10 +806,14 @@ def choose(patrol, event, game, owner):
         return None
     provider = optional_callback(game, "native.camp.physical-presence")
     physical = provider() if provider is not None else None
+    from .clan_stories import willing_pair
+
+    partner = next(cat for cat in party if cat is not focal)
     candidates = [
         cat
         for cat in owner.all_cats.values()
         if present(cat, party, group, game, owner, physical)
+        and (event.patrol_id != "date_star" or willing_pair(partner, cat))
         and (
             event.patrol_id != "shunned_date_J4"
             or rank(cat) in ("warrior", "deputy", "leader")
@@ -770,7 +822,6 @@ def choose(patrol, event, game, owner):
     if not candidates:
         return None
     witness = random.choice(candidates)
-    partner = next(cat for cat in party if cat is not focal)
     event._ww_date_background = dict(
         world=game.clan,
         player=game.clan.your_cat,

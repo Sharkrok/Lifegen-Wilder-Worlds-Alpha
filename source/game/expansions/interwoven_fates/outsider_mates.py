@@ -228,6 +228,10 @@ def change(
             pair["stage"] = "ended" if expected_mated else "secret_mates"
             if not expected_mated:
                 pair["mates_since"] = game.clan.age
+                if pair["revealed"]:
+                    from .cross_clan_disclosure import react_to_bond
+
+                    react_to_bond(pair, first, second, owner, game)
             pair = cross.store(pair, first, second, expected_revision=pair["revision"])
         verb = (
             "end their partnership"

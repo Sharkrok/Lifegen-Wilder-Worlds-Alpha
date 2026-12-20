@@ -1,10 +1,9 @@
-"""Reconcile owned interrupted imports without deleting unknown destination data."""
 import os
 from . import lifegen_import as transfer
 
 
 def process_live(pid):
-    """Unknown or inaccessible process state is treated as possibly active."""
+
     if type(pid) is not int or pid<=0:return None
     if os.name=='nt':
         import ctypes
@@ -41,6 +40,8 @@ def reconcile(destination,area):
     if transfer.files(area/'original',source_id)!=record.get('inventory'):
         return dict(status='conflict',reason='Retained original differs from the transaction.',changed=False)
     if state=='committed':
+
+
         lock.unlink(missing_ok=True)
         return dict(status='committed',save_id=save_id,changed=False)
     expected=record.get('native_report',{}).get('destination_inventory')
@@ -60,6 +61,8 @@ def reconcile(destination,area):
             return dict(status='conflict',reason='Unregistered destination data changed; it was retained.',changed=False)
         os.rename(folder,pending)
     elif not pending.is_dir():return dict(status='needs_review',reason='The staged converted folder is unavailable.',changed=False)
+
+
     record['status']='awaiting_native_validation';record['recovered_before_registration']=True
     transfer.write_json(path,record);lock.unlink(missing_ok=True)
     return dict(status='isolated',transaction_status=record['status'],changed=True)

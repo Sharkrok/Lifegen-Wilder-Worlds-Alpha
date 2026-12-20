@@ -1,4 +1,3 @@
-"""Keep native camp sprite placements inside the actual background."""
 from copy import deepcopy
 from functools import wraps
 
@@ -32,6 +31,8 @@ def install(owner):
             result = original(screen)
         finally:
             screen.layout = prior
+
+
         for cat in screen.cats_in_camp:
             x, y = cat.placement
             cat.placement = (min(750, max(0, x)), min(650, max(0, y)))

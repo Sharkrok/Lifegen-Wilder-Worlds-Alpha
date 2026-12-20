@@ -85,6 +85,7 @@ class ConfirmDisplayChangesWindow(GameWindow):
         self.text_block.disable()
         self.text_block.rebuild_from_changed_theme_data()
 
+
         duration = self.seconds_remaining * 1000
         self.deadline = pygame.time.get_ticks() + duration
         pygame.time.set_timer(pygame.USEREVENT + 10, duration, loops=1)
@@ -103,7 +104,7 @@ class ConfirmDisplayChangesWindow(GameWindow):
             )
 
     def reject_changes(self):
-        """Revert the changes made to screen scaling"""
+
         from scripts.game_structure.screen_settings import toggle_fullscreen
         from scripts.screens import all_screens
 

@@ -429,6 +429,7 @@ def schedule(value, owner, game, group, *, new_week=False):
     if manual:
         actor = game.clan.your_cat.ID
         for row in value["plans"]:
+
             issuer = row.get("planning_order", {}).get("issuer")
             if (
                 row["group"] == group and row["status"] == "planned"
@@ -447,6 +448,13 @@ def schedule(value, owner, game, group, *, new_week=False):
     return value, True
 
 
+def occupied_times(value, actor):
+    for key in ("plans", "previous", "personal_outings", "previous_personal"):
+        for row in value.get(key, ()):
+            if actor.ID in row["participants"] and time_slots.reserved(row):
+                yield row["tick"], row["period"]
+
+
 def fill_remaining(value, owner, game):
     if not manual_patrols():
         return value
@@ -454,6 +462,7 @@ def fill_remaining(value, owner, game):
     group = current_group(actor, game.clan)
     if group is None:
         return value
+
 
     used = {str(getattr(cat, "ID", cat)) for cat in getattr(game, "patrolled", ())}
     used.add(actor.ID)
@@ -466,7 +475,14 @@ def fill_remaining(value, owner, game):
         owner, game.clan, group, "leader"
     )
     count = len(value["plans"])
-    saw_orders = actor.in_camp and not activities._away(actor, game)
+    free = set()
+    if actor.in_camp and member(actor, group) and not activities._away(actor, game):
+        occupied = set(occupied_times(value, actor))
+        outside = {row["period"] for row in time_slots.external_appointments(actor, game)}
+        free = {period for period in time_slots.PERIODS
+                if (value["tick"], period) not in occupied and period not in outside
+                and not time_slots.field_used(actor, period, game)}
+
     periods = [(job["period"], job["kind"]) for job in jobs]
     periods.extend((period, None) for period in ("daytime", "dawn", "dusk"))
     for period, scheduled_kind in periods:
@@ -488,7 +504,7 @@ def fill_remaining(value, owner, game):
                 id=f"remaining_patrol|{value['tick']}|{group}|{len(value['plans'])}",
                 decided_by=(issuer or leader).ID, week_end_crew=True,
             )
-            if saw_orders:
+            if period in free:
                 row["dispatch_viewer"] = actor.ID
             value["plans"].append(row)
             used.update(row["participants"])

@@ -346,16 +346,15 @@ def csv_load(all_cats):
         switch_set_value(Switch.error_message, '')
 
 def save_check():
-    """Checks through loaded cats, checks and attempts to fix issues
-    NOT currently working."""
+
+
     return
     for cat in Cat.all_cats:
         cat_ob = Cat.all_cats[cat]
 
 def version_convert(version_info):
-    """Does all save-conversion that require referencing the saved version number.
-    This is a separate function, since the version info is stored in clan.json, but most conversion needs to be
-    done on the cats. Clan data is loaded in after cats, however."""
+
+
     if version_info is None:
         return
     if version_info['version_name'] == SAVE_VERSION_NUMBER:

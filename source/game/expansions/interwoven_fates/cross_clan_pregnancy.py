@@ -165,7 +165,7 @@ VISIT = "ww_private_visit_family"
 
 
 def private_visit(pair, actor, partner, owner, game, rng):
-    """Only the final romantic reply calls this, inside the meeting transaction."""
+
     if (pair.get("ww_meeting_kind") != "mates" or min(actor.moons, partner.moons) < 14
             or {actor.gender, partner.gender} != {"male", "female"}
             or any(getattr(cat, "no_kits", False) for cat in (actor, partner))):
@@ -182,6 +182,7 @@ def private_visit(pair, actor, partner, owner, game, rng):
     mother = actor if actor.gender == "female" else partner
     row = game.clan.pregnancy_data[mother.ID]
     if mother is not actor:
+
         game.cur_events_list[start:] = [
             event for event in game.cur_events_list[start:]
             if not ("birth_death" in getattr(event, "types", ())
@@ -203,7 +204,7 @@ def private_visit(pair, actor, partner, owner, game, rng):
 
 
 def invite(mother, row, owner, game):
-    """Let the MC answer for this litter rather than rolling an NPC cover for them."""
+
     from html import escape
     from . import parentage_records as family
     from .joining_native import _event
@@ -221,6 +222,7 @@ def invite(mother, row, owner, game):
             or {actor.ID, partner.ID} != {info["mother_id"], info["father_id"]}):
         return
     if actor is not mother:
+
         if story.get("shared"):
             from .family_plans import finish
             finish(actor, partner, game)

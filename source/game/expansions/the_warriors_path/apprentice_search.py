@@ -1,5 +1,3 @@
-"""A friend at the camp entrance, after the apprentice's duties are done."""
-
 from copy import deepcopy
 from html import escape
 import random
@@ -60,7 +58,18 @@ def offer(owner, game):
         return
     friends.sort(key=lambda cat: (-cat.relationships[actor.ID].trust, cat.ID))
     peers.sort(key=lambda cat: cat.ID)
+    week = activities.current(game)
+    if not week:
+        return
+    last_duty = max(
+        (time_slots.PERIODS.index(row["period"]) for row in week["plans"]
+         if actor.ID in row["participants"] and not row.get("optional")
+         and row["status"] == "completed"),
+        default=-1,
+    )
     for period in ("dusk", "night"):
+        if time_slots.PERIODS.index(period) <= last_duty:
+            continue
         if free_outing_error(owner, game, [actor], "general", period):
             continue
         for friend in friends:

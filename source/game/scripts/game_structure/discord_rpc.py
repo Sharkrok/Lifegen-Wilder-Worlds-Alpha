@@ -1,12 +1,3 @@
-"""
-This file is used to connect to Discord's Rich Presence API.
-This allows the game to show up on your Discord profile.
-
-Discord RPC is not required for the game to run.
-If you do not have the pypresence module installed,
-this file will not be used, and the game will run as normal.
-"""
-
 import asyncio
 import threading
 from time import time
@@ -63,9 +54,11 @@ class _DiscordRPC(threading.Thread):
         import os
         if os.environ.get("WILDER_WORLDS_CONTRIBUTOR") == "1":
             return
+
         if not game_setting_get("discord"):
             return
         try:
+
             from pypresence import Presence, DiscordNotFound
 
             print("Discord RPC is supported")
@@ -73,12 +66,14 @@ class _DiscordRPC(threading.Thread):
             print("Pypresence not installed, Discord RPC isn't supported.")
             print("To enable rpc, run 'uv add pypresence' in your terminal.")
             return
+
         try:
             self._rpc = Presence(client_id=self._client_id, loop=self._event_loop)
             print("Discord found!")
         except DiscordNotFound:
             print("Discord not running.")
             return
+
         try:
             self._rpc_supported = True
             self.connect()

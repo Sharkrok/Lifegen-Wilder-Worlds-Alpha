@@ -1,4 +1,3 @@
-"""A conversation belongs to one pair and, once expecting, one litter."""
 from copy import deepcopy
 from html import escape
 
@@ -46,7 +45,7 @@ def pending(actor, mate, game):
 
 
 def request(actor, mate, game, *, commit=False):
-    """None leaves the ordinary in-camp invitation in charge."""
+
     if not couple(actor, mate, game):
         return None
     queue = book(actor).get("requests", {})
@@ -54,6 +53,7 @@ def request(actor, mate, game, *, commit=False):
     if mate.ID in queue:
         return "You’re already planning to ask when you meet."
     if story:
+
         if actor.ID == story["mother"] or story.get("shared"):
             return "You can talk about this litter when you meet."
     if min(actor.moons, mate.moons) < 14 or any(getattr(c, "no_kits", False) for c in (actor, mate)):
@@ -66,7 +66,8 @@ def request(actor, mate, game, *, commit=False):
 def outlook(actor, mate, game, *, one=False):
     edge = mate.relationships.get(actor.ID)
     trust = getattr(edge, "trust", 0)
-    close = disposition(mate, actor) in ("close", "devoted")
+    stance = disposition(mate, actor)
+    close = stance in ("close", "devoted")
     voice = temperament(mate)
     trait = str(getattr(getattr(mate, "personality", None), "trait", ""))
     war = clan_wars.at_war_with(game.clan, str(actor.status.group_ID), str(mate.status.group_ID))
@@ -74,8 +75,10 @@ def outlook(actor, mate, game, *, one=False):
     if war:
         reason = ("Our Clanmates are fighting. What if they ask our kit to choose a side?" if one else
                   "Our Clanmates are fighting. What if they start asking the kits whose side they’re on?")
-    elif trust < 0 or disposition(mate, actor) == "hostile":
-        reason = "How do I know you won’t say something different the moment you get home?"
+    elif stance == "hostile":
+        reason = "You’ll tell your Clan whatever you like. Where does that leave me?"
+    elif stance == "guarded":
+        reason = "I need to know you won’t change your mind as soon as you’re back in camp."
     elif duty:
         reason = "Every time I leave camp, some cat wants to know where I’ve been. How long could we keep this up?"
     elif trait in ("honest", "loyal", "righteous", "responsible"):
@@ -87,13 +90,13 @@ def outlook(actor, mate, game, *, one=False):
         reason = ("Housefolk take kits away from their mothers. What if the Clans do that to our kit?" if one else
                   "What if they split the litter up? Housefolk do that. I couldn’t bear it.")
     elif voice == "blunt":
-        reason = ("I won’t let two leaders decide where our kit belongs without us." if one else
+        reason = ("I want a say in where our kit grows up." if one else
                   "I won’t let them split the litter.")
     elif voice == "wry" and close:
         reason = "One little scrap with your ears and my tail and half the Clan will work it out anyway."
     else:
         reason = "I want them to know us both. I don’t want them crossing a border just to see us."
-    private = war or trust < 10 or voice == "quiet" or (not close and not duty)
+    private = war or stance in ("hostile", "guarded") or trust < 10 or voice == "quiet" or (not close and not duty)
     return ("quiet" if private else "tell"), reason, trust, war
 
 
@@ -117,13 +120,34 @@ def archive(story, mother, father, game, known, kits):
                  reunion=bool(known or story.get("shared")))
     saved.pop("contact", None)
     if not saved.get("shared"):
+
         saved.pop("prompt", None)
         saved.pop("asker", None)
-    book(actor, write=True).setdefault("litters", {})[story["partner"]] = saved
+    litters = book(actor, write=True).setdefault("litters", {})
+    past = litters.get(story["partner"])
+    if (actor is father and isinstance(past, dict) and past.get("actor") == father.ID
+            and past.get("partner") == past.get("mother") == mother.ID
+            and past.get("shared") is True and past.get("reunion") is False
+            and type(past.get("born")) is int and past["born"] >= 0):
+        confirm_litter(past, father, mother)
+    litters[story["partner"]] = saved
+
+
+def confirm_litter(story, actor, mate):
+    if "born" not in story or not story.get("kits") or story.get("settled"):
+        return
+    if story["actor"] != actor.ID or story["partner"] != mate.ID:
+        raise ValueError("This litter belongs to a different conversation.")
+    father = mate if actor.ID == story["mother"] else actor
+    known = book(father, write=True).setdefault("confirmed_litters", {})
+    kits = list(story["kits"])
+    record = dict(mother=story["mother"], father=father.ID, kits=kits)
+    if known.setdefault(kits[0], record) != record:
+        raise ValueError("The birth record for this litter has changed.")
 
 
 def litter_words(story, actor, *, confirmed=False):
-    """Keep a distant parent’s first account grounded in the actual litter."""
+
     from wilder_worlds_core.litter_news import joined_names
 
     if "born" not in story:
@@ -133,40 +157,85 @@ def litter_words(story, actor, *, confirmed=False):
     living = [k for k in kits if k and not k.dead and not k.faded]
     if not living or len(living) != len(kits):
         return "I wanted to talk to you about our litter." if confirmed else "I had our kits."
+
     names = joined_names([str(k.name).replace("{", "{{").replace("}", "}}") for k in living])
     if len(living) == 1:
         return f"We have a kit. I named them {names}." if not confirmed else f"Our kit’s name is {names}."
     return f"I had our kits. Their names are {names}." if not confirmed else f"Our kits’ names are {names}."
 
 
-def placement_talk(story, actor, mate):
+def placement_talk(story, actor, mate, now=None):
     from wilder_worlds_core.litter_news import joined_names
 
     cats = getattr(actor, "all_cats", {})
-    young = [cats.get(key) for key in story["kits"]]
-    if not all(k and not k.dead and not k.faded and k.moons < 6
-               and str(k.status.group_ID) == story["placed"] for k in young):
+    litter = [cats.get(key) for key in story["kits"]]
+    if any(k is None for k in litter):
+        return None
+    young = [k for k in litter if not k.dead and not k.faded and k.moons < 6]
+    if not young or any(str(k.status.group_ID) != story["placed"] for k in young):
         return None
     names = joined_names([str(k.name).replace("{", "{{").replace("}", "}}") for k in young])
-    close = disposition(mate, actor) in ("close", "devoted")
+    stance = disposition(mate, actor)
+    close = stance in ("close", "devoted")
+    wary = stance in ("hostile", "guarded")
+    fresh = now is not None and story.get("placement_tick", story.get("born")) == now
+    leaders = story.get("deciding_leaders")
+    decided = actor.ID in leaders if leaders else getattr(actor.status, 'is_leader', False)
+    agreed = mate.ID in leaders if leaders else getattr(mate.status, 'is_leader', False)
     if str(actor.status.group_ID) == story["placed"]:
-        question = ("I keep waking up and reaching for a nest that isn’t there." if close
-                    else "You got what your Clan wanted. I hope you know what that cost me.")
-        return scene("family_reunion", "{partner} stops a tail-length away. “" + question
-                     + f" How did {names} sleep?”",
-                     reply("news", "Tell them about the first night", "“There was a bit of fuss over the bedding. Fresh moss did the trick.” {partner} lets out a shaky breath.", comfort=3),
-                     reply("miss", "I wish you were there too.", "“So do I.” For a moment you can feel {partner}’s whiskers against yours.", trust=2),
-                     reply("defend", "I didn’t get to choose either.", "“I know. I just wanted to hear how last night went.”", comfort=-1))
-    return scene("family_reunion", "“I thought I’d find you here.” {partner} hesitates. “Do you want to hear how "
-                 + names + " slept?”",
-                 reply("news", "Please. Even the little things.", "“The softest moss in camp, and guess where the best spot was? Right under my chin.” You can almost picture it.", comfort=3),
-                 reply("hurt", "I wanted to be there.", "“I know.” {partner} sits down beside you. This time neither of you makes a move to leave.", trust=1),
+        if wary:
+            question = "I’m only here to ask one thing."
+        elif agreed:
+            question = "I agreed to it. But when the time came, I nearly took it all back."
+        elif decided:
+            question = "I heard what you decided. I wanted to hear it from you."
+        elif upbringing(mate) == "kittypet":
+            question = "I used to think only housefolk could take a kit away."
+        elif close:
+            question = "I keep wanting to follow you home."
+        else:
+            question = "I’ve been waiting to ask you."
+        if fresh:
+            question += f" Have {names} settled in?" if len(young) > 1 else f" Has {names} settled in?"
+            news = reply("news", "Describe the nest", "“It’s tucked right at the back. You can hardly feel a draft there.” {partner} nods.", comfort=3)
+        else:
+            question += f" How did {names} sleep?"
+            news = reply("news", "Tell them about last night", "“There was a bit of fuss over the bedding. Fresh moss did the trick.” {partner} lets out a shaky breath.", comfort=3)
+        if decided:
+            defend = reply("defend", "I thought I was doing the right thing.",
+                           "“I know what you told the Clans. I wanted to know what you’d say to me.”", comfort=-1)
+        elif agreed:
+            defend = reply("defend", "Do you regret agreeing to it?",
+                           "“Every time I walk past the nursery.” {partner} looks away.", comfort=-1)
+        else:
+            defend = reply("defend", "I didn’t get to choose either.", "“I know. I just wanted to hear how they’re doing.”", comfort=-1)
+        miss = (reply("miss", "I wish you were there too.", "“Then why am I hearing about it out here?” {partner} backs away.", comfort=-1)
+                if wary else reply("miss", "I wish you were there too.", "“So do I.” {partner} leans closer." if close else "“I’d like that.”", trust=2))
+        return scene("family_reunion", "{partner} stops a tail-length away. “" + question + "”", news, miss, defend)
+    if fresh:
+        offer = f"Do you want to know how {names} got on in the nursery?"
+        answer = "“I wish you could see the nest. There’s so much moss in it I can barely see over the edge.”"
+    else:
+        offer = f"Do you want to hear how {names} slept?"
+        answer = "“The softest moss in camp, and guess where the best spot was? Right under my chin.” You can almost picture it."
+    if wary:
+        lead = "{partner} keeps their distance. One ear turns toward camp."
+        response = "“I know. I can’t talk about that right now.”"
+        answer = "“The nest is warm. There’s always someone to keep watch.” {partner} says nothing more."
+    else:
+        lead = ("“I thought it’d be easier once we’d decided.” {partner} hesitates."
+                if agreed else "“I thought I’d find you here.” {partner} hesitates.")
+        response = ("“I know.” {partner} sits down beside you. This time neither of you makes a move to leave."
+                    if close else "“I know. I wish you could’ve been there.”")
+    return scene("family_reunion", lead + " “" + offer + "”",
+                 reply("news", "Please. Even the little things.", answer, comfort=3),
+                 reply("hurt", "I wanted to be there.", response, trust=0 if wary else 1),
                  reply("wait", "I can’t. Not yet.", "“All right. I’ll save it for another time.”"))
 
 
-def reunion(story, actor, mate):
+def reunion(story, actor, mate, now):
     if story.get("placed"):
-        page = placement_talk(story, actor, mate)
+        page = placement_talk(story, actor, mate, now)
         if page:
             return page
     words = litter_words(story, actor, confirmed=True)
@@ -188,6 +257,18 @@ def reunion(story, actor, mate):
                  reply("wait", "Sit beside them", "You touch noses and sit together in the quiet."))
 
 
+def invitation(mate, actor):
+    if disposition(mate, actor) in ("hostile", "guarded"):
+        line = "“Leave your Clanmates here. I need a word with you.”"
+    elif temperament(mate) == "quiet":
+        line = "“Could you come over here a moment? I don’t want anyone else to hear.”"
+    else:
+        line = "“Come with me a little way. There’s something I need to tell you.”"
+    return scene("family_invitation", "{partner} catches your eye. " + line,
+                 reply("listen", "Follow and listen", ""),
+                 reply("wait", "Another time. We’re being watched.", "“Another time. We’re being watched.”"))
+
+
 def opening(actor, mate, game, *, private=True):
     if not couple(actor, mate, game):
         return None
@@ -196,6 +277,8 @@ def opening(actor, mate, game, *, private=True):
     if story and "born" in story and not story.get("reunion") and (
             "broken" not in story or story.get("confronted")) and (
             public or story.get("shared") and story.get("decision")):
+
+
         story = None
     if story is None:
         if queued is None:
@@ -217,6 +300,8 @@ def opening(actor, mate, game, *, private=True):
     if "born" not in story:
         book(actor, write=True).get("requests", {}).pop(mate.ID, None)
     if story.get("broken") is not None and not story.get("confronted"):
+        if not private:
+            return invitation(mate, actor)
         story["confronted"] = True
         if story["decision"] == "tell":
             line = ("You gave me your word! Why did you tell them?" if temperament(mate) == "blunt"
@@ -230,17 +315,17 @@ def opening(actor, mate, game, *, private=True):
                      reply("defend", "I did what I thought was best.", "“For the kits? Or for you?” {partner} turns away.", trust=-3),
                      reply("wait", "Give them space", "This time you let {partner} leave first."))
     if story.get("reunion") and "born" in story:
-        return reunion(story, actor, mate)
-    if public and not story.get("discussed"):
-        line = ("“I’m expecting kits. Ours.” You watch {partner}’s face." if actor.ID == story["mother"]
-                else "“I’m expecting kits,” {partner} murmurs. “Ours.”")
-        if story.get("shared"):
-            line = "{partner} comes straight to the point this time."
-        story["shared"] = True
-        return scene("family_known", line + "\n\n“Both Clans know about us. What if our leaders each want the whole litter?”",
-                     reply("together", "We’ll face them together.", "“I’ll stand beside you.” {partner} leans into you.", trust=2),
-                     reply("listen", "What do you want?", "“I want them to grow up together. And to know both of us.”", comfort=2),
-                     reply("wait", "I need a little time.", "You sit quietly together."))
+        if not public and not private:
+            return invitation(mate, actor)
+        if not public:
+            confirm_litter(story, actor, mate)
+        page = reunion(story, actor, mate, tick(game))
+        page["kit_ids"] = list(story["kits"])
+        return page
+    if public and story.get("shared"):
+        if story.get("discussed"):
+            return None
+        return nursery_plans(actor, mate, game)
     if story.get("shared") or story.get("prompt") and actor.ID != story["mother"]:
         story["shared"] = True
         if public:
@@ -251,25 +336,55 @@ def opening(actor, mate, game, *, private=True):
     born = "born" in story
     if actor.ID == story["mother"]:
         line = litter_words(story, actor)
-        return scene("family_tell", "{partner} brushes your cheek. “You’ve got that look again. What is it?”",
+        stance = disposition(mate, actor)
+        if stance == "hostile":
+            lead = "“Well?” {partner} stays a tail-length away. “Say what you came to say.”"
+        elif stance == "guarded":
+            lead = "“You’ve hardly said a word.” {partner} glances back at the border. “Have I done something?”"
+        elif stance in ("close", "devoted"):
+            lead = "{partner} brushes your cheek. “You’ve got that look again. What is it?”"
+        else:
+            lead = "“You wanted to see me?” {partner} settles beside you."
+        return scene("family_tell", lead,
                      reply("tell_mate", line, f"“{line}”"),
-                     reply("wait", "I can’t tell you yet.", "“Can we just sit here for a bit?” You press closer."))
+                     reply("wait", "I can’t tell you yet.", "“I thought I could say it. I can’t. Not yet.”"))
     plan, reason, trust, war = outlook(actor, mate, game)
     now = tick(game)
     if story.get("last_seen") != now:
         story.update(last_seen=now, visits=story.get("visits", 0) + 1)
     noticed = story.get("visits", 1) >= 2 or now - story["onset"] >= 4
-    willing = (trust >= 35 and not war and plan == "tell") or (
-        trust >= 15 and story["visits"] >= (3 if war or plan == "quiet" else 2))
+    stance = disposition(mate, actor)
+    willing = stance not in ("hostile", "guarded") and (
+        (trust >= 35 and not war and plan == "tell")
+        or (trust >= 15 and story["visits"] >= (3 if war or plan == "quiet" else 2)))
     if story.get("heard"):
-        return scene("family_signs", "You can’t get the words out of your head. Why did you have to hear it from another cat?",
-                     reply("ask_truth", "Are they mine?", "“Are they mine?”"),
-                     reply("hurt", "Why didn’t you tell me?", "“Why did I have to hear it from someone else?”"),
+        if story.get("heard_kind") == "rumor":
+            line = "You keep hearing that question. What if the gossip about {partner} is true?"
+            challenge = reply("gentle", "I heard a rumor. Are you all right?", "“Cats are talking. I wanted to hear it from you.”")
+        else:
+            line = ("You try to picture {partner} curled around a nestful of kits. When did she last come to see you?"
+                    if story.get("heard_kind") == "birth" else
+                    "You thought you’d hear it from {partner} first. Now that she’s here, you hardly know how to ask.")
+            challenge = reply("hurt", "Why didn’t you tell me?", "“Why did I have to hear it from someone else?”")
+        return scene("family_signs", line,
+                     reply("ask_truth", "Are they mine?", "“Is it true about the kits? Are they mine?”"),
+                     challenge,
                      reply("wait", "Leave it for now", "You’re not ready to ask."))
     if willing:
+        if not private:
+            return invitation(mate, actor)
         story["shared"] = True
+        confirm_litter(story, actor, mate)
         words = litter_words(story, actor)
-        return discuss(actor, mate, game, story, "“I’ve been trying to find the words.” {partner} takes a breath. “" + words + "”")
+        if temperament(mate) == "quiet":
+            intro = f"“Let me get this out before I lose my nerve. {words}”"
+        elif story.get("withheld"):
+            intro = f"“I meant to tell you sooner. {words}”"
+        else:
+            intro = "“Come closer.” {partner} tucks her nose against your ear. “" + words + "”"
+        if public:
+            return nursery_plans(actor, mate, game, intro)
+        return discuss(actor, mate, game, story, intro)
     story["withheld"] = True
     if not noticed and queued is None:
         return None
@@ -284,6 +399,55 @@ def opening(actor, mate, game, *, private=True):
                  reply("ask_truth", "Are you hiding something from me?", "“Is there something you’re afraid to tell me?”"),
                  reply("gentle", "Whatever it is, I’ll listen.", "“I’m listening. Take your time.”"),
                  reply("wait", "Wait for her to bring it up", "You walk a little slower beside her."))
+
+
+def nursery_plans(actor, mate, game, intro=""):
+    stance = disposition(mate, actor)
+    voice = temperament(mate)
+    war = clan_wars.at_war_with(game.clan, str(actor.status.group_ID), str(mate.status.group_ID))
+    if stance in ("hostile", "guarded"):
+        worry = "If your Clan wants the kits, will you even ask me what I want?"
+        together = "“Then let me finish before you say anything.” {partner} keeps a tail-length between you."
+        wish = "“I want to hear you tell your leader the same thing you tell me here.”"
+    else:
+        if war:
+            worry = "How do we get to each other if our patrols are fighting at the border?"
+            wish = "“A truce. Just long enough for us to see them together, even if it’s only once.”"
+        elif upbringing(mate) == "kittypet":
+            worry = "Housefolk sometimes find a different home for each kit. Will our leaders split them up too?"
+            wish = "“One nest. I don’t care whose camp it’s in as long as they stay together.”"
+        elif voice == "quiet":
+            worry = "Do you think they’ll even ask us where the kits should live?"
+            wish = "“I want them to know both our voices. Even before their eyes open.”"
+        elif voice == "blunt":
+            worry = "What if both Clans lay claim to the litter?"
+            wish = "“Keep the litter together. If a leader wants to argue about it, they can argue with me.”"
+        elif stance in ("close", "devoted"):
+            worry = "I want us to share a nest when they come. Do you think our leaders would let us?"
+            wish = "“I want you there when they open their eyes. I want to see which of us they climb over first.”"
+        else:
+            worry = "What if our leaders each want the whole litter?"
+            wish = "“I want them to grow up together. And to know both of us.”"
+        together = ("“Right beside me?” {partner} presses close. “I’d like that.”"
+                    if stance in ("close", "devoted") else
+                    "“All right. I’ll do most of the talking if you like.” {partner} gives a small nod.")
+    propose = "Let’s speak to our leaders together."
+    if getattr(actor.status, "is_leader", False) or getattr(mate.status, "is_leader", False):
+        propose = "Let’s decide what we want first."
+        if stance in ("hostile", "guarded"):
+            wish = "“I want to hear you say the same thing in front of both Clans.”"
+        elif getattr(mate.status, "is_leader", False):
+            worry = ("My warriors will expect me to put the Clan first. What if that means fighting yours?"
+                     if war else "How do I speak for my Clan when all I can think about is our kits?")
+            wish = "“A little time to be their parent before anyone asks me to be their leader.”"
+        else:
+            worry = "When your warriors ask where the kits belong, will you let me stand beside you?"
+            wish = "“I want to hear our kits call for both of us.”"
+    lead = intro or "“I’ve been thinking about what you said.” {partner} glances toward camp."
+    return scene("family_known", lead + f"\n\n“{worry}”",
+                 reply("together", propose, "“" + propose + "”\n" + together, trust=2),
+                 reply("listen", "What do you want?", "“What do you want?”\n" + wish, comfort=2),
+                 reply("wait", "I need a little time.", "“I need to think. Can we talk about this next time?”"))
 
 
 def discuss(actor, mate, game, story, intro=""):
@@ -310,18 +474,38 @@ def future_reply(prompt, *, ask_about_border=False):
 
 
 def advance(actor, mate, game, scene_id, answer, *, private=True):
-    """Return a further choice or leave the selected reply ready for the visit log."""
+
     action = answer["id"]
     story, public = current(actor, mate, game)
+    if scene_id == "family_invitation":
+        if action == "wait":
+            return None
+        follow = opening(actor, mate, game) if story else None
+        if not follow:
+            raise ValueError("That moment has passed.")
+        return follow
     if scene_id == "family_reunion":
         if not story or not story.get("reunion"):
             raise ValueError("That moment has passed. Talk again when you meet.")
+        if action in ("defend", "miss", "hurt", "care") or answer.get("label") in (
+            "Please. Even the little things.", "I can’t. Not yet."
+        ):
+            line = answer["label"]
+            spoken = f"“{line}” you ask." if line.endswith("?") else f'“{line.rstrip(".")},” you say.'
+            answer["text"] = f'{spoken}\n\n{answer["text"]}'
+        if action == "wait" and story.get("placed") and placement_talk(story, actor, mate):
+            return None
+        if not public:
+            confirm_litter(story, actor, mate)
         story.update(reunion=False, shared=True, discussed=True)
         if not public and not story.get("decision") and action != "wait":
             return discuss(actor, mate, game, story, answer["text"])
         return None
-    if story and scene_id == "family_known":
-        story["discussed"] = True
+    if scene_id == "family_known":
+        if not story or not public or not story.get("shared"):
+            raise ValueError("Things have changed. Talk it over when you meet again.")
+        if action != "wait":
+            story["discussed"] = True
         return None
     if action == "wait" or scene_id == "family_hurt":
         return None
@@ -371,36 +555,78 @@ def advance(actor, mate, game, scene_id, answer, *, private=True):
             return future_reply("“And when we have to take them home? Which side of the border?”\n\n"
                                 "{partner} looks away. “" + reason + "”")
         return None
-    if story is None or public:
+    if story is None or (public and scene_id not in ("family_signs", "family_tell")):
         raise ValueError("Your family’s circumstances have changed. Meet again to talk it over.")
     if scene_id in ("family_signs", "family_tell"):
         _, reason, trust, war = outlook(actor, mate, game)
         if scene_id == "family_signs":
-            if trust < 0 and not story.get("heard") and action != "gentle" and not story.get("born"):
-                answer.update(text="“Not tonight. Please.” She looks away before you can ask again.")
+            stance = disposition(mate, actor)
+            if stance == "hostile" or (stance == "guarded" and action != "gentle"):
+                words = ("Who put you up to this?" if story.get("heard") else
+                         "I came to see you. I didn’t come to be questioned.")
+                if action == "gentle":
+                    words = "You’ll listen, will you? You never did before."
+                answer.update(text=answer["text"] + " {partner} turns away. “" + words + "”")
                 return None
             if action == "hurt":
-                edge = actor.relationships[mate.ID]
-                edge.trust = max(-100, edge.trust - 5)
-            why = ("I was scared they’d take them from me." if war else
-                   "Every time I tried, I could hear you asking which Clan I’d choose.")
-            intro = answer["text"] + " {partner} looks down. “Yes. They’re yours. " + why + "”"
+                edge = actor.relationships.get(mate.ID)
+                if edge:
+                    edge.trust = max(-100, edge.trust - 5)
+            if war:
+                why = "Our Clanmates are tearing each other’s ears off. I was afraid yours would come for them."
+            elif stance == "guarded":
+                why = "I didn’t know if I could trust you to keep quiet."
+            elif upbringing(mate) == "kittypet":
+                why = "When I lived with my housefolk, kits went to different homes. I keep thinking about that."
+            elif temperament(mate) == "quiet":
+                why = "I got as far as the border twice. Both times I turned back."
+            elif stance in ("close", "devoted"):
+                why = "I wanted to see your face when I told you. Then I got scared of what I’d see."
+            else:
+                why = "I thought you’d ask me to leave my Clan."
+            words = litter_words(story, actor)
+            intro = answer["text"] + " {partner} looks down. “" + words + " " + why + "”"
         else:
-            response = ("Ours? Oh, come here!" if disposition(mate, actor) in ("close", "devoted")
-                        else "Kits? Give me a heartbeat.")
+            stance = disposition(mate, actor)
+            if stance == "hostile":
+                response = "And now you want me to stand beside you in front of both Clans?"
+            elif stance == "guarded":
+                response = "Who else have you told?"
+            elif stance in ("close", "devoted"):
+                response = "Ours? Oh, come here!"
+            else:
+                response = "Kits? Give me a heartbeat."
             intro = answer["text"] + f"\n“{response}”"
         story["shared"] = True
+        confirm_litter(story, actor, mate)
+        if public:
+            return nursery_plans(actor, mate, game, intro)
         return discuss(actor, mate, game, story, intro)
     preferred, _, trust, war = outlook(actor, mate, game)
-    if preferred != action and (trust < 40 or war or temperament(mate) == "blunt"):
-        return scene("family_counter", "“I heard you.” {partner} draws back. “But that isn’t what I want. Can you promise me we’ll "
+    stance = disposition(mate, actor)
+    strained = stance in ("hostile", "guarded")
+    proposal = "“" + answer["label"] + "”"
+    if preferred != action and (strained or trust < 40 or war or temperament(mate) == "blunt"):
+        return scene("family_counter", proposal + "\n{partner} draws back. “That isn’t what I want. Can you promise me we’ll "
                      + ("keep this quiet?”" if preferred == "quiet" else "tell them together?”"),
                      reply(preferred, "All right. I promise.", ""),
                      reply("wait", "I can’t promise that.", "“I can’t promise you that.” Neither of you speaks for a while."))
     story.update(promise=action, promised_at=tick(game), answer="", decision="")
     story.pop("prompt", None)
-    answer.update(text=("“We’ll tell them together. I promise.” {partner} lets out a breath and presses against you." if action == "tell"
-                        else "“Just between us.” {partner} presses close. “I’m trusting you.”"), effects={"trust": 2})
+    if strained:
+        response = ("{partner} nods once. “I’ll hold you to that.”" if action == "tell" else
+                    "{partner} studies you for a long moment. “You’d better mean that.”")
+    elif preferred != action:
+        response = ("{partner} digs a claw into the earth. “Only if you’re beside me when I tell my Clan.”"
+                    if action == "tell" else
+                    "“I’d sooner they heard it from us.” {partner} hesitates. “But I can wait until you’re ready.”")
+    elif stance in ("devoted", "close"):
+        response = ("{partner} presses close. “Together. I promise.”" if action == "tell" else
+                    "“Just us, then.” {partner} rests their chin on your shoulder. “I’m trusting you.”")
+    else:
+        response = ("“You can do the talking. I’ll be right beside you.”" if action == "tell" else
+                    "{partner} lets out a breath. “Good. I haven’t said a word to anyone.”")
+    answer.update(text=proposal + "\n" + response, effects={"trust": 1 if strained else 2})
     return None
 
 
@@ -448,7 +674,7 @@ def notify(game, actor, text, story, action):
 
 
 def overhear(actor, visitor, game, owner):
-    """A Clanmate can mention a litter without knowing the other parent's identity."""
+
     from .parentage_records import present
 
     if visitor.dead or visitor.faded or visitor is actor:
@@ -461,17 +687,19 @@ def overhear(actor, visitor, game, owner):
         if not mother or mother is visitor or not couple(actor, mother, game):
             continue
         story, public = current(actor, mother, game)
-        if (not story or public or story.get("shared") or story.get("heard") or story.get("prompt")
+        if (not story or (public and "born" in story) or story.get("shared") or story.get("heard") or story.get("prompt")
                 or story["mother"] != mother.ID or not present(mother, owner, game)
                 or current_group(mother, game.clan) != current_group(visitor, game.clan)
                 or tick(game) - story["onset"] < 4 or not getattr(mother, "in_camp", False)):
             continue
+
         if "born" in story:
             if not any(present(owner.all_cats.get(k), owner, game)
                        and getattr(owner.all_cats[k], "in_camp", False)
                        and current_group(owner.all_cats[k], game.clan) == current_group(visitor, game.clan)
                        for k in story["kits"]):
                 continue
+            kind = "birth"
             news = f"{mother.name} had her kits."
         elif getattr(mother.relationships.get(visitor.ID), "trust", 0) >= 45:
             from wilder_worlds_core.pregnancy_announcements import RECEPTION
@@ -481,18 +709,20 @@ def overhear(actor, visitor, game, owner):
                 if (receipt.get("subject") != mother.ID or receipt.get("tick") != story["onset"]
                         or not any(r.get("observer") == visitor.ID for r in receipt.get("reactions", []))):
                     continue
+                kind = "announcement"
                 news = f"{mother.name} is expecting kits. I was there when she told the Clan."
             else:
+                kind = "rumor"
                 news = f"Do you think {mother.name} might be expecting kits?"
         else:
             continue
-        story.update(heard=visitor.ID, suspicious=True)
+        story.update(heard=visitor.ID, heard_kind=kind, suspicious=True)
         line = f"You catch a few words as {visitor.name} passes. “{news}” You count back the nights. Could they be yours? Why hasn’t she said anything?"
         notify(game, actor, line, story, "heard")
         return line
 
 def external(actor, mate, game, owner, venue):
-    """Offer a quiet aside after a real encounter. No private text in a public log."""
+
     if not actor or not mate or actor is not game.clan.your_cat:
         return False
     if not getattr(game.clan, "pregnancy_data", {}) and not book(actor):
@@ -508,17 +738,31 @@ def external(actor, mate, game, owner, venue):
     page = opening(actor, mate, game, private=False)
     if not page:
         return False
-    book(actor, write=True)["aside"] = dict(week=now, partner=mate.ID, page=page, venue=venue)
+    book(actor, write=True)["aside"] = dict(week=now, partner=mate.ID, page=page, venue=venue,
+                                           context=aside_context(actor, mate, game))
     notify(game, actor, f"You have a moment alone with {mate.name}. Open Family secrets on your profile before the week ends.",
            dict(partner=mate.ID, onset=now), venue)
     return True
 
 
+def aside_context(actor, mate, game):
+    story, public = current(actor, mate, game)
+    if not story:
+        return None
+    return [public, *(story.get(k) for k in ("mother", "onset", "born", "shared", "discussed",
+                                           "decision", "promise", "confronted", "reunion", "heard"))]
+
+
 def aside(actor, owner, game):
     saved = book(actor).get("aside")
-    if saved and saved["week"] == tick(game) and couple(actor, owner.all_cats.get(saved["partner"]), game):
-        return saved
-    return None
+    if not saved or saved["week"] != tick(game):
+        return None
+    mate = owner.all_cats.get(saved["partner"])
+    if not couple(actor, mate, game):
+        return None
+    if "context" in saved and saved["context"] != aside_context(actor, mate, game):
+        return None
+    return saved
 
 
 def respond(actor, owner, game, expected, choice):
@@ -533,12 +777,14 @@ def respond(actor, owner, game, expected, choice):
     follow = advance(actor, mate, game, page["id"], answer, private=False)
     if follow:
         saved["page"] = follow
+        saved["context"] = aside_context(actor, mate, game)
         return ""
     from .joining_native import _credit_exchange
     text = answer["text"].format(partner=str(mate.name))
     _credit_exchange(actor, mate, "You spoke in private.", answer["effects"], answer["effects"])
     del book(actor, write=True)["aside"]
-    finish(actor, mate, game)
+    if page["id"] != "family_invitation":
+        finish(actor, mate, game)
     return text
 
 

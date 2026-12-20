@@ -30,6 +30,8 @@ def foreign(cat, game):
 
 def thought(cat, game):
     original = cat.thought
+    if isinstance(original, str) and original.startswith("Feels disgruntled about tick duty"):
+        return "Feels disgruntled about tick duty."
     plain = (
         unescape(re.sub(r"<[^>]*>", "", original)) if isinstance(original, str) else ""
     )

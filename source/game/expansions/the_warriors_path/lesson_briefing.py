@@ -8,11 +8,11 @@ from . import activities, activity_native, training
 
 
 PURPOSES = {
-    "Sparring": "Practise blocking and timing a controlled counter. Claws stay sheathed.",
-    "Footwork": "Practise balanced turns, sidesteps and recovering your stance.",
-    "Ambush": "Choose cover and make a concealed practice approach against your own group.",
-    "Brawling": "Practise safe leverage and balance with gentle holds and shoulder feints.",
-    "Climbing": "Practise secure paw holds and a short, low landing. The mentor checks the route first; cats take turns and can ask to stay on the ground.",
+    "Sparring": "Block your partner’s blow and wait for your chance to strike back. Keep your claws sheathed.",
+    "Footwork": "Try a quick turn, then sidestep without losing your balance.",
+    "Ambush": "Find a hiding place and see how close you can creep before the others spot you.",
+    "Brawling": "Wriggle out of a hold and keep your balance when your partner feints.",
+    "Climbing": "Test the bark and step between two low branches. You can watch from the ground first.",
 }
 SKILLS = {
     "Sparring": "Fighting",
@@ -48,10 +48,22 @@ def begin(game, owner, identifier, revision, focus):
         return activities.plan(game, row["id"], row["revision"])
 
 
+def lesson_plan(value):
+    signals = {pupil.get("signal") for pupil in value["pupils"]}
+    if "touch" in signals:
+        return {
+            "Climbing": "Stay at the foot of the tree. Test the bark and feel for a steady foothold between the roots.",
+            "Ambush": "Follow the edge of a log or creep under the brambles without stirring the leaves.",
+        }.get(value["focus"], PURPOSES[value["focus"]]) + " Two taps on the shoulder are the signal to start. You can practise side by side first."
+    if "tail" in signals:
+        return PURPOSES[value["focus"]] + " Face each other first. A flick of the tail will be your signal to start."
+    return PURPOSES[value["focus"]]
+
+
 def overview(value):
-    """Show the exercise and estimated rewards before the detailed skill account."""
+
     skill_name = SKILLS[value["focus"]].lower()
-    lines = [escape(PURPOSES[value["focus"]])]
+    lines = [escape(lesson_plan(value))]
     for pupil in value["pupils"]:
         cat, mentor, estimate = pupil["cat"], pupil["mentor"], pupil["estimate"]
         success = estimate["outcomes"]["success"]
@@ -64,21 +76,21 @@ def overview(value):
             + "."
             + "<br>Successful attempt: +"
             + str(success["experience_gain"])
-            + " overall experience; +"
+            + " experience, +"
             + str(success["gain"])
             + " "
             + escape(skill_name)
             + " points."
             + "<br>Another try or a demonstration: +"
             + str(practice["experience_gain"])
-            + " overall experience; +"
+            + " experience, +"
             + str(practice["gain"])
             + " "
             + escape(skill_name)
             + " points."
         )
     lines.append(
-        "Training details shows current skills, the mentor’s goal and what affects this exercise. These rewards are estimates, not points already earned."
+        "These are the points each apprentice could earn. How many they get depends on how they do."
     )
     if value["reason"]:
         lines.append(escape(value["reason"]))
@@ -86,13 +98,15 @@ def overview(value):
 
 
 def feedback(value):
+
+
     return Feedback(overview(value), body(value))
 
 
 def body(value):
 
     skill_name = SKILLS[value["focus"]]
-    lines = [escape(PURPOSES[value["focus"]])]
+    lines = [escape(lesson_plan(value))]
     for pupil in value["pupils"]:
         cat, mentor, estimate = pupil["cat"], pupil["mentor"], pupil["estimate"]
         good, practice = (estimate["outcomes"][key] for key in ("success", "practice"))
@@ -117,14 +131,14 @@ def body(value):
             ),
             "<b>Successful attempt</b>: +"
             + str(good["experience_gain"])
-            + " overall experience; +"
+            + " experience, +"
             + str(good["gain"])
             + " "
             + escape(skill_name.lower())
             + " skill points.",
             "<b>Another try or a demonstration</b>: +"
             + str(practice["experience_gain"])
-            + " overall experience; +"
+            + " experience, +"
             + str(practice["gain"])
             + " "
             + escape(skill_name.lower())
@@ -135,43 +149,46 @@ def body(value):
             lines.append(
                 "<b>Chance of completing this exercise</b>: "
                 + f"{preparation['success_chance'] * 100:.1f}%."
-                + "<br>Uses this apprentice’s relevant practice, the mentor’s relevant guidance, trust, composure and footing. Other pupils receive their own results; a demonstration still gives practice."
+                + "<br>Practice and a mentor you trust can help. Nerves or slippery ground can throw you off. Watching a demonstration counts as practice."
             )
         if estimate["mentor_description"]:
             lines.append(
                 escape(str(mentor.name))
-                + "’s relevant specialty: "
+                + "’s specialty: "
                 + escape(estimate["mentor_description"])
-                + ". A matching specialty can increase the experience gained."
+                + ". You may earn more experience with a mentor who knows this skill well."
             )
         elif not estimate["mentor_has_specialty"]:
             lines.append(
                 escape(str(mentor.name))
-                + " has no recorded "
+                + " doesn’t have a "
                 + escape(skill_name.lower())
-                + " specialty. The standard lesson reward still applies."
+                + " specialty. You can still earn the usual points."
             )
         if pupil["separate"]:
             lines.append(
                 "These "
                 + escape(skill_name.lower())
-                + " points are recorded as separate practice. Both existing specialties are kept."
+                + " points count as extra practice. You’ll keep both of your specialties."
             )
         if estimate["points"] >= estimate["skill_cap"]:
-            lines.append(
-                "Skill practice is at its cap; this drill cannot add more skill points."
-            )
+            lines.append("You’ve earned all the points you can for this skill.")
         if max(good["experience_gain"], practice["experience_gain"]) == 0:
-            lines.append(
-                "Overall experience is at its cap. Separate practice experience can still grow if it has room."
-            )
+            lines.append("You’ve earned all the experience you can from this drill.")
     lines.append(
         escape(skill_name)
-        + " points improve this drill’s relevant ability. Overall experience builds general training readiness. Each reward applies to the apprentice named above; success depends on that apprentice’s skill, mentor relationship and the conditions."
+        + " points count toward this skill. Overall experience counts toward graduation. Each apprentice earns their own rewards."
     )
     if value["reason"]:
         lines.append(escape(value["reason"]))
     return "<br><br>".join(lines)
+
+
+def portrait_size(cat, width, height, space):
+    age = max(0, cat.moons)
+    growth = 1.0 if age >= 12 else 0.38 + age * 0.042
+    scale = space * growth / max(width, height, 1)
+    return max(1, round(width * scale)), max(1, round(height * scale))
 
 
 def open_window(screen, owner, game, row, *, focus=None, close_origin=lambda: None):
@@ -265,13 +282,13 @@ class LessonBriefing:
             return widget
 
         text((20, 5, 660, 42), "<b>Training briefing</b>", heading=True, centered=True)
-        text((22, 44, 650, 28), "<b>" + escape(self.focus) + "</b>", centered=True)
         details_top = 210
         try:
             value = training.lesson_preview(
                 self.game, self.owner, self.identifier, self.revision, focus=self.focus
             )
             row = value["row"]
+            text((20, 44, 660, 28), "<b>" + escape(self.focus + " • " + row["period"].title()) + "</b>", centered=True)
             import pygame, pygame_gui
             from scripts.ui.scale import ui_scale
             from scripts.game_structure.screen_settings import MANAGER
@@ -279,8 +296,8 @@ class LessonBriefing:
 
             shown = row["participants"][:6]
             spacing = min(264, 660 // max(1, len(shown)))
-            portrait_width = round((spacing - 12) * 0.86)
-            portrait_height = min(165, portrait_width)
+            space = min(140, (spacing - 12) / 1.06)
+            baseline = 74 + round(space * 1.06)
             left = 20 + (660 - len(shown) * spacing) // 2
             for index, identifier in enumerate(shown):
                 cat = self.owner.all_cats[identifier]
@@ -289,21 +306,11 @@ class LessonBriefing:
                 bounds = sprite.get_bounding_rect()
                 if bounds.width and bounds.height:
                     sprite = sprite.subsurface(bounds)
-                scale = min(
-                    portrait_width / sprite.get_width(),
-                    portrait_height / sprite.get_height(),
-                )
-                width, height = (
-                    max(1, round(sprite.get_width() * scale)),
-                    max(1, round(sprite.get_height() * scale)),
+                width, height = portrait_size(
+                    cat, sprite.get_width(), sprite.get_height(), space
                 )
                 rect = ui_scale(
-                    pygame.Rect(
-                        x + (spacing - width) // 2,
-                        68 + min(192, spacing - 12) - height,
-                        width,
-                        height,
-                    )
+                    pygame.Rect(x + (spacing - width) // 2, baseline - height, width, height)
                 )
                 image = pygame_gui.elements.UIImage(
                     rect,
@@ -315,25 +322,17 @@ class LessonBriefing:
                 self.portraits.append((image, cat))
                 self.widgets.append(image)
                 text(
-                    (x, 68 + portrait_height, spacing, 28),
+                    (x, baseline + 5, spacing, 28),
                     escape(ui.fitted(str(cat.name), spacing - 8)),
                     small=True,
                     centered=True,
                 )
-            details_top = 104 + portrait_height
+            details_top = baseline + 36
             detail = feedback(value).text(expanded=self.expanded)
-            detail = (
-                "<b>"
-                + escape(
-                    row["period"].title()
-                    + " • Fixed group: "
-                    + ", ".join(
-                        str(self.owner.all_cats[i].name) for i in row["participants"]
-                    )
-                )
-                + "</b><br><br>"
-                + detail
-            )
+            if len(row["participants"]) > len(shown):
+                from wilder_worlds_core.litter_news import joined_names
+                others = [str(self.owner.all_cats[i].name) for i in row["participants"][len(shown):]]
+                detail = "Also attending: " + escape(joined_names(others)) + "<br><br>" + detail
             button(
                 (20, 520, 660, 38),
                 "Begin this lesson",
@@ -357,7 +356,7 @@ class LessonBriefing:
         button((530, 585, 150, 32), "Close", ("close",))
         text(
             (22, 562, 650, 22),
-            "Reading this briefing leaves the assigned group, drill and time unchanged.",
+            "Open Training details to see each apprentice’s skills and goals.",
             small=True,
         )
         ui.focus(self.actions, previous, fallback=("close",))

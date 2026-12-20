@@ -9,12 +9,12 @@ if TYPE_CHECKING:
     from scripts.cat.cats import Cat
     from scripts.game_structure import game
 faded_ids = []
-'List of IDs of faded cats'
+
 cat_to_fade = []
-'Cats who have been faded since the last save'
+
 
 def save_cats(clanname, cat_class: Type['Cat'], game: 'Game'):
-    """Save the cat data."""
+
     from wilder_worlds_core.dream_dates import before_save
     before_save(game)
     from expansions.echoes_and_embers.vengeance_weekly import ensure_idle as _ww_vengeance_idle
@@ -60,7 +60,7 @@ def save_cats(clanname, cat_class: Type['Cat'], game: 'Game'):
         safe_save(f'{get_save_dir()}/{clanname}/clan_cats.json', clan_cats)
 
 def save_faded_cats(clanname, cat_class: Type['Cat'], game: 'Game'):
-    """Deals with fades cats, if needed, adding them as faded"""
+
     global cat_to_fade
     fade_cat_dir = Path(get_save_dir()) / clanname / 'faded_cats'
     if cat_to_fade:
@@ -101,9 +101,8 @@ def save_faded_cats(clanname, cat_class: Type['Cat'], game: 'Game'):
             os.fsync(write_file.fileno())
 
 def add_faded_offspring_to_faded_cat(clanname, parent: str, offspring: str):
-    """In order to siblings to work correctly, and not to lose relation info on fading, we have to keep track of
-    both active and faded cat's faded offpsring. This will add a faded offspring to a faded parents file.
-    """
+
+
     faded_parent_path = Path(get_save_dir()) / clanname / 'faded_cats' / (parent + '.json')
     try:
         with open(faded_parent_path, 'r', encoding='utf-8') as read_file:

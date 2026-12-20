@@ -3,6 +3,16 @@ from copy import deepcopy
 from functools import wraps
 
 
+BONDED = {"Jaguar": "undi", "Serv": "al", "Malach": "ite", "Val": "kyrie"}
+STEMS = {ending: beginning for beginning, ending in BONDED.items()}
+
+
+def permitted(part, kind, options):
+    return part not in options.get("skip_" + kind, ()) and (
+        not options.get("only_" + kind) or part in options.get(kind, ())
+    )
+
+
 _LENGTH_PREFIXES = {"long", "short"}
 _WIDTH_OR_MARKING_SUFFIXES = {
     "belly",
@@ -20,6 +30,8 @@ def compatible(prefix, suffix, names):
     if not prefix or not suffix:
         return True
     left, right = prefix.casefold(), suffix.casefold()
+    if prefix.capitalize() in BONDED or right in STEMS:
+        return BONDED.get(prefix.capitalize()) == right
     if left in right or right in left or left + right in names["inappropriate_names"]:
         return False
     joined = left[-2:] + right[:2]
@@ -50,17 +62,25 @@ def _pick(preferred, ordinary, fits, choose, recent, default):
 
 def choose_prefix(name, pool, choose, recent):
     options = settings()
+    if name.suffix in STEMS:
+        return STEMS[name.suffix]
+
+
     endings = None
     if name.suffix is None and (options.get("only_suffixes") or options.get("skip_suffixes")):
         endings = available(name.names_dict, "suffixes", options)
 
     def fits(part):
+        if part in BONDED and not permitted(BONDED[part], "suffixes", options):
+            return False
         if endings:
             return any(compatible(part, word, name.names_dict) for word in endings)
         return compatible(part, name.suffix, name.names_dict)
 
+    from .saved_names import preferred
+    theme, ordinary = pools(name.names_dict, pool, "prefixes", options)
     value = _pick(
-        *pools(name.names_dict, pool, "prefixes", options),
+        preferred(name, "prefixes", ordinary, theme, options, recent or ()), ordinary,
         fits,
         choose,
         recent if recent is not None else (),
@@ -73,8 +93,13 @@ def choose_prefix(name, pool, choose, recent):
 
 
 def choose_suffix(name, pool, choose):
+    if name.prefix in BONDED:
+        return BONDED[name.prefix]
+    from .saved_names import preferred
+    options = settings()
+    theme, ordinary = pools(name.names_dict, pool, "suffixes", options)
     return _pick(
-        *pools(name.names_dict, pool, "suffixes"),
+        preferred(name, "suffixes", ordinary, theme, options), ordinary,
         lambda part: compatible(name.prefix, part, name.names_dict),
         choose,
         (),
@@ -107,6 +132,7 @@ def parts(value, prefix):
 
 KINDS = {"prefixes": "Beginnings", "suffixes": "Endings", "clans": "Clan names", "visitors": "Outsiders"}
 VISITOR_POOLS = ("silly_names", "human_names", "loner_names", "normal_prefixes")
+
 BIOMES = {
     "Forest": ("Oakmoss, Hazelnut, Shagbark", "bough, frond, burr", "Thicket, Bramblewood", "Fiddlehead, Fir Cone"),
     "Beach": ("Seaglass, Rockpool, Saltwind", "tide, spray, ripple", "Driftwood, Shoal", "Skipjack, Sea Foam"),
@@ -125,11 +151,14 @@ def during_setup(method):
 
         if not normal():
             return method(screen, *args, **kwargs)
+        from . import neighbor_setup
+        origin = neighbor_setup.draft.set(screen)
         token = _DRAFT.set(getattr(screen, "_ww_names", {}))
         try:
             return method(screen, *args, **kwargs)
         finally:
             _DRAFT.reset(token)
+            neighbor_setup.draft.reset(origin)
     return run
 
 
@@ -143,6 +172,7 @@ def apply_starting():
 def settings():
     if _DRAFT.get() is not None:
         return _DRAFT.get()
+
     import sys
 
     reader = getattr(sys.modules.get("scripts.clan_package.settings"), "get_clan_setting", None)
@@ -173,7 +203,7 @@ def parse(value, kind):
 
 
 def _filter(original, kind, options):
-    """Keep native duplicates for their weights. Never modify the shared dictionaries."""
+
     if not isinstance(options, dict):
         return original
     extra, skip = options.get(kind, []), options.get("skip_" + kind, [])
@@ -197,7 +227,7 @@ def pools(names, preferred, kind, options=None):
     ordinary = names["normal_" + kind]
     if options is None:
         options = settings()
-    base = _filter(ordinary, kind, options)
+    base = available(names, kind, options)
     if base is ordinary or not base:
         return preferred, ordinary
     if preferred is ordinary or options.get("only_" + kind):
@@ -216,24 +246,34 @@ def choose_clan(names, used, choose, options=None):
     taken = {str(name).casefold() for name in used}
     original = clan_pool(names)
     pool = _filter(original, "clans", options)
+
     for candidates in (pool, _filter(original, "clans", {"skip_clans": options.get("skip_clans", [])}), original):
         free = [word for word in candidates if word.casefold() not in taken]
         if free:
             return choose(free)
+
     suffix = 2
     while f"fern{suffix}" in taken:
         suffix += 1
     return f"Fern{suffix}"
 
 
-def visitor_pool(names, category, options=None):
+def visitor_pool(names, category, options=None, *, cat=None):
     if options is None:
         options = settings()
     base = names[category]
     pool = _filter(base, "visitors", options)
-    if pool:
+    pool = pool or available(names, "visitors", options) or base or ["Dusty"]
+    if getattr(cat, "pelt", None) is None:
         return pool
-    return available(names, "visitors", options) or base or ["Dusty"]
+    from .saved_names import extra_weight, resemblances
+    import sys
+    constants = sys.modules.get("scripts.game_structure.constants")
+    eyes = not constants or constants.CONFIG["cat_name_controls"]["allow_eye_names"]
+    matches = resemblances(cat, visitors=True, eyes=eyes)
+    additions = [word for word, match in matches.items() if word in pool
+                 for _ in range(extra_weight(match))]
+    return pool + additions if additions else pool
 
 
 def available(names, kind, options):
@@ -243,7 +283,12 @@ def available(names, kind, options):
         base = clan_pool(names)
     else:
         base = names["normal_" + kind]
-    return _filter(base, kind, options)
+    words = _filter(base, kind, options)
+    if kind == "prefixes" and (options.get("only_suffixes") or options.get("skip_suffixes")):
+        return [s for s in words if s not in BONDED or permitted(BONDED[s], "suffixes", options)]
+    if kind == "suffixes" and (options.get("only_prefixes") or options.get("skip_prefixes")):
+        return [s for s in words if s not in STEMS or permitted(STEMS[s], "prefixes", options)]
+    return words
 
 
 def validate(names, options, *, saved_clans=()):
@@ -269,10 +314,17 @@ def validate(names, options, *, saved_clans=()):
             raise ValueError(f"No ending fits {prefix}. Add another ending or skip that beginning.")
 
 
-def kit_pool(names):
+def kit_pool(names, cat=None):
     normal = names["normal_prefixes"]
     _, allowed = pools(names, normal, "prefixes")
-    return [word for word in allowed if word.isascii() and len(word) <= 11] or normal
+    usable = [word for word in allowed if word.isascii() and len(word) <= 11] or normal
+    if cat is None:
+        return usable
+    from .saved_names import preferred
+    from types import SimpleNamespace
+    seed = SimpleNamespace(cat=cat, names_dict=names, suffix=None)
+    return [word for word in preferred(seed, "prefixes", usable, usable, settings())
+            if word in usable] or usable
 
 
 def distinguish_kit(kit, litter, choose):
@@ -280,11 +332,14 @@ def distinguish_kit(kit, litter, choose):
     name = kit.name
     if not name.prefix or name.prefix.casefold() not in used:
         return
+
     names = name.names_dict
     _, allowed = pools(names, names["normal_prefixes"], "prefixes")
     free = [word for word in allowed if word.casefold() not in used]
     if free:
-        name.prefix = choose(free)
+        from .saved_names import preferred
+        ranked = preferred(name, "prefixes", free, free, settings())
+        name.prefix = choose([word for word in ranked if word in free] or free)
         if not compatible(name.prefix, name.suffix, names):
             name.suffix = choose_suffix(name, names["normal_suffixes"], choose)
 

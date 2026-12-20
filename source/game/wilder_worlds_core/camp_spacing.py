@@ -226,6 +226,14 @@ def _home_area(cat):
     return "clearing"
 
 
+def active_duty(game):
+    runtime = getattr(game, "_wilder_worlds_runtime", None)
+    key = "the-warriors-path.duty-active"
+    if runtime is not None and key in runtime.capabilities:
+        return runtime.get(key)
+    return None
+
+
 def separate(screen, layout_name, den_labels):
     import pygame
     from scripts.game_structure import game, screen_settings
@@ -264,11 +272,7 @@ def separate(screen, layout_name, den_labels):
     overflow_bounds = ui_scale(pygame.Rect(0, 95, 800, 545))
     reserve = {}
     clan_camp = game.clan.your_cat.status.group.is_any_clan_group()
-    duty = None
-    if clan_camp:
-        from expansions.the_warriors_path.native_duty import _capability
-
-        _, duty = _capability("duty-active")
+    duty = active_duty(game) if clan_camp else None
 
     def available(rect, mask, padding):
         return (
@@ -311,6 +315,7 @@ def separate(screen, layout_name, den_labels):
     for cat, preferred, mask, padding, area in pending:
         local_seats = authored.get(area, set())
         local_overflow = overflow.get(area, set())
+
 
         fallback = "clearing" if clan_camp else None
         options = [

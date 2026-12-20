@@ -57,6 +57,8 @@ def _record_pause(game, cats, incoming, status, rng):
 
 def action(pair, beginning, moon, *, player_pair, trait, rng, opportunity_current=None):
 
+    if pair.get("stage") == "ended":
+        return "none"
     trial = joining_state._trial(pair, moon)
     checked = trial.get(KEY)
     if KEY in trial and (
@@ -131,6 +133,8 @@ def _advance(game, *, rng):
             if records.pair_key(*cats) != key:
                 raise ValueError("Saved automatic pair identity changed")
             pair = records.find(*cats)
+            if pair is None or pair["stage"] == "ended":
+                continue
             trial = joining_state._trial(pair, game.clan.age)
             incoming = Cat.all_cats.get(trial["incoming_id"])
             if incoming not in cats:

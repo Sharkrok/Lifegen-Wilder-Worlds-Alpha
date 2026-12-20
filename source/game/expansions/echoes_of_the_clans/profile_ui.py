@@ -55,6 +55,8 @@ def buttons(screen, game):
     from .roster_groups import ALL, attendees
 
     visit = game._echoes_profile_context
+
+
     group = ALL
     if visit["view"] == "delegates":
         group = visit["view_states"]["delegates"]["roster_group"]
@@ -88,6 +90,7 @@ def buttons(screen, game):
         for action in ("talk", "flirt", "insult", "favourite_button")
     ]
     allowed += [getattr(screen, "_echoes_conversation_ok", None)]
+    allowed += [getattr(screen,'_ww_family_names_button',None)]
     for button in list(vars(screen).values()) + list(screen.profile_elements.values()):
         if isinstance(button, UIButton) and not any(button is item for item in allowed):
             button.disable()

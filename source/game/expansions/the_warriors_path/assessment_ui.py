@@ -135,11 +135,110 @@ class AssessmentWindow:
             names["visitor"] = source["visitor_name"]
         return escape(text.format(**dict(plan, **names)))
 
+    def lesson_detail(self, row):
+        from dialogue.voices import disposition, temperament, upbringing
+
+        plan = row["plan"]
+        cats = self.game.cat_class.all_cats
+        teacher, pupil = cats.get(plan["assessor"]), cats.get(plan["actor"])
+        if not teacher or not pupil or plan.get("observer") or not row.get("log"):
+            return None
+        case = row["case"]
+        steps = {part["stage"]: part for part in row["log"]}
+
+        def choice(stage):
+            return steps.get(stage, {}).get("choice")
+
+        def caught(stage):
+            return (steps.get(stage, {}).get("check") or {}).get("success")
+
+        tone = temperament(teacher)
+        bond = disposition(teacher, pupil)
+        detail = None
+        if case == "progress_hunt":
+            if choice("return") != "account":
+                return None
+            if choice("stalk") == "hurry":
+                detail = ("Even a mouse with a full belly can hear you coming at that pace. How would you slow down?"
+                          if tone == "wry" else "You said you hurried. What made you think the trail would go cold so quickly?")
+            elif choice("catch") == "quick":
+                detail = "You sprang the moment you saw it move. Where were your hind paws?"
+            elif choice("stalk") == "light" and caught("catch") is True:
+                detail = ("We used to creep past a sleeping dog like that. One paw at a time. Did the mouse ever look up?"
+                          if upbringing(teacher) == "kittypet" else
+                          "You kept your weight on your hind paws. Could you feel the difference when you sprang?")
+            elif caught("catch") is False:
+                detail = "Think back to the last heartbeat before you sprang. Which way was the mouse facing?"
+        elif case == "concealed_approach":
+            if choice("strike") == "rush":
+                detail = ("You nearly bowled me over. What would you have done if I’d ducked?"
+                          if caught("strike") is True and tone == "wry" else
+                          "Your hind paws were still moving when you sprang. Show me where you’d plant them next time.")
+            elif choice("strike") == "wait" and caught("strike") is True:
+                detail = ("I turned my back for half a heartbeat. That’s all you needed, wasn’t it?"
+                          if tone == "blunt" else "You waited until I turned. How did you know I was going to?")
+            elif caught("strike") is False:
+                detail = "Something gave you away just before you sprang. What do you think I saw?"
+        elif case == "patient_bird":
+            if choice("intercept") == "snatch":
+                detail = "You reached for the bird before you’d found your balance. Why the hurry?"
+            elif caught("intercept") is True:
+                detail = "That bird flew off without losing so much as a feather. How did you hold it so gently?"
+            elif choice("patience") == "hurry":
+                detail = "When you bounded forward, where did you expect the bird to go?"
+        elif case == "sheltered_mouse":
+            if choice("catch") == "high":
+                detail = "Look how low those branches hang. Where could you spring without hitting your head?"
+            elif choice("stalk") == "hurry":
+                detail = "Those leaves crackled under your paws. How could you cross them more quietly?"
+            elif choice("catch") == "low":
+                detail = "You kept low under those branches. Would you have made the same leap out in the open?"
+        elif case == "watch_and_spar":
+            if choice("report") == "guess":
+                detail = "Go over that report again. This time, tell me only what you saw with your own eyes."
+            elif choice("report") == "again":
+                detail = "You went back for a second look. What did you miss the first time?"
+        elif case == "winter_restraint":
+            if choice("boundary") == "respect":
+                detail = "You came back hungry. What would you tell a younger apprentice who wanted to follow that scent across the border?"
+            elif choice("boundary") == "cross":
+                detail = "Suppose a patrol had found you across the border. What would you have said?"
+        if not detail:
+            return None
+        if bond == "hostile":
+            return "“Look at me when I’m speaking.” {assessor}’s tail lashes. “" + detail + "”"
+        if bond == "guarded":
+            return "{assessor} keeps a few paces between you. “" + detail + "”"
+        if bond in ("close", "devoted"):
+            return "{assessor} brushes your flank with their tail. “" + detail + "”"
+        if tone == "quiet":
+            return "{assessor} waits until you’re close enough to hear. “" + detail + "”"
+        return "{assessor} turns to you. “" + detail + "”"
+
+    def review_prompt(self, row, progress):
+        plan = row["plan"]
+        detail = self.lesson_detail(row)
+        if detail:
+            return self.format(detail, plan)
+        if not progress:
+            line = "{assessor} turns to you. “Ready to talk it over?”"
+        elif plan.get("observer"):
+            line = "{candidate} looks up at you. “Well? How did I do?”"
+        elif row["case"] == "progress_hunt" and row["log"] and row["log"][-1]["stage"] == "return":
+            if row["log"][-1]["choice"] == "avoid":
+                line = "{assessor} slows to a stop. “Hang on. What happened when you sprang?”"
+            else:
+                line = "{assessor} walks beside you for a few strides. “If we went back tomorrow, what would you do differently?”"
+        else:
+            line = "{assessor} settles beside you. “How do you think that went?”"
+        return self.format(line, plan)
+
     def portraits(self, plan):
         import pygame, pygame_gui
         from scripts.ui.scale import ui_scale
         from scripts.game_structure.screen_settings import MANAGER
         from wilder_worlds_core.name_cards import bind_sprite
+        from .lesson_briefing import portrait_size
 
         roles = [
             (plan["actor"], "Apprentice"),
@@ -195,18 +294,24 @@ class AssessmentWindow:
             step = 648 // len(roles) if compact else 216
             size = 40 if compact else 64
             x = 26 + index * step
+            sprite = cat.sprite
+            bounds = sprite.get_bounding_rect()
+            if bounds.width and bounds.height:
+                sprite = sprite.subsurface(bounds)
+            width, height = portrait_size(
+                cat, self.game.clan, sprite.get_width(), sprite.get_height(), (size - 4) / 1.06
+            )
+            rect = ui_scale(pygame.Rect(x + (size - width) // 2, 153 - height, width, height))
             image = pygame_gui.elements.UIImage(
-                ui_scale(pygame.Rect(x, 100, size, size)),
-                pygame.transform.scale(
-                    cat.sprite, ui_scale(pygame.Rect(0, 0, size, size)).size
-                ),
+                rect,
+                pygame.transform.scale(sprite, rect.size),
                 container=self.window,
                 manager=MANAGER,
             )
             self.widgets.append(image)
             bind_sprite(image, cat)
             self.text(
-                (x + size + 2, 104, step - size - 4, 65),
+                (x + size + 2, 91, step - size - 4, 64),
                 "<b>" + role + "</b><br>" + escape(str(cat.name)),
                 small=True,
             )
@@ -259,18 +364,21 @@ class AssessmentWindow:
             )
             self.text((22, 52, 490, 35), "<b>" + escape(label) + "</b>")
             self.portraits(plan)
-            self.text((22, 165, 650, 20), escape(plan["site"]), small=True)
-        panel = ui.panel(self.window, (20, 185, 660, 216))
+            self.text((22, 155, 650, 36), escape(plan["site"]), small=True)
+        panel = ui.panel(self.window, (20, 192, 660, 216))
         self.widgets.append(panel)
         if row is not None and row["status"] in ("completed", "withdrawn"):
             body = "<b>Assessment debrief</b><br><br>" + escape(
                 row.get("cohort_summary") or row["result"]["text"]
             )
+            memory = row["result"].get("personal_lesson")
+            if memory and plan["actor"] == self.game.clan.your_cat.ID:
+                body += "<br><br>" + escape(memory)
             if unfinished_group:
                 self.revision = row["revision"]
                 todo = group_remaining(row)
                 body += (
-                    "<br><br><b>Group outing still reserved</b><br>Not yet reviewed: "
+                    "<br><br><b>The group is still out</b><br>Still waiting to hear from you: "
                     + escape(", ".join(row["plan"]["names"][i] for i in todo))
                     + "."
                 )
@@ -278,7 +386,7 @@ class AssessmentWindow:
                     body += "<br><br>" + escape(self.value["interrupted"])
                 next_plan = self.value.get("cohort_next_plan")
                 if self.confirm:
-                    body += "<br><br>End now and keep the completed reviews. Unreviewed attempts will not receive a result."
+                    body += "<br><br>If you finish now, only the apprentices you’ve spoken to will get a result."
                     self.button(
                         (20, 420, 660, 38),
                         "End outing and keep reviews",
@@ -302,19 +410,7 @@ class AssessmentWindow:
             if interruption:
                 body = "<b>Assessment interrupted</b><br><br>" + escape(interruption)
             elif row["stage"] >= len(scene["stages"]):
-                body = (
-                    self.format(
-                        "<b>Back together</b><br><br>{candidate} looks up at you. “How did I do?”"
-                        if plan.get("observer")
-                        else "<b>Back together</b><br><br>{assessor} settles beside you. “Let’s talk about your hunt.”",
-                        plan,
-                    )
-                    if progress
-                    else self.format(
-                        "<b>After the assessment</b><br><br>{assessor} turns to you. “Ready to talk it over?”",
-                        plan,
-                    )
-                )
+                body = self.review_prompt(row, progress)
                 self.button(
                     (20, 420, 660, 38),
                     "Talk about the hunt" if progress else "Hear the verdict",
@@ -348,9 +444,13 @@ class AssessmentWindow:
                     )
             if row["log"]:
                 last = row["log"][-1]
-                body += "<br><br>" + escape(last["account"])
+                account = escape(last["account"])
                 if last.get("check"):
-                    body += " " + escape(last["check"]["text"])
+                    account += " " + escape(last["check"]["text"])
+                if not interruption and row["stage"] >= len(scene["stages"]):
+                    body = account + "<br><br>" + body
+                else:
+                    body += "<br><br>" + account
             term = "training check" if progress else "assessment"
             stopped = row["evidence"].get("safety", 0) < scene.get(
                 "minimum_safety", -100
@@ -411,7 +511,7 @@ class AssessmentWindow:
             )
         else:
             body = "<b>Before your final assessment</b><br><br>" + escape(
-                self.value.get("reason") or "There is no current assessment assignment."
+                self.value.get("reason") or "You don’t have an assessment this week."
             )
         if self.notice:
             body += "<br><br>" + escape(self.notice)

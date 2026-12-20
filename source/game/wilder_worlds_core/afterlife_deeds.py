@@ -1,5 +1,3 @@
-"""An act can be hidden from the Clan without being hidden from the dead."""
-
 DEED = "ww_deliberate_attack"
 
 
@@ -7,7 +5,7 @@ COUNT = "ww_deliberate_attacks"
 
 
 def attack(actor, helper, agreed):
-    """Called at commitment, before the attacker can die or a life can be saved."""
+
     for cat in (actor, helper if agreed else None):
         if cat is None:
             continue
@@ -15,6 +13,7 @@ def attack(actor, helper, agreed):
         if history.beginning is None:
             history.beginning = {}
         if isinstance(history.beginning, dict):
+
             history.beginning[DEED] = True
             count = history.beginning.get(COUNT, 0)
             history.beginning[COUNT] = count + 1 if type(count) is int else 1
@@ -32,5 +31,6 @@ def condemned(cat):
         for row in entries
     ):
         return True
+
     return (getattr(cat, "starclan_affinity", 0) <= -100
             and getattr(cat, "dark_forest_affinity", 0) >= 100)

@@ -53,6 +53,7 @@ def bond(first, second, game):
             return None
         established = mates and saved is not None and saved["stage"] == "secret_mates"
         if established:
+
             for cat, partner in ((first, second), (second, first)):
                 dateable = getattr(cat, "is_dateable", None)
                 if dateable is not None and not dateable(partner, ignore_no_mates=True):
@@ -152,15 +153,12 @@ def complete(owner, game, row, *, rng=random):
     start(owner, game, row)
     step(owner, game, row, "quiet", rng=rng)
     if row["meeting_session"]["phase"] == "conversation":
-        step(
-            owner,
-            game,
-            row,
-            ("wait" if row["meeting_session"]["scene"]["id"].startswith("family_")
-             else "talk" if row["meeting_session"]["scene"]["id"] == "mates"
-             else row["meeting_session"]["scene"]["replies"][0]["id"]),
-            rng=rng,
-        )
+        page = row["meeting_session"]["scene"]
+        if page["id"].startswith("family_"):
+            choice = "wait" if any(item["id"] == "wait" for item in page["replies"]) else "end"
+        else:
+            choice = "talk" if page["id"] == "mates" else page["replies"][0]["id"]
+        step(owner, game, row, choice, rng=rng)
     return {
         key: deepcopy(row[key])
         for key in ("summary", "effects", "meeting", "relationship_changes", "attended")

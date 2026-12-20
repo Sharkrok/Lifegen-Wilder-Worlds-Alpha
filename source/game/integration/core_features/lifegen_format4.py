@@ -1,5 +1,5 @@
 from expansions.echoes_of_the_clans import settings as _ww_echoes_settings
-'Explicit format-four preservation comparisons; no broad field-loss exemptions.'
+
 import re as _ww_copy_re
 from wilder_worlds_core.journal_archives import is_archive as _ww_journal_archive
 from collections import Counter
@@ -23,7 +23,7 @@ def supported_file(relative, save_id):
     return len(path.parts) == 3 and path.parts[1] in DIRECTORIES and (path.suffix in ('.json', '.txt'))
 
 def compare(first, last, relative, save_id):
-    """All old fields remain equal, apart from named unordered relationship flags."""
+
     differences = []
     normalizations = []
 

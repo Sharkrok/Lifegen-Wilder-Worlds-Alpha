@@ -81,7 +81,7 @@ def status(row):
     )
 
 
-def named(row):
+def named(row, history=None):
     state = status(row)
     prefix, suffix = row.get("name_prefix"), row.get("name_suffix")
     require(
@@ -90,10 +90,20 @@ def named(row):
         and isinstance(suffix, str)
         and type(row.get("specsuffix_hidden", False)) is bool
     )
+    name_rank = state["rank"]
+    outsiders = {"loner", "rogue", "kittypet"}
+    if name_rank in outsiders:
+        ranks = dict.fromkeys(entry["rank"] for entry in row["status"]["group_history"])
+        name_rank = next((prior for prior in reversed(ranks) if prior not in outsiders), None)
+    elif history:
+        from .specialist_roles import PUPIL, training_origin
+
+        if name_rank in PUPIL and training_origin(history.get("beginning"), PUPIL[name_rank]):
+            name_rank = None
     ending = (
         suffix
         if row.get("specsuffix_hidden", False)
-        else SPECIAL_SUFFIXES.get(state["rank"], suffix)
+        else SPECIAL_SUFFIXES.get(name_rank, suffix)
     )
     return prefix + ending
 
@@ -220,7 +230,7 @@ def read(save_directory, save_id):
         require(history is None or isinstance(history, dict))
         portraits[role] = dict(
             ID=row["ID"],
-            name=named(row),
+            name=named(row, history),
             state=status(row),
             body=deepcopy(row),
             history=deepcopy(history or {}),

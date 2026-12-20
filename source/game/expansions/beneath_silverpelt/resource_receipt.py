@@ -1,5 +1,3 @@
-"""Review journey supply provenance without importing the resource expansion."""
-
 from math import isfinite
 import json
 

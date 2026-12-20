@@ -1,5 +1,3 @@
-"""Retained native family escape planning/effects; provenance retained privately."""
-
 from . import vengeance_clans as vclans
 from .vengeance_rules import vengeance_companions
 
@@ -83,13 +81,31 @@ def brook_vengeance_escape(state, plan, owner, game, record):
         cat.leave_clan(CatSocial.LONER)
     state["applied_escapes"].append(key)
     state.setdefault("escaped_families", []).append(dict(plan, ids=ids))
-    names = ", ".join(str(c.name) for c in cats)
+    from wilder_worlds_core.litter_news import joined_names
+
+    names = joined_names([str(c.name) for c in cats])
+    if game.clan.your_cat in cats:
+        others = joined_names([str(c.name) for c in cats if c is not game.clan.your_cat])
+        company = f" with {others}" if others else ""
+        if game.clan.your_cat.moons < 6:
+            carriers = plan.get("dependent_care", {}).get("dependents", {}).get(game.clan.your_cat.ID, [])
+            adult = next((c for c in cats if c.ID in carriers), cats[0])
+            text = f"{adult.name} lifts you by the scruff. The scent of the nursery fades with every step."
+            companions = [str(c.name) for c in cats if c is not adult and c is not game.clan.your_cat]
+            if companions:
+                verb = "is" if len(companions) == 1 else "are"
+                text += f" {joined_names(companions)} {verb} close behind."
+        else:
+            text = f"You slip out of camp{company} under cover of darkness. By dawn, Clan territory is behind you."
+    else:
+        verb = "is" if len(cats) == 1 else "are"
+        text = f"By dawn, {names} {verb} gone. A scent trail leads out of camp and across the border."
     record(
         cats,
         game.clan.age,
         vclans.name(state, game),
         "vengeance_escape",
-        f"{names} flee the occupied Clan to live as loners, escaping the new ruler's threats.",
+        text,
         {"participant_ids": ids, "campaign_trial": state["trial_key"]},
     )
     return True

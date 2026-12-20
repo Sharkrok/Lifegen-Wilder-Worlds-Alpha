@@ -41,7 +41,9 @@ def read_scaled_theme(input_file, multiplier):
 
 def scaled_theme_stream(multiplier):
     data = read_scaled_theme("resources/theme/master_screen_scale.json", multiplier)
-    return StringIO(json.dumps(data))
+    with open("resources/theme/image_buttons.json", encoding="utf-8") as buttons:
+        image_button = json.load(buttons)["#image_button"]
+    return StringIO(json.dumps({"#image_button": image_button, **data}))
 
 
 def generate_screen_scale(input_file, output_file, multiplier):

@@ -1,4 +1,3 @@
-"""Native profile text: retain lunar ages and expose their weekly remainder."""
 from .clock import Calendar
 from .native_health import KEY,enabled,metadata,tick
 from .recovery import Recovery

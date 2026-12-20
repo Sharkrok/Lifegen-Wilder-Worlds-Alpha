@@ -38,9 +38,14 @@ def read(cat, game):
         or not isinstance(value.get("rows"), list)
     ):
         raise ValueError("The saved joining-trial attendance needs review.")
+    validate_rows(value["rows"], cat.ID, tick(game))
+    return value
+
+
+def validate_rows(rows, identifier, through):
     seen = set()
     slots = set()
-    for row in value["rows"]:
+    for row in rows:
         source = row.get("source") if isinstance(row, dict) else None
         if (
             not isinstance(source, dict)
@@ -65,7 +70,7 @@ def read(cat, game):
             or type(source.get("index")) is not int
             or not 0 <= source["index"] < 3
             or type(source.get("tick")) is not int
-            or not 0 <= source["tick"] <= tick(game)
+            or not 0 <= source["tick"] <= through
             or source.get("period") not in ("dawn", "daytime", "dusk", "night")
             or not isinstance(source.get("participants"), list)
             or not source["participants"]
@@ -73,7 +78,7 @@ def read(cat, game):
                 not isinstance(item, str) or not item for item in source["participants"]
             )
             or len(set(source["participants"])) != len(source["participants"])
-            or cat.ID not in source["participants"]
+            or identifier not in source["participants"]
             or source["applicant"] != source["participants"][0]
             or (source["task"] == "night_watch") != (source["period"] == "night")
             or source["task"] != "herbs"
@@ -92,7 +97,6 @@ def read(cat, game):
             raise ValueError("A saved joining-trial participant record needs review.")
         seen.add(row["id"])
         slots.add((source["tick"], source["period"]))
-    return value
 
 
 def appointments(cat, game):

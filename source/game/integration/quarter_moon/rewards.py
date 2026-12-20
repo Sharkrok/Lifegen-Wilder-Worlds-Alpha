@@ -98,7 +98,8 @@ def apply(game, actor, field, value):
 def scene_apply(game, actor, field, value):
     if getattr(game, '_ww_weekly_scene_reward', False):
         return apply(game, actor, field, value)
-    setattr(actor, field, getattr(actor, field) + value)
+    if value != 0:
+        setattr(actor, field, getattr(actor, field) + value)
 
 def scene_call(game, function, *args, **kwargs):
     previous = getattr(game, '_ww_weekly_scene_reward', False)

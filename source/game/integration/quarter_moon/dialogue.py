@@ -1,8 +1,3 @@
-"""Reviewed English dialogue revisions for the weekly campaign clock.
-
-Past memories, ages, Gatherings and explicit lunar plans remain in moons.
-Only these exact scene lines change; filters, choices and effects are retained.
-"""
 from copy import deepcopy
 from functools import wraps
 
@@ -19,12 +14,15 @@ EDITS=(
 
 
 def rewrite(data):
-    result=None
-    for key,scene,index,before,after in EDITS:
-        if key not in data:continue
-        if data[key][scene][index]!=before:raise ValueError('Weekly dialogue source changed: '+key)
-        if result is None:result=deepcopy(data)
-        result[key][scene][index]=after
+    result = None
+    for key, scene, index, before, after in EDITS:
+        row = data.get(key)
+        lines = row.get(scene) if isinstance(row, dict) else None
+        if not isinstance(lines, list) or index >= len(lines) or lines[index] != before:
+            continue
+        if result is None:
+            result = deepcopy(data)
+        result[key][scene][index] = after
     return data if result is None else result
 
 

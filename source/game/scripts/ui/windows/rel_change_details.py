@@ -22,14 +22,14 @@ from scripts.game_structure.game.switches import (
 
 
 class RelChangeDetailWindow(GameWindow):
-    """
-    This window displays given rel logs.
-    """
+
 
     def __init__(self, rel_logs: dict[Union[Cat, str], str], *, owner=None, page=1):
         self.owner = owner
         height = 460 if rel_logs.get("clan") else 400
         super().__init__(ui_scale(pygame.Rect((100, 200), (600, height))))
+
+
         self.bring_to_front_on_focused = False
         self.clan_reaction = None
         self.rel_logs = rel_logs.copy()
@@ -69,9 +69,8 @@ class RelChangeDetailWindow(GameWindow):
             )
 
     def update_cats_list(self):
-        """
-        Updates the cat list display.
-        """
+
+
         grid = self.window_element.get("cat_list")
         if grid is not None:
             for marker in grid.selection_boxes.values():

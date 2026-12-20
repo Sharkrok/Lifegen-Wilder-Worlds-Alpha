@@ -444,6 +444,17 @@ def completed(patrol, game, owner, path, result):
         )
     ):
         return result
+    from .clan_stories import SCENT_ROUND
+
+    marked = context["patrol_id"] == SCENT_ROUND
+    if not marked and not (
+        outcome.text in SOURCES.get(context["patrol_id"], {})
+        or (context["patrol_id"], outcome.text) in {
+            ("gen_bord_balancing_scent", "p_l identifies the scent as prey. Nothing to be concerned over."),
+            ("gen_bord_balancing_tracks", "p_l identifies the tracks as belonging to some prey."),
+        }
+    ):
+        return result
     people = [
         cat
         for cat in context["people"]
@@ -469,6 +480,8 @@ def completed(patrol, game, owner, path, result):
         participants=[str(cat.ID) for cat in context["people"]],
         marker=str(marker.ID),
     )
+    if marked:
+        return result
     text = (
         outcome._profile_link(marker)
         + " refreshes the border scent marks on the return journey."

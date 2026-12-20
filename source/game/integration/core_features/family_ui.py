@@ -40,7 +40,7 @@ class FamilyRecordsWindow(GameWindow):
         super().__init__(ui_scale(pygame.Rect(110, 100, 580, 500)))
         self.owner, self.cat = (owner, owner.the_cat)
         references = historical_reference_names(getattr(game.clan, '_ww_campaign', None))
-        self.groups = family_groups(self.cat, Cat.all_cats, hidden=display_edges(Cat.all_cats), references=references)
+        self.groups = family_groups(self.cat, Cat.all_cats, hidden=display_edges(Cat.all_cats), references=references, game=game, owner=Cat)
         self.group, self.page, self.keyboard_choice = resume if resume is not None else ('Ancestors', 0, None)
         self.widgets, self.tabs, self.links = ([], {}, {})
         self.draw()

@@ -172,7 +172,7 @@ class FamilyTreeScreen(Screens):
                     self.screen_switches()
 
     def screen_switches(self):
-        """Set up things that are always on the page"""
+
         super().screen_switches()
         self.show_mute_buttons()
         self.current_group = None
@@ -232,9 +232,8 @@ class FamilyTreeScreen(Screens):
             self.handle_relation_groups()
 
     def create_family_tree(self):
-        """
-        this function handles creating the family tree, both collecting the relation groups and displaying the buttons
-        """
+
+
         self.the_cat = Cat.all_cats[switch_get_value(Switch.cat)]
         from html import escape
         name = shorten_text_to_fit(str(self.the_cat.name), 260, 16)
@@ -324,7 +323,7 @@ class FamilyTreeScreen(Screens):
                 self.grandkits_button = UIImageButton(ui_scale(pygame.Rect((-141 + x_pos, 116 + y_pos), (101, 82))), '', object_id='#grandkits_button', manager=MANAGER, container=self.family_tree)
 
     def handle_relation_groups(self):
-        """Updates the given group"""
+
         for ele in self.relation_elements:
             self.relation_elements[ele].kill()
         self.relation_elements = {}

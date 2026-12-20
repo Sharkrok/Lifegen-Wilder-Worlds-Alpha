@@ -140,7 +140,7 @@ def generate(patrol, game, native, rows):
 
         if not any(date_background.matches_date(row) for row in rows):
             return native(rows)
-        return date_background.player_events(native, rows)
+        return date_background.player_events(native, rows, party=patrol.patrol_cats)
     from integration.core_features.patrol_choices import contract
 
     events = []

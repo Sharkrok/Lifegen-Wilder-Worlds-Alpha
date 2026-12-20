@@ -1,8 +1,3 @@
-"""
-Aggregation schema for all common models.
-This file imports all common models for schema generation purposes.
-"""
-
 from pydantic import BaseModel
 
 from scripts.models.common.all_trait import AllTrait
@@ -23,7 +18,7 @@ from scripts.models.common.trait import Trait
 
 
 class CommonSchema(BaseModel):
-    """Helper model to generate $defs for all common types."""
+
 
     all_trait: AllTrait
     backstory: Backstory

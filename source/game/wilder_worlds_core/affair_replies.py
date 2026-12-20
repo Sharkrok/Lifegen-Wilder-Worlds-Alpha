@@ -134,7 +134,7 @@ def invitation(first, second, game, verified, text, *, accepted, severe=False):
     if selected is None:
         return text, None
     if accepted:
-        text = f"{second.name} agrees: “{selected[1]}”\n\n" + text
+        text = f"{second.name} draws closer. “{selected[1]}”\n\n" + text
     else:
         text = f"{second.name} refuses {first.name}’s invitation. “{selected[1]}”"
         if severe:
@@ -173,7 +173,20 @@ def install(owner, game):
         from dialogue.affair_responses import NARRATIVES
 
         known = i18n.config.get("locale") == "en" and value in NARRATIVES
-        original = native_text(self, NARRATIVES[value] if known else value, cat)
+        if known and value in getattr(self, "mu_txt", {}).get("fail", ()):
+            from .partner_kits import discovery_text
+
+            original = discovery_text(cat)
+        elif known and value in getattr(self, "mu_txt", {}).get("success", ()):
+            original = random.choice((
+                f"You wait until {cat.name} is out of sight before you follow the trail home. "
+                "No one asks where you’ve been.",
+                f"By the time you slip back into camp, {cat.name} is already asleep. "
+                "It seems your secret is safe.",
+                f"You and {cat.name} take different paths back to camp. No one seems to notice.",
+            ))
+        else:
+            original = native_text(self, NARRATIVES[value] if known else value, cat)
         pending = getattr(self, attribute, None)
         if (
             pending is None

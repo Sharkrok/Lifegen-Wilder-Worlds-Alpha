@@ -100,7 +100,7 @@ def record(event, cat, role, condition, adjust, clan):
     if role == "r_c" and event.event_id == "gen_misc_hitmanfailedmurder1":
         groups = getattr(event, "new_cats", ())
         partner = groups[0][0] if len(groups) == 1 and len(groups[0]) == 1 else None
-    if event.event_id == "gen_injury_catbite_anyotherclanhostileany1":
+    if event.event_id in ("gen_injury_catbite_anyotherclanhostileany1", "gen_injury_tornear_anymultistatus2"):
         frame = getattr(event, "_ww_hostile_border", None)
         if frame is not None:
             partner = frame["opponent"]
@@ -144,6 +144,76 @@ def record(event, cat, role, condition, adjust, clan):
             else None,
             other_cat=partner,
         )
+        if (
+            event.event_id == "gen_injury_war_holdbackpunish"
+            and role == "m_c" and death and partner is not None
+        ):
+            cat.history.possible_history[condition]["ww_war_punisher"] = str(partner.ID)
+
+
+def punishment_text(text):
+    return isinstance(text, str) and re.fullmatch(
+        r"m_c died from the injuries .+ inflicted as punishment for holding back against the enemy Clan\.",
+        text,
+    ) is not None
+
+
+def restore_punishments(owner, current_moon):
+    for victim in owner.all_cats.values():
+        if not victim.dead or getattr(victim, "faded", False):
+            continue
+        deaths = victim.history.died_by
+        if not deaths or not isinstance(deaths[-1], dict):
+            continue
+        death = deaths[-1]
+        moon = death.get("moon")
+        if (
+            not punishment_text(death.get("text"))
+            or not death.get("involved")
+            or type(moon) is not int or not 0 <= moon <= current_moon
+            or death.get("brook_leader_life")
+        ):
+            continue
+        actor = owner.all_cats.get(str(death["involved"]))
+        if actor is None or actor is victim or getattr(actor, "faded", False):
+            continue
+        if any(row.get("moon") == moon for row in victim.history.murder.get("is_victim", ())):
+            continue
+        if any(
+            row.get("moon") == moon and str(row.get("victim")) == str(victim.ID)
+            for row in actor.history.murder.get("is_murderer", ())
+        ):
+            continue
+        for history, role, field, other in (
+            (actor.history, "is_murderer", "victim", victim),
+            (victim.history, "is_victim", "murderer", actor),
+        ):
+            history.murder.setdefault(role, []).append({
+                field: other.ID, "moon": moon,
+                "revealed": {"to_clan": False, "aware_individuals": [victim.ID]},
+            })
+
+
+def fatal_punishment(victim, cause, owner, moon):
+    if not victim.dead or not cause.get("other_cat"):
+        return
+    actor_id = str(cause["other_cat"])
+    if "ww_war_punisher" in cause:
+        if cause["ww_war_punisher"] != actor_id:
+            return
+    elif not punishment_text(cause.get("death_text")):
+        return
+    actor = owner.all_cats.get(actor_id)
+    if actor is None or actor is victim:
+        return
+    records = (victim.history.murder or {}).get("is_victim", ())
+    if any(entry.get("moon") == moon for entry in records):
+        return
+    from .death_episodes import record_conflict
+
+    actor.history.add_murder(actor.ID, victim)
+    actor.history.reveal_murder(victim, actor.ID, aware_individuals=[victim.ID])
+    record_conflict(victim)
 
 
 def acquire(

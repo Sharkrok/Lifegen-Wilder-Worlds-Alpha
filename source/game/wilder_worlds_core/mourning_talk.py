@@ -1,5 +1,3 @@
-"""Conversations about loss, after the normal cast and knowledge checks."""
-
 from functools import wraps
 
 from dialogue.mourning import MOURNING, COMFORT, VISITS, KITS, SPECIAL
@@ -19,7 +17,7 @@ QUALIFIED = {
 
 
 def losses(block, cast):
-    """Keep the bereaved cat and the dead cat in the right order on both kinds of edge."""
+
     result = {}
     for rule in block.get("relationships", ()):
         for first, second, tag in (("cats_from", "cats_to", "dead/grieving"),
@@ -88,6 +86,7 @@ def nursery(key, line, speaker, player, grieving, cold):
             }
             data["together"] = ["[You lower your head beside t_c’s.]", "Good night. I’ll tell you about my day tomorrow."]
             data["alone"] = ["[You move a few pawsteps away. Behind you, t_c whispers good night.]"]
+
             effect = data.pop("reply1_scene_effects")
             data["together_scene_effects"] = data["alone_scene_effects"] = effect
             return data
@@ -136,6 +135,7 @@ def distant(grieving, hostile, voice):
 
 
 def nest(block, line, cold):
+
     result = dict(block, intro=[line, "Please leave me be." if cold else "I can’t sleep in there. It’s too warm."],
                   other=["[You catch r_c:1’s eye and make room.]", "One at a time. Please."],
                   leave=["[You step away. Grass rustles behind you as t_c settles back down.]"])
@@ -243,6 +243,7 @@ def speak(key, line, voice, origin, private, close):
 
 
 def remember_when_answered(data, who, role, cat, player, lost, game, actions):
+
     data[MEMORY] = dict(world=str(game.clan.name), speaker=cat.ID, player=player.ID,
                         loss=death_episodes.token(lost), role=role, who=who, actions=actions)
     return data
@@ -316,6 +317,8 @@ def recall(speaker, player, who, lost, game, cold):
 
 
 def shared_loss(roles, cast, game):
+
+
     for mourner, role in roles.items():
         if not role.startswith("r_c:"):
             continue
@@ -385,6 +388,7 @@ def scene(key, block, speaker, player, cast, game):
     lost = cast[role]
     old = recall(speaker, player, who, lost, game, cold)
     if old is not None:
+
         actions = {"reply1": "answered", "reply2": "answered"}
         return dict(block, **remember_when_answered(old, who, role, speaker, player, lost, game, actions))
     if cold:

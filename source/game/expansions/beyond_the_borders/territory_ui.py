@@ -440,7 +440,7 @@ class TerritoryWindow:
                     if closure == flood_routes.HIGH
                     else "The water has fallen, but the patrols are waiting for firmer ground."
                     if wait
-                    else "The bank needs another week to dry out."
+                    else "Check the bank to reopen the path now or wait a week."
                 )
                 details["description"] = (
                     "Broken branches spin past where the trail used to be."

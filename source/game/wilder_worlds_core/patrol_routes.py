@@ -1,6 +1,20 @@
-"""Check the chosen encounter against the actual patrol before showing its intro."""
-
 from copy import copy
+
+
+def relationship_effects(blocks):
+    effects = []
+    for block in blocks:
+        sources = block.get("cats_from")
+        if (
+            block.get("mutual")
+            and sources
+            and sources == block.get("cats_to")
+            and all(role in ("patrol", "app1", "app2", "app3", "app4", "app5", "app6") for role in sources)
+            and not (block.get("log") or {}).get("cats_to")
+        ):
+            block = dict(block, mutual=False)
+        effects.append(block)
+    return effects
 
 
 def available(patrol, event, project):
@@ -19,13 +33,17 @@ def available(patrol, event, project):
             _, wins, losses = project(trial, event.antag_success_outcomes, event.antag_fail_outcomes)
             if wins and losses:
                 return event
+
         event = copy(event)
-        event.antag_success_outcomes = []
-        event.antag_fail_outcomes = []
+        from integration.core_features.patrol_choices import apply_outcome_subset
+
+        apply_outcome_subset(event, {"antag_success_outcomes": [], "antag_fail_outcomes": []})
     return event
 
 
 def select(patrol, preferred, normal, choices, project):
+
+
     if preferred is not None:
         ready = available(patrol, preferred, project)
         if ready is not None:
@@ -43,8 +61,8 @@ def select(patrol, preferred, normal, choices, project):
 def quiet_patrol(event_class, outcome_class):
     return event_class(
         patrol_id="ww_quiet_path",
-        intro_text="The path ahead is quiet. Should the patrol keep going?",
-        decline_text="The patrol turns back toward camp.",
-        success_outcomes=[outcome_class(text="The patrol follows the path to its end and heads home.")],
-        fail_outcomes=[outcome_class(success=False, text="The path disappears into thick brush. The patrol turns back.")],
+        intro_text="The trail narrows to a whisker's breadth and bends out of sight. There's a rustle just around the bend.",
+        decline_text="The rustling fades as the patrol doubles back.",
+        success_outcomes=[outcome_class(text="A dry leaf skitters across the trail. All that creeping about for a leaf!")],
+        fail_outcomes=[outcome_class(success=False, text="The trail ends in a snarl of thorns. Whatever made that noise is quiet now.")],
     )

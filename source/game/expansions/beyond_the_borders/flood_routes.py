@@ -1,4 +1,3 @@
-"""High water belongs to one Clan. Never change a site's permanent access."""
 from wilder_worlds_core import weekly_weather
 from wilder_worlds_core.clan_relations import groups
 from wilder_worlds_core.river_events import announced_flood, swimming_site
@@ -92,7 +91,7 @@ def report(game, value, group, read_map, *, enabled):
             return f"Water spills over the path at {name}. Patrols will have to go around."
         return f"The path at {name} is still underwater. Try hunting on higher ground."
     if row["phase"] == "check":
-        return f"The water has fallen at {name}. Give the bank another week to dry out."
+        return f"The water has fallen at {name}. A warrior can check the bank in Territory or wait a week for firmer ground."
     return f"The bank at {name} has held. Patrols can use the path again."
 
 

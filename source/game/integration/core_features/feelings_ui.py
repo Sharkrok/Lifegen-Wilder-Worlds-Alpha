@@ -1,4 +1,3 @@
-"""Existing relationship information beside native interaction controls."""
 from html import escape
 import pygame
 import pygame_gui
@@ -46,6 +45,7 @@ def attach(screen, target):
 def handle(screen, event):
     window = getattr(screen, '_ww_feelings', None)
     if window is not None and window.alive():
+
         if event.type == pygame.KEYDOWN:
             child = getattr(window, '_ww_journal_window', None)
             (child if child is not None and child.alive() else window).process_event(event)
@@ -171,6 +171,8 @@ class FeelingsWindow(GameWindow):
                         _, tier = record.get_rel_type_attributes(RelType(METRICS[position]))
                         bar = UIRelationStatusScaleBar(rect, tier, scale_position=value,
                                                       manager=MANAGER, container=self)
+
+
                         bar.pointer.set_relative_position((rect.x + bar.pointer.relative_rect.x, rect.y))
                     self.widgets.append(bar)
         self.text((20, 375, 620, 65),

@@ -14,7 +14,7 @@ from scripts.ui.scale import ui_scale
 from re import sub
 
 class ChangeCatNameWindow(GameWindow):
-    """This window allows the user to change the cat's name"""
+
 
     def __init__(self, cat):
         super().__init__(ui_scale(pygame.Rect((200, 130), (400, 450))))
@@ -29,8 +29,8 @@ class ChangeCatNameWindow(GameWindow):
         self.random_suffix = UISurfaceImageButton(ui_scale(pygame.Rect((281 + x_pos, 48 + y_pos), (34, 34))), Icon.DICE, get_button_dict(ButtonStyles.ICON, (34, 34)), object_id='@buttonstyles_icon', manager=MANAGER, container=self, tool_tip_text='Randomize the suffix', sound_id='dice_roll')
         self.toggle_spec_block_on = UIImageButton(ui_scale(pygame.Rect((202 + x_pos, 80 + y_pos), (34, 34))), '', object_id='@unchecked_checkbox', tool_tip_text='windows.remove_spec_block', manager=MANAGER, container=self)
         self.toggle_spec_block_off = UIImageButton(ui_scale(pygame.Rect((202 + x_pos, 80 + y_pos), (34, 34))), '', object_id='@checked_checkbox', tool_tip_text='windows.add_spec_block', manager=MANAGER, container=self)
-        if self.the_cat.status.rank in self.the_cat.name.names_dict['special_suffixes'] and not _ww_retraining_from(self.the_cat):
-            self.suffix_entry_box = pygame_gui.elements.UITextEntryLine(ui_scale(pygame.Rect((159 + x_pos, 50 + y_pos), (120, 30))), placeholder_text=self.the_cat.name.names_dict['special_suffixes'][self.the_cat.status.rank], manager=MANAGER, container=self)
+        if _ww_naming_rank(self.the_cat) in self.the_cat.name.names_dict['special_suffixes']:
+            self.suffix_entry_box = pygame_gui.elements.UITextEntryLine(ui_scale(pygame.Rect((159 + x_pos, 50 + y_pos), (120, 30))), placeholder_text=self.the_cat.name.names_dict['special_suffixes'][_ww_naming_rank(self.the_cat)], manager=MANAGER, container=self)
             if not self.the_cat.name.specsuffix_hidden:
                 self.toggle_spec_block_on.show()
                 self.toggle_spec_block_on.enable()
@@ -62,7 +62,7 @@ class ChangeCatNameWindow(GameWindow):
                 self.the_cat.name.specsuffix_hidden = self.specsuffic_hidden
                 if sub('[^A-Za-z0-9 ]+', '', self.prefix_entry_box.get_text()) != '':
                     self.the_cat.name.prefix = sub('[^A-Za-z0-9 ]+', '', self.prefix_entry_box.get_text())
-                if self.the_cat.status.rank not in self.the_cat.name.names_dict['special_suffixes'] or self.the_cat.name.specsuffix_hidden or _ww_retraining_from(self.the_cat):
+                if _ww_naming_rank(self.the_cat) not in self.the_cat.name.names_dict['special_suffixes'] or self.the_cat.name.specsuffix_hidden:
                     self.the_cat.name.suffix = sub('[^A-Za-z0-9 ]+', '', self.suffix_entry_box.get_text())
                     self.name_changed.show()
                 if old_name != str(self.the_cat.name):
@@ -110,4 +110,4 @@ _install_name_inspiration(ChangeCatNameWindow)
 from expansions.a_thousand_moons.memorial_ui import install as _ww_memorial_names_install
 _ww_memorial_names_install(ChangeCatNameWindow)
 
-from wilder_worlds_core.specialist_roles import retraining_from as _ww_retraining_from
+from wilder_worlds_core.specialist_roles import naming_rank as _ww_naming_rank

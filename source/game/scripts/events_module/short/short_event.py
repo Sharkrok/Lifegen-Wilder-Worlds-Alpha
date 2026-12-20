@@ -22,10 +22,8 @@ from scripts.cat.skills import SkillPath
 from scripts.game_structure import constants
 
 class ShortEvent:
-    """
-    A moon event that only affects the moon it was triggered on.  Can involve two cats directly and be restricted by various constraints.
-    - full documentation available on GitHub wiki
-    """
+
+
     NUM_OF_TRAITS = len(Personality.trait_ranges['normal_traits'].keys()) + len(Personality.trait_ranges['kit_traits'].keys())
     NUM_OF_SKILLS = len(SkillPath)
     NUM_OF_AGES = len(CatAge)
@@ -152,7 +150,7 @@ class ShortEvent:
         self.random_cat: Optional[Cat] = None
         self.victim_cat: Optional[Cat] = None
         self.new_cats: list[list[Optional[Cat]]] = []
-        '\n        Because litters are generated as a "single" new cat, this list contains lists of cat objects. These lists will have a single object inside unless it was the result of a litter generation.\n        '
+
         self.multi_cat_objects: list[Optional[Cat]] = []
         self.dead_cat_objects: list[Optional[Cat]] = []
         self.all_involved_cat_ids: list[int] = []
@@ -173,7 +171,7 @@ class ShortEvent:
         if injury_residence is None and (not _ww_short_context(self, self.main_cat, check_participants=True)):
             return None
         from expansions.beneath_silverpelt.native_protection import corrected_text as _ww_protection_text
-        '\n        Handles the execution of this event.\n        :param other_clan: the object for the other clan involved in this event\n        '
+
         if injury_residence is not None and (not injury_residence.present(self.main_cat) or (self.random_cat is not None and (not injury_residence.present(self.random_cat))) or (not injury_residence.permits(self, other_clan))):
             return
         clan = game.clan if injury_residence is None else injury_residence
@@ -241,7 +239,7 @@ class ShortEvent:
         if 'kit_manipulated' in self.tags:
             kit = Cat.fetch_cat(choice(_ww_short_ids(find_alive_cats_with_rank(Cat, [CatRank.KITTEN]), self.main_cat)))
             self.all_involved_cat_ids.append(kit.ID)
-            change_relationship_values([self.random_cat], [kit], like=-20, respect=-30, comfort=-30, trust=-30)
+            change_relationship_values([self.random_cat], [kit], participants=(kit, self.random_cat), like=-20, respect=-30, comfort=-30, trust=-30)
         if self.new_gender:
             self.handle_transition()
         self.handle_death()
@@ -294,9 +292,8 @@ class ShortEvent:
         _ww_patient_flowers(self, game.cur_events_list[-1], game)
 
     def _ww_mortality_native_future(self):
-        """
-        Handles gathering information for future event
-        """
+
+
         if not self.future_event:
             return
         possible_cats = {'m_c': self.main_cat, 'r_c': self.random_cat, 'mur_c': self.victim_cat}
@@ -305,10 +302,8 @@ class ShortEvent:
         prep_future_event(event=self, event_id=self.event_id, possible_cats=possible_cats)
 
     def handle_new_cats(self, other_clan=None, *, encounter_group=None):
-        """
-        handles adding new cats to the clan
-        :param other_clan: the object for the other clan involved in event
-        """
+
+
         if not self.new_cat_attributes:
             return
         if 'misc' not in self.types:
@@ -352,9 +347,8 @@ class ShortEvent:
                         break
 
     def handle_accessories(self):
-        """
-        handles giving accessories to the main_cat
-        """
+
+
         if 'misc' not in self.types:
             self.types.append('misc')
         acc_list = []
@@ -391,9 +385,8 @@ class ShortEvent:
             return None
 
     def handle_transition(self):
-        """
-        handles updating gender_align and pronouns
-        """
+
+
         possible_genders = getattr(self, 'new_gender', [])
         if possible_genders:
             new_gender = choice(possible_genders)
@@ -404,10 +397,8 @@ class ShortEvent:
         _ww_short_deaths(self, game, get_leader_life_notice, randrange)
 
     def handle_mass_death(self):
-        """
-        finds cats eligible for the death, if not enough cats are eligible then event is tossed.
-        cats that will die are added to self.dead_cats
-        """
+
+
         alive_cats = _ww_aid_pool(_ww_short_pool([i for i in Cat.all_cats.values() if i.status.alive_in_player_clan], self.main_cat), self.main_cat)
         alive_cats = _ww_fire.mass_pool(self, alive_cats, Cat, game)
         alive_cats = _ww_realism.mass_pool(self, alive_cats, Cat, game)
@@ -451,9 +442,8 @@ class ShortEvent:
             return
 
     def handle_death_history(self, *, clan=None):
-        """
-        handles assigning histories
-        """
+
+
         for block in self.history:
             if 'm_c' in block['cats']:
                 if self.m_c['dies']:
@@ -481,9 +471,8 @@ class ShortEvent:
                             new_cat_objects[i].history.add_death(death_history, other_cat=self.random_cat)
 
     def handle_injury(self, *, clan=None):
-        """
-        assigns an injury to involved cats and then assigns possible histories
-        """
+
+
         if not self.injury:
             return
         if 'health' not in self.types:
@@ -513,10 +502,8 @@ class ShortEvent:
         _ww_injury_history.record(self, cat, cat_abbr, injury, history_text_adjust, game.clan if clan is None else clan)
 
     def handle_freshkill_supply(self, block):
-        """
-        handles adjusting the amount of freshkill according to info in block
-        :param block: supplies block
-        """
+
+
         if game.clan.game_mode == 'classic':
             return
         if 'misc' not in self.types:
@@ -545,10 +532,8 @@ class ShortEvent:
         game.freshkill_event_list.append(self.text)
 
     def handle_herb_supply(self, block):
-        """
-        handles adjusting herb supply according to info in event block
-        :param block: supplies block
-        """
+
+
         if _ww_foreign_short.herb_aid.apply(self, block, game):
             return
         herb_supply = game.clan.herb_supply

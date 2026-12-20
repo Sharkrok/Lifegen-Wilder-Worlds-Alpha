@@ -282,10 +282,8 @@ class MedDenScreen(Screens):
             self.med_info.set_text('<br>'.join(info_list))
 
     def update_sick_cats(self):
-        """
-        set tab showing as either self.in_den_cats, self.out_den_cats, or self.minor_cats; whichever one you want to
-        display and update
-        """
+
+
         self.clear_cat_buttons()
         tab_list = self.tab_list
         if not tab_list:

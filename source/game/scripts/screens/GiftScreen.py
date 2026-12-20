@@ -286,7 +286,7 @@ class GiftScreen(Screens):
             del self.next
 
     def find_next_previous_cats(self):
-        """Determines where the previous and next buttons lead"""
+
         is_instructor = False
         if self.the_cat.dead and game.clan.instructor.ID == self.the_cat.ID:
             is_instructor = True
@@ -309,7 +309,7 @@ class GiftScreen(Screens):
             self.next_cat = 0
 
     def relationship_changes(self, reaction):
-        """Handles changing the cats' feelings towards you depending on their reaction to the gift. """
+
         cat = self.selected_cat
         you = game.clan.your_cat
         neutral = False
@@ -333,7 +333,7 @@ class GiftScreen(Screens):
             cat.relationships[you.ID].like += randint(10, 30)
 
     def get_reaction_display(self, pos, neutral, neg):
-        """ Display text for relationship changes """
+
         output = ''
         if pos:
             output = 'Gained platonic like!'
@@ -345,7 +345,7 @@ class GiftScreen(Screens):
 
     @_ww_confirmed_gift
     def gift_acc(self):
-        """ Gives the accessory! """
+
         acc = self.selected_accessory
         cluster1, cluster2 = get_cluster(self.selected_cat.personality.trait)
         reaction_txt = ''
@@ -402,7 +402,7 @@ class GiftScreen(Screens):
         return txt
 
     def update_selected_cat(self):
-        """Updates the image and information on the currently selected cat"""
+
         for ele in self.selected_details:
             self.selected_details[ele].kill()
         self.selected_details = {}
@@ -421,7 +421,7 @@ class GiftScreen(Screens):
             self.selected_details['cat_name'] = pygame_gui.elements.UITextBox(name, ui_scale(pygame.Rect((150, 65), (500, 40))), object_id=get_text_box_theme('#text_box_34_horizcenter'))
 
     def update_selected_accessory(self):
-        """Updates the image and information on the currently selected accessory"""
+
         for ele in self.selected_acc_details:
             self.selected_acc_details[ele].kill()
         self.selected_acc_details = {}
@@ -457,7 +457,7 @@ class GiftScreen(Screens):
             self.selected_acc_details['acc name'] = caption
 
     def update_cat_list(self):
-        """Updates the cat sprite buttons. """
+
         valid_cats = self.chunks(self.get_valid_cats(), 30)
         self.current_page = max(1, min(self.current_page, len(valid_cats)))
         if len(valid_cats) <= 1:
@@ -490,7 +490,7 @@ class GiftScreen(Screens):
             i += 1
 
     def update_accessory_list(self):
-        """Updates the cat sprite buttons. """
+
         cat = self.the_cat
         age = cat.age
         if cat.pelt.paralyzed and age != 'newborn':

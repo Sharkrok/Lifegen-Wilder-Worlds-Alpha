@@ -1,10 +1,9 @@
-from copy import deepcopy
+from copy import copy, deepcopy
 from html import escape
 from .hearing_jurisdiction import current_group, member
 from .services import optional_callback
-from .event_records import ORIGIN, valid_origin
 from .patrol_evidence import can_share
-from . import nursery_patrols
+from . import nursery_patrols, personal_feed
 from integration.quarter_moon.clock import Calendar
 
 VISIBILITY = "hub_report"
@@ -47,11 +46,13 @@ def recipients(group, owner, game):
     from .read_queries import scope
 
     away = optional_callback(game, "native.camp.away_on_journey")
+    viewer = game.clan.your_cat
     with scope(game):
         return [
             str(cat.ID)
             for cat in owner.all_cats.values()
-            if member(cat, group) and cat.in_camp and not (away and away(cat))
+            if (cat is not viewer or nursery_patrols.young(cat))
+            and member(cat, group) and cat.in_camp and not (away and away(cat))
         ]
 
 
@@ -64,7 +65,8 @@ def attach(game, patrol, record, participants, *, owner=None):
     public = record["patrol"].get("public_report")
     observers = [str(cat.ID) for cat in participants]
     metadata = dict(
-        schema=1, observers=observers, activity=None, delivered_tick=tick(game)
+        schema=1, observers=observers, participants=list(observers),
+        activity=None, delivered_tick=tick(game)
     )
     binding = getattr(patrol, "_ww_week_activity", None)
     if isinstance(binding, dict):
@@ -157,7 +159,27 @@ def date(when, precision="week"):
     )
 
 
-def reports(game):
+def participated(row, viewer):
+    patrol = row.get("patrol", {})
+    public = patrol.get("public_report")
+    if str(viewer.ID) not in row.get("cats", ()):
+        return False
+    if public is None:
+        saved = patrol.get(VISIBILITY)
+        if not isinstance(saved, dict):
+            return False
+        crew = saved.get("participants", saved.get("observers"))
+        return personal_feed.valid_attendance(crew) and str(viewer.ID) in crew
+    from .patrol_evidence import review
+
+    try:
+        review(public)
+    except ValueError:
+        return False
+    return any(cat["id"] == str(viewer.ID) for cat in public["participants"])
+
+
+def reports(game, *, memories=False):
 
     state = getattr(game.clan, "_ww_journal", None)
     if state is None:
@@ -173,6 +195,7 @@ def reports(game):
             not isinstance(row.get("patrol"), dict)
             or "patrol_result" not in row.get("types", ())
             or not known(row, viewer)
+            or (not memories and not participated(row, viewer))
         ):
             continue
         patrol = row.get("patrol", {})
@@ -205,6 +228,12 @@ def reports(game):
         public = patrol.get("public_report")
         public = public if isinstance(public, dict) else {}
         text = row["text"]
+        if public and isinstance(public.get("outcome"), str) and public["outcome"].strip():
+            from .patrol_accounts import on_patrol
+
+            text = on_patrol(public, viewer)
+        elif patrol.get("path") and "\n\n" in text:
+            text = text.split("\n\n", 1)[1].split("\n\nRelationships changed.", 1)[0]
         cats = list(row.get("cats", ()))
         if public and str(viewer.ID) not in {
             cat["id"] for cat in public.get("participants", ())
@@ -224,7 +253,7 @@ def reports(game):
                 uid=uid,
                 tick=when,
                 precision=precision,
-                title=row.get("category", "Patrol report"),
+                title="Your patrol",
                 text=text,
                 cats=cats,
                 native_id=patrol.get("id"),
@@ -242,6 +271,9 @@ def reports(game):
     scheduled = callback() if callback else ()
     linked = {row["activity"] for row in rows if row["activity"]}
     for report in scheduled:
+        if (str(viewer.ID) not in report["cats"]
+                and not report["uid"].startswith("departure|")):
+            continue
         if report["activity"] in linked:
             continue
         matches = [
@@ -255,35 +287,7 @@ def reports(game):
             continue
         rows.append(report)
     rows.sort(key=lambda row: (-row["tick"], -row.get("sequence", 0), row["uid"]))
-    return nursery_patrols.hub(rows, game)
-
-
-def concerns_home(event, viewer, home, cats):
-    ids = getattr(event, "cats_involved", ()) or ()
-    if any(str(identifier) == str(viewer.ID) for identifier in ids):
-        return True
-    metadata = getattr(event, "_ww_event_unknown_fields", {}) or {}
-    group = metadata.get("clan_group", metadata.get("ww_clan_group"))
-    if group is not None:
-        return str(group) == home
-    weather = metadata.get(WEATHER)
-    if isinstance(weather, dict):
-        return weather.get("group") == home
-    if ORIGIN in metadata or hasattr(event, "_ww_event_origin"):
-        origin = getattr(event, "_ww_event_origin", metadata.get(ORIGIN))
-        return valid_origin(origin) and home in origin["groups"]
-    if not ids:
-        return False
-    for identifier in ids:
-        cat = cats.get(str(identifier))
-        if cat is None:
-            continue
-        if cat.dead:
-            if str(cat.status.get_last_living_group()) == home:
-                return True
-        elif member(cat, home):
-            return True
-    return False
+    return nursery_patrols.hub(rows, game, memories=memories)
 
 
 def local_feed(screen, game, owner, events):
@@ -293,9 +297,6 @@ def local_feed(screen, game, owner, events):
         feed_attendance = None
 
     viewer = game.clan.your_cat
-    home = current_group(viewer, game.clan)
-    if home is None:
-        home = str(viewer.status.group_ID)
     try:
         saved = feed_attendance.read(game) if feed_attendance else None
         reports = saved.get("reports", []) if saved else []
@@ -303,7 +304,24 @@ def local_feed(screen, game, owner, events):
         reports = []
     report_texts = {row.get("feed_text") for row in reports if isinstance(row.get("feed_text"), str)}
     local, gatherings, keys = [], [], []
+    from .df_meetings import audience
+    impressions = set()
+    delivered = set()
+    now = tick(game)
+    run = getattr(screen, "_ww_moon_run", None)
+    start = run.start if run and run.current(game) and run.weeks else now
+    heard = {row["source"]: row for row in personal_feed.conversations(game, owner, start, now)}
     for event in events:
+        private = audience(event, viewer)
+        if private is not None:
+            if private:
+                local.append(event)
+            continue
+        fields = getattr(event, "_ww_event_unknown_fields", None) or {}
+        if fields.get("ww_weekly_activity") and fields.get("ww_outing_kind") in (
+            "border", "hunting", "training", "med"
+        ):
+            continue
         if nursery_patrols.young(viewer) and nursery_patrols.duplicate(
                 event.types, getattr(event, "_ww_event_unknown_fields", {}), event.text):
             continue
@@ -325,20 +343,48 @@ def local_feed(screen, game, owner, events):
                 if report:
                     key = (str(viewer.ID), report["id"])
                     if key not in keys:
+                        event = personal_feed.gathering(event, report, viewer, feed_attendance.player_group(report))
+                        if event is None:
+                            continue
+                        event = nursery_patrols.event_view(event, game, impressions, gathering=True)
+                        if event is None:
+                            continue
                         gatherings.append(event)
                         keys.append(key)
                         local.append(event)
+
+
                 continue
         except ValueError:
             continue
-        if concerns_home(event, viewer, home, owner.all_cats):
-            local.append(event)
-            if "gathering" in event.types:
-                gatherings.append(event)
-                fields = getattr(event, "_ww_event_unknown_fields", {})
-                origin = getattr(event, "_ww_event_origin", fields.get(ORIGIN))
-                when = origin["tick"] if valid_origin(origin) else tick(game)
-                keys.append((str(viewer.ID), when, str(event.text)))
+        event = personal_feed.for_viewer(event, viewer)
+        if event is None:
+            continue
+        event = nursery_patrols.event_view(event, game, impressions)
+        if event is None:
+            continue
+        chat = personal_feed.camp_exchange(getattr(event, "_ww_event_unknown_fields", {}) or {})
+        if chat and chat["listener"] == viewer.ID:
+            if chat["source"] in delivered:
+                continue
+            delivered.add(chat["source"])
+            event = copy(event)
+            event.types = [kind for kind in event.types if kind != "interaction"]
+            account = heard.get(chat["source"])
+            if account and account["patrol"] and account["cats"] == [chat["speaker"], viewer.ID]:
+                event._ww_heard_patrol = True
+                event._ww_patrol_read_key = "heard:" + str(chat["source"])
+        local.append(event)
+    for row in heard.values():
+        if row["source"] in delivered:
+            continue
+        from scripts.event_class import Single_Event
+
+        item = Single_Event(escape(row["text"], quote=False), ["relation"], row["cats"])
+        item._ww_heard_patrol = row["patrol"]
+        if row["patrol"]:
+            item._ww_patrol_read_key = "heard:" + str(row["source"])
+        local.append(item)
     screen.gathering_events = gatherings
     screen._ww_gathering_keys = frozenset(keys)
     alert = screen.alert.get("gatherings")
@@ -348,6 +394,29 @@ def local_feed(screen, game, owner, events):
         else:
             alert.hide()
     return local
+
+
+READ_PATROLS = "ww_read_patrol_reports"
+
+
+def patrol_alert(screen, viewer, displayed=()):
+    from .services import history_beginning
+
+    alert = getattr(screen, "alert", {}).get("patrols")
+    if alert is None:
+        return
+    history = viewer.history.beginning or {}
+    read = set(history.get(READ_PATROLS, ()))
+    keys = {getattr(event, "_ww_patrol_read_key", None) for event in screen.patrol_events}
+    keys.discard(None)
+    seen = keys.intersection(getattr(event, "_ww_patrol_read_key", None) for event in displayed)
+    if seen - read:
+        read.update(seen)
+        history_beginning(viewer)[READ_PATROLS] = sorted(read)
+    if keys - read:
+        alert.show()
+    else:
+        alert.hide()
 
 
 def categorize(screen, game, owner):
@@ -391,6 +460,7 @@ def categorize(screen, game, owner):
             entry = Single_Event(text, ["patrol"], row["cats"])
             cache[row["uid"]] = entry
             entry._ww_hub_report_uid = row["uid"]
+            entry._ww_patrol_read_key = "report:" + str(row["uid"])
         views.append(entry)
         if row["tick"] >= first_tick and row.get("precision", "week") == "week":
             current.append(entry)
@@ -424,17 +494,13 @@ def categorize(screen, game, owner):
         event for event in screen.all_events if ordinary(event)
     ] + current
     screen.misc_events = [event for event in screen.misc_events if ordinary(event)]
-    screen.patrol_events = views
-    alert = getattr(screen, "alert", {}).get("patrols")
-    if alert is not None:
-        if views:
-            alert.show()
-        else:
-            alert.hide()
+    heard = [item for item in screen.all_events if getattr(item, "_ww_heard_patrol", False)]
+    screen.patrol_events = heard + views
+    patrol_alert(screen, game.clan.your_cat)
     if not screen.patrol_events:
         empty = "No patrol reports have reached you yet. Completed outings will appear here."
         if optional_callback(game, "native.hub.patrol-reports"):
             empty = "No patrol reports have reached you yet. Scheduled outings are available through Clan activities."
         if nursery_patrols.young(game.clan.your_cat):
-            empty = "You haven’t heard anyone coming back from patrol yet."
+            empty = "You can look back on what you heard in Nursery Life under Memories."
         screen.patrol_events = [Single_Event(error or empty, ["patrol"])]

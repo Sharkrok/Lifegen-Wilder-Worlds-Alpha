@@ -57,6 +57,9 @@ def notice(screen, text):
     from scripts.game_structure.screen_settings import MANAGER
     from scripts.ui.theme import get_text_box_theme
 
+    if not screen.current_patrol and "ww_danger_notice" in screen.elements:
+        screen.elements["info"].hide()
+        return
     screen.elements["info"].kill()
     screen.elements["info"] = UITextBox(
         escape(text),
@@ -259,7 +262,7 @@ def selection(screen, owner, game):
         for cat in owner.all_cats.values():
             if cat is not actor and cat.ID not in game.patrolled:
                 continue
-            if not cat.status.rank.is_allowed_to_patrol(cat):
+            if cat is not actor and not cat.status.rank.is_allowed_to_patrol(cat):
                 continue
             if (
                 cat not in screen.current_patrol

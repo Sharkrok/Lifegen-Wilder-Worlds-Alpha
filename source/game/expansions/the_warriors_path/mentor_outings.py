@@ -8,33 +8,123 @@ from . import activities, training
 HUNTING = (
     (
         "read the wind",
-        "checks the breeze before pointing out the fresh scent of {prey}",
-        "keep your scent away from the {prey} and make a clean catch",
-        "let your scent drift toward the {prey}; it escapes before you can reach it",
-        "shows how to test the breeze while the group watches the {prey} move away",
+        "A breeze stirs your whiskers. You catch the scent of {quarry}.",
+        "You circle downwind. The {prey} never catches your scent, and one pounce is all it takes.",
+        "The breeze carries your scent straight to the {prey}. By the time you spring, it’s gone.",
+        "circles until the breeze blows straight into your faces. Now you can smell the {prey} without giving yourselves away",
     ),
     (
         "choose the pounce",
-        "spots a {prey} and asks you to judge when it is within reach",
-        "wait until the {prey} is close enough, then catch it with a controlled spring",
-        "spring too soon; the {prey} is beyond your reach",
-        "demonstrates the distance with a low practice spring, leaving the live {prey} alone",
+        "Just ahead, {quarry} pauses in the open.",
+        "You wait one more heartbeat. The {prey} edges closer. This time your paws close around it.",
+        "You spring too soon. Your paws come down a whisker short of the {prey}.",
+        "waits for the {prey} to move on, then shows you how far a single spring will carry you",
     ),
     (
         "move quietly",
-        "finds signs of a {prey} and asks you to approach without disturbing the cover",
-        "place each paw carefully and catch the {prey} before it hears your approach",
-        "brush against the cover; the {prey} hears you and darts away",
-        "guides the group through the approach slowly after the {prey} has gone",
+        "You spot {quarry} just beyond a tangle of dry twigs.",
+        "You pick your way over the twigs without a sound and pin the {prey} beneath your paws.",
+        "Snap! A twig breaks under your hind paw. The {prey} vanishes.",
+        "steps over a twig and sets each hind paw exactly where a forepaw landed. You try it once the {prey} has gone",
     ),
     (
         "follow the trail",
-        "finds a fresh {prey} trail and waits for you to choose its direction",
-        "follow the freshest scent and bring back the {prey}",
-        "follow an older crossing scent and lose the {prey}",
-        "compares the crossing scents with the group, explaining which one is freshest",
+        "Just ahead, {quarry} slips out of sight.",
+        "A flicker of movement gives the {prey} away. You drop into a crouch and catch it in one quick spring.",
+        "You follow the trail until it doubles back. By the time you find the turn, the {prey} is long gone.",
+        "points out a faint scrape in the dirt where the {prey} turned. You crouch beside your mentor to see it for yourself",
     ),
 )
+
+HUNT_QUESTIONS = {
+    "read the wind": (
+        "Where would you stand so it won’t smell you coming?",
+        "Feel that breeze? Which way should we go?",
+        "Mind the wind. Which side?",
+        "I’d rather the wind didn’t introduce us. Which way round?",
+        "Which side, then? Don’t make me tell you.",
+    ),
+    "choose the pounce": (
+        "Could you reach it from here?",
+        "Take your time. You’ll know when it’s close enough.",
+        "Wait. Is it close enough yet?",
+        "Think your legs have grown since yesterday? How far can you spring?",
+        "Try judging the distance before you leap for once.",
+    ),
+    "move quietly": (
+        "Can you get past those twigs without snapping one?",
+        "Quiet paws. I’ll wait here so I don’t give you away.",
+        "Watch your hind paws. Go on.",
+        "I’ll shut my eyes. Let’s see if I can hear you coming.",
+        "One loud pawstep and you’ll scare it off. Go on, then.",
+    ),
+    "follow the trail": (
+        "Which way did it go?",
+        "Did you see where it went? I’ll follow you.",
+        "Find the trail. You lead.",
+        "Well, it didn’t vanish into thin air. Where would you hide?",
+        "You were watching, weren’t you? Which way did it go?",
+    ),
+}
+
+
+def hunting_cue(mentor, learner, label):
+    from dialogue.voices import disposition, temperament, upbringing
+
+    bond = disposition(mentor, learner)
+    manner = temperament(mentor)
+    if bond == "hostile":
+        tone = 4
+    elif bond == "guarded":
+        tone = 2
+    elif label == "move quietly" and upbringing(mentor) == "kittypet":
+        return "Those twigs are worse than a bell on a collar. Can you sneak past?"
+    elif manner == "wry":
+        tone = 3
+    elif bond in ("friendly", "close", "devoted"):
+        tone = 1
+    else:
+        tone = 2 if manner == "blunt" else 0
+    return HUNT_QUESTIONS[label][tone]
+
+
+def departure(ctx, row, owner, player):
+    from wilder_worlds_core.litter_news import joined_names
+
+    purpose = {
+        "hunting": "to hunt",
+        "med": "to gather herbs",
+        "border": "on a border patrol",
+        "training": {
+            "Sparring": "to spar",
+            "Ambush": "to practise ambushes",
+            "Footwork": "to practise your footwork",
+            "Brawling": "to practise fighting at close quarters",
+            "Climbing": "to practise climbing",
+        }.get(row["focus"], "to train"),
+    }[row["kind"]]
+    names = [str(owner.all_cats[i].name) for i in dict.fromkeys(row["participants"])
+             if i != player.ID]
+    site = ctx["site"]
+    direction, border, neighbor = site.partition(" border - ")
+    if border and direction and neighbor:
+        edge = f"the {direction.lower()} border"
+        if neighbor in ("inner passage", "outer territory"):
+            site = f"{edge} by the {neighbor}"
+        else:
+            site = f"{edge} with {neighbor}"
+        if row["kind"] == "border":
+            if player.ID in row["participants"]:
+                names.insert(0, "You")
+            return f"{joined_names(names)} patrol {site}."
+    elif site in ("Well", "Bat cave", "Huge boulder"):
+        site = "the " + site.lower()
+    if player.ID in row["participants"]:
+        company = " with " + joined_names(names) if names else ""
+        return f"You head to {site} {purpose}{company}."
+    return f"{joined_names(names)} head to {site} {purpose.replace('your footwork', 'their footwork')}."
+
+
 BORDER = (
     (
         "read the markers",
@@ -277,6 +367,7 @@ HERBS = (
 )
 
 PUBLIC_EXERCISES = {
+    "report clearly": "trace the patrol’s route in the dirt",
     "keep your balance": "keep a balanced stance",
     "recover your stance": "recover a stable stance",
     "choose your cover": "choose suitable cover",
@@ -315,15 +406,14 @@ def context(patrol, row, owner, game, biome, camp):
     )
     ground = snapshot(game, row["group"], learner)
     weather = (
-        "The ground is wet, so the group takes extra care with its footing."
+        "The damp ground gives a little beneath each paw."
         if ground["wet"]
-        else "Snow covers the ground, so the group checks each step."
+        else "Snow packs between your toes."
         if ground["snow"]
-        else "The ground is frozen, so the group avoids slippery footing."
+        else "The ground is hard with frost."
         if ground["frozen"]
         else ""
     )
-    party = ", ".join(str(owner.all_cats[i].name) for i in row["participants"])
     role = (
         "learner"
         if game.clan.your_cat is learner
@@ -337,10 +427,86 @@ def context(patrol, row, owner, game, biome, camp):
         students=students,
         site=site,
         weather=weather,
-        party=party,
         role=role,
         habitat=environment(patrol, game, biome, camp),
     )
+
+
+def lesson_signal(mentor, pupil):
+    known = set()
+    for cat in (mentor, pupil):
+        for name, details in (getattr(cat, "permanent_condition", None) or {}).items():
+            if isinstance(details, dict) and details.get("born_with") and details.get("moons_until") not in (None, -2):
+                continue
+            known.add(name)
+    if known.intersection(("blind", "failing eyesight")):
+        return "touch"
+    if known.intersection(("deaf", "partial hearing loss")):
+        if known.intersection(("lost their tail", "born without a tail")) or any(
+            "NOTAIL" in getattr(getattr(cat, "pelt", None), "scars", ()) for cat in (mentor, pupil)
+        ):
+            return "touch"
+        return "tail"
+    return None
+
+
+PRACTICE_STEPS = {
+    "read the markers": ("find the faintest scent mark", "pick out the one that’s almost gone", "miss a faint trace beneath the roots"),
+    "recognize the boundary": ("follow the scent line around the bend", "find the sharp bend without crossing the line", "lose the trail where it doubles back"),
+    "report clearly": ("trace the patrol route in the earth", "mark every turn with a paw", "skip a bend and have to start again"),
+    "observe before picking": ("compare the stems by touch", "find the fine hairs on one stem", "miss the fine hairs until the stem brushes your nose"),
+    "plan a careful harvest": ("find a thick patch and leave the new shoots alone", "find a good patch with plenty of room for new growth", "nearly tread on the tender shoots"),
+    "check a supply bundle": ("fold a leaf into a bundle", "tuck the ends in snugly", "let one end come loose"),
+    "block a strike": ("turn a blow aside", "turn the paw aside just before it brushes your muzzle", "lift your paw too late and get a soft tap on the nose"),
+    "time a counter": ("strike back as the paw drops", "catch the other paw on its way down", "spring too soon and miss the opening"),
+    "keep your balance": ("turn low to the ground", "pivot neatly on one hind paw", "tangle your front paws on the turn"),
+    "recover your stance": ("sidestep and stop", "stop with all four paws firmly planted", "need an extra step to steady yourself"),
+    "choose your cover": ("creep along the sheltered side of a log", "reach the end without stirring a leaf", "brush a tuft of dry grass and give yourself away"),
+    "watch your shadow": ("keep low beneath the brambles", "slip under the last branch without disturbing it", "snag a thorn and set the whole bush shaking"),
+    "break a hold": ("slip out of a hold", "twist sideways and wriggle free", "push straight up and stay pinned until the grip loosens"),
+    "stay on your paws": ("brace against a shoulder shove", "lean into the nudge and hold your ground", "stagger sideways at the first nudge"),
+    "test a paw hold": ("test the bark at the foot of the tree", "hook your claws into a firm ridge of bark", "pull a loose strip of bark off the trunk"),
+    "choose a short landing": ("feel out a step between two low roots", "step across and settle on the wider root", "draw your paw back as it slides on the narrow root"),
+}
+
+
+def signal_scene(signal, role, mentor, learner, task):
+    from dialogue.voices import disposition
+
+    close = all(disposition(a, b) in ("devoted", "close")
+                for a, b in ((mentor, learner), (learner, mentor)))
+    if role == "learner":
+        if signal == "tail":
+            cue = f"{mentor.name} waits until you’re facing each other. A flick of the tail gives you the signal."
+        else:
+            cue = f"{mentor.name} taps your shoulder twice. Your turn."
+        if close:
+            cue += " The tip curls back into a little hook. You return the gesture." if signal == "tail" else " For a moment you lean into the familiar warmth."
+        return cue + f" Time to {task}."
+    if role == "mentor":
+        if signal == "tail":
+            cue = f"You wait until {learner.name} looks your way. One flick of your tail will be the signal."
+        else:
+            cue = f"You brush {learner.name} on the shoulder. Two taps will mean it’s time to start."
+        return f"{cue} It’s time for {learner.name} to {task}."
+    cue = "turn to face each other and trade tail signals" if signal == "tail" else "stand shoulder to shoulder for a moment"
+    return f"{mentor.name} and {learner.name} {cue}. It’s time to {task}."
+
+
+def adapted_drill(signal, role, mentor, pupil, label):
+    task, success, retry = PRACTICE_STEPS[label]
+    opening = signal_scene(signal, role, mentor, pupil, task)
+    if role == "learner":
+        lesson = (f"You fall in beside {mentor.name} and feel each shift of weight against your shoulder."
+                  if signal == "touch" else f"{mentor.name} faces you and goes through each movement slowly. You mirror it.")
+        return opening, f"You {success}.", f"You {retry}.", lesson, task.capitalize(), "Try it side by side"
+    if role == "mentor":
+        return (opening, f"{pupil.name} gets it right and nudges you for another turn.",
+                f"{pupil.name} hesitates midway. You start again, a little slower.",
+                f"You let {pupil.name} lean against your shoulder and go through the first movement together.",
+                "Give the signal", "Guide the first move")
+    return (opening, f"{pupil.name} finishes on the first try.", f"{pupil.name} stops halfway and starts again.",
+            f"{mentor.name} and {pupil.name} try the first movement side by side.", "Join in", "Let them go first")
 
 
 def records(patrol, row, owner, game, season, biome, camp):
@@ -379,11 +545,13 @@ def records(patrol, row, owner, game, season, biome, camp):
             raise activities.ActivityError(
                 "This herb lesson needs its qualified medicine-cat supervisor."
             )
+    journey = departure(ctx, row, owner, game.clan.your_cat)
+    signal = lesson_signal(mentor, learner)
     edge = learner.relationships.get(mentor.ID)
     feeling = (
-        "You are comfortable asking for another explanation."
+        "You’re glad you can ask for help if you need it."
         if getattr(edge, "trust", 0) >= 25
-        else "You keep your questions brief, still unsure how your mentor will respond."
+        else "You bite back a question. What if your mentor snaps at you?"
         if getattr(edge, "trust", 0) < 0
         else ""
     )
@@ -403,32 +571,49 @@ def records(patrol, row, owner, game, season, biome, camp):
         for n, (label, opening, success, failure, demonstration) in enumerate(scenes):
             if promise and n != exercise(promise):
                 continue
-            values = dict(prey=animal)
+            article = "an" if animal and animal[0].lower() in "aeiou" else "a"
+            values = dict(prey=animal, quarry=f"{article} {animal}")
             opening = opening.format(**values)
             success = success.format(**values)
             failure = failure.format(**values)
             demonstration = demonstration.format(**values)
-            if ctx["role"] == "learner":
-                intro = f"You accompany {mentor.name} to {ctx['site']} for {row['focus'].lower()}. {mentor.name} {opening}. {ctx['weather']} {feeling}"
-                good = f"You {success}. {mentor.name} reviews your attempt with you before the group moves on."
-                bad = f"You {failure}. You practise the corrected movement before continuing."
-                decline = f"You ask {mentor.name} to demonstrate first. {mentor.name} {demonstration}. You repeat the lesson together."
+            role = ctx["role"]
+            if role == "learner":
+                intro = f"{mentor.name} {opening}."
+                good = f"You {success}."
+                bad = f"You {failure}."
+                decline = f"“Will you show me first?” {mentor.name} {demonstration}."
                 proceed = "Try the lesson"
                 avoid = "Ask for a demonstration"
-            elif ctx["role"] == "mentor":
-                intro = f"You take {learner.name} to {ctx['site']} for {row['focus'].lower()}. The lesson is to {label}. {ctx['weather']}"
-                good = f"You give {learner.name} room to try the lesson. The attempt goes well, and you discuss what worked before moving on."
-                bad = f"You watch {learner.name} attempt the lesson, then stop to explain a mistake. {learner.name} practises the correction with you."
-                decline = f"You demonstrate the lesson slowly for {learner.name}, then let the group practise each movement."
+            elif role == "mentor":
+                intro = f"You show {learner.name} how to {PUBLIC_EXERCISES.get(label, label)}."
+                good = f"{learner.name} gets it right on the first try. “Show me once more,” you purr."
+                bad = f"You stop {learner.name} halfway through. “Here, watch me. Then we’ll try it together.”"
+                decline = f"You go first, slowing down so {learner.name} can follow along."
                 proceed = "Let your pupil try"
                 avoid = "Demonstrate it first"
             else:
-                intro = f"{mentor.name} takes {learner.name} to {ctx['site']} for {row['focus'].lower()}. The lesson is to {label}. {ctx['weather']}"
-                good = f"{learner.name} completes the lesson with {mentor.name} watching and giving advice."
-                bad = f"{learner.name} needs another attempt. {mentor.name} explains the correction and the group practises it together."
-                decline = f"{mentor.name} demonstrates the lesson before {learner.name} tries it."
+                intro = f"{mentor.name} shows {learner.name} how to {PUBLIC_EXERCISES.get(label, label)}."
+                good = f"{learner.name} gets it right. {mentor.name} gives an approving nod."
+                bad = f"“Once more, a little slower,” {mentor.name} tells {learner.name}."
+                decline = f"{mentor.name} shows the others how it’s done."
                 proceed = "Practise together"
                 avoid = "Watch the demonstration"
+            if kind == "hunting":
+                cue = hunting_cue(mentor, learner, label)
+                if role == "learner":
+                    intro = f"{opening} {mentor.name} whispers, “{cue}”"
+                    good, bad = success, failure
+                    proceed = ("Circle downwind", "Wait for the pounce", "Step over the twigs", "Follow the trail")[n]
+                else:
+                    if role == "mentor":
+                        intro = f"{opening} You whisper to {learner.name}, “{cue}”"
+                        decline = f"You show {learner.name} how to {label} and let the {animal} go."
+                    else:
+                        intro = f"{mentor.name} spots {values['quarry']} and whispers to {learner.name}, “{cue}”"
+                        decline = f"{mentor.name} shows {learner.name} how to {label}. The {animal} slips away."
+                    good = f"{learner.name} crouches, springs and catches the {animal}."
+                    bad = f"The {animal} slips away before {learner.name} can catch it."
             if kind == "training":
                 (
                     try_pupil,
@@ -441,10 +626,7 @@ def records(patrol, row, owner, game, season, biome, camp):
                     shown,
                 ) = DRILL_CHOICES[row["focus"]][n]
                 if ctx["role"] == "mentor":
-                    intro = (
-                        f"You take {learner.name} to {ctx['site']} for {row['focus'].lower()}. "
-                        f"“{spoken}” you tell {learner.name}. {ctx['weather']}"
-                    )
+                    intro = f"You turn to {learner.name}. “{spoken}”"
                     good, bad, decline = (
                         text.format(learner=str(learner.name))
                         for text in (done, corrected, shown)
@@ -453,33 +635,52 @@ def records(patrol, row, owner, game, season, biome, camp):
                 elif ctx["role"] == "learner":
                     proceed, avoid = try_pupil, show_pupil
                     if row["focus"] == "Climbing":
-                        decline = f"You stay on the ground and ask {mentor.name} to demonstrate. {mentor.name} {demonstration}. You practise the movement at the base before the group continues."
+                        decline = f"“Can I watch first?” You stay on the ground while {mentor.name} {demonstration}."
                 else:
                     proceed, avoid = "Practise: " + try_pupil.lower(), show_pupil
 
-            if promise:
-                intro = f"As agreed, {mentor.name} and {learner.name} work on how to {label}. " + intro
+            reported_exercise = PUBLIC_EXERCISES.get(label, label)
+            if signal and kind in ("training", "med", "border"):
+                intro, good, bad, decline, proceed, avoid = adapted_drill(signal, role, mentor, learner, label)
+                reported_exercise = PRACTICE_STEPS[label][0]
+            elif signal and kind == "hunting":
+                intro = f"You pick up the scent of {values['quarry']}. " + signal_scene(
+                    signal, role, mentor, learner, reported_exercise
+                )
+                if role == "mentor":
+                    proceed, avoid = "Give the signal", "Trace the trail together"
+                if role == "learner":
+                    good = f"You follow the scent to the last clump of grass. One spring, and the {animal} is yours."
+                    bad = f"The scent thins. You double back, but the {animal} has gone."
+                    decline = f"You let the {animal} go. Side by side, you and {mentor.name} trace its path by scent."
+                    avoid = "Follow the scent together"
+                else:
+                    guide = "you" if role == "mentor" else str(mentor.name)
+                    decline = f"The {animal} slips away while {learner.name} and {guide} follow its trail together."
+
+            parts = []
             if row.get("mentor_cover"):
                 from .mentor_cover import describe
 
-                intro = describe(row) + " " + intro
-            intro += " The group is " + ctx["party"] + "."
-            if kind == "hunting" and ctx["role"] == "learner":
-                intro += (
-                    " “You take the lead on this one,” "
-                    + str(mentor.name)
-                    + " tells you. “I’ll stay close.”"
-                )
+                parts.append(describe(row))
+            parts.extend((journey, ctx["weather"]))
+            if promise:
+                skill = label if role == "learner" and not signal else reported_exercise
+                parts.append(f"As promised, it’s time to practise how to {skill}.")
+            parts.append(intro)
+            if role == "learner" and not signal:
+                parts.append(feeling)
+            intro = " ".join(part.strip() for part in parts if part.strip())
             supplies = {}
             if kind == "med":
-                harvest = f" {mentor.name} checks the plants after the exercise, then the group gathers any herbs that can safely be taken."
+                harvest = (" You check the plants before the others start picking." if role == "mentor"
+                           else f" {mentor.name} checks the patch before anyone starts picking.")
                 good += harvest
                 bad += harvest
                 supplies = {"herbs": ["random_herbs"]}
-                avoid = "Study the plants without harvesting"
-                decline += " The group keeps this stop to plant study and does not harvest supplies."
+                avoid = "Practise without picking" if signal else "Study the plants without harvesting"
+                decline += " You leave the plants to grow."
 
-            reported_exercise = PUBLIC_EXERCISES.get(label, label)
             account_intro = (
                 f"{learner.name} practised how to {reported_exercise} at {ctx['site']}, "
                 f"with {mentor.name} supervising. "
@@ -497,7 +698,7 @@ def records(patrol, row, owner, game, season, biome, camp):
                 account_harvest = f" {mentor.name} checked the plants before the group gathered any herbs that could safely be taken."
                 account_good += account_harvest
                 account_bad += account_harvest
-                account_decline += " The group kept this stop to plant study and did not harvest supplies."
+                account_decline += " They left the plants to grow."
             from wilder_worlds_core.patrol_accounts import define
 
             accounts = [
@@ -530,7 +731,7 @@ def records(patrol, row, owner, game, season, biome, camp):
                 min_cats=len(row["participants"]),
                 max_cats=len(row["participants"]),
                 min_max_status={},
-                intro_text=intro.strip(),
+                intro_text=intro,
                 decline_text=decline,
                 chance_of_success=chance,
                 success_outcomes=[

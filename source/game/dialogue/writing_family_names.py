@@ -1,4 +1,3 @@
-"""Retained reviewed adoptive-family dialogue."""
 CANDIDATES = {'WW_B025_FOSTER_REASSURANCE_01': {'guard': 'welcome',
                                    'other_styles': {},
                                    'route': 'family_names_welcome',

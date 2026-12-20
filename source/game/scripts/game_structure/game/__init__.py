@@ -33,13 +33,13 @@ last_screen_forupdate = GameScreen.START
 last_screen_forProfile = GameScreen.LIST
 last_list_forProfile = None
 choose_cats = {}
-"cat_buttons = {\n    'cat0': None,\n    'cat1': None,\n    'cat2': None,\n    'cat3': None,\n    'cat4': None,\n    'cat5': None,\n    'cat6': None,\n    'cat7': None,\n    'cat8': None,\n    'cat9': None,\n    'cat10': None,\n    'cat11': None\n}"
+
 patrol_cats = {}
 updated_afterlife_cats = set()
 patrolled = []
 dated_cats = []
 used_group_IDs: dict = {CatGroup.PLAYER_CLAN_ID: CatGroup.PLAYER_CLAN, CatGroup.STARCLAN_ID: CatGroup.STARCLAN, CatGroup.UNKNOWN_RESIDENCE_ID: CatGroup.UNKNOWN_RESIDENCE, CatGroup.DARK_FOREST_ID: CatGroup.DARK_FOREST, CatGroup.ROGUE_GROUP_ID: CatGroup.ROGUE_GROUP, CatGroup.LONER_GROUP_ID: CatGroup.LONER_GROUP, CatGroup.HOUSEHOLD_ID: CatGroup.HOUSEHOLD}
-'Int IDs already in use. Key is the group ID, value is the group type.'
+
 all_screens = {}
 debug_settings = {'showcoords': False, 'showbounds': False, 'visualdebugmode': False, 'showfps': False}
 clan: Optional['Clan'] = None
@@ -52,7 +52,7 @@ current_screen = GameScreen.START
 clicked = False
 keyspressed = []
 switch_screens = False
-'\nTo give us the deprecation warnings/errors\n'
+
 
 def __getattr__(attr):
     import warnings
@@ -67,11 +67,11 @@ def __getattr__(attr):
         raise Exception('game.settings has been deprecated, use get_game_setting() and set_game_setting() or helpers instead. Unrecoverable.')
     else:
         raise AttributeError(f"module '{__name__}' object has no attribute '{attr}'")
-'\nDEPRECATED: use constants.CONFIG instead\n'
+
 config: Any
-'\nDEPRECATED: use get_switch(), set_switch(), or helpers instead - WILL CRASH if you try and use this anyway\n'
+
 switches: Any
-'\nDEPRECATED: use get_game_setting() and set_game_setting() or helpers instead.\nWILL CRASH if you try and use this anyway.\n'
+
 settings: Any
 
 def update_game():
@@ -86,9 +86,8 @@ def update_game():
     keyspressed = []
 
 def save_events():
-    """
-    Save current events list to events.json
-    """
+
+
     from expansions.echoes_and_embers.vengeance_weekly import ensure_idle as _ww_vengeance_idle
     from scripts.game_structure import game as _ww_vengeance_game
     _ww_vengeance_idle(_ww_vengeance_game)
@@ -106,9 +105,8 @@ def save_events():
     save_journal(__import__('sys').modules[__name__])
 
 def add_faded_offspring_to_faded_cat(parent, offspring):
-    """In order to siblings to work correctly, and not to lose relation info on fading, we have to keep track of
-    both active and faded cat's faded offpsring. This will add a faded offspring to a faded parents file.
-    """
+
+
     global clan
     path = f'{get_save_dir()}/{clan.name}/faded_cats/{parent}.json'
     try:
@@ -122,9 +120,8 @@ def add_faded_offspring_to_faded_cat(parent, offspring):
     return True
 
 def load_events():
-    """
-    Load events from events.json and place into game.cur_events_list.
-    """
+
+
     global clan
     from pathlib import Path
     from wilder_worlds_core.event_records import read_rows, loaded
@@ -135,11 +132,15 @@ def load_events():
     cur_events_list[:] = [event for event in objects if event is not None]
     from integration.core_features.journal import activate
     activate(__import__('sys').modules[__name__])
+    from scripts.cat.cats import Cat
+    from wilder_worlds_core.relationship_options import initialize_population
+    initialize_population(clan, Cat.all_cats, clan._ww_journal)
+    from wilder_worlds_core.injury_history import restore_punishments
+    restore_punishments(Cat, clan.age)
 
 def get_config_value(*args, war_subject=None):
-    """Fetches a value from the config dictionary. Pass each key as a
-    separate argument, in the same order you would access the dictionary.
-    This function will apply war modifiers if the clan is currently at war."""
+
+
     global clan
     war_effected = {('death_related', 'leader_death_chance'): ('death_related', 'war_death_modifier_leader'), ('death_related', 'classic_death_chance'): ('death_related', 'war_death_modifier'), ('death_related', 'expanded_death_chance'): ('death_related', 'war_death_modifier'), ('death_related', 'cruel season_death_chance'): ('death_related', 'war_death_modifier'), ('condition_related', 'classic_injury_chance'): ('condition_related', 'war_injury_modifier'), ('condition_related', 'expanded_injury_chance'): ('condition_related', 'war_injury_modifier'), ('condition_related', 'cruel season_injury_chance'): ('condition_related', 'war_injury_modifier')}
     config_value = constants.CONFIG
@@ -158,10 +159,8 @@ def get_config_value(*args, war_subject=None):
     return config_value
 
 def get_free_group_ID(group_type: CatGroup) -> str:
-    """
-    Find the next free group ID, adds it to the used_group_ID dict, and then returns the ID.
-    :param group_type: The CatGroup that the new group will be considered.
-    """
+
+
     new_ID = str(int(list(used_group_IDs.keys())[-1]) + 1)
     used_group_IDs.update({new_ID: group_type})
     return new_ID

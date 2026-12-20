@@ -2,7 +2,7 @@ from scripts.ui.elements.surface_image_button import UISurfaceImageButton
 
 
 class IDImageButton(UISurfaceImageButton):
-    """Class to handle the "involved cats" button on the events page. It stores the IDs of the cat's involved."""
+
 
     def __init__(
         self,
@@ -33,5 +33,6 @@ class IDImageButton(UISurfaceImageButton):
             anchors=anchors,
             parent_element=parent_element,
         )
+
         if not self.ids:
             self.disable()

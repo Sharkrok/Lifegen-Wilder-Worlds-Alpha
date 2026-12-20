@@ -84,7 +84,9 @@ class UIScrollingButtonList(UIModifiedScrollingContainer):
             self.vert_scroll_bar.hide()
 
     def update(self, time_delta: float):
+
         for name, button in self.buttons.items():
+
             if button.pressed and self.multiple_choice:
                 if self.disable_selection:
                     button.disable()
@@ -95,6 +97,7 @@ class UIScrollingButtonList(UIModifiedScrollingContainer):
                     else self.selected_list.append(name)
                 )
                 break
+
 
             elif button.pressed and not self.multiple_choice:
                 if name in self.selected_list:
@@ -110,6 +113,7 @@ class UIScrollingButtonList(UIModifiedScrollingContainer):
 
         super().update(time_delta)
 
+
         if not self.visible:
             self.vert_scroll_bar.hide()
 
@@ -121,9 +125,8 @@ class UIScrollingButtonList(UIModifiedScrollingContainer):
                 self.buttons[item].disable()
 
     def new_item_list(self, item_list):
-        """
-        Replace the old item_list with a new one. This kills and then rebuilds the child buttons.
-        """
+
+
         for button in self.buttons.values():
             button.kill()
         self.buttons.clear()

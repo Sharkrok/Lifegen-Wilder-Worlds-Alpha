@@ -1,7 +1,10 @@
 from functools import wraps
+from html import escape
 import random
 
-from .accessory_milestones import book, atomic, log
+from .accessory_milestones import book, atomic
+from .clan_relations import groups
+from .name_mentions import target
 from .life_events import brook_record_life
 
 
@@ -49,6 +52,24 @@ def keep_chance(cat):
     return 0.03
 
 
+def decision_text(name, clan, keep):
+    if keep:
+        return f"{name} joins {clan} with their collar still around their neck. It reminds them of home."
+    return f"{name} slips off their collar on joining {clan}, but tucks it away under the moss in their nest."
+
+
+def announcement(identifier, name, clan, keep):
+    link = f'<a href="{target([identifier])}">{escape(str(name))}</a>'
+    return decision_text(link, escape(clan), keep)
+
+
+def clan_name(world, group):
+    clan = groups(world).get(str(group))
+    if clan is None:
+        return None
+    return str(getattr(clan, "displayname", None) or clan.name).removesuffix("Clan") + "Clan"
+
+
 def joined(cat, game):
     if (
         getattr(game, "clan", None) is None
@@ -93,22 +114,24 @@ def joined(cat, game):
             group_id=str(cat.status.group_ID),
         )
         book(cat)["brook_collar_join_decision"] = data
-        text = f"{cat.name} joins a Clan and " + (
-            "chooses to keep wearing their kittypet collar, holding onto a part of their former life."
-            if keep
-            else "takes off their kittypet collar, keeping it in their inventory as a reminder of their former life."
-        )
+        destination = clan_name(game.clan, data["group_id"])
+        if destination is None:
+            return True
+        text = decision_text(str(cat.name), destination, keep)
         brook_record_life(
             [cat],
             game.clan.age,
-            game.clan.name,
+            destination,
             "kittypet_collar_clan_choice",
             text,
             data,
         )
         from scripts.event_class import Single_Event
 
-        game.cur_events_list.append(Single_Event(text, ["misc"], [cat.ID]))
+        viewer = getattr(game.clan, "your_cat", None)
+        if viewer is not None and viewer.status.group_ID == cat.status.group_ID:
+            notice = announcement(cat.ID, cat.name, destination, keep)
+            game.cur_events_list.append(Single_Event(notice, ["misc"], [cat.ID]))
         return True
 
     return atomic(game, [cat], decide)

@@ -1,14 +1,10 @@
-"""Nondestructive view fallbacks for optional palette and marking assets."""
 from copy import copy
 from functools import wraps
 
 
 def compatible_renderer(renderer, available_colours, available_markings=None):
-    """Render or describe saved optional colours through display-only fallbacks.
 
-    Known modern and cinnamon/fawn colours are adapted; optional markings are omitted
-    from the view. The cat and saved appearance remain ready for re-enabling art.
-    """
+
     available = frozenset(available_colours)
     markings = {key: frozenset(values) for key, values in (available_markings or {}).items()}
     pigment_fallbacks = {'CINNAMON': 'CHOCOLATE', 'FAWN': 'LILAC'}

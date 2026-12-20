@@ -1,4 +1,3 @@
-"""Personal conversations, reputations and choices for a Dark Forest mentor."""
 import random
 from .clan_cases import trusted
 from .clan_customs import witness
@@ -110,6 +109,7 @@ def _apology(actor, cat, game):
             or row["week"] >= tick(game) or actor.ID not in cat.relationships):
         return
     if row.get("code"):
+
         from .clan_customs import recent, _key
 
         for entry in recent(game):
@@ -142,59 +142,100 @@ def _make_amends(actor, cat, owner, game, incident):
     return f'{cat.name} says, “{words}”'
 
 
-def patrol_memory(patrol, game, success, category, result):
-    actor = game.clan.your_cat
-    if (not isinstance(result, tuple) or not result or not isinstance(result[0], str)
-            or actor not in patrol.patrol_cats or actor.dead
-            or not getattr(patrol, "patrol_event", None)):
-        return result
-    if category != "df":
-        from .border_greeting import authored, recognize
-        if authored(patrol.patrol_event):
-            return recognize(patrol, game, result)
-        if "border" not in (patrol.patrol_event.types or ()):
-            return result
-    for cat in patrol.patrol_cats:
-        if cat is actor or cat.dead or cat.faded:
-            continue
-        from dialogue.voices import disposition, upbringing
+SCENT_ROUND = "Gen_bord_balancing_boringborder"
+GROUP_HUNTS = {
+    f"gen_hunt_{size}prey_balancing_{party}warriorhunt1"
+    for size in ("verysmall", "small", "medium", "large", "huge")
+    for party in ("small", "large")
+}
 
-        past = str(cat.backstory)
+
+def fit_to_talk(cat):
+    return (cat is not None and not cat.dead and not getattr(cat, "faded", False)
+            and getattr(cat, "moons", 6) >= 6
+            and not getattr(cat, "not_working", lambda: False)())
+
+
+def safe_return(patrol, *, hunt=False):
+    outcome = getattr(patrol, "_ww_public_patrol_outcome", None)
+    if outcome is None or not outcome.success or any(
+        getattr(outcome, field, None)
+        for field in ("dead_cats", "lost_cats", "injury", "murder", "new_cat")
+    ):
+        return False
+    if hunt and getattr(patrol.patrol_event, "patrol_id", None) not in GROUP_HUNTS:
+        return False
+    return bool(patrol.patrol_cats) and all(fit_to_talk(cat) for cat in patrol.patrol_cats)
+
+
+def willing_pair(first, second):
+    from dialogue.voices import disposition
+
+    return all(disposition(a, b) not in ("guarded", "hostile")
+               for a, b in ((first, second), (second, first)))
+
+
+def patrol_memory(patrol, game, success, category, result):
+    from dialogue.voices import disposition, temperament, upbringing
+    from .border_greeting import authored, recognize
+
+    actor = game.clan.your_cat
+    event = getattr(patrol, "patrol_event", None)
+    party = patrol.patrol_cats
+    if (not isinstance(result, tuple) or not result or not isinstance(result[0], str)
+            or not result[0].strip() or not event or not fit_to_talk(actor)
+            or not any(cat is actor for cat in party)):
+        return result
+    if category == "lifegen" and authored(event):
+        return recognize(patrol, game, result)
+    if (category not in ("border", "clangen") or getattr(event, "patrol_id", None) != SCENT_ROUND
+            or "border" not in (getattr(event, "types", None) or ())
+            or getattr(patrol, "_ww_mentor_trust_ticket", None)
+            or getattr(patrol, "_ww_peer_ticket", None)
+            or not all(fit_to_talk(cat) and cat.status.group_ID == actor.status.group_ID
+                       for cat in party)):
+        return result
+    outcome = getattr(patrol, "_ww_public_patrol_outcome", None)
+    if outcome is not None:
+        pool = event.success_outcomes if success else event.fail_outcomes
+        if (outcome not in pool or outcome.success != success or any(
+                getattr(outcome, field, None) for field in
+                ("dead_cats", "lost_cats", "injury", "murder", "new_cat"))):
+            return result
+    key = "ww_first_border_memory"
+    for cat in party:
+        if cat is actor or key in (cat.history.beginning or {}):
+            continue
         home = upbringing(cat)
+        if home not in ("kittypet", "loner", "rogue"):
+            continue
         stance = disposition(cat, actor)
-        familiar = stance in ("close", "devoted")
         wary = stance in ("guarded", "hostile")
-        key = "ww_first_dream_memory" if category == "df" else "ww_first_border_memory"
-        if key in (cat.history.beginning or {}):
+        if not wary and not willing_pair(actor, cat):
             continue
-        if category == "df" and (home != "clan" or past.startswith("outsider")):
-            if not familiar:
-                continue
-            words = "whispers, “Before I joined the Clan, I never dreamed of this forest. Where did I go then?”"
+        if any(other is not cat and other is not actor and not willing_pair(other, cat)
+               for other in party):
+            continue
+        familiar = (len(party) == 2 and stance in ("close", "devoted")
+                    and disposition(actor, cat) in ("friendly", "close", "devoted"))
+        if not familiar and not wary and temperament(cat) == "quiet":
+            continue
+        if wary:
+            words = ("flicks an ear as you draw alongside. “I can manage on my own. Keep walking.”"
+                     if home == "kittypet" else
+                     "steps aside. “Go on, then. I’d rather have you where I can see you.”")
         elif home == "kittypet":
-            if wary:
-                words = "stops by a garden gate. You look back. “What? Keep walking.”"
-            elif familiar:
-                words = ("nudges you at a garden gate. “See that window? I used to sit there and wonder "
-                         "what was out here.” Their whiskers brush yours. “Come on. Let’s go home.”" if success else
-                         "stares through a garden gate. “If my housefolk called me now… would you wait for me?”")
-            else:
-                words = "glances through a garden fence. “Mind the gap under the gate. Dogs fit through there.”"
-        elif home in ("loner", "rogue"):
-            if wary:
-                words = "takes the long way around a bramble patch. “You go first.”"
-            elif familiar:
-                words = ("hesitates at a bend in the trail. “Walk with me a bit, will you?” "
-                         "The two of you walk the next stretch shoulder to shoulder." if success else
-                         "stops short. “I spent a bad night here once. Can we go round?”")
-            else:
-                words = "skips a stretch of loose stones. “Quieter up here.”"
+            words = ("bumps your shoulder. “My housefolk used to scrub my scent off the door every morning. "
+                     "Took me half the day to put it back.”" if familiar else
+                     "pauses at a scent mark. “Funny. I used to think the whole garden was mine if I rubbed my cheek on the gate.”")
+        elif familiar:
+            words = "brushes your flank. “I used to walk all the way around this border. Now I get to walk it with you.”"
         else:
-            continue
+            words = "tastes the air. “I could smell this border long before I ever saw a Clan cat.”"
         history_beginning(cat)[key] = tick(game)
         if success and not wary:
             cat.create_one_relationship(actor).comfort += 2
-        return (result[0] + f" {cat.name} {words}", *result[1:])
+        return (f"As you reach the border, {cat.name} {words}\n\n" + result[0], *result[1:])
     return result
 
 
@@ -264,10 +305,13 @@ def social_choices(cat, owner, game):
 
 
 def listeners(actor, cat, owner, game):
+    from .relationship_options import have_met
+
     for listener in owner.all_cats.values():
         if (listener not in (actor, cat) and listener.moons >= 6
                 and listener.status.group_ID == actor.status.group_ID and present(listener, owner, game)
-                and actor.ID in listener.relationships and cat.ID in listener.relationships):
+                and actor.ID in listener.relationships and cat.ID in listener.relationships
+                and have_met(listener, cat)):
             yield listener
 
 

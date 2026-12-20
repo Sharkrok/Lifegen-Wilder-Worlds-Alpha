@@ -1,5 +1,3 @@
-"""A second try at a particular exercise, agreed on in Talk."""
-
 from html import escape
 
 from wilder_worlds_core import social_news_ui as talk
@@ -9,6 +7,7 @@ from wilder_worlds_core.social_news import seal
 from .activities import tick
 
 KEY = "ww_practice_request"
+
 DRILLS = {
     "Sparring": (
         ("block a strike", "My block came too late. Could we slow it down and try again?"),
@@ -232,6 +231,7 @@ def finish(row, owner, game, text):
             text += (f"<br>As promised, {escape(str(mentor.name))} shows "
                      f"{escape(str(pupil.name))} how to {skill}.")
         elif record["exercise_success"]:
+
             prior = data.get(KEY)
             if (valid(prior) and "completed" not in prior and prior["pupil"] == pupil.ID
                     and prior["world"] == str(game.clan.name) and prior["week"] <= row["tick"]

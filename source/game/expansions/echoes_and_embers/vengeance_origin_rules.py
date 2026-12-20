@@ -1,5 +1,3 @@
-"""Retained one-roll vengeance registration; original provenance retained privately."""
-
 from .vengeance_rules import vengeance_start
 
 

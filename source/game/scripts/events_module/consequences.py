@@ -14,15 +14,8 @@ from scripts.cat.constants import BACKSTORIES, PERMANENT
 from scripts.events_module.text_adjust import process_text, adjust_list_text
 
 def create_new_cat_block(Cat: Optional['Cat'], Relationship, event, in_event_cats: dict, i: int, attribute_list: List[str], other_clan=None, *, encounter_group=None) -> list:
-    """
-    Creates a single new_cat block and then generates and returns the cats within the block
-    :param Cat Cat: always pass Cat class
-    :param Relationship Relationship: always pass Relationship class
-    :param event: always pass the event class
-    :param dict in_event_cats: dict containing involved cats' abbreviations as keys and cat objects as values
-    :param int i: index of the cat block
-    :param list[str] attribute_list: attribute list contained within the block
-    """
+
+
     from expansions.beyond_the_borders.patrol_native import creation_group as _ww_creation_group
     _ww_recruiting_group = _ww_creation_group(event)
     _ww_encounter_group = _ww_recruiting_group or CatGroup.PLAYER_CLAN_ID
@@ -298,35 +291,15 @@ def create_new_cat_block(Cat: Optional['Cat'], Relationship, event, in_event_cat
     return new_cats
 
 def get_other_clan(clan_name):
-    """
-    returns the clan object of given clan name
-    """
+
+
     for clan in game.clan.all_other_clans:
         if clan.name == clan_name:
             return clan
 
 def create_new_cat(Cat: Union['Cat', Type['Cat']], new_name: bool=False, kit: bool=False, litter: bool=False, backstory: bool=None, rank: Optional[CatRank]=None, original_social: CatSocial=CatSocial.CLANCAT, original_group: CatGroup=None, thought: Optional[CatThought]=None, moons: int=None, gender: str=None, alive: bool=True, outside: bool=False, parent1: str=None, parent2: str=None, adoptive_parents: list=None, _ww_preserve_origin_rank=False, *, _ww_origin_bound=False, _ww_recruiting_group=None, _ww_known_encounter=True) -> list:
-    """
-    This function creates new cats and then returns a list of those cats
-    :param Cat Cat: pass the Cat class
-    :params Relationship Relationship: pass the Relationship class
-    :param bool new_name: set True if cat(s) is a loner/rogue receiving a new Clan name - default: False
-    :param bool kit: set True if the cat is a lone kitten - default: False
-    :param bool litter: set True if a litter of kittens needs to be generated - default: False
-    :param bool backstory: a list of possible backstories.json for the new cat(s) - default: None
-    :param rank: set as the rank you want the new cat to have - default: None (will cause a random status to be picked)
-    :param original_social: set as the cat's old social - default: None (cat will not be given any past social, it will
-    appear that they have always been a clancat)
-    :param original_group: set as the cat's old group - default: None (cat will not be given any past group)
-    :param str thought: if you need to give a custom thought, set it here
-    :param bool outside: set this as True to generate the cat as an outsider instead of as part of the Clan - default: False (Clan cat)
-    :param int moons: set the age of the new cat(s) - default: None (will be random or if kit/litter is true, will be kitten.
-    :param str gender: set the gender (BIRTH SEX) of the cat - default: None (will be random)
-    :param bool alive: set this as False to generate the cat as already dead - default: True (alive)
-    :param str parent1: Cat ID to set as the biological parent1
-    :param str parent2: Cat ID to set as the biological parent2
-    :param list adoptive_parents: Cat IDs to set as adoptive parents
-    """
+
+
     if not thought:
         thought = CatThought.ON_JOIN
     if isinstance(backstory, list):
@@ -403,7 +376,7 @@ def create_new_cat(Cat: Union['Cat', Type['Cat']], new_name: bool=False, kit: bo
             if original_social == CatSocial.ROGUE:
                 weights = constants.CONFIG['cat_name_controls']['rogue']
             selected_category = choices(name_categories, weights, k=1)[0]
-            name = choice(_ww_name_generation.visitor_pool(names.names_dict, selected_category))
+            name = choice(_ww_name_generation.visitor_pool(names.names_dict, selected_category, cat=new_cat))
             if new_name:
                 if bool(getrandbits(1)):
                     spaces = name.count(' ')
@@ -458,18 +431,8 @@ def create_new_cat(Cat: Union['Cat', Type['Cat']], new_name: bool=False, kit: bo
     return created_cats
 
 def gather_cat_objects(Cat, abbr_list: List[str], event, stat_cat=None, extra_cat=None, dialogue_dict={}, *, clan_group=None, clan_members=None, participants=None) -> list:
-    """
-    gathers cat objects from list of abbreviations used within an event format block
-    :param Cat Cat: Cat class
-    :param list[str] abbr_list: The list of abbreviations
-    :param event: the controlling class of the event (e.g. Patrol, HandleShortEvents), default None
-    :param Cat stat_cat: if passing the Patrol class, must include stat_cat separately
-    :param Cat extra_cat: if not passing an event class, include the single affected cat object here. If you are not
-    passing a full event class, then be aware that you can only include "m_c" as a cat abbreviation in your rel block.
-    The other cat abbreviations will not work.
-    :param dict dialogue_dict: LIFEGEN: dialogue cat dict.
-    :return: list of cat objects
-    """
+
+
     if clan_members is not None:
         clan_cats = clan_members
     elif clan_group is None:
@@ -581,18 +544,8 @@ def gather_cat_objects(Cat, abbr_list: List[str], event, stat_cat=None, extra_ca
     return list(out_set)
 
 def unpack_rel_block(Cat, relationship_effects: List[dict], event=None, stat_cat=None, extra_cat=None, dialogue_dict={}, *, clan_group=None, clan_members=None) -> dict:
-    """
-    Unpacks the info from the relationship effect block used in patrol and moon events, then adjusts rel values
-    accordingly.
 
-    :param Cat Cat: Cat class
-    :param list[dict] relationship_effects: the relationship effect block
-    :param event: the controlling class of the event (e.g. Patrol, HandleShortEvents), default None
-    :param Cat stat_cat: if passing the Patrol class, must include stat_cat separately
-    :param Cat extra_cat: if not passing an event class, include the single affected cat object here. If you are not passing a full event class, then be aware that you can only include "m_c" as a cat abbreviation in your rel block.  The other cat abbreviations will not work.
-    :param dict dialogue_dict: LIFEGEN: cat dict from dialogue.
-    :returns: List of all created rel logs for this rel block.
-    """
+
     possible_values = [*RelType]
     created_rel_logs: dict = {}
 
@@ -607,12 +560,11 @@ def unpack_rel_block(Cat, relationship_effects: List[dict], event=None, stat_cat
         cats_to = block.get('cats_to', [])
         amount = block.get('amount', 0) or 0
         values = [x for x in block.get('values', ()) if x in possible_values]
-        is_clan_reaction = cats_from == ['clan'] or (len(cats_from) == 2 and 'clan' in cats_from and ('patrol' in cats_from))
         participants = set()
         cats_from_ob = gather_cat_objects(Cat, cats_from, event, stat_cat, extra_cat, dialogue_dict, clan_group=clan_group, clan_members=clan_members, participants=participants)
         cats_to_ob = gather_cat_objects(Cat, cats_to, event, stat_cat, extra_cat, dialogue_dict, clan_group=clan_group, clan_members=clan_members, participants=participants)
-        cats_from_ob = [c for c in cats_from_ob if c is not None]
-        cats_to_ob = [c for c in cats_to_ob if c is not None]
+        cats_from_ob = [c for c in cats_from_ob if c in participants]
+        cats_to_ob = [c for c in cats_to_ob if c in participants]
         if not cats_from_ob or not cats_to_ob:
             continue
         positive = False
@@ -633,38 +585,14 @@ def unpack_rel_block(Cat, relationship_effects: List[dict], event=None, stat_cat
             from_log = i18n.t(effect, text=block['log'].get('cats_from', '')) if 'cats_from' in block['log'] else None
             if not to_log and (not from_log):
                 print(f"something is wrong with relationship log: {block['log']}")
-        if is_clan_reaction:
-            value_list = adjust_list_text([i18n.t(f'relationships.{x}_word') for x in values])
-            name_list = adjust_list_text([str(x.name) for x in cats_to_ob])
-            if positive:
-                effect = 'pos'
-            else:
-                effect = 'neg'
-            merge_logs({'clan': i18n.t(f'windows.{effect}_clan_rel_log', value_list=value_list, name_list=name_list)})
-            change_relationship_values(cats_to_ob, cats_from_ob, participants=participants, **value_changes, log=from_log)
-        else:
-            merge_logs(change_relationship_values(cats_to_ob, cats_from_ob, participants=participants, **value_changes, log=from_log))
+        merge_logs(change_relationship_values(cats_to_ob, cats_from_ob, participants=participants, **value_changes, log=from_log))
         if block.get('mutual'):
             merge_logs(change_relationship_values(cats_from_ob, cats_to_ob, participants=participants, **value_changes, log=to_log if to_log else from_log, flip_log=True))
     return created_rel_logs
 
 def change_relationship_values(cats_to: list, cats_from: list, romance: int=0, like: int=0, respect: int=0, comfort: int=0, trust: int=0, log: str=None, flip_log: bool=False, *, participants=None) -> dict:
-    """
-    changes relationship values according to the parameters.
 
-    :param list[Cat] cats_from: list of cat objects whose rel values will be affected
-    (e.g. cat_from loses trust in cat_to)
-    :param list[Cat] cats_to: list of cats objects who are the target of that rel value
-    (e.g. cat_from loses trust in cat_to)
-    :param int romance: amount to change romantic, default 0
-    :param int like: amount to change platonic, default 0
-    :param int respect: amount to change admiration (respect), default 0
-    :param int comfort: amount to change comfort, default 0
-    :param int trust: amount to change trust, default 0
-    :param str log: the string to append to the relationship log of cats involved
-    :param bool flip_log: If True, this will "flip" the cats used for cat_to and cat_from abbreviation replacements. This should really only be used for mutual relationship changes from events.
-    """
-    'changed = False\n    if romance == 0 and like == 0 and respect == 0 and             comfort == 0 and trust == 0:\n        changed = False\n    else:\n        changed = True'
+
     created_rel_logs = {}
     from wilder_worlds_core.relationship_options import can_share_effect, remember_conversation
     player = getattr(game.clan, 'your_cat', None)
@@ -674,8 +602,8 @@ def change_relationship_values(cats_to: list, cats_from: list, romance: int=0, l
                 continue
             if not can_share_effect(single_cat_from, single_cat_to, player, participants):
                 continue
-            if (single_cat_from.moons == 0 or single_cat_to.moons == 0) and any((romance, like, respect, comfort, trust)):
-                remember_conversation(single_cat_from, single_cat_to)
+            if any((romance, like, respect, comfort, trust)):
+                remember_conversation(single_cat_from, single_cat_to, player=player)
             if single_cat_to.ID not in single_cat_from.relationships:
                 single_cat_from.create_one_relationship(single_cat_to)
             rel = single_cat_from.relationships[single_cat_to.ID]
@@ -685,7 +613,7 @@ def change_relationship_values(cats_to: list, cats_from: list, romance: int=0, l
             _ww_week_scene_apply(game, rel, 'respect', respect)
             _ww_week_scene_apply(game, rel, 'comfort', comfort)
             _ww_week_scene_apply(game, rel, 'trust', trust)
-            '\n            print(str(single_cat_from.name) + " gained relationship with " + str(rel.cat_to.name) + ": " +\n                  "Romance: " + str(romance) +\n                  " /Like: " + str(like) +\n                  " /Respect: " + str(respect) +\n                  " /Comfort: " + str(comfort) +\n                  " /Trust: " + str(trust)) if changed else print("No relationship change")'
+
             if not log:
                 log = i18n.t('relationships.relationship_log')
             if log and isinstance(log, str):

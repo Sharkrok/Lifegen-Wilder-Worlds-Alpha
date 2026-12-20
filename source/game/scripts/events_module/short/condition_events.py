@@ -23,7 +23,7 @@ logger = logging.getLogger(__name__)
 from wilder_worlds_core.grief_transition import capture as _ww_capture_grief_transition, preserve as _ww_preserve_grief_transition
 
 class Condition_Events:
-    """All events with a connection to conditions."""
+
     resource_directory = 'resources/dicts/conditions/'
     current_loaded_lang = None
     with open(f'{resource_directory}illnesses.json', 'r', encoding='utf-8') as read_file:
@@ -57,7 +57,7 @@ class Condition_Events:
     @staticmethod
     def handle_nutrient(cat: Cat, nutrition_info: dict) -> None:
         from expansions.beneath_silverpelt.native_protection import attempt_serial, protected_since, corrected_text
-        "\n        Handles gaining conditions or death for cats with low nutrient.\n        This function should only be called if the game is in 'expanded' or 'cruel season' mode.\n\n        Starvation and malnutrtion must be handled separately from other illnesses due to their distinct death triggers.\n\n            Parameters\n            ----------\n            cat : Cat\n                the cat which has to be checked and updated\n            nutrition_info : dict\n                dictionary of all nutrition information (can be found in the freshkill pile)\n        "
+
         if not FRESHKILL_ACTIVE:
             return
         if cat.ID not in nutrition_info.keys():
@@ -119,10 +119,8 @@ class Condition_Events:
 
     @staticmethod
     def handle_illnesses(cat, season=None):
-        """
-        This function handles the illnesses overall by randomly making cat ill (or not).
-        It will return a bool to indicate if the cat is dead.
-        """
+
+
         triggered = False
         if cat.dead:
             if cat.dead:
@@ -148,7 +146,7 @@ class Condition_Events:
                 if chosen_illness == 'kittencough' and (not cat.status.rank.is_baby()):
                     chosen_illness = 'whitecough'
                 try:
-                    event_string = random.choice(Condition_Events.ILLNESS_GOT_STRINGS[chosen_illness])
+                    event_string = _ww_clinical.heat_notice(cat, chosen_illness, random.choice(Condition_Events.ILLNESS_GOT_STRINGS[chosen_illness]), game)
                 except KeyError:
                     chosen_illness = i18n.t(f'conditions.illnesses.{chosen_illness}')
                     event_string = i18n.t('defaults.illness_get_event', illness=chosen_illness)
@@ -168,10 +166,8 @@ class Condition_Events:
 
     @staticmethod
     def handle_injuries(cat, random_cat=None):
-        """
-        This function handles injuries overall by randomly injuring cat (or not).
-        Returns: boolean - if an event was triggered
-        """
+
+
         triggered = False
         random_number = int(random.random() * game.get_config_value('condition_related', f'{game.clan.game_mode}_injury_chance', war_subject=cat))
         if cat.dead:
@@ -208,10 +204,8 @@ class Condition_Events:
 
     @staticmethod
     def handle_permanent_conditions(cat, condition=None, injury_name=None, scar=None, born_with=False):
-        """
-        this function handles overall the permanent conditions of a cat.
-        returns boolean if event was triggered
-        """
+
+
         scar_to_condition = {'THREE': ['one bad eye', 'failing eyesight'], 'FOUR': ['weak leg'], 'LEFTEAR': ['partial hearing loss'], 'RIGHTEAR': ['partial hearing loss'], 'NOLEFTEAR': ['partial hearing loss'], 'NORIGHTEAR': ['partial hearing loss'], 'NOEAR': ['partial hearing loss', 'deaf'], 'NOPAW': ['lost a leg'], 'NOTAIL': ['lost their tail'], 'HALFTAIL': ['lost their tail'], 'BRIGHTHEART': ['one bad eye'], 'LEFTBLIND': ['one bad eye', 'failing eyesight'], 'RIGHTBLIND': ['one bad eye', 'failing eyesight'], 'BOTHBLIND': ['failing eyesight', 'blind'], 'MANLEG': ['weak leg', 'twisted leg'], 'RATBITE': ['weak leg'], 'LEGBITE': ['weak leg'], 'TOETRAP': ['weak leg'], 'HINDLEG': ['weak leg'], 'THROAT': ['damaged throat']}
         scarless_conditions = ('weak leg', 'paralyzed', 'raspy lungs', 'wasting disease', 'blind', 'failing eyesight', 'one bad eye', 'partial hearing loss', 'deaf', 'constant joint pain', 'constantly dizzy', 'recurring shock', 'lasting grief', 'persistent headaches', 'selective mutism', 'absent', 'crooked jaw')
         got_condition = False
@@ -330,7 +324,7 @@ class Condition_Events:
     def handle_already_injured(cat):
         from wilder_worlds_core import recovery_notices
         from expansions.beneath_silverpelt.native_protection import attempt_serial, protected_since, corrected_text
-        '\n        This function handles, when the cat is already injured\n        Returns: True if an event was triggered, False if nothing happened\n        '
+
         Condition_Events.rebuild_strings()
         triggered = False
         event_list = []
@@ -439,7 +433,7 @@ class Condition_Events:
     @staticmethod
     def handle_already_disabled(cat):
         from expansions.beneath_silverpelt.native_protection import attempt_serial, protected_since, corrected_text
-        '\n        this function handles what happens if the cat already has a permanent condition.\n        Returns: boolean (if something happened) and the event_string\n        '
+
         triggered = False
         event_types = ['health']
         event_list = []

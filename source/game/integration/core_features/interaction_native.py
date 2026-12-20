@@ -1,4 +1,3 @@
-"""Core-only native interaction information at actual profile/scene boundaries."""
 from functools import wraps
 from . import feelings_ui,interaction_results
 

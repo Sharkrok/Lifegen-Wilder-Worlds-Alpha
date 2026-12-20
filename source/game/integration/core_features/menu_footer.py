@@ -1,4 +1,3 @@
-"""Space menu socials while retaining native version and audio placement."""
 from functools import wraps
 
 
@@ -14,6 +13,8 @@ def layout(screen):
     from scripts.screens.screens_core import screens_core
     from scripts.ui.scale import ui_scale_value
     socials=[screen.social_buttons.get(name) for name in ('twitter_button','tumblr_button','discord_button')]
+
+
     elements=[element for element in socials if element is not None and element.alive()]
     if [id(row[0]) for row in getattr(screen,'_ww_menu_footer_positions',[])]==[id(element) for element in elements]:return
     restore(screen)
@@ -23,10 +24,10 @@ def layout(screen):
     for element,_,_ in screen._ww_menu_footer_positions:
         anchors={'left':'left','right':'left','top':'bottom','bottom':'bottom'}
         element.set_anchors(anchors)
+
         inset=4 if element is socials[0] else 3
         element.set_relative_position((left,-element.rect.height-ui_scale_value(inset)))
         left+=element.rect.width+gap
-
 
 
 def install_core(owner):

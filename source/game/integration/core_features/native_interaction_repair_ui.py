@@ -1,4 +1,3 @@
-"""Native confirmation for a reviewed current-life relationship repair."""
 from html import escape
 import pygame_gui
 from scripts.game_structure import game

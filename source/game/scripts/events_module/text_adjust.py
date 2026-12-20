@@ -22,15 +22,8 @@ SNIPPETS = None
 PREY_LISTS = None
 
 def pronoun_repl(m, cat_pronouns_dict, raise_exception=False):
-    """
-    Helper function for add_pronouns.
-    :param m: Snippet to pronounify
-    :param cat_pronouns_dict: Cats to pronounify
-    :param raise_exception: If True, will raise an exception if a mistake is found. Necessary for tests!
-    :return: Appropriate pronoun/verb/adjective
-    :raises KeyError: if cat doesn't have requested pronoun
-    :raises IndexError: if cat doesn't have requested pronoun
-    """
+
+
     if m.group(0) == '{insert}':
         return m.group(0)
     if m.group(0) == '{cap_insert}':
@@ -86,11 +79,11 @@ def pronoun_repl(m, cat_pronouns_dict, raise_exception=False):
         return 'error2'
 
 def name_repl(m, cat_dict):
-    """Name replacement"""
+
     return cat_dict[m.group(0)][0]
 
 def process_text(text, cat_dict, raise_exception=False):
-    """Add the correct name and pronouns into a string."""
+
     text = _ww_moonpool.template(text)
     adjust_text = re.sub('(?<!%)\\{(.*?)}', lambda x: pronoun_repl(x, cat_dict, raise_exception), text)
     name_patterns = ['(?<!\\{)' + re.escape(l) + '(?!\\})' for l in cat_dict]
@@ -98,9 +91,8 @@ def process_text(text, cat_dict, raise_exception=False):
     return adjust_text
 
 def adjust_prey_abbr(patrol_text):
-    """
-    checks for prey abbreviations and returns adjusted text
-    """
+
+
     global PREY_LISTS
     if langs['prey'] != i18n.config.get('locale'):
         langs['prey'] = i18n.config.get('locale')
@@ -114,24 +106,8 @@ def adjust_prey_abbr(patrol_text):
     return patrol_text
 
 def get_special_snippet_list(chosen_list, amount, sense_groups=None, return_string=True):
-    """
-    function to grab items from various lists in snippet_collections.json
-    list options are:
-    -prophecy_list - sense_groups = sight, sound, smell, emotional, touch
-    -omen_list - sense_groups = sight, sound, smell, emotional, touch
-    -clair_list  - sense_groups = sound, smell, emotional, touch, taste
-    -dream_list (this list doesn't have sense_groups)
-    -story_list (this list doesn't have sense_groups)
-    :param chosen_list: pick which list you want to grab from
-    :param amount: the amount of items you want the returned list to contain
-    :param sense_groups: list which senses you want the snippets to correspond with:
-     "touch", "sight", "emotional", "sound", "smell" are the options. Default is None, if left as this then all senses
-     will be included (if the list doesn't have sense categories, then leave as None)
-    :param return_string: if True then the function will format the snippet list with appropriate commas and 'ands'.
-    This will work with any number of items. If set to True, then the function will return a string instead of a list.
-    (i.e. ["hate", "fear", "dread"] becomes "hate, fear, and dread") - Default is True
-    :return: a list of the chosen items from chosen_list or a formatted string if format is True
-    """
+
+
     if not game.clan:
         biome = None
     else:
@@ -173,10 +149,8 @@ def get_special_snippet_list(chosen_list, amount, sense_groups=None, return_stri
         return final_snippets
 
 def find_special_list_types(text):
-    """
-    purely to identify which senses are being called for by a snippet abbreviation
-    returns adjusted text, sense list, list type, and cat_tag
-    """
+
+
     senses = []
     list_text = None
     words = text.split(' ')
@@ -222,13 +196,8 @@ def find_special_list_types(text):
     return (text, senses, list_type, cat_tag)
 
 def ongoing_event_text_adjust(Cat, text, clan=None, other_clan_name=None):
-    """
-    This function is for adjusting the text of ongoing events
-    :param Cat: the cat class
-    :param text: the text to be adjusted
-    :param clan: the name of the clan
-    :param other_clan_name: the other Clan's name if another Clan is involved
-    """
+
+
     cat_dict = {}
     if 'lead_name' in text:
         kitty = Cat.fetch_cat(game.clan.leader)
@@ -253,24 +222,8 @@ def ongoing_event_text_adjust(Cat, text, clan=None, other_clan_name=None):
     return text
 
 def event_text_adjust(Cat: Type['Cat'], text, *, patrol_leader=None, main_cat=None, random_cat=None, stat_cat=None, victim_cat=None, patrol_cats: list=None, patrol_apprentices: list=None, new_cats: list=None, multi_cats: list=None, clan=None, other_clan=None, chosen_herb: str=None, chosen_lifegen_cats: list=None, clan_officials=None):
-    """
-    handles finding abbreviations in the text and replacing them appropriately, returns the adjusted text
-    :param Cat Cat: always pass the Cat class
-    :param str text: the text being adjusted
-    :param dict patrol_cat_dict: LIFEGEN: dict to hold random cat abbrevs in LG patrols
-    :param Cat patrol_leader: Cat object for patrol_leader (p_l), if present
-    :param Cat main_cat: Cat object for main_cat (m_c), if present
-    :param Cat random_cat: Cat object for random_cat (r_c), if present
-    :param Cat stat_cat: Cat object for stat_cat (s_c), if present
-    :param Cat victim_cat: Cat object for victim_cat (mur_c), if present
-    :param list[Cat] patrol_cats: List of Cat objects for cats in patrol, if present
-    :param list[Cat] patrol_apprentices: List of Cat objects for patrol_apprentices (app#), if present
-    :param list[Cat] new_cats: List of Cat objects for new_cats (n_c:index), if present
-    :param list[Cat] multi_cats: List of Cat objects for multi_cat (multi_cat), if present
-    :param Clan clan: pass game.clan
-    :param OtherClan other_clan: OtherClan object for other_clan (o_c_n), if present
-    :param str chosen_herb: string of chosen_herb (chosen_herb), if present
-    """
+
+
     text = _ww_moonpool.template(text)
     if not patrol_apprentices:
         patrol_apprentices = []
@@ -401,9 +354,8 @@ def _replace_clan_name(text, abbreviation, clan_name):
     return text.replace(abbreviation, clan_name)
 
 def leader_ceremony_text_adjust(Cat, text, leader, life_giver=None, virtue=None, extra_lives=None):
-    """
-    used to adjust the text for leader ceremonies
-    """
+
+
     replace_dict = {'m_c_star': (str(leader.name.prefix + 'star'), choice(leader.pronouns)), 'm_c': (str(leader.name.prefix + leader.name.suffix), choice(leader.pronouns))}
     if life_giver:
         replace_dict['r_c'] = (str(Cat.fetch_cat(life_giver).name), choice(Cat.fetch_cat(life_giver).pronouns))
@@ -446,20 +398,15 @@ def ceremony_text_adjust(Cat, text, cat, old_name=None, dead_mentor=None, mentor
     return (adjust_text, random_living_parent, random_dead_parent)
 
 def get_leader_life_notice() -> str:
-    """
-    Returns a string specifying how many lives the leader has left or notifying of the leader's full death
-    """
+
+
     if game.clan.instructor.status.group == CatGroup.DARK_FOREST:
         return i18n.t('cat.history.leader_lives_left_df', count=game.clan.leader_lives)
     return i18n.t('cat.history.leader_lives_left_sc', count=game.clan.leader_lives)
 
 def adjust_list_text(list_of_items: List) -> str:
-    """
-    returns the list in correct grammar format (i.e. item1, item2, item3 and item4)
-    this works with any number of items
-    :param list_of_items: the list of items you want converted
-    :return: the new string
-    """
+
+
     if not isinstance(list_of_items, list):
         logger.warning('non-list object was passed to adjust_list_text')
         list_of_items = list(list_of_items)
@@ -480,10 +427,8 @@ def adjust_list_text(list_of_items: List) -> str:
     return i18n.t('utility.items', count=len(list_of_items), item1=item1, item2=item2)
 
 def history_text_adjust(text, other_clan_name, clan, other_cat_rc=None):
-    """
-    we want to handle history text on its own because it needs to preserve the pronoun tags and cat abbreviations.
-    this is so that future pronoun changes or name changes will continue to be reflected in history
-    """
+
+
     vowels = ['A', 'E', 'I', 'O', 'U']
     if 'o_c_n' in text:
         pos = 0

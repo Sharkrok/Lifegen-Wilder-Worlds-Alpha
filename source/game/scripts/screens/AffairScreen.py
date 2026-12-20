@@ -142,47 +142,17 @@ class AffairScreen(Screens):
             _ww_week_reward_apply(game, affair_cat.relationships.get(game.clan.your_cat.ID), 'romance', randint(affair_relationship_chance_lb, affair_relationship_chance_ub))
             _ww_week_reward_apply(game, game.clan.your_cat.relationships.get(affair_cat.ID), 'romance', randint(affair_relationship_chance_lb, affair_relationship_chance_ub))
             ceremony_txt = self.adjust_txt(choice(self.mu_txt['success']), affair_cat)
-            game.cur_events_list.insert(0, _ww_clan_notice(Single_Event(ceremony_txt), game, game.clan.your_cat.status.group_ID))
+            game.cur_events_list.insert(0, _ww_clan_notice(Single_Event(ceremony_txt, ['relation', 'misc'], [game.clan.your_cat.ID, affair_cat.ID]), game, game.clan.your_cat.status.group_ID))
             if randint(1, constants.CONFIG['lifegen']['gen']['affair_success_pregnancy_chance']) == 1:
                 Pregnancy_Events.handle_zero_moon_pregnant(game.clan.your_cat, affair_cat, game.clan)
         else:
             ceremony_txt = self.adjust_txt(choice(self.mu_txt['fail']), affair_cat)
-            game.cur_events_list.insert(0, _ww_clan_notice(Single_Event(ceremony_txt), game, game.clan.your_cat.status.group_ID))
-            if self.get_fail_consequence() == 0:
-                ceremony_txt = self.adjust_txt(choice(self.mu_txt['fail breakup']), affair_cat)
-                for i in list(game.clan.your_cat.mate):
-                    mate = Cat.fetch_cat(i)
-                    if mate is None:
-                        continue
-                    mate.get_ill('heartbroken')
-                    mate.unset_mate(game.clan.your_cat)
-                    rel = mate.relationships.get(game.clan.your_cat.ID)
-                    if rel is None:
-                        continue
-                    _ww_week_reward_apply(game, rel, 'like', -randint(affair_relationship_chance_lb, affair_relationship_chance_ub))
-                    _ww_week_reward_apply(game, rel, 'comfort', -randint(affair_relationship_chance_lb, affair_relationship_chance_ub))
-                    _ww_week_reward_apply(game, rel, 'trust', -randint(affair_relationship_chance_lb, affair_relationship_chance_ub))
-                    _ww_week_reward_apply(game, rel, 'romance', -randint(affair_relationship_chance_lb, affair_relationship_chance_ub))
-                game.cur_events_list.insert(1, _ww_clan_notice(Single_Event(ceremony_txt), game, game.clan.your_cat.status.group_ID))
-            else:
-                ceremony_txt = self.adjust_txt(choice(self.mu_txt['fail none']), affair_cat)
-                game.cur_events_list.insert(1, _ww_clan_notice(Single_Event(ceremony_txt), game, game.clan.your_cat.status.group_ID))
-                for i in game.clan.your_cat.mate:
-                    mate = Cat.fetch_cat(i)
-                    if mate is None:
-                        continue
-                    rel = mate.relationships.get(game.clan.your_cat.ID)
-                    if rel is None:
-                        continue
-                    _ww_week_reward_apply(game, rel, 'like', -randint(affair_relationship_chance_lb, affair_relationship_chance_ub))
-                    _ww_week_reward_apply(game, rel, 'comfort', -randint(affair_relationship_chance_lb, affair_relationship_chance_ub))
-                    _ww_week_reward_apply(game, rel, 'trust', -randint(affair_relationship_chance_lb, affair_relationship_chance_ub))
-                    _ww_week_reward_apply(game, rel, 'romance', -randint(affair_relationship_chance_lb, affair_relationship_chance_ub))
+            game.cur_events_list.insert(0, _ww_clan_notice(Single_Event(ceremony_txt, ['relation', 'misc'], [game.clan.your_cat.ID, affair_cat.ID]), game, game.clan.your_cat.status.group_ID))
         _ww_partner.native_affair_result(game, affair_cat, success)
         self.change_screen(GameScreen.EVENTS)
 
     def is_success(self, affair_cat):
-        """Calculates affair success rate based on relationships"""
+
         chance = constants.CONFIG['lifegen']['gen']['affair_success_chance']
         for i in game.clan.your_cat.mate:
             mate = Cat.fetch_cat(i)
@@ -251,7 +221,7 @@ class AffairScreen(Screens):
         return txt
 
     def update_selected_cat(self):
-        """Updates the image and information on the currently selected mentor"""
+
         for ele in self.selected_details:
             self.selected_details[ele].kill()
         self.selected_details = {}
@@ -270,7 +240,7 @@ class AffairScreen(Screens):
             self.selected_details['mentor_name'] = pygame_gui.elements.ui_label.UILabel(ui_scale(pygame.Rect((145, 115), (110, 30))), name, object_id='#text_box_34_horizcenter', manager=MANAGER)
 
     def update_cat_list(self):
-        """Updates the cat sprite buttons. """
+
         candidates = self.get_valid_cats()
         if self.selected_cat is not None and self.selected_cat not in candidates:
             self.selected_cat = None
@@ -314,7 +284,7 @@ class AffairScreen(Screens):
             i += 1
 
     def get_valid_cats(self):
-        """Get a list of valid mates for the current cat"""
+
         valid_mates = [i for i in Cat.all_cats_list if not i.faded and self.the_cat.is_potential_mate(i, for_love_interest=False, age_restriction=False, ignore_no_mates=True) and (i.status.is_outsider == self.the_cat.status.is_outsider) and (i.status.group_ID == self.the_cat.status.group_ID) and (i.ID not in self.the_cat.mate)]
         return valid_mates
 

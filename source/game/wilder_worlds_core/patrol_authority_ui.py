@@ -12,6 +12,21 @@ def assigned(screen):
     return getattr(screen.patrol_obj, "_ww_week_activity", None) is not None
 
 
+def patrol_buttons(screen, game, category):
+    choices = ()
+    if category == "clangen" and not assigned(screen):
+        screen.patrol_type, choices = rules.patrol_choices(
+            game, screen.current_patrol, screen.patrol_type
+        )
+    for button, kind in (("mouse", "hunting"), ("claws", "border"),
+                         ("paw", "training"), ("herb", "med")):
+        control = screen.elements[button]
+        if kind in choices:
+            control.enable()
+        else:
+            control.disable()
+
+
 def notice(screen, text):
     from scripts.game_structure.screen_settings import MANAGER
     from scripts.ui.elements.text_box_tweaked import UITextBoxTweaked
@@ -19,6 +34,10 @@ def notice(screen, text):
     import pygame
 
     old = screen.elements.get("info")
+    if not screen.current_patrol and "ww_danger_notice" in screen.elements:
+        if old is not None:
+            old.hide()
+        return
     if old is not None:
         old.kill()
     screen.elements["info"] = UITextBoxTweaked(
@@ -118,7 +137,7 @@ def before_start(screen, owner, game):
 
 
 def patrol_headers(screen, game):
-    """Keep the prey totals and the danger meter clear of the linked cats."""
+
     elements = screen.elements
     for name in ("instructions_frame", "prey_panel", "ww_danger_type_bg"):
         frame = elements.get(name)
@@ -157,6 +176,7 @@ def patrol_notes(screen, category, player):
     bio = screen.elements.get("selected_bio")
     if cat is None or bio is None:
         return
+
     set_context(screen.elements["selected_name"], [cat])
     for linked in ("mate", "app_mentor"):
         label = screen.elements.get(linked + "_name")
@@ -191,6 +211,7 @@ def dispatch_hint(screen, owner, game, category):
             personal.hide()
         else:
             personal.show()
+
         left = 343 if limit else 323
         for index, key in enumerate(("cat_icon", "df_icon", "date_icon")):
             rect = ui_scale(pygame.Rect(left + 40 * index, 461, 34, 34))
@@ -236,22 +257,22 @@ def install_screen(cls, owner, game):
             screen.elements["patrol_start"].set_text("Go on patrol")
             return result
         if personal and category == "date":
-            reason = rules.date_error(
-                owner,
-                game,
-                tuple(screen.current_patrol),
-                period(screen),
-                allow_npc=True,
-            )
             screen.elements["patrol_start"].set_text(
                 "Go on date"
                 if game.clan.your_cat in screen.current_patrol
                 else "Start date"
             )
+            if len(screen.current_patrol) < 2:
+                screen.elements["patrol_start"].disable()
+                return result
+            reason = rules.date_error(
+                owner, game, tuple(screen.current_patrol), period(screen), allow_npc=True,
+            )
             if reason:
                 screen.elements["patrol_start"].disable()
                 notice(screen, reason)
             return result
+        screen.elements["patrol_start"].set_text("Go on patrol")
         hint = dispatch_hint(screen, owner, game, category)
         reason = rules.error(
             owner,
@@ -270,7 +291,7 @@ def install_screen(cls, owner, game):
             preview_hint(screen, hint if not screen.current_patrol else "")
         if reason:
             screen.elements["patrol_start"].disable()
-            if reason == "Choose a patrol group.":
+            if not screen.current_patrol and "ww_danger_notice" in screen.elements:
                 screen.elements["info"].hide()
             else:
                 notice(screen, reason)
@@ -296,7 +317,10 @@ def install_screen(cls, owner, game):
             screen.elements["patrol_start"].set_text(label)
             notice(
                 screen,
-                "Free-time outing: you attend, and your companions must agree. Assigned work comes first.",
+                "Go alone or invite a Clanmate." if not answers
+                else "Ask your companions to join you." if label == "Ask companions"
+                else "Someone declined. Pick a new group." if label == "Review replies"
+                else "Everyone’s ready to go.",
             )
         else:
             screen.elements["patrol_start"].set_text("Go on patrol")
@@ -412,6 +436,7 @@ def sort_pressed(screen, event):
         if "roster_options" in screen.elements:
             close_filter(screen)
             return True
+
         menu = UIContainer(ui_scale(pygame.Rect(69, 467, 188, 128)), manager=MANAGER, starting_height=20)
         screen.elements["roster_options"] = menu
         screen.elements["roster_filter"].select()
@@ -456,8 +481,15 @@ def preview_hint(screen, hint=""):
     screen.elements["preview_hint"] = ui.text(None, box, text, centered=True, small=True)
 
 
+def linked_bounds(side, center, inset, *, left):
+    if left:
+        return side.left, max(side.width, center.left + inset - side.left)
+    start = min(side.left, center.right - inset)
+    return start, side.right - start
+
+
 def linked_frame(screen, image, *, left):
-    """Keep the original portrait frame and extend its striped edge to the main frame."""
+
     import pygame
     import pygame_gui
     from scripts.game_structure.screen_settings import MANAGER
@@ -466,15 +498,14 @@ def linked_frame(screen, image, *, left):
     side = ui_scale(pygame.Rect(103 if left else 532, 166, 166, 170))
     center = screen.elements["cat_frame"].relative_rect
     inset = ui_scale(pygame.Rect(0, 0, 6, 1)).width
-    end = center.left + inset if left else center.right - inset
-    width = end - side.left if left else side.right - end
+    x, width = linked_bounds(side, center, inset, left=left)
     surface = pygame.Surface((width, side.height), pygame.SRCALPHA)
     surface.blit(image, (0 if left else width - side.width, 0))
     gap = width - side.width
     if gap > 0:
         stripe = image.subsurface((image.get_width() - 1 if left else 0, 0, 1, image.get_height()))
         surface.blit(pygame.transform.scale(stripe, (gap, side.height)), (side.width if left else 0, 0))
-    rect = surface.get_rect(topleft=(side.left if left else end, side.y))
+    rect = surface.get_rect(topleft=(x, side.y))
     frame = pygame_gui.elements.UIImage(rect, surface, manager=MANAGER)
     frame.disable()
     return frame

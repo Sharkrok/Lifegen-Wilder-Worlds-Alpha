@@ -11,7 +11,7 @@ from scripts.ui.scale import ui_scale
 
 
 class RelationshipLogWindow(GameWindow):
-    """This window allows the user to see the relationship log of a certain relationship."""
+
 
     def __init__(self, relationship, disable_button_list, hide_button_list, *, on_close=None):
         super().__init__(
@@ -88,7 +88,7 @@ class RelationshipLogWindow(GameWindow):
             )
 
     def kill(self, *, restore_focus=True):
-        """Restore the underlying controls when the log closes."""
+
         if not self.alive():
             return
         for button in self.disable_button_list:

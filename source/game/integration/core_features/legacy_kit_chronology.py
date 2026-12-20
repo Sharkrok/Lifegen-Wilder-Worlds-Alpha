@@ -1,4 +1,3 @@
-"""Preserve moon-only source dates while tracking new weekly age from review."""
 from dataclasses import dataclass
 from integration.quarter_moon.clock import Calendar
 

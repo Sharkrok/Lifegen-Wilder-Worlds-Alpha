@@ -236,6 +236,18 @@ def week_notes(game, notes, *, summarized=False):
     return sections
 
 
+def spoilage_warning(game):
+    pile = getattr(game.clan, "freshkill_pile", None)
+    if pile is None or getattr(game.clan, "game_mode", None) not in ("expanded", "cruel season"):
+        return []
+    store = getattr(pile, "pile", {}).get(key(game), {})
+    oldest = prey_balance.units(store.get("expires_in_1", 0))
+    if oldest <= 0:
+        return []
+    pieces = "1 piece" if oldest == 1000 else f"{prey_balance.amount(oldest)} pieces"
+    return [f"<b>Use first</b><br>{pieces} of prey will spoil at the next change of moon if left uneaten."]
+
+
 def lines(game, notes):
     now = clock(game)
     rows = [
@@ -260,12 +272,14 @@ def lines(game, notes):
     balance = prey_balance.summary(game)
     previous = getattr(game.clan, prey_balance.FIELD, None)
     if prey_balance.valid(previous) and not balance:
+
+
         notes = []
     else:
         notes = week_notes(game, notes, summarized=bool(balance))
     if result and notes:
         result.append("<b>Other food notes</b>")
-    return balance + result + notes
+    return spoilage_warning(game) + balance + result + notes
 
 
 def stamp(outcome, patrol, game, owner):

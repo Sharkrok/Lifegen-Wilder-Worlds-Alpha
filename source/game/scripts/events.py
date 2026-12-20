@@ -9,7 +9,7 @@ from wilder_worlds_core import df_flavor_pacing as _ww_df_pacing
 from wilder_worlds_core import player_crushes as _ww_player_crush
 from expansions.the_warriors_path import native_duty as _ww_tick_duty
 from wilder_worlds_core.leadership import eligible as _ww_office_eligible, can_succeed as _ww_can_succeed
-'\n\nTODO: Docs\n\n\n'
+
 from integration.quarter_moon.turns import processing as _ww_week_processing, install as _ww_week_install_turns
 from integration.quarter_moon.milestones import birthday as _ww_player_birthday
 import logging
@@ -106,9 +106,8 @@ m_txt = {}
 cat_dict = {}
 
 def one_moon():
-    """
-    Handles the moon skipping of the whole Clan.
-    """
+
+
     try:
         _one_moon_impl()
     finally:
@@ -330,9 +329,8 @@ def _one_moon_impl():
         game.cur_events_list.insert(0, _ww_clan_notice(Single_Event(pre_string + string + '!', 'alert'), game, game.clan.your_cat.status.group_ID))
 
 def update_afterlife_temper():
-    """
-    Updates the temperaments of the afterlives based off cats who have newly joined an afterlife.
-    """
+
+
     for c in game.updated_afterlife_cats:
         if not c.status.did_join_group_this_moon:
             continue
@@ -349,9 +347,8 @@ def update_afterlife_temper():
     game.updated_afterlife_cats.clear()
 
 def trigger_future_events():
-    """
-    Handles aging and triggering future events.
-    """
+
+
     removals = []
     for event in game.clan.future_events:
         event.moon_delay -= 1
@@ -367,9 +364,8 @@ def trigger_future_events():
             game.clan.future_events.remove(event)
 
 def handle_lead_den_event():
-    """
-    Handles the events that are chosen in the leaders den the previous moon and resets the relevant clan settings
-    """
+
+
     if get_clan_setting('lead_den_clan_event') and (not _ww_defer_den_choice(game, get_clan_setting('lead_den_clan_event'))):
         info_dict = get_clan_setting('lead_den_clan_event')
         gathering_cat = Cat.fetch_cat(info_dict['cat_ID'])
@@ -454,7 +450,7 @@ def _ww_apply_den_outsider(info_dict, outsider_cat, chosen_event, group=CatGroup
     game.cur_events_list.insert(4, Single_Event(event_text, 'misc', involved_cats))
 
 def auto_freshkill():
-    """Adds amount of freshkill needed for the Clan"""
+
     if not game.clan.freshkill_pile:
         game.clan.freshkill_pile = FreshkillPile()
     current_amount = game.clan.freshkill_pile.total_amount
@@ -466,7 +462,7 @@ def auto_freshkill():
     return amount_to_add
 
 def generate_dialogue_focus():
-    """Handles dialogue focus for each moon, generating conditional focuses for specific events (war, starving) or random chance focuses (valentines, quality of leadership)"""
+
     from wilder_worlds_core.hearing_jurisdiction import current_group
     war = _ww_clan_wars.active(game.clan, current_group(game.clan.your_cat, game.clan))
     _ww_classic_food_focus = game.clan.freshkill_pile is None
@@ -536,7 +532,7 @@ def gain_acc():
     game.cur_events_list.insert(0, Single_Event(string, 'alert', game.clan.your_cat.ID))
 
 def get_acc_name(acc):
-    """ grabs accessory names for display in the customiser """
+
     acc_name = str(i18n.t(f'cat.accessories.{acc}', count=0)).capitalize()
     collar_found = False
     if acc in Pelt.collar_accessories:
@@ -556,7 +552,7 @@ def get_acc_name(acc):
     return acc_name
 
 def generate_birth_event(*, _ww_prepare_only=False):
-    """Handles birth event generation and creation of inheritance for your cat"""
+
     _ww_prepared_family = _ww_initial_parentage.read(game.clan.your_cat, game)
     if _ww_prepared_family is None:
         weighted_birth_types = []
@@ -579,7 +575,7 @@ def generate_birth_event(*, _ww_prepare_only=False):
     outside_groups = game.clan.your_cat.status.group.get_all_outside_groups_IDs()
 
     def create_siblings(parent1, parent2, adoptive_parents, num_siblings):
-        """Creates siblings for your cat"""
+
         kits = Pregnancy_Events.get_kits(kits_amount=num_siblings, cat=parent1, other_cat=parent2, adoptive_parents=adoptive_parents, clan=game.clan, selected_adoptive_parents=True)
         for kit in kits:
             kit.status = deepcopy(game.clan.your_cat.status)
@@ -593,13 +589,8 @@ def generate_birth_event(*, _ww_prepare_only=False):
         return kits
 
     def generate_outsider_parent(group=None, mate=None, dead=False):
-        """
-        Generates an outsider parent for the MC
-        
-        :param group: The group the parent will be a part of. Will be a random non-MC group if unspecified.
-        :param mate: The Cat object of the first parent, if there is one.
-        :param dead: If the parent is dead before MC is born.
-        """
+
+
         if group:
             parent_group = group
         elif mate:
@@ -642,7 +633,7 @@ def generate_birth_event(*, _ww_prepare_only=False):
         return None
 
     def get_parents(birth_type):
-        """Handles creating inheritance for your cat"""
+
         parent1 = None
         parent2 = None
         adoptive_parents = []
@@ -727,7 +718,7 @@ def generate_birth_event(*, _ww_prepare_only=False):
         return (birth_type, parent1, parent2, adoptive_parents)
 
     def handle_backstory(siblings):
-        """Handles creating backstories for your cat"""
+
         backstory = ''
         mc_group = game.clan.your_cat.status.group_ID
         outsider_bs_categories = {CatGroup.HOUSEHOLD_ID: 'current_kittypet_backstories', CatGroup.LONER_GROUP_ID: 'current_loner_backstories', CatGroup.ROGUE_GROUP_ID: 'current_rogue_backstories'}
@@ -822,7 +813,8 @@ def generate_birth_event(*, _ww_prepare_only=False):
         adoptive_parents_cats.append(Cat.fetch_cat(c))
     for c in [parent1, parent2] + adoptive_parents_cats:
         for s in siblings + [game.clan.your_cat]:
-            if s and c and c.status.alive_in_your_cat_group:
+            from wilder_worlds_core.affectionate_gifts import public_parents
+            if s and c and c.status.alive_in_your_cat_group and c.ID in public_parents(s):
                 y = random.randrange(0, 20)
                 start_relation = Relationship(c, s, False, True)
                 start_relation.like += 30 + y
@@ -864,9 +856,8 @@ from expansions.beneath_silverpelt.availability import batch_reads as _ww_prophe
 
 @_ww_prophecy_phase
 def generate_lifegen_events(attempts=None, *, rare=None, affair=None, shown=None):
-    """
-    LIFEGEN: Random flavour events on moonskip!
-    """
+
+
     from expansions.beneath_silverpelt.availability import native_away
     if native_away(game.clan.your_cat):
         return None
@@ -879,7 +870,7 @@ def generate_lifegen_events(attempts=None, *, rare=None, affair=None, shown=None
             resource_dir = 'events/lifegen_events/moon_events/dark_forest/'
         elif game.clan.your_cat.status.group == CatGroup.UNKNOWN_RESIDENCE:
             resource_dir = 'events/lifegen_events/moon_events/unknown_residence/'
-    loaded_events = {}
+    loaded_events = _ww_shared_life.Pool(resource_dir)
     loaded_events.update(load_lang_resource(resource_dir + 'general.json'))
     if game.clan.your_cat.status.rank.is_any_clancat_rank():
         loaded_events.update(load_lang_resource(resource_dir + 'general_no_kit.json'))
@@ -904,6 +895,9 @@ def generate_lifegen_events(attempts=None, *, rare=None, affair=None, shown=None
         affair = random.randint(1, 20) == 1
     if affair:
         possible_types.append('affair')
+    shared = _ww_shared_life.Month(Cat, game)
+    home = _ww_home_moments.Month(Cat, game)
+    shunning = _ww_shunned_life.Camp(Cat, game) if 'shunned' in possible_types else None
     from integration.core_features.dialogue_family_binding import event_selector
     choose_event_cats = event_selector(choose_random_cats)
     for key, event in loaded_events.items():
@@ -941,6 +935,11 @@ def generate_lifegen_events(attempts=None, *, rare=None, affair=None, shown=None
         cicada = key == 'general35' and event['event'] == _ww_cicada_text
         if cicada and (not _ww_available_cicada_wings(game.clan.your_cat)):
             continue
+        visit = _ww_nursery_visits.scene(key, event, resource_dir, game.clan.your_cat)
+        home_scene = _ww_home_moments.scene(key, event, resource_dir)
+        shared_scene = _ww_shared_life.scene(key, event, resource_dir)
+        if shared_scene and shared_scene != 23 and (not shared.possible(shared_scene)):
+            continue
         other_clan = None
         if entry is not None and entry.follow_up:
             follow_up = _ww_foreign_flavor.follow_up_cast(game, Cat, random.choice)
@@ -950,14 +949,33 @@ def generate_lifegen_events(attempts=None, *, rare=None, affair=None, shown=None
         elif entry is not None and entry.local_leader:
             lg_cat_dict = _ww_foreign_flavor.local_leader_cast(game, Cat)
         else:
-            lg_cat_dict = choose_event_cats(cats_block=cats, rel_block=event['relationships'] if 'relationships' in event else [], your_cat=game.clan.your_cat, the_cat=None)
+            lg_cat_dict = choose_event_cats(cats_block=cats, rel_block=event['relationships'] if 'relationships' in event else [], your_cat=game.clan.your_cat, the_cat=None, visit_filter=shared.candidates(shared_scene) if shared_scene else home.candidates(home_scene) if home_scene else _ww_nursery_visits.candidates(key, visit, Cat, game))
         if not lg_cat_dict:
             continue
         if _ww_group_training.matches(key, event) and (not _ww_group_training.eligible(game.clan.your_cat, Cat, game)):
             continue
         interaction = None
         event_text = entry.text if entry is not None else event['event']
-        if entry is not None and (not entry.follow_up):
+        if visit is not None:
+            lg_cat_dict = _ww_nursery_visits.cast(key, visit, lg_cat_dict, Cat, game, random.choice)
+            if not lg_cat_dict:
+                continue
+            event_text, interaction = _ww_nursery_visits.interaction(key, visit, lg_cat_dict)
+        elif shared_scene and shared_scene != 23:
+            drawn = shared.draw(shared_scene, lg_cat_dict, cats)
+            if drawn is None:
+                continue
+            event_text, interaction = drawn
+        elif home_scene:
+            event_text = home.line(home_scene, lg_cat_dict.get('r_c:0'))
+            if not event_text:
+                continue
+        elif shunning and (moment := _ww_shunned_life.story(key, event, resource_dir, game.clan.your_cat)):
+            scene_draw = shunning.draw(moment, lg_cat_dict)
+            if scene_draw is None:
+                continue
+            lg_cat_dict, event_text, interaction = scene_draw
+        elif entry is not None and (not entry.follow_up):
             if entry.escort and (not _ww_foreign_flavor.escort_available(lg_cat_dict.get('r_c:0'), game, Cat)):
                 continue
             cast = _ww_foreign_flavor.choose_contact(entry, game, Cat, random.choice)
@@ -965,7 +983,7 @@ def generate_lifegen_events(attempts=None, *, rare=None, affair=None, shown=None
                 continue
             contact, other_clan = cast
             lg_cat_dict['r_c:1'] = contact
-            interaction = (entry, game.clan.your_cat, contact)
+            interaction = [(entry, game.clan.your_cat, contact)]
         process_text_dict = {}
         for abbrev in lg_cat_dict:
             abbrev_cat = lg_cat_dict[abbrev]
@@ -975,6 +993,11 @@ def generate_lifegen_events(attempts=None, *, rare=None, affair=None, shown=None
             process_text_dict[abbrev] = (str(abbrev_cat.name), random.choice(abbrev_cat.pronouns))
         if officials is not None and any((alias in event['event'] and cat is None for alias, cat in officials.items())):
             continue
+        if key == 'general3' and event_text.startswith('You drop into a den to visit your '):
+            from wilder_worlds_core.monthly_flavor_resources import parent_visit
+            event_text = parent_visit(lg_cat_dict.get('r_c:0'), Cat, game)
+            if not event_text:
+                continue
         processed_text = process_text(event_text, process_text_dict)
         processed_text = event_text_adjust(Cat=Cat, text=processed_text, clan=resident, other_clan=other_clan if other_clan is not None else random.choice(neighbors) if neighbors else None, clan_officials=officials)
         gift_pair = None
@@ -1040,8 +1063,8 @@ def generate_lifegen_events(attempts=None, *, rare=None, affair=None, shown=None
                     if gift_pair[2] == 'peace':
                         text = chosen_event[5]
                     _ww_apply_gift(*gift_pair)
-                if chosen_event[7] is not None:
-                    _ww_foreign_flavor.apply(*chosen_event[7])
+                for pair in chosen_event[7] or ():
+                    _ww_foreign_flavor.apply(*pair)
                 event = Single_Event(text, 'alert', chosen_event[2])
                 if chosen_event[4] and (not _ww_cicada_reward(game.clan.your_cat, event)):
                     continue
@@ -1063,8 +1086,8 @@ def generate_elder_ceremony():
     return _ww_player_ceremonies.run(Cat, game, lifegen_ceremonies, load_lang_resource('events/ceremonies/ceremony_traits.json'), rng=random, pronoun=pronoun_repl, factory=Single_Event, clan_text=lambda name: i18n.t('general.clan', name=name), annotate=lambda event, *args: event, publish=_ww_publish_warrior_ceremony, phase='retirement')
 
 def generate_outsider_age_ceremony():
-    """lg: shows a short milestone message when the player cat reaches a new
-    age while living as a kittypet, loner, or rogue, instead of a Clan ceremony."""
+
+
     your_cat = game.clan.your_cat
     stage_by_moons = {6: 'adol', 12: 'adult', 240: 'senior'}
     stage = stage_by_moons.get(your_cat.moons)
@@ -1216,7 +1239,7 @@ def generate_death_event():
         game.cur_events_list.insert(1, _ww_clan_notice(Single_Event(ceremony_txt, game.clan.your_cat.ID), game, game.clan.your_cat.status.group_ID))
 
 def mediator_events(cat):
-    """Check for mediator events"""
+
     if get_clan_setting('become_mediator'):
         _ = constants.CONFIG['roles']['become_mediator_chances']
         if _ww_specialist_permitted(cat, CatRank.MEDIATOR, game) and (cat.status.rank in _ and (not int(random.random() * _[cat.status.rank]))):
@@ -1224,7 +1247,7 @@ def mediator_events(cat):
             cat.rank_change(CatRank.MEDIATOR)
 
 def get_moon_freshkill():
-    """Adding auto freshkill for the current moon."""
+
     healthy_hunter = list(filter(lambda c: c.status.rank in (CatRank.WARRIOR, CatRank.APPRENTICE, CatRank.LEADER, CatRank.DEPUTY) and c.status.alive_in_player_clan and (not c.not_working()), Cat.all_cats.values()))
     prey_amount = 0
     for cat in healthy_hunter:
@@ -1244,25 +1267,8 @@ def get_moon_freshkill():
     game.clan.freshkill_pile.add_freshkill(prey_amount, apply_outsider_yield=not used_auto)
 
 def _ww_scoped_clan_focus(scope):
-    """
-    This function should be called late in the 'one_moon' function and handles all focuses which are possible to handle here:
-        - business as usual
-        - hunting
-        - herb gathering
-        - threaten outsiders
-        - seek outsiders
-        - sabotage other clans
-        - aid other clans
-        - raid other clans
-        - hoarding
-    Focus which are not able to be handled here:
-        rest_and_recover - handled in:
-            - 'handle_outbreaks'
-            - 'condition_events.handle_injuries'
-            - 'condition_events.handle_illnesses'
-            - 'cat.moon_skip_illness'
-            - 'cat.moon_skip_injury'
-    """
+
+
     focus_text = i18n.t('defaults.focus_text')
     if scope.setting('business_as_usual') or scope.setting('rest_and_recover'):
         return
@@ -1358,7 +1364,7 @@ def handle_focus():
     _ww_clan_focus_effects.process(game, Cat, _ww_scoped_clan_focus)
 
 def handle_lost_cats_return(predetermined_cat_IDs: list=None):
-    
+
     cat_IDs = []
     if predetermined_cat_IDs:
         cat_IDs = predetermined_cat_IDs
@@ -1394,7 +1400,7 @@ def handle_lost_cats_return(predetermined_cat_IDs: list=None):
                 ceremony(x, CatRank.APPRENTICE)
 
 def handle_fading(cat):
-    
+
     if get_clan_setting('fading') and (not cat.prevent_fading) and (cat.ID != game.clan.instructor.ID) and (not cat.faded):
         age_to_fade = constants.CONFIG['fading']['age_to_fade']
         opacity_at_fade = constants.CONFIG['fading']['opacity_at_fade']
@@ -1424,9 +1430,8 @@ def handle_fading(cat):
             cat.set_faded()
 
 def one_moon_outside_cat(cat, other_clan_cats: list=None):
-    """
-    exiled cat events
-    """
+
+
     cat.one_moon(other_clan_cats)
     if _ww_extended_mortality.enforce_cap(cat, game, Single_Event):
         return
@@ -1445,19 +1450,8 @@ def one_moon_outside_cat(cat, other_clan_cats: list=None):
         OutsiderEvents.killing_outsiders(cat)
 
 def one_moon_cat(cat):
-    """
-    Triggers various moon events for a cat.
-    -If dead, cat is given thought, dead_for count increased, and fading handled (then function is returned)
-    -Outbreak chance is handled, death event is attempted, and conditions are handled (if death happens, return)
-    -cat.one_moon() is triggered
-    -mediator events are triggered (this includes the cat choosing to become a mediator)
-    -freshkill pile events are triggered
-    -if the cat is injured or ill, they're given their own set of possible events to avoid unrealistic behavior.
-    They will handle disability events, coming out, pregnancy, apprentice EXP, ceremonies, relationship events, and
-    will generate a new thought. Then the function is returned.
-    -if the cat was not injured or ill, then they will do all of the above *and* trigger misc events, acc events,
-    and new cat events
-    """
+
+
     if cat.faded:
         return
     if cat.dead:
@@ -1573,9 +1567,8 @@ def load_war_resources():
     war_lang = i18n.config.get('locale')
 
 def check_war(*, guarded=(), envoys=()):
-    """
-    interactions with other clans
-    """
+
+
     global WAR_TXT
     if not game.clan.all_other_clans:
         return
@@ -1639,9 +1632,8 @@ def check_war(*, guarded=(), envoys=()):
 
 @_ww_graduation.decorate(game)
 def perform_ceremonies(cat):
-    """
-    ceremonies
-    """
+
+
     global ceremony_accessory
     if game.clan.leader:
         leader_dead = game.clan.leader.dead
@@ -1779,11 +1771,8 @@ def perform_ceremonies(cat):
                     gain_accessories(cat)
 
 def _is_suitable_medcat_app(cat) -> bool:
-    """
-    Determines whether this cat will become a medicine cat
-    :param cat: A kitten preparing for apprenticeship ceremony
-    :return: True if the kitten should be a medcat, False otherwise
-    """
+
+
     if not _ww_specialist_permitted(cat, CatRank.MEDICINE_APPRENTICE, game):
         return False
     chance = constants.CONFIG['roles']['base_medicine_app_chance']
@@ -1851,7 +1840,7 @@ def _is_suitable_medcat_app(cat) -> bool:
     return success
 
 def load_ceremonies():
-    
+
     global CEREMONY_TXT, ceremony_id_by_tag, ceremony_lang
     if ceremony_lang == i18n.config.get('locale'):
         return
@@ -1871,7 +1860,7 @@ def load_ceremonies():
 
 def ceremony(cat, promoted_to, preparedness='prepared'):
     _ww_ceremony_event = None
-    '\n    promote cats and add to events list\n    '
+
     from integration.clean_bootstrap import can_promote
     if not can_promote(cat, promoted_to, game):
         return False
@@ -2029,9 +2018,8 @@ def ceremony(cat, promoted_to, preparedness='prepared'):
     _ww_ceremony_news.record(cat, _ww_vigil_previous_rank, old_name, _ww_ceremony_id, CEREMONY_TXT, Cat, game, event=_ww_ceremony_event, participants=(speaker, eldest_healer), observers=(mentor, previous_alive_mentor))
 
 def gain_accessories(cat):
-    """
-    accessories
-    """
+
+
     global ceremony_accessory
     if not cat:
         return
@@ -2089,7 +2077,7 @@ def handle_outside_EX(cat):
         cat.experience += max(exp * role_modifier, 1)
 
 def handle_apprentice_EX(cat):
-    
+
     if cat.status.rank.is_any_apprentice_rank() and (not cat.status.is_shunned()):
         if cat.not_working() and int(random.random() * 3):
             return
@@ -2107,9 +2095,8 @@ def handle_apprentice_EX(cat):
         cat.experience += max(exp * mentor_modifier, 1)
 
 def invite_new_cats(cat):
-    """
-    new cats
-    """
+
+
     global new_cat_invited
     if game.clan is None:
         return
@@ -2146,7 +2133,7 @@ def invite_new_cats(cat):
         create_short_event(event_type='new_cat', main_cat=cat)
 
 def other_interactions(cat):
-    
+
     if constants.CONFIG['event_generation']['debug_type_override'] == 'misc':
         create_short_event(event_type='misc', main_cat=cat)
         return
@@ -2156,9 +2143,8 @@ def other_interactions(cat):
     create_short_event(event_type='misc', main_cat=cat)
 
 def handle_injuries_or_general_death(cat):
-    """
-    decide if cat dies
-    """
+
+
     if _ww_extended_mortality.enforce_cap(cat, game, Single_Event):
         return True
     if constants.CONFIG['event_generation']['debug_type_override'] == 'death':
@@ -2203,7 +2189,7 @@ def handle_injuries_or_general_death(cat):
 def handle_murder(cat):
     if _ww_aid_away(cat):
         return None
-    'Handles murder'
+
     from expansions.beneath_silverpelt.event_presence import native_pool as _ww_murder_pool
     _ww_murder_present = {str(c.ID) for c in _ww_murder_pool(Cat.all_cats_list, cat)}
     relationships = [relation for relation in list((r for r in cat.relationships.values() if not _ww_aid_away(Cat.fetch_cat(r.cat_to)))) if str(relation.cat_to) in _ww_murder_present]
@@ -2392,18 +2378,14 @@ def handle_second_disaster(resource=None):
         game.cur_events_list.insert(0, _ww_clan_notice(Single_Event(event_string, 'alert'), game, '1'))
 
 def handle_illnesses_or_illness_deaths(cat):
-    """
-    This function will handle:
-        - expanded mode: getting a new illness (extra function in own class)
-    Returns:
-        - boolean if a death event occurred or not
-    """
+
+
     triggered_death = False
     triggered_death = Condition_Events.handle_illnesses(cat, game.clan.current_season)
     return triggered_death
 
 def handle_outbreaks(cat):
-    """Try to infect some cats."""
+
     if not cat.is_ill():
         return
     already_sick = list(filter(lambda kitty: kitty.status.alive_in_player_clan and kitty.is_ill(), Cat.all_cats.values()))
@@ -2457,16 +2439,14 @@ def handle_outbreaks(cat):
             break
 
 def change_group_events(new_group_ID):
-    """
-    LG: Events for when the MC successfully switches groups.
-    """
+
+
     event = 'You have joined a new group: ' + game.used_group_IDs[new_group_ID]
     game.cur_events_list.append(Single_Event(event, 'alert', [game.clan.your_cat.ID]))
 
 def exile_or_forgive(cat):
-    """
-    LG: a shunned cat becoming exiled or forgiven
-    """
+
+
     involved_cats = []
     involved_cats.append(cat.ID)
     if game.clan.your_cat.ID == cat.ID:
@@ -2486,7 +2466,7 @@ def generate_faith_events(cat):
     generate(cat, Cat, game, Single_Event, random)
 
 def coming_out(cat):
-    """turnin' the kitties trans..."""
+
     if cat.moons < 3 or cat.gender != cat.genderalign:
         return
     transing_chance = constants.CONFIG['transition_related']
@@ -2501,7 +2481,7 @@ def coming_out(cat):
     return
 
 def check_and_promote_leader():
-    """Checks if a new leader need to be promoted, and promotes them, if needed."""
+
     if game.clan.leader:
         leader_invalid = not game.clan.leader.status.alive_in_player_clan
     else:
@@ -2520,7 +2500,7 @@ def check_and_promote_leader():
 
 def _ww_native_check_deputy():
     from wilder_worlds_core.deputy_influence import choose as _ww_choose_deputy
-    'Checks if a new deputy needs to be appointed, and appointed them if needed.'
+
     if (not game.clan.deputy or not game.clan.deputy.status.alive_in_player_clan or game.clan.deputy.status.rank == CatRank.ELDER) or not _ww_office_eligible(game.clan.deputy, game.clan.age):
         if not get_clan_setting('deputy'):
             game.cur_events_list.insert(0, _ww_clan_notice(Single_Event('defaults.warn_no_deputy'), game, '1'))
@@ -2633,7 +2613,7 @@ from wilder_worlds_core import resident_den_outsiders as _ww_den_outsiders
 from wilder_worlds_core.warrior_ceremonies import residence as _ww_warrior_ceremony
 from wilder_worlds_core.warrior_ceremonies import publish_player as _ww_publish_warrior_ceremony
 from wilder_worlds_core.player_clan import flavor_context as _ww_flavor_context
-from wilder_worlds_core import foreign_flavor as _ww_foreign_flavor
+from wilder_worlds_core import foreign_flavor as _ww_foreign_flavor, nursery_visits as _ww_nursery_visits, shunned_life as _ww_shunned_life, home_moments as _ww_home_moments, shared_life as _ww_shared_life
 from wilder_worlds_core import clan_wars as _ww_clan_wars
 
 def check_and_promote_deputy():

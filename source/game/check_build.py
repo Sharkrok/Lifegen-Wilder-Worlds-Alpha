@@ -20,7 +20,8 @@ def main():
         raise ValueError('Native import requires an existing absolute data directory.')
     data = data.resolve()
     from core_source_snapshot import validate
-    validate()
+    from wilder_worlds_core.copy_worker import snapshot
+    before = snapshot(validate)
     os.environ['WILDER_WORLDS_DATA_DIR'] = str(data)
     random.seed(314159)
     import init
@@ -98,7 +99,9 @@ def main():
                               playable=False, preservation_verified=False, conversion_verified=False,
                               phase='unsupported_core_records' if core else 'unsupported_echoes_records' if echoes else 'unsupported_interwoven_records' if interwoven else 'unsupported_colors_records' if colors else 'unsupported_combined_records' if combined else 'unsupported_lifespan_records' if lifespan else 'unsupported_warrior_records')
         report['runtime_profile'] = runtime_profile
-        report['runtime_source_snapshot'] = validate(os.environ['WILDER_WORLDS_CONTRIBUTOR_ROOT'])
+        report['runtime_source_snapshot'] = snapshot(validate)
+        if report['runtime_source_snapshot'] != before:
+            raise ValueError('Game files changed during the save check. Restart the game and try again.')
         (data / 'native-import-validation.json').write_text(json.dumps(report, indent=2), encoding='utf-8')
         if report.get('error'):
             raise ValueError('Native import validation failed; see the isolated report.')

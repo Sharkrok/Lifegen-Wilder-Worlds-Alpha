@@ -12,13 +12,13 @@ from scripts.game_structure.game.switches import switch_get_value, Switch
 from scripts.screens.enums import GameScreen
 
 def get_cluster(trait):
-    """
-    Returns the cluster(s) for a given trait.
-    """
+
+
     with open("resources/dicts/cluster_map.json", "r", encoding="utf-8") as file:
         cluster_map = ujson.load(file)
 
     clusters = [key for key, values in cluster_map.items() if trait in values]
+
 
     cluster = clusters[0] if clusters else "stable"
     second_cluster = clusters[1] if len(clusters) > 1 else ""
@@ -88,12 +88,12 @@ def check_achievements(Cat, eventspage=False):
 
     if you.joined_df:
         achievements.add("7")
-    
+
     if len(you.former_apprentices) >= 1:
         achievements.add("8")
     if len(you.former_apprentices) >= 5:
         achievements.add("9")
-    
+
     if not you.inheritance:
         from scripts.cat_relations.inheritance import Inheritance
         you.inheritance = Inheritance(you)
@@ -104,7 +104,7 @@ def check_achievements(Cat, eventspage=False):
             achievements.add("11")
         if you.relationships.get(i).romance >= 60:
             achievements.add('12')
-        
+
     if len(you.mate) >= 5:
         achievements.add('13')
     if you.status.rank == CatRank.WARRIOR:
@@ -121,14 +121,14 @@ def check_achievements(Cat, eventspage=False):
         achievements.add('19')
     elif you.status.rank == CatRank.QUEEN:
         achievements.add('32')
-    
+
     if you.moons >= 200:
         achievements.add('20')
     if you.status.is_exiled(CatGroup.PLAYER_CLAN_ID):
         achievements.add('21')
     elif you.status.is_outsider:
         achievements.add('22')
-        
+
     if you.experience >= 100:
         achievements.add('26')
     if you.experience >= 200:
@@ -150,9 +150,9 @@ def check_achievements(Cat, eventspage=False):
                 new_achievements_list.append(item)
     if eventspage:
         return new_achievements_list
-    
+
 def get_current_camp():
-    """ LG """
+
     if game.clan.your_cat:
         if game.clan.your_cat.status.group in [CatGroup.PLAYER_CLAN, CatGroup.OTHER_CLAN]:
             _, clan = _ww_player_clan(game.clan)
@@ -177,7 +177,7 @@ def get_current_camp():
     return camp_bg_base_dir, camp_nr
 
 def assign_new_bg(camp):
-    """ LG """
+
     if game.clan.your_cat:
         if game.clan.your_cat.status.group in [CatGroup.PLAYER_CLAN, CatGroup.OTHER_CLAN]:
             game.clan.camp_bg = camp
@@ -191,6 +191,7 @@ def assign_new_bg(camp):
             game.clan.no_group_bg = camp
     else:
         game.clan.camp_bg = camp
+
 
 def get_your_cat_group_count(Cat):
     count = 0

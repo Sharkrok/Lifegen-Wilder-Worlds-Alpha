@@ -498,6 +498,7 @@ def response_text(report):
 def public_reports(report):
     from .state import NEWS_HEADING
 
+
     groups = {}
     for key, attendees in report.get("attendance", {}).items():
         for row in attendees:
@@ -569,6 +570,7 @@ def news_workspace(game, scene):
     scene["news_filter"] = selected
     scene["report_filters"] = {}
     scene["report_filter_buttons"] = {}
+
     row_height = 38
     list_height = 8 * row_height
     parent = left
@@ -621,10 +623,12 @@ def news_workspace(game, scene):
         for row in report.get("diplomatic_outcomes", ()):
             text += "<br><br>" + escape(row["text"])
     elif selected == "exchanges":
+        from .feed_attendance import heard_exchanges
+
         title = "Gathering exchanges"
         text = (
-            "<br><br>".join(escape(row["text"]) for row in report.get("social", ()))
-            or "No exchanges have been recorded at this meeting."
+            "<br><br>".join(escape(row["text"]) for row in heard_exchanges(game, report))
+            or "You haven’t heard any of the conversations yet."
         )
     else:
         title = report["labels"][selected]
@@ -670,6 +674,7 @@ def roster_view(game, scene):
     )
     from scripts.ui.elements.dropdown import UIDropDown
     from .roster_groups import ALL, LIVING_DF, choices, attendees
+    from wilder_worlds_core.name_cards import set_context
 
     group_choices = choices(scene["report"])
     selected = scene["roster_group"]
@@ -724,11 +729,13 @@ def roster_view(game, scene):
             row_height = 105
             for column, row in enumerate(rows[start : start + 5]):
                 x = 5 + column * cell_width
-                portrait = sprite(scene, panel, Cat.fetch_cat(row["id"]), x + 45, y, 50)
+                delegate = Cat.fetch_cat(row["id"])
+                portrait = sprite(scene, panel, delegate, x + 45, y, 50)
                 label = shorten_text_to_fit(row["name"], cell_width - 16)
                 caption = gv_text(
                     panel, (x, y + 49, cell_width, 33), escape(label), True
                 )
+                set_context(caption, (delegate,) if delegate is not None else False)
                 role_name = i18n.t(
                     f"general.{row['role']}", count=1, default=row["role"]
                 )

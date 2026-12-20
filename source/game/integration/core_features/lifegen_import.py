@@ -1,4 +1,3 @@
-"""Whole-save staging and commit; playable compatibility requires a native adapter."""
 from dataclasses import dataclass
 from pathlib import Path
 import hashlib, json, os, re, shutil, uuid
@@ -39,7 +38,9 @@ def files(root, save_id, *, require_header=True):
         raise ValueError('The complete Clan header and folder are required.')
     paths = [header] if header.is_file() else []
     total = 0
-    for current, dirs, names in os.walk(folder, followlinks=False):
+    def unreadable(error):
+        raise ValueError('A save folder could not be read completely.') from error
+    for current, dirs, names in os.walk(folder, followlinks=False, onerror=unreadable):
         for entry in dirs + names:
             direct(Path(current) / entry)
         paths.extend((Path(current) / entry for entry in names))
@@ -70,13 +71,14 @@ class Review:
     source_kind: str = 'lifegen'
 
 def _review(source_root, source_id, destination_root, *, destination_id=None, source_kind, copy_profile=None):
-    """Read and fingerprint all records; this does not certify playable compatibility."""
+
     if source_kind not in ('lifegen', 'wilder-worlds-copy'):
         raise ValueError('Unsupported source save flow')
     source = direct(source_root)
     destination = direct(destination_root)
     source_id = name(source_id)
-    destination_id = name(destination_id or 'Imported' + uuid.uuid4().hex[:16])
+    prefix = 'WW' if source_kind == 'wilder-worlds-copy' else 'Imported'
+    destination_id = name(destination_id or prefix + uuid.uuid4().hex[:16])
     if destination_id == source_id:
         raise ValueError('The imported copy needs a separate save identity.')
     if destination == source:
@@ -123,7 +125,7 @@ def _review(source_root, source_id, destination_root, *, destination_id=None, so
     return Review(str(source), source_id, str(destination), destination_id, tuple(inventory), 4, str(header.get('displayname') or source_id), tuple(ids), source_kind=source_kind)
 
 def write_json(path, value):
-    temporary = path.with_name(path.name + '.tmp-' + uuid.uuid4().hex)
+    temporary = path.with_name('.' + uuid.uuid4().hex[:16])
     with temporary.open('x', encoding='utf-8') as stream:
         json.dump(value, stream, ensure_ascii=False, indent=2)
         stream.flush()
@@ -135,13 +137,13 @@ def verify_source(plan):
         raise ValueError('The source changed after review. Review it again.')
 
 def stage(plan):
-    """Retain a complete original and a separate mutable working copy, unpublished."""
+
     verify_source(plan)
     destination = direct(plan.destination_root)
     destination.mkdir(parents=True, exist_ok=True)
     if (destination / plan.destination_id).exists() or (destination / (plan.destination_id + 'clan.json')).exists():
         raise ValueError('The destination changed after review.')
-    area = destination / ('.import-' + uuid.uuid4().hex)
+    area = destination / ('.import-' + uuid.uuid4().hex[:16])
     area.mkdir()
     write_json(area / 'transaction.json', dict(schema=1, status='copying', destination_id=plan.destination_id, source_id=plan.source_id, inventory=list(plan.inventory), source_kind=plan.source_kind))
     original = area / 'original'
@@ -172,11 +174,8 @@ def stage(plan):
         raise
 
 def commit_import(plan, area, native_validate):
-    """Expose a complete copy only after a caller-supplied native adapter passes.
 
-    The adapter must load/validate/convert only area/working, including every
-    supported record and asset. Retained original bytes are not compatibility.
-    """
+
     destination = direct(plan.destination_root)
     area = direct(area)
     if area.parent != destination or not area.name.startswith('.import-'):

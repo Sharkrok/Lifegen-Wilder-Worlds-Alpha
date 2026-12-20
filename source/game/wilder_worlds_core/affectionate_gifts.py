@@ -105,8 +105,20 @@ def eligible(cat, player, scene="special"):
         or not cat.in_camp
         or not player.in_camp
         or cat.status.group_ID != player.status.group_ID
-        or not close_ties(cat, player)
     ):
+        return False
+    if scene == "honey":
+        from .services import rank
+
+        group = player.status.group_ID
+        return (
+            group is not None and not player.faded and player.moons < 6
+            and cat.moons >= 6 and not getattr(cat, "example", False)
+            and not cat.status.is_lost(group) and not cat.status.is_exiled(group)
+            and not cat.status.is_shunned(group)
+            and (rank(cat) == "warrior" or close_ties(cat, player))
+        )
+    if not close_ties(cat, player):
         return False
     if scene in ("trinket", "flower"):
         return player.ID in cat.mate and cat.ID in player.mate

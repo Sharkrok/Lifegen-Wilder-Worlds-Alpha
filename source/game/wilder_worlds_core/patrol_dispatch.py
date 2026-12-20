@@ -106,7 +106,7 @@ def preview(game, owner, cats, patrol_category, *, check_activity=True):
         )
         and len({cat.ID for cat in cats}) == len(cats)
         and all(cat is not player for cat in cats),
-        "Choose distinct registered Clan cats for an NPC patrol.",
+        "Choose two different Clanmates for a date." if patrol_category == "date" else "Choose one or two Clanmates for this patrol.",
     )
     runtime = getattr(game, "_wilder_worlds_runtime", None)
     binding = Binding(
@@ -290,7 +290,7 @@ def _remember_patrol(game, patrol):
 
 
 def varied_patrols(game, patrol, pools):
-    """Keep the original odds within each pool of equally recent patrols."""
+
     recent = getattr(getattr(game, "clan", None), "_ww_recent_patrols", None)
     if not recent or getattr(patrol, "debug_patrol", False):
         return pools
@@ -303,6 +303,7 @@ def varied_patrols(game, patrol, pools):
         return elapsed if 0 <= elapsed < 4 else 4
 
     def prefer(pool):
+
         oldest = max(map(age, pool), default=0)
         return [event for event in pool if age(event) == oldest]
 

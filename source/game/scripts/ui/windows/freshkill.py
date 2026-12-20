@@ -41,9 +41,8 @@ class FreshkillManagementWindow(GameWindow):
         self.create_feed_view()
 
     def get_help_tooltip(self) -> str:
-        """
-        Returns the compiled help tooltip.
-        """
+
+
         help_output = i18n.t('windows.freshkill_help_tooltip')
         help_output += f'<br>'
         for rank in self.feeding_order:
@@ -62,9 +61,8 @@ class FreshkillManagementWindow(GameWindow):
         return help_output
 
     def create_feed_view(self):
-        """
-        Creates the feed view elements.
-        """
+
+
         self.feed_cats.disable()
         self.change_tactics.enable()
         self.open_log.enable()
@@ -93,9 +91,8 @@ class FreshkillManagementWindow(GameWindow):
         self._ww_meal_controls()
 
     def update_cats_list(self):
-        """
-        Updates the cat list display.
-        """
+
+
         self.low_nutrition_cats = [Cat.fetch_cat(cat_id) for cat_id, nutrient in game.clan.freshkill_pile.nutrition_info.items() if nutrient.percentage <= 90]
         self.low_nutrition_cats = [c for c in self.low_nutrition_cats if c.status.alive_in_your_cat_group]
         previous = self.feed_view_elements.get('cat_list')
@@ -125,9 +122,8 @@ class FreshkillManagementWindow(GameWindow):
                 cats.selection_boxes[cell].show()
 
     def create_log_view(self):
-        """
-        Creates the log view elements.
-        """
+
+
         self.feed_cats.enable()
         self.change_tactics.enable()
         self.open_log.disable()
@@ -138,9 +134,8 @@ class FreshkillManagementWindow(GameWindow):
         self.log = UITextBoxTweaked(f"{f'<br>-------------------------------<br>'.join(log_text)}<br>", ui_scale(pygame.Rect((25, 25), (500, 320))), object_id='#text_box_26_horizleft_verttop_pad_14_0_10', manager=MANAGER, container=self, anchors={'top_target': self.feed_cats})
 
     def create_tactic_view(self):
-        """
-        Creates the tactic view elements.
-        """
+
+
         self.feed_cats.enable()
         self.change_tactics.disable()
         self.open_log.enable()
@@ -171,9 +166,8 @@ class FreshkillManagementWindow(GameWindow):
         self.feed_view_elements['auto_feed_text'] = pygame_gui.elements.UILabel(relative_rect=scale_rect, text='settings.auto_feed', object_id='#text_box_30_horizleft', anchors={'bottom': 'bottom', 'left_target': self.feed_view_elements['auto_feed']}, container=self, manager=MANAGER)
 
     def close_views(self):
-        """
-        Clears all view elements. Should always be used before switching the view.
-        """
+
+
         if self.log:
             self.log.kill()
         for name, ele in self.feed_view_elements.items():
@@ -205,9 +199,8 @@ class FreshkillManagementWindow(GameWindow):
         return super().process_event(event)
 
     def handle_tactic_events(self, event):
-        """
-        Handles events that occur on the tactic view.
-        """
+
+
         if event.ui_element == self.feed_view_elements.get('auto_feed'):
             self.setting_switch(self.feed_view_elements.get('auto_feed'), 'auto_feed')
             self._ww_sync_clan_changes()
@@ -238,9 +231,8 @@ class FreshkillManagementWindow(GameWindow):
                 return
 
     def handle_feed_events(self, event):
-        """
-        Handles events that occur on the feed view.
-        """
+
+
         if event.ui_element == self.feed_view_elements.get('feed_all'):
             self.handle_feeding(self.low_nutrition_cats)
             self.feed_view_elements['cat_list'].cache_clear()
@@ -261,10 +253,8 @@ class FreshkillManagementWindow(GameWindow):
 
     @staticmethod
     def handle_feeding(cats_to_feed):
-        """
-        Feeds the given cats.
-        :param cats_to_feed: list of cats to feed
-        """
+
+
         if cats_to_feed:
             from scripts.game_structure.game.switches import Switch as _ww_manual_feed_switch, switch_set_value as _ww_manual_feed_set
             _ww_manual_feed_set(_ww_manual_feed_switch.saved_clan, False)
@@ -288,11 +278,8 @@ class FreshkillManagementWindow(GameWindow):
 
     @staticmethod
     def setting_switch(button, setting):
-        """
-        Switches the given clan setting and updates the checkbox's state.
-        :param button: the checkbox element
-        :param setting: the clan setting
-        """
+
+
         button.uncheck() if button.checked else button.check()
         switch_clan_setting(setting)
 

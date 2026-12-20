@@ -10,7 +10,23 @@ from .services import rank
 
 IDENTIFIER = "gen_injury_catbite_anyotherclanhostileany1"
 COASTAL = "bch_death_drown_any3"
-EVENTS = frozenset((IDENTIFIER, COASTAL))
+TORN_EAR = "gen_injury_tornear_anymultistatus2"
+EVENTS = frozenset((IDENTIFIER, COASTAL, TORN_EAR))
+EAR_ORIGINAL = "m_c accidentally crossed the border on patrol and got {PRONOUN/m_c/poss} ear torn by an enemy warrior."
+EAR_HISTORY = [
+    dict(
+        cats=["m_c"],
+        scar="m_c's ear was torn when {PRONOUN/m_c/subject} accidentally crossed the border and was caught by an enemy warrior.",
+        death="m_c died to an injury from an enemy warrior.",
+    )
+]
+EAR_BOUND_HISTORY = [
+    dict(
+        cats=["m_c"],
+        scar="r_c tore m_c’s ear when m_c strayed across the o_c_n border.",
+        death="m_c died from a wound r_c inflicted at the o_c_n border.",
+    )
+]
 RECEIPTS = "ww_hostile_border_incidents"
 ORIGINAL_TEXT = (
     "On a border patrol near the o_c_n border, m_c could no longer take o_c_n's jeers and smirks. "
@@ -51,6 +67,7 @@ ACTOR = dict(
     dies=False,
     gender=[],
 )
+EAR_ACTOR = dict(ACTOR, age=["any"], status=["-kitten"], trait=[])
 HISTORY = [
     dict(
         cats=["m_c"],
@@ -123,14 +140,26 @@ COASTAL_PAIR_TEXT = (
 CONTRACT_MARKER = "_ww_hostile_source_contract"
 
 
+def _original(identifier):
+    return {TORN_EAR: EAR_ORIGINAL, IDENTIFIER: ORIGINAL_TEXT, COASTAL: COASTAL_ORIGINAL}[identifier]
+
+
+def _bound_history(identifier):
+    return {TORN_EAR: EAR_BOUND_HISTORY, IDENTIFIER: BOUND_HISTORY, COASTAL: COASTAL_BOUND_HISTORY}[identifier]
+
+
 def contract(event):
     coastal = event.event_id == COASTAL
     if event.event_id not in EVENTS:
         return False
-    original = COASTAL_ORIGINAL if coastal else ORIGINAL_TEXT
-    history = COASTAL_HISTORY if coastal else HISTORY
-    bound = COASTAL_BOUND_HISTORY if coastal else BOUND_HISTORY
-    reactions = [] if coastal else REACTION
+    ear = event.event_id == TORN_EAR
+    original = _original(event.event_id)
+    history = EAR_HISTORY if ear else COASTAL_HISTORY if coastal else HISTORY
+    bound = _bound_history(event.event_id)
+    reactions = REACTION if event.event_id == IDENTIFIER else []
+    injury = [dict(cats=["m_c"], injuries=["torn ear"])] if ear else INJURY
+    clan = (dict(current_rep=["hostile", "neutral"], changed=-1) if ear
+            else dict(current_rep=["hostile"], changed=-3))
 
     consequences = (
         event.history == history
@@ -142,15 +171,15 @@ def contract(event):
     )
     return (
         event.text_template == original
-        and event.m_c == (COASTAL_ACTOR if coastal else ACTOR)
+        and event.m_c == (EAR_ACTOR if ear else COASTAL_ACTOR if coastal else ACTOR)
         and not event.r_c
         and event.location == (["beach"] if coastal else ["any"])
         and event.season == ["any"]
         and event.sub_type == (["war"] if coastal else [])
         and not event.tags
-        and event.injury == ([] if coastal else INJURY)
+        and event.injury == ([] if coastal else injury)
         and consequences
-        and event.other_clan == dict(current_rep=["hostile"], changed=-3)
+        and event.other_clan == clan
         and not any(
             getattr(event, key, None)
             for key in (
@@ -184,12 +213,12 @@ def _context(event, actor, target, owner, game):
         or group is None
         or neighbor is None
         or group == neighbor
-        or score(game.clan, group, neighbor) >= 7
+        or score(game.clan, group, neighbor) >= (18 if event.event_id == TORN_EAR else 7)
         or not coastal
-        and "cat bite" in actor.injuries
+        and ("torn ear" if event.event_id == TORN_EAR else "cat bite") in actor.injuries
         or getattr(actor, "example", False)
         or getattr(actor.status, "is_outsider", False)
-        or not coastal
+        or event.event_id == IDENTIFIER
         and actor.personality.trait not in ACTOR["trait"]
         or actor.moons < 6
         or rank(actor)
@@ -236,6 +265,15 @@ def _context(event, actor, target, owner, game):
     context = dict(
         group=group, target=neighbor, outing=deepcopy(outing), episode=episode
     )
+    if event.event_id == TORN_EAR:
+        destination = (outing or {}).get("destination") or {}
+        site = (outing or {}).get("field_site")
+        if site and (site["group"] != group or site["category"] != "border"
+                     or site["id"] != destination.get("id")):
+            return None
+        if outing and "beyond-the-borders.patrol-prepare" in capabilities and not destination.get("name"):
+            return None
+        context["area"] = _area(game, group, destination)
     if coastal:
         from .field_conflict import capture, recorded
 
@@ -299,6 +337,29 @@ def _context(event, actor, target, owner, game):
             return None
         context["ground"] = ground
     return context
+
+
+def _area(game, group, destination):
+    from html import escape
+    from .clan_relations import groups
+
+    name = destination.get("name")
+    if name and " border - " not in name:
+        return escape(name)
+    clan = groups(game.clan)[group]
+    biome = str(getattr(clan, "override_biome", None) or getattr(clan, "biome", "")).lower()
+    area = {
+        "forest": "the edge of the woods",
+        "plains": "the tall grass at the edge of the moor",
+        "mountainous": "the rocky slope",
+        "beach": "the tideline",
+        "desert": "the dry wash",
+        "wetlands": "the reed beds",
+    }.get(biome, "the bend in the boundary trail")
+    if name:
+        direction = escape(name.split(" border - ")[0].lower())
+        return f"{area} on the {direction} border"
+    return area
 
 
 def opponents(actor, group, owner, game, *, coastal=False):
@@ -375,7 +436,7 @@ def bind(event, target, owner, game, rng):
         event.new_cats.append(witnesses)
     disapproving = (
         []
-        if event.event_id == COASTAL
+        if event.event_id != IDENTIFIER
         else [
             cat
             for cat in witnesses
@@ -389,22 +450,21 @@ def bind(event, target, owner, game, rng):
         for cat in (*attackers, *witnesses)
         if cat.ID not in event.all_involved_cat_ids
     )
-    event.text = (
-        (COASTAL_PAIR_TEXT if witnesses else COASTAL_TEXT)
-        if event.event_id == COASTAL
-        else TEXT
-    )
+    if event.event_id == TORN_EAR:
+        area = frame["area"]
+        frame["place"]["label"] += " — " + area
+        boundary = "scent line" if "border" in area.lower() else "border"
+        event.text = (
+            f"While patrolling near {area}, m_c strays across the {boundary} into o_c_n territory. "
+            "n_c:0, a warrior of o_c_n, lashes out and tears {PRONOUN/m_c/poss} ear."
+        )
+    elif event.event_id == COASTAL:
+        event.text = COASTAL_PAIR_TEXT if witnesses else COASTAL_TEXT
+    else:
+        event.text = TEXT
     event.relationships = []
-    event.history = deepcopy(
-        COASTAL_BOUND_HISTORY if event.event_id == COASTAL else BOUND_HISTORY
-    )
-    setattr(
-        event,
-        CONTRACT_MARKER,
-        sha256(
-            (COASTAL_ORIGINAL if event.event_id == COASTAL else ORIGINAL_TEXT).encode()
-        ).hexdigest(),
-    )
+    event.history = deepcopy(_bound_history(event.event_id))
+    setattr(event, CONTRACT_MARKER, sha256(_original(event.event_id).encode()).hexdigest())
     event._ww_hostile_border = dict(
         frame,
         opponent=visitor,
@@ -456,7 +516,7 @@ def relationships(event):
             cats_from=[first],
             cats_to=[second],
             values=["like", "trust", "comfort"],
-            amount=-5,
+            amount=-10 if event.event_id == TORN_EAR and first == "m_c" else -5,
             log={"cats_from": event.text},
         )
         for first, second in (("m_c", "n_c:0"), ("n_c:0", "m_c"))
@@ -487,7 +547,7 @@ def remember(event, game):
         key: deepcopy(frame[key])
         for key in ("group", "target", "outing", "episode", "place")
     }
-    original = COASTAL_ORIGINAL if event.event_id == COASTAL else ORIGINAL_TEXT
+    original = _original(event.event_id)
     row.update(
         source=event.event_id,
         source_hash=sha256(original.encode()).hexdigest(),

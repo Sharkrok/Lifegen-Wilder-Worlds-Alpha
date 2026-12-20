@@ -1,4 +1,3 @@
-"""Preserve an imported save's provenance as a flat, ordered lineage."""
 from copy import deepcopy
 from datetime import datetime
 import json
@@ -36,7 +35,7 @@ def _leaf(value):
 
 
 def previous_origins(save_directory, source_id):
-    """Read only; refuse unknown or broken lineage before native conversion."""
+
     root = Path(save_directory).absolute()
     if root.resolve() != root:
         raise ValueError('Linked import origin directory requires review')

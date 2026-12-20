@@ -1,9 +1,3 @@
-"""Narrow corrections to retained LifeGen v0.7.7.5 English monthly content.
-
-Original resource bytes/text and distribution provenance remain untouched.
-Resource licensing and attribution remain subject to the publication review.
-"""
-
 from copy import deepcopy
 from functools import wraps
 from hashlib import sha256
@@ -25,8 +19,88 @@ def fingerprint(row):
     ).hexdigest()
 
 
+HONEY = "A warrior brings you some honey to taste. It's absolutely delicious and you beg the warrior for more."
+
+
+def parent_visit(parent, owner, game):
+    from .childhood_ui import den_rows
+    from .hearing_jurisdiction import current_group
+    from .medical_care import patient_tab
+    from .recovery_moments import contagious, present
+    from .services import rank
+
+    player = game.clan.your_cat
+    if (not present(parent, owner, game) or not present(player, owner, game)
+            or current_group(parent, game.clan) != current_group(player, game.clan)
+            or contagious(parent) or contagious(player) or patient_tab(player) == "in_den"):
+        return None
+    if patient_tab(parent) == "in_den":
+        place = "the medicine den"
+    elif any(parent in family for family in den_rows(owner, game, "nursery_label")):
+        place = "the nursery"
+    else:
+        place = {"leader": "the leader’s den", "medicine cat": "the medicine den",
+                 "elder": "the elders’ den", "warrior": "the warriors’ den",
+                 "queen": "the nursery"}.get(rank(parent), "the entrance to the apprentices’ den")
+    return ("You find your {PRONOUN/r_c:0/parent}, r_c:0, " +
+            ("at " if place.startswith("the entrance") else "in ") + place +
+            ". “How did training go?” {PRONOUN/r_c:0/subject/CAP} {VERB/r_c:0/nudge/nudges} a robin your way. "
+            "You’ve barely taken a bite before you’re telling {PRONOUN/r_c:0/object} all about your day.")
+
+
+PATROL_IMPRESSIONS = {
+    "general7": "1dae96a55c5f34c976a874f349841729df2cbb9b7aaa9eca40987baea1588869",
+    "general13": "11115923db0a4ca17047bb2db0d7a946570279224dcbae5f147496fadb7c1d90",
+    "general29": "e9b550a2d8288bba21b5aaf52a46c14ebd1bff767c0f370c90a68d084a73bbac",
+    "assertive33": "1730ae3a85c776566a1bb5130e256c97db92f065c51a850ec42f68b5a49fb51f",
+    "cool60": "2b992276f1f235219639ef5995130eb6969bb6fe7e65329daeaac94ca2743afb",
+}
+
+
+WARRIOR_MOMENTS = {
+    "general1": (
+        "58debbe9a396b483bbd69fa1d12ec2ffa4b7408079f53a82014a31ff382afe97",
+        "“Belly low,” you whisper. r_c:0 sinks into a perfect hunting crouch. Then a tiny paw darts out and pins your tail.",
+    ),
+    "general23": (
+        "69b790d93c3df7152405ebf70abb0525c0cc7495ef952fd9d8c9b092f969cfac",
+        "Snap! The mouse is gone. r_c:0 turns slowly to look at you. You lift your paw off the broken twig.",
+    ),
+    "general30": (
+        "20271c25634b3909af9b1082c3bb6844eba4ea405984d528ab92e117a7f8697e",
+        "You’ve nearly worked the burr out of r_c:0’s tail when it catches on your tongue. Now there are two of you stuck.",
+    ),
+}
+
+
 def reviewed(location, rows):
     location = str(location).replace("\\", "/")
+    if location == "events/lifegen_events/moon_events/living/warrior.json" and isinstance(rows, dict):
+        revised = dict(rows)
+        for key, (signature, line) in WARRIOR_MOMENTS.items():
+            if key in rows and fingerprint(rows[key]) == signature:
+                revised[key] = deepcopy(rows[key])
+                revised[key]["event"] = line
+                if key == "general1":
+                    revised[key]["cats"]["r_c:0"] = {"rank": ["kitten"]}
+        return revised
+    if location == "events/lifegen_events/moon_events/living/kitten.json":
+        if not isinstance(rows, dict):
+            return rows
+        replaced = {key for key, digest in PATROL_IMPRESSIONS.items()
+                    if key in rows and fingerprint(rows[key]) == digest}
+        if replaced:
+            rows = {key: row for key, row in rows.items() if key not in replaced}
+        record = rows.get("general21")
+        if isinstance(record, dict) and record.get("event") == HONEY:
+            changed = deepcopy(record)
+            changed["cats"]["r_c:0"] = dict(ww_affectionate_gift="honey")
+            changed["event"] = (
+                "r_c:0 holds out a leaf with a drop of honey on it. "
+                "You lick it clean, then turn it over in case there’s more on the other side."
+            )
+            return dict(rows, general21=changed)
+        return rows
     if location == "events/lifegen_events/moon_events/living/apprentice.json":
         from .affectionate_gifts import (
             SMALL_GIFTS_TEXT,
@@ -67,6 +141,7 @@ def reviewed(location, rows):
 def install(events):
     if getattr(events, "_ww_reviewed_monthly_flavor", False):
         return
+
     bank = getattr(events, "kit_events", None)
     if isinstance(bank, dict) and fingerprint(bank.get("kit_events")) == (
         "221699be993dfbdffb466b34efd0b0017ac0eae148719ab06af006d098bf7b97"
@@ -78,6 +153,8 @@ def install(events):
 
     @wraps(original)
     def load(location, *args, **kwargs):
+
+
         if str(location).replace("\\", "/") == CICADA_RESOURCE:
             actor = events.game.clan.your_cat
             if actor.moons < 6:

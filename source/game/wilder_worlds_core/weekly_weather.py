@@ -15,13 +15,52 @@ GROUND = {
     "snow": ("Snowfall", "snow"),
     "freeze": ("Freezing weather", "frozen"),
 }
-TEXT = {
-    "fair": "Dry weather leaves the paths clear this week.",
-    "cloud": "Clouds hang over the territory this week, with little rain.",
-    "rain": "Rain soaks the territory this week, leaving the exposed ground wet.",
-    "snow": "Snow covers the territory this week, and the ground stays frozen beneath it.",
-    "freeze": "Freezing weather persists this week. Exposed puddles stay iced over and the ground is hard underpaw.",
+FAIR = {
+    "newleaf": ("The sun’s out. You can smell green shoots coming up through the damp earth.",
+                "You stretch out in the sunshine. For once, the tips of your ears feel warm."),
+    "greenleaf": ("Sunlight prickles through your fur. Even the ground in the shade feels warm.",
+                  "The air shimmers in the sun. You find yourself looking for a patch of shade."),
+    "leaf-fall": ("A dry leaf scrapes past your paws. Above you the sky is clear.",
+                  "The sun’s bright, but there’s a nip in the air when you lift your nose."),
+    "leaf-bare": ("The sky is clear. You breathe in and the cold stings all the way down your throat.",
+                  "Pale sunlight catches on your whiskers. You tuck your paws in to keep them warm."),
 }
+SKY = {
+    "cloud": ("A low grey sky hangs over you. So far, your whiskers are dry.",
+              "You wait for a break in the clouds. The light only grows dimmer."),
+    "rain": ("Rain patters all around you. The ground has gone soft and slick.",
+             "Rain drips from the ends of your whiskers. Every pawstep sinks a little deeper."),
+    "snow": ("Snow settles on your muzzle and melts as you breathe out. The ground beneath it is hard.",
+             "Snow hushes everything. You can hear the tiny crunch of each pawstep."),
+    "freeze": ("Your breath clouds the air. The earth is frozen hard beneath your pads.",
+               "The cold works its way through your fur. Even the shallowest pawprints are frozen solid."),
+}
+NURSERY = {
+    "fair": ("A strip of sunshine reaches your nest. You fit one paw in it.", "The sun warms the tips of your ears."),
+    "cloud": ("The light in the den goes grey. You can hardly see the end of your tail.",
+              "Clouds hide the sun. The warm spot beside you goes cool."),
+    "rain": ("Drip. Drip. You tuck your nose under a paw. The rain keeps going.",
+             "Rain rattles overhead. You wriggle deeper into the moss."),
+    "snow": ("Snow swirls past the entrance. A flake lands on your nose and disappears.",
+             "Snow gathers at the entrance. Everything sounds so far away."),
+    "freeze": ("A cold draught creeps into the nest. You curl tighter.",
+               "Your nose is cold. You bury it in the warmest patch of moss you can find."),
+}
+
+
+def observation(row, player):
+    kind = row["kind"]
+    young = getattr(player, "moons", 12) < 6
+    if young:
+        lines = NURSERY[kind]
+    elif kind == "fair":
+        lines = FAIR[row["season"]]
+    else:
+        lines = SKY[kind]
+    text = lines[row["tick"] % len(lines)]
+    if row.get("wind") == "gusts":
+        text += " The wind whistles outside." if young else " A gust flattens your whiskers."
+    return text
 
 
 def tick(game):
@@ -35,6 +74,30 @@ def _book(game):
             "The weekly weather record is unavailable. Reload your last save."
         )
     return book
+
+
+def valid_observation(row, group, when):
+    return not (
+        not isinstance(group, str)
+        or not group
+        or not isinstance(row, dict)
+        or set(row)
+        not in (
+            {"group", "tick", "season", "biome", "camp", "kind"},
+            {"group", "tick", "season", "biome", "camp", "kind", "wind"},
+        )
+        or row["group"] != group
+        or type(row["tick"]) is not int
+        or row["tick"] < 0 or row["tick"] != when
+        or not isinstance(row["season"], str)
+        or row["season"] not in SEASONS
+        or not isinstance(row["kind"], str)
+        or row["kind"] not in KINDS
+        or not isinstance(row["biome"], str)
+        or not isinstance(row["camp"], str)
+        or "wind" in row
+        and (not isinstance(row["wind"], str) or row["wind"] not in WINDS)
+    )
 
 
 def read(game):
@@ -62,27 +125,7 @@ def read(game):
             "The saved weekly weather needs review. Its original record has been preserved."
         )
     for group, row in value["groups"].items():
-        if (
-            not isinstance(group, str)
-            or not group
-            or not isinstance(row, dict)
-            or set(row)
-            not in (
-                {"group", "tick", "season", "biome", "camp", "kind"},
-                {"group", "tick", "season", "biome", "camp", "kind", "wind"},
-            )
-            or row["group"] != group
-            or type(row["tick"]) is not int
-            or row["tick"] != value["tick"]
-            or not isinstance(row["season"], str)
-            or row["season"] not in SEASONS
-            or not isinstance(row["kind"], str)
-            or row["kind"] not in KINDS
-            or not isinstance(row["biome"], str)
-            or not isinstance(row["camp"], str)
-            or "wind" in row
-            and (not isinstance(row["wind"], str) or row["wind"] not in WINDS)
-        ):
+        if not valid_observation(row, group, value["tick"]):
             raise ValueError(
                 "A saved territory weather observation needs review. Its original record has been preserved."
             )
@@ -253,10 +296,10 @@ def publish(game, *, event_factory=None):
         from scripts.event_class import Single_Event
 
         event_factory = Single_Event
-    text = TEXT[row["kind"]]
+    text = observation(row, game.clan.your_cat)
     if notice:
         text = notice if row["kind"] == "fair" else text + " " + notice
     event = event_factory(text, ["misc"], [])
-    event._ww_event_unknown_fields = {KEY: deepcopy(row)}
+    event._ww_event_unknown_fields = {KEY: deepcopy(row), "ww_weather_viewer": str(game.clan.your_cat.ID)}
     game.cur_events_list.insert(0, event)
     return event

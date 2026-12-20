@@ -1,5 +1,3 @@
-"""Spoken openings for scenes with a known grief episode."""
-
 MOURNING = {
     "Grief_gen_H1": "I turned round just now to tell r_c:0 something. I’ve forgotten what it was.",
     "Grief_meditator_H1": "When you sit between two cats who won’t speak to each other, how do you get the first word out? I could use a little help with mine.",
@@ -147,6 +145,7 @@ KITS = {
     "sweet_kitten_theygrieving_rad1": "Would you help me find somewhere to put these flowers for r_c:0?",
     "mcgrievingonly_kitten_H1": "I brought my best moss-ball. When I’m sad I like to squeeze it.",
 }
+
 
 VISITS = {
     "newborn_J1": "[A tiny nose brushes your chin. t_c starts to purr.]",

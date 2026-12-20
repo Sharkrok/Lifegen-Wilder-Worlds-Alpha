@@ -6,7 +6,7 @@ from scripts.ui.scale import ui_scale_value
 
 
 class UIRelationStatusFillBar(pygame_gui.elements.UIStatusBar):
-    """Wraps together a status bar"""
+
 
     def __init__(
         self,
@@ -32,6 +32,7 @@ class UIRelationStatusFillBar(pygame_gui.elements.UIStatusBar):
             container=container,
         )
         self.percent_full = percent_full / 100
+
 
         image = pygame.transform.scale(
             image_cache.load_image(

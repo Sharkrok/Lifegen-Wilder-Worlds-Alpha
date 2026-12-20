@@ -32,12 +32,11 @@ settings_dict = DISPLAY_SETTINGS["clan"]
 
 
 class WarriorDenScreen(Screens):
-    """
-    The screen to change the focus of the Clan, which gives bonuses.
-    """
+
 
     def __init__(self, name=None):
         super().__init__(name)
+
         self.help_button = None
         self.focus_frame = None
         self.base_image = None
@@ -61,9 +60,8 @@ class WarriorDenScreen(Screens):
         self.has_meddies = True
 
     def handle_event(self, event):
-        """
-        Here are button presses / events are handled.
-        """
+
+
         if self.focus_picker is not None and self.focus_picker.alive():
             if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE and game_setting_get('keybinds'):
                 self.focus_picker.kill()
@@ -112,9 +110,8 @@ class WarriorDenScreen(Screens):
                 self.focus_picker = SelectFocusClansWindow(draft=draft)
 
     def screen_switches(self):
-        """
-        Handle everything when it is switched to that screen.
-        """
+
+
         super().screen_switches()
 
         group = _ww_warrior_den_group(game.clan.your_cat, game.clan)
@@ -161,9 +158,7 @@ class WarriorDenScreen(Screens):
         self.update_visual()
 
     def update_visual(self):
-        """
-        handles the creation and updates of the speech bubble visual
-        """
+
 
         if self.base_image:
             self.base_image.kill()
@@ -180,6 +175,7 @@ class WarriorDenScreen(Screens):
             ).convert_alpha(),
             manager=MANAGER,
         )
+
 
         if "focus_visual" in self.focus_information:
             self.focus_information["focus_visual"].kill()
@@ -202,9 +198,8 @@ class WarriorDenScreen(Screens):
             )
 
     def exit_screen(self):
-        """
-        Handles to delete everything when the screen is switched to another one.
-        """
+
+
         if self.focus_picker is not None and self.focus_picker.alive():
             self.focus_picker.kill()
         self.focus_picker = None
@@ -223,33 +218,37 @@ class WarriorDenScreen(Screens):
         for ele in self.focus:
             self.focus[ele].kill()
             self.focus = {}
+
         if self.original_focus_code != self.active_code:
             for code in settings_dict["clan_focus"].keys():
                 set_clan_setting(code, code == self.original_focus_code)
 
     def update_buttons(self):
         for name, button in self.focus_buttons.items():
+
             if (
                 not self.has_mediators
                 and name in constants.CONFIG["focus"]["requires_mediator"]
             ):
                 self.focus_buttons[name].disable()
                 self.focus_buttons[name].set_text(f"settings.requires_mediator")
+
             elif (
                 not self.has_meddies
                 and name in constants.CONFIG["focus"]["requires_medicine_cat"]
             ):
                 self.focus_buttons[name].disable()
                 self.focus_buttons[name].set_text(f"settings.requires_medicine_cat")
+
             elif self.active_code == name:
                 self.focus_buttons[name].disable()
+
             else:
                 self.focus_buttons[name].enable()
 
     def create_buttons(self):
-        """
-        create the buttons for the different focuses
-        """
+
+
         self.focus["button_container"] = pygame_gui.core.UIContainer(
             ui_scale(pygame.Rect((100, 260), (250, 300))),
             manager=MANAGER,
@@ -288,15 +287,15 @@ class WarriorDenScreen(Screens):
             self.update_buttons()
 
     def create_top_info(self):
-        """
-        Create the top display text.
-        """
+
+
         if "current_focus" in self.focus_information:
             self.focus_information["current_focus"].kill()
         if "time" in self.focus_information:
             self.focus_information["time"].kill()
         if self.focus_text:
             self.focus_text.kill()
+
 
         desc = " "
         name = i18n.t(f"settings.{self.original_focus_code}")
@@ -352,11 +351,11 @@ class WarriorDenScreen(Screens):
         )
 
     def create_side_info(self):
-        """
-        Creates the side information text.
-        """
+
+
         if "side_text" in self.focus_information:
             self.focus_information["side_text"].kill()
+
 
         self.focus_information["side_text"] = pygame_gui.elements.UITextBox(
             "screens.warrior_den.selected_info",
@@ -368,9 +367,8 @@ class WarriorDenScreen(Screens):
         )
 
     def change_setting(self):
-        """
-        Handles changing the focus setting to match self.active_code
-        """
+
+
         switch_clan_setting(self.original_focus_code)
         switch_clan_setting(self.active_code)
         game.clan.last_focus_change = game.clan.age
@@ -382,9 +380,8 @@ class WarriorDenScreen(Screens):
         self.create_top_info()
 
     def save_focus(self):
-        """
-        Saves the focus when the clan to focus on in screen 'SelectFocusClan' are selected.
-        """
+
+
         if len(game.clan.clans_in_focus) > 0:
             self.change_setting()
 

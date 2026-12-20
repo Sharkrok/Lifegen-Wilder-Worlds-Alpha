@@ -23,9 +23,57 @@ def admitting_leader(patrol, game, owner, away):
     world = game.clan
     home = current_group(patrol.patrol_leader, world)
     leader = official(owner, world, home, "leader")
-    if available(leader, home, owner, world, away):
+    if home is None or leader is None:
+        return None
+    on_patrol = leader is patrol.patrol_leader or any(
+        cat is leader for cat in getattr(patrol, "patrol_cats", ())
+    )
+    if available(leader, home, owner, world, None if on_patrol else away):
         return leader
     return None
+
+
+def border_customs(world, group):
+    from .clan_relations import groups
+
+    habits = getattr(groups(world).get(str(group)), "temperament", ())
+    if not isinstance(habits, (tuple, list)):
+        return "ordinary"
+    if any(trait in habits for trait in ("bloodthirsty", "wary", "calculating")):
+        return "cautious"
+    if any(trait in habits for trait in ("steadfast", "methodical", "decisive")):
+        return "formal"
+    if any(trait in habits for trait in ("gracious", "mellow", "amiable")):
+        return "welcoming"
+    return "ordinary"
+
+
+def appeal(patrol, recruit, game):
+    from dialogue.voices import disposition, temperament
+
+    player = game.clan.your_cat
+    host = patrol.patrol_leader
+    if player is not host and not any(cat is player for cat in getattr(patrol, "patrol_cats", ())):
+        return None
+    custom = border_customs(game.clan, host.status.group_ID)
+    bond = disposition(recruit, player)
+    if bond in ("close", "devoted"):
+        first = "“Oh, thank StarClan it’s you.” r_c:0 takes a step toward you, then stops at the scent line."
+    elif bond in ("hostile", "guarded"):
+        first = "r_c:0 spots you and flattens both ears. “Just hear me out. Please.”"
+    elif temperament(recruit) == "blunt":
+        first = "r_c:0 stands squarely on the o_c_n side of the border. “I’ve made up my mind.”"
+    else:
+        first = "An apprentice from o_c_n waits just beyond the scent marks. It’s r_c:0."
+    if custom == "formal":
+        plea = "“Who do I have to ask to join c_n? I’ll say it in front of the whole Clan if I have to.”"
+    elif custom == "cautious":
+        plea = "“I’ll stay on this side. I only came to ask if there’s a place for me in c_n.”"
+    elif custom == "welcoming":
+        plea = "“I heard c_n sometimes takes cats in. Would you take me? I’d pull my weight, I promise.”"
+    else:
+        plea = "“I want to finish my training in c_n. Would you give me a chance?”"
+    return f"{first} {plea}"
 
 
 def choose(patrol, event, origin, game, owner, away, draw):
@@ -37,6 +85,10 @@ def choose(patrol, event, origin, game, owner, away, draw):
     if not candidates:
         return {}
     recruit = draw(candidates)
+    if hasattr(event, "intro_text"):
+        original = getattr(event, "_ww_original_appeal", event.intro_text)
+        event._ww_original_appeal = original
+        event.intro_text = appeal(patrol, recruit, game) or original
     event._ww_location_actors = {CONTACT: recruit}
     event._ww_recruit_leader = admitting_leader(patrol, game, owner, away)
     return event._ww_location_actors

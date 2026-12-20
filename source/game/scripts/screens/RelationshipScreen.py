@@ -223,6 +223,7 @@ class RelationshipScreen(Screens):
         relationship = self.the_cat.relationships.get(getattr(self.inspect_cat, "ID", None))
         if relationship is None:
             return
+
         self.relationship_order_menu.close()
         self.focus_relationship_sort(None)
         self._relationship_log = RelationshipLogWindow(
@@ -364,6 +365,8 @@ class RelationshipScreen(Screens):
             starting_selection=[self.relationship_order],
         )
         menu = self.relationship_order_menu
+
+
         for button in (menu.parent_button, *menu.child_buttons):
             button._selected_image = button.hovered_image
             button.rebuild()
@@ -407,6 +410,7 @@ class RelationshipScreen(Screens):
             ui_scale(pygame.Rect((110, 560), (145, 34))),
             object_id="#text_box_30_horizleft",
         )
+
 
         self.update_checkboxes()
 
@@ -461,6 +465,7 @@ class RelationshipScreen(Screens):
             container=self.selected_cat_container,
         )
         self.log_icon.disable()
+
 
         self.update_focus_cat()
         if resume is not None:
@@ -523,6 +528,7 @@ class RelationshipScreen(Screens):
         del self.log_icon
 
     def update_checkboxes(self):
+
         for ele in self.checkboxes:
             self.checkboxes[ele].kill()
         self.checkboxes = {}
@@ -545,6 +551,7 @@ class RelationshipScreen(Screens):
             ),
         )
 
+
         if get_clan_setting("show only you"):
             checkbox_type = "@checked_checkbox"
         else:
@@ -566,6 +573,7 @@ class RelationshipScreen(Screens):
         self.current_page = 1
         self.inspect_cat = None
 
+
         if constants.CONFIG["sorting"]["sort_by_rel_total"]:
             self.all_relations = sorted(
                 self.the_cat.relationships.values(),
@@ -576,7 +584,7 @@ class RelationshipScreen(Screens):
             self.all_relations = list(self.the_cat.relationships.values()).copy()
 
         from wilder_worlds_core.relationship_options import visible_relations
-        self.all_relations = visible_relations(self.the_cat, self.all_relations)
+        self.all_relations = visible_relations(self.the_cat, self.all_relations, player=game.clan.your_cat)
 
         self.focus_cat_elements["header"] = pygame_gui.elements.UITextBox(
             "screens.relationship.heading",
@@ -621,6 +629,7 @@ class RelationshipScreen(Screens):
         self.inspect_cat_elements = {}
 
         if self.inspect_cat is not None:
+
             chosen_name = shorten_text_to_fit(str(self.inspect_cat.name), 180, 18)
 
             self.inspect_cat_elements["name"] = pygame_gui.elements.ui_label.UILabel(
@@ -630,6 +639,7 @@ class RelationshipScreen(Screens):
                 container=self.selected_cat_container,
                 anchors={"centerx": "centerx"},
             )
+
 
             self.inspect_cat_elements["image"] = pygame_gui.elements.UIImage(
                 ui_scale(pygame.Rect((0, 0), (150, 150))),
@@ -641,7 +651,9 @@ class RelationshipScreen(Screens):
             )
 
             related = False
-            if len(self.the_cat.mate) > 0 and self.inspect_cat.ID in self.the_cat.mate:
+
+            mates = _ww_mates(self.the_cat)
+            if self.inspect_cat.ID in mates:
                 self.inspect_cat_elements["mate"] = pygame_gui.elements.UIImage(
                     ui_scale(pygame.Rect((8, 8), (22, 20))),
                     pygame.transform.scale(
@@ -653,6 +665,7 @@ class RelationshipScreen(Screens):
                     container=self.selected_cat_container,
                 )
             else:
+
                 related = self.the_cat.is_related(
                     self.inspect_cat, get_clan_setting("first cousin mates")
                 )
@@ -667,6 +680,7 @@ class RelationshipScreen(Screens):
                         ),
                         container=self.selected_cat_container,
                     )
+
 
             if self.inspect_cat.genderalign == "female":
                 gender_icon = image_cache.load_image(
@@ -685,6 +699,7 @@ class RelationshipScreen(Screens):
                     "resources/images/transmasc_big.png"
                 ).convert_alpha()
             else:
+
                 gender_icon = image_cache.load_image(
                     "resources/images/nonbi_big.png"
                 ).convert_alpha()
@@ -699,6 +714,7 @@ class RelationshipScreen(Screens):
             )
             del gender_rect
 
+
             self.inspect_cat_elements["col1"] = pygame_gui.elements.UITextBox(
                 self.inspect_cat.get_info_block(relationship=True),
                 ui_scale(pygame.Rect((7, 185), (100, 70))),
@@ -707,19 +723,18 @@ class RelationshipScreen(Screens):
                 container=self.selected_cat_container,
             )
             self.inspect_cat_elements["col1"].disable()
+
             col2 = []
 
-            if (
-                len(self.inspect_cat.mate) > 0
-                and self.the_cat.ID not in self.inspect_cat.mate
-            ):
+
+            other_mates = _ww_mates(self.inspect_cat)
+            if other_mates and self.the_cat.ID not in other_mates:
                 col2.append(i18n.t("general.has_a_mate"))
-            elif (
-                len(self.the_cat.mate) > 0 and self.inspect_cat.ID in self.the_cat.mate
-            ):
+            elif self.inspect_cat.ID in mates:
                 col2.append(i18n.t("general.has_a_mate", name=self.the_cat.name))
             else:
                 col2.append(i18n.t("general.mate_none"))
+
 
             if related:
                 relation = ""
@@ -843,6 +858,7 @@ class RelationshipScreen(Screens):
     def apply_cat_filter(self, search_text=None):
         if search_text is None:
             search_text = self.search_bar.get_text()
+
         self.filtered_cats = self.all_relations.copy()
         if not get_clan_setting("show dead relation"):
             self.filtered_cats = list(
@@ -856,6 +872,7 @@ class RelationshipScreen(Screens):
                     self.filtered_cats,
                 )
             )
+
 
         if get_clan_setting("show only you"):
             self.filtered_cats = list(
@@ -878,7 +895,7 @@ class RelationshipScreen(Screens):
         ):
             self.inspect_cat = None
             self.update_inspected_relation()
-        
+
         seen = set()
         uniq = []
         for x in self.filtered_cats:
@@ -926,6 +943,7 @@ class RelationshipScreen(Screens):
             )
         self.page_number.set_text(f"{self.current_page} / {max(1, len(all_pages))}")
 
+
         if len(all_pages) <= 1:
             self.previous_page_button.disable()
             self.next_page_button.disable()
@@ -940,6 +958,8 @@ class RelationshipScreen(Screens):
             self.next_page_button.enable()
 
     def generate_relation_block(self, pos, the_relationship: "Relationship", i):
+
+
         pos_x = pos[0]
         pos_y = pos[1]
 
@@ -949,6 +969,7 @@ class RelationshipScreen(Screens):
             cat_object=the_relationship.cat_to,
         )
 
+
         name = str(the_relationship.cat_to.name)
         short_name = shorten_text_to_fit(name, 90, 13)
         self.relation_list_elements["name" + str(i)] = pygame_gui.elements.UITextBox(
@@ -957,6 +978,7 @@ class RelationshipScreen(Screens):
             object_id="#text_box_26_horizcenter",
         )
         self.relation_list_elements["name" + str(i)].disable()
+
         if the_relationship.cat_to.genderalign == "female":
             gender_icon = image_cache.load_image(
                 "resources/images/female_big.png"
@@ -974,6 +996,7 @@ class RelationshipScreen(Screens):
                 "resources/images/transmasc_big.png"
             ).convert_alpha()
         else:
+
             gender_icon = image_cache.load_image(
                 "resources/images/nonbi_big.png"
             ).convert_alpha()
@@ -985,7 +1008,8 @@ class RelationshipScreen(Screens):
 
         other = the_relationship.cat_to
         related = self.relationship_is_family(other)
-        if other.ID in self.the_cat.mate:
+
+        if other.ID in _ww_mates(self.the_cat):
             self.relation_list_elements[
                 "mate_icon" + str(i)
             ] = pygame_gui.elements.UIImage(
@@ -1014,6 +1038,7 @@ class RelationshipScreen(Screens):
 
     def on_use(self):
         super().on_use()
+
 
         screen.blit(self.search_bar_image, ui_scale_blit((535, 90)))
         screen.blit(
@@ -1049,3 +1074,5 @@ class RelationshipScreen(Screens):
             self.apply_cat_filter(query)
             self.update_cat_page()
         self.previous_search_text = query
+
+from expansions.interwoven_fates.event_visibility import known_mates as _ww_mates

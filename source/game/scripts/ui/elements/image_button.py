@@ -11,8 +11,7 @@ from scripts.game_structure.screen_settings import screen
 
 
 class UIImageButton(pygame_gui.elements.UIButton):
-    """Subclass of pygame_gui's button class. This allows for auto-scaling of the
-    button image."""
+
 
     def __init__(
         self,
@@ -85,6 +84,8 @@ class UIImageButton(pygame_gui.elements.UIButton):
             self._mask = val
             self.mask_padding = (val.get_size()[0] - self.rect[2]) / 2
         else:
+
+
             val = pygame.mask.from_surface(val, threshold=250)
 
             inflated_mask = pygame.Mask(

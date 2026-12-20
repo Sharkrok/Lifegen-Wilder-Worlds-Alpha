@@ -1,8 +1,10 @@
 from functools import wraps
 from threading import RLock
 from html import escape
-from .death_news import beginning, episode, known, knowledge_groups, reports, subject, KNOWN
+from .death_news import beginning, episode, known, knowledge_groups, player_source, reports, subject, KNOWN
 from .transaction import changing
+from .state import player_group
+from wilder_worlds_core.personal_feed import gathering_source
 KEY = 'ww_death_news'
 _lock = RLock()
 
@@ -127,6 +129,8 @@ def deliver(owner, game, *, event_factory, only=None, recipient_ids=None, proces
                 continue
             value = state(game, create=True)
             for cat in owner.all_cats.values():
+                if cat is game.clan.your_cat and (not gathering_source(report, cat, player_group(report))):
+                    continue
                 if not cat.dead and report.get('delegations', {}).get(str(cat.status.group_ID)):
                     beginning(cat).setdefault(KNOWN, {}).setdefault(episode(cause), dict(source='Gathering', report=report['id']))
         if value is not None:
@@ -167,7 +171,7 @@ def deliver(owner, game, *, event_factory, only=None, recipient_ids=None, proces
                             source = receipt.get('source')
                             identifiers = list(actors)
                             messenger = None
-                            if source == 'conversation' and (cat is game.clan.your_cat or receipt.get('messenger') == game.clan.your_cat.ID):
+                            if source in ('conversation', 'private_message') and (cat is game.clan.your_cat or receipt.get('messenger') == game.clan.your_cat.ID):
                                 messenger = owner.all_cats.get(receipt.get('messenger'))
                                 if messenger is not None and messenger.ID not in identifiers:
                                     identifiers.append(messenger.ID)
@@ -176,11 +180,26 @@ def deliver(owner, game, *, event_factory, only=None, recipient_ids=None, proces
                                 lead = ''
                             elif cat is game.clan.your_cat:
                                 if source == 'Gathering':
-                                    lead = 'You hear the news from the Gathering.'
+                                    speaker = player_source(cat, cause, game)
+                                    if speaker == cat.ID:
+                                        lead = 'You hear the news at the Gathering.'
+                                    else:
+                                        messenger = owner.all_cats.get(speaker)
+                                        if not messenger:
+                                            continue
+                                        if speaker not in identifiers:
+                                            identifiers.append(speaker)
+                                        lead = f'{escape(str(messenger.name))} comes straight to you after the Gathering and breaks the news.'
                                 elif source in ('conversation', 'private_message'):
-                                    lead = ''
+                                    if not messenger:
+                                        continue
+                                    told = any((getattr(item, '_ww_private_death_delivery', None) == token and {cat.ID, messenger.ID, cause.ID} <= set(item.cats_involved) for item in game.cur_events_list))
+                                    lead = '' if told else f'{escape(str(messenger.name))} draws you aside to break the news.'
                             event = event_factory(_ww_group_grief.delivery(text, lead + ' ' + text if lead else text, source), ['birth_death', 'relation'], cats_involved=identifiers)
                             event._ww_private_death_delivery = token
+                            event._ww_event_unknown_fields = {**(getattr(event, '_ww_event_unknown_fields', None) or {}), 'ww_grief_witnesses': [cat.ID]}
+                            if cat is game.clan.your_cat:
+                                event._ww_grief_lead = lead
                             game.cur_events_list.append(event)
                             new.append(event)
             row['recipients'] = [i for i in row['recipients'] if i not in ready]

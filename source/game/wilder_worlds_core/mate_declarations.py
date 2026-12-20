@@ -191,7 +191,13 @@ def answer(game, registry, *, clan, player, proposer, offer_id, accept):
     from scripts.event_class import Single_Event
 
     graph = Graph()
-    for cat in (player, proposer):
+    cross = current_group(player, clan) != current_group(proposer, clan)
+    participants = [player, proposer]
+    if accept and cross:
+        participants.extend(
+            registry[i] for cat in (player, proposer) for i in cat.mate if i in registry
+        )
+    for cat in participants:
         graph.object(cat)
         graph.object(cat.history)
         graph.object(getattr(cat, "inheritance", None))
@@ -203,7 +209,6 @@ def answer(game, registry, *, clan, player, proposer, offer_id, accept):
         for cat, other in ((player, proposer), (proposer, player)):
             if other.ID not in cat.relationships:
                 cat.create_one_relationship(other)
-        cross = current_group(player, clan) != current_group(proposer, clan)
         if accept:
             if cross:
                 cross_provider(game)(game, proposer, player)

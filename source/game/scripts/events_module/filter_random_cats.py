@@ -10,16 +10,8 @@ from scripts.clan_package.settings import get_clan_setting
 possible_cats_dict = {}
 
 def choose_random_cats(cats_block: dict={}, rel_block: list=[], your_cat: Cat=None, the_cat: Cat=None, cat_dict={}, key=''):
-    """
-    Selects random cats for LG stuff!
-    :param block: A dictionary containing content to be filtered. This is the "cats" block, not its parent.
-    :param block: A dictionary containing relationships to be filtered for. This is the "relationships" block, not its parent.
-    :param your_cat: Cat object for your cat.
-    :param the_cat: Cat object for the talking cat. Outside of dialogue, this is None.
-    :param cat_dict: Dict containing existing abbrevs and Cat objects as key-value pairs.
-    :param key: Optional content key to pass for debugging.
 
-    """
+
     _ww_present = _ww_prophecy_pool(Cat.all_cats_list, your_cat)
     if any((cat is not None and (not any((cat is present for present in _ww_present))) for cat in [your_cat, the_cat, *(cat for alias, cat in cat_dict.items() if not _ww_saved_context.offscreen_role(alias, cats_block))])):
         return {}
@@ -46,13 +38,8 @@ from integration.core_features.dialogue_family_binding import event_candidates a
 
 @_ww_event_candidates
 def _validate_cat(abbrev, cat_block, possible_cats, your_cat, the_cat):
-    """
-    Validates each cat block.
-    Helper functions will narrow down the possible cat options.
-    For r_c, a final choice is made at the end.
-    For t_c and y_c, if the_cat or your_cat are not in the possible cat options,
-    the dialogue is filtered out.
-    """
+
+
     new_possible_cats = []
     for cat in possible_cats:
         if not _ww_patrol_switch.role_allowed(cat, cat_block[abbrev], Cat, game):
@@ -333,10 +320,8 @@ def __filter_conditions(abbrev_block, cat):
     return True
 
 def __filter_relationships(all_abbrevs, rel_block, dict_possible_cats, your_cat, the_cat, cat_dict):
-    """
-    Chooses final cats based on relationship constraints.
-    Not a 'filter' in the same way the other filter functions are. More of a selection tool.
-    """
+
+
     new_dict = {'y_c': your_cat, 't_c': the_cat}
     for relationship in rel_block:
         for rel_tag in relationship['relationship']:
@@ -515,12 +500,8 @@ def __filter_relationships(all_abbrevs, rel_block, dict_possible_cats, your_cat,
     return new_dict
 
 def __check_valid(to_abbrev, to_cat, from_abbrev, from_cat, new_dict, your_cat, the_cat, cat_dict):
-    """
-    Checks abbrevs and cats during filtering.
-    If y_c and t_c abbrevs are constrained in relationships, they're special cases.
-    Reject any cats that aren't you or the_catcat when necessary,
-    and don't let them become an r_c.
-    """
+
+
     valid = True
     if to_abbrev == 'y_c' and to_cat != your_cat:
         valid = False

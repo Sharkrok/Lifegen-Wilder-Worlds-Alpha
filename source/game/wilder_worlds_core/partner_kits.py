@@ -254,10 +254,47 @@ def note_affair(game, first, second, discovered):
     )
 
 
+def household_replies(first, second, game):
+    from scripts.cat.cats import Cat
+    from scripts.event_class import Single_Event
+    from .clan_relations import groups
+    from .event_records import clan_notice
+    from .social_residence import home_mate_reactions
+
+    reactions = {}
+    notices = []
+    betrayed = []
+    group = current_group(first, game.clan)
+    resident = groups(game.clan).get(group)
+    for participants, text, details in home_mate_reactions(
+        first, second, Cat.all_cats, game, reactions, promised=False
+    ):
+        mate, partner, other = participants
+        if details["reaction"] == "breakup":
+            mate.get_ill("heartbroken")
+        betrayed.append(mate.ID)
+        record(
+            participants, game, "Affair discovered", text, details,
+            f"affair-discovery:{partner.ID}:{other.ID}:{mate.ID}:{tick(game)}",
+            private=True, clan_name=resident.name if resident else game.clan.name,
+        )
+        notice = Single_Event(text, ["relation", "misc"], [cat.ID for cat in participants])
+        notices.append(clan_notice(notice, game, group))
+    return notices, dict(
+        discovered=True,
+        betrayed=list(dict.fromkeys(betrayed)),
+        breakup=any(row["reaction"] == "breakup" for row in reactions.values()),
+        reactions=reactions,
+    )
+
+
 def native_affair_result(game, second, success):
     from scripts.game_structure.game.switches import Switch, switch_set_value
 
     note_affair(game, game.clan.your_cat, second, not success)
+    if not success:
+        notices, _ = household_replies(game.clan.your_cat, second, game)
+        game.cur_events_list[1:1] = notices
     switch_set_value(Switch.saved_clan, False)
 
 
@@ -279,39 +316,21 @@ def local_affair(first, second, game, pregnancy, rng):
     if success:
         result = fertility(first, second, pregnancy, game, rng)
         return (
-            f"{second.name} accepts a private meeting with {first.name}. Their meeting remains secret.",
+            f"You and {second.name} slip back into camp separately. No one seems to have missed you.",
             result,
         )
-    betrayed = [
-        (mate, cat, partner)
-        for cat, partner in ((first, second), (second, first))
-        for mate in living_mates(cat)
-        if mate is not partner
-    ]
-    breakup = action.get_fail_consequence() == 0
-    for mate, partner, other in betrayed:
-        adjust(
-            mate,
-            partner,
-            dict(like=-15, trust=-25, romance=-20),
-            f"{mate.name} discovers {partner.name}’s affair with {other.name}.",
-        )
-        adjust(
-            mate,
-            other,
-            dict(like=-15, trust=-20, respect=-15),
-            f"{mate.name} learns of {other.name}’s involvement in the affair.",
-        )
-        if breakup:
-            mate.unset_mate(partner)
-    names = ", ".join(dict.fromkeys(str(cat.name) for cat, _, _ in betrayed))
-    verb = "discover" if len(betrayed) > 1 else "discovers"
-    text = f"{second.name} accepts a private meeting with {first.name}, but {names} {verb} their affair."
-    if breakup:
-        text += " The betrayed cats end their relationships."
-    return text, dict(
-        discovered=True, betrayed=[cat.ID for cat, _, _ in betrayed], breakup=breakup
-    )
+    return discovery_text(second), dict(discovered=True)
+
+
+def discovery_text(second):
+    return random.choice((
+        f"You slip back into camp a few tail-lengths behind {second.name}. "
+        "Too late. The whispers have already started.",
+        f"By the time you get back, half the camp knows who you were with. "
+        f"{second.name} catches your eye across the clearing.",
+        f"You and {second.name} come through the entrance together. "
+        "A voice behind you murmurs, “See? I told you.”",
+    ))
 
 
 def attempt(
@@ -387,9 +406,15 @@ def attempt(
             if dialogue_id is not None:
                 receipt["dialogue_id"] = dialogue_id
             receipt.update(outcome="accepted_affair", **result)
-            game.cur_events_list.append(
-                Single_Event(text, ["relation"], [first.ID, second.ID])
-            )
+            from .event_records import clan_notice
+
+            notice = Single_Event(text, ["relation"], [first.ID, second.ID])
+            game.cur_events_list.append(clan_notice(notice, game))
+            if result.get("discovered"):
+                notices, details = household_replies(first, second, game)
+                game.cur_events_list.extend(notices)
+                receipt.update(details)
+                text = "\n\n".join([text, *(event.text for event in notices)])
     else:
         text = f"{second.name} accepts {first.name}’s invitation. They spend a private evening together, hoping for kits."
         changes = {

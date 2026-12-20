@@ -6,9 +6,7 @@ from pygame_gui.core.text import HTMLParser
 from pygame_gui.core.utility import translate
 
 class UITextBoxTweaked(pygame_gui.elements.UITextBox):
-    """The default class has 1.25 line spacing. It would be fairly easy to allow the user to change that,
-    but it doesn't allow it... for some reason This class only exists as a way to specify the line spacing. Please
-    only use if you want to have control over the line spacing."""
+
 
     def __init__(self, html_text: str, relative_rect, manager=None, line_spacing: float=1, wrap_to_height: bool=False, starting_height: int=1, container=None, parent_element=None, object_id=None, anchors=None, visible: int=1, *, pre_parsing_enabled: bool=True, text_kwargs=None, allow_split_dashes: bool=True):
         self.line_spaceing = line_spacing
@@ -19,10 +17,8 @@ class UITextBoxTweaked(pygame_gui.elements.UITextBox):
         self.rebuild()
 
     def parse_html_into_style_data(self):
-        """
-        Parses HTML styled string text into a format more useful for styling pygame.freetype
-        rendered text.
-        """
+
+
         feed_input = self.html_text
         if self.plain_text_display_only:
             feed_input = html.escape(feed_input)

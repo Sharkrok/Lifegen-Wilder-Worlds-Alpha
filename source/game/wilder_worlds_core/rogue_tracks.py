@@ -199,9 +199,43 @@ def current(patrol, outcome=None):
     return pending
 
 
+def linked(cat_id, name):
+    from .name_mentions import target
+
+    return f'<a href="{target([cat_id])}">{escape(name, quote=False)}</a>'
+
+
+def introduce(people, subject, recognition, source, game):
+    previous = book(subject)["encounters"]
+    for cat in people:
+        memory = recognition[cat.ID]
+        if not memory["named"] and previous:
+            for key, row in book(cat)["encounters"].items():
+                if (row["world"] == str(game.clan.name) and row["subject"] == subject.ID
+                        and row["subject_name"] == str(subject.name) and previous.get(key) == row
+                        and row["recognition"].get(cat.ID, {}).get("named")):
+                    memory.update(recognized=True, named=True)
+                    break
+    known = [cat for cat in people if recognition[cat.ID]["named"]]
+    if len(known) == len(people):
+        return ""
+    for cat in people:
+        recognition[cat.ID].update(recognized=True, named=True)
+    if known:
+        guide = known[0]
+        speaker = "you murmur" if guide is game.clan.your_cat else linked(guide.ID, str(guide.name)) + " murmurs"
+        return f"“I know that scent,” {speaker}. “It’s {REFERENCE}.” "
+    branch = resources.BRANCHES[source["event"], source["bank"], source["index"]]
+    return (
+        f"A voice calls out ahead. “I’m {REFERENCE}. What do you want?” ",
+        f"“The name’s {REFERENCE},” comes a growl from up ahead. “Stop following me.” ",
+        f"“Looking for me?” A rough purr gives the rogue away. “Call me {REFERENCE}.” ",
+    )[branch % 3]
+
+
 def label(pending, *, first=False, html=False):
     if pending["identified"]:
-        return escape(pending["subject_name"]) if html else pending["subject_name"]
+        return linked(pending["subject"], pending["subject_name"]) if html else pending["subject_name"]
     if first:
         return (
             "a rogue with a familiar scent"
@@ -289,6 +323,71 @@ def attach(patrol, record, owner, game):
     record["patrol"][FIELD] = deepcopy(row)
 
 
+def solo_reflection(cat, encounter):
+    from dialogue.voices import temperament, upbringing, voice
+
+    if (cat is None or encounter["people"] != [cat.ID]
+            or encounter["observer"] != cat.ID or (encounter["identified"] and not encounter.get("_intro"))):
+        return None
+    change = encounter["changes"][cat.ID]["outgoing"]
+    if change["trust"] >= 0 and change["comfort"] >= 0:
+        return None
+    source = encounter["source"]
+    spec = resources.specification(source["event"], source["bank"], source["index"])
+    if not spec or spec["mode"] != "rogue":
+        return None
+    hurt = bool(spec["victim"])
+    gone = source["status"] == "A"
+    familiar = encounter["recognized"] and not encounter.get("_intro")
+    tone = temperament(cat)
+    traits = voice(getattr(getattr(cat, "personality", None), "trait", ""))
+    home = upbringing(cat)
+    if familiar:
+        if hurt:
+            return "You knew that scent. Why didn’t you stop the moment you caught it?"
+        if gone:
+            return "You know that scent now. If the rogue doubles back, you’ll be ready."
+        return "That scent again. Next time you’ll bring someone who might know the name that goes with it."
+    if home == "kittypet":
+        if hurt:
+            return "You catch yourself wishing for the click of a cat flap locking behind you."
+        if gone:
+            return "A fence used to be enough. You put down a fresh scent mark for good measure."
+        return "For once, you miss the sound of a human sliding the bolt across the door."
+    if home in ("rogue", "loner"):
+        if hurt:
+            return "Out of habit you back into a tangle of thorns. Let anyone try sneaking up on you in here."
+        if gone:
+            return "You know how easy it is to turn around once the border patrol leaves. You wait downwind."
+        return "If you wanted to lose a tail, you’d double back. You stop and taste the air behind you."
+    if traits & {"bloodthirsty", "dark_minded"}:
+        if hurt:
+            return "You lick the blood off your fur and fix that scent in your memory. Next time, you’ll strike first."
+        if gone:
+            return "Part of you almost wishes the rogue would put just one paw back over the line."
+        return "You draw your claws through the dirt. You were so close."
+    if hurt:
+        return {
+            "quiet": "Every few steps you stop to listen. Once, you’re sure you hear pawsteps stop with yours.",
+            "blunt": "You start after the rogue. Three strides and the wound starts to bleed again. Fine. Let the coward run.",
+            "wry": "Halfway home you work out exactly how you should’ve dodged. Wonderful timing.",
+            "plain": "You keep turning to check behind you. What if the rogue is still close enough to hear you?",
+        }[tone]
+    if gone:
+        return {
+            "quiet": "Only when the last trace of that scent fades do you let your fur lie flat.",
+            "blunt": "You rake a fresh mark into the ground. Let the rogue try claiming the border was hard to find.",
+            "wry": "You give the empty trail one last stern look. There. That ought to settle it.",
+            "plain": "You wait downwind a little longer. No pawsteps. Just the wind.",
+        }[tone]
+    return {
+        "quiet": "You turn one ear toward the trail behind you and keep it there all the way home.",
+        "blunt": "You hate losing the trail. You’d hate leading that rogue straight to camp even more.",
+        "wry": "Now every rustle sounds like a pawstep. Even your own tail has managed to startle you.",
+        "plain": "You take the long way home, stopping twice to make sure you aren’t being followed.",
+    }[tone]
+
+
 def install_outcome(cls, owner, game):
     if getattr(cls, "_ww_rogue_tracks", False):
         return
@@ -361,6 +460,7 @@ def install_outcome(cls, owner, game):
             for cat in people
         }
 
+        introduction = introduce(people, subject, recognition, source, game)
         for cat in people:
             for first, second in ((cat, subject), (subject, cat)):
                 if second.ID not in first.relationships:
@@ -396,6 +496,7 @@ def install_outcome(cls, owner, game):
                 _world=game.clan,
                 _outcome=outcome,
                 _before=before,
+                _intro=introduction,
             ),
         )
         return ""
@@ -425,6 +526,16 @@ def install_outcome(cls, owner, game):
                 }
                 for direction in after
             }
+        pending["_reflection"] = solo_reflection(game.clan.your_cat, pending)
+        branch = (source["event"], source["bank"], source["index"])
+        if pending["_reflection"] and pending["identified"]:
+            pending["_reflection"] = pending["_reflection"].replace("the rogue", pending["subject_name"])
+        if pending["_reflection"] and not pending["_intro"] and resources.BRANCHES[branch] == 5:
+            pending["_scene"] = (
+                f"You catch a glimpse of {label(pending, first=True)}. "
+                "Claws rake your flank. By the time you spin around, "
+                "all you can hear is the grass whispering against your legs."
+            )
         relationships = result[2]
         if isinstance(relationships, dict):
             relationships = {
@@ -435,8 +546,8 @@ def install_outcome(cls, owner, game):
         if not pending["identified"]:
             patrol.new_cats = [cats for cats in patrol.new_cats if subject not in cats]
         return (
-            render(result[0], pending, html=True),
-            render(result[1], pending, html=True),
+            render(pending["_intro"] + result[0], pending, html=True),
+            render(result[1], pending, html=True).replace(" got: claw-wound.", " has a claw wound."),
             relationships,
             result[3],
         )
@@ -483,6 +594,8 @@ def transaction(patrol, owner, game):
         for name in ("_living_clan_cache", "_living_clan_cache_len")
     }
     patrolled = deepcopy(switch_get_value(Switch.patrolled))
+
+
     with savepoint(owner, game, random, graph=graph):
         try:
             yield

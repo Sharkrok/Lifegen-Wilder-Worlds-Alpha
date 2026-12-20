@@ -8,6 +8,31 @@ from .hearing_jurisdiction import current_group, official
 KEY = "ww_refuge_move_times"
 
 
+def outside_together(first, second):
+    def departure(cat):
+        if (cat.dead or cat.faded or not cat.in_camp or not cat.status.is_outsider
+                or cat.status.group_ID is not None):
+            return None
+        history = getattr(getattr(cat, "history", None), "beginning", None) or {}
+        rows = history.get(KEY)
+        if not isinstance(rows, list) or not rows:
+            return None
+        row = rows[-1]
+        if (not isinstance(row, dict) or row.get("refuge_move") is not True
+                or row.get("status") != "completed" or row.get("period") != "night"
+                or not isinstance(row.get("destination"), dict)
+                or row["destination"].get("group", "") is not None
+                or not isinstance(row.get("participants"), list)
+                or first.ID not in row["participants"] or second.ID not in row["participants"]
+                or not isinstance(row.get("id"), str) or not row["id"]
+                or type(row.get("tick")) is not int or row["tick"] < 0):
+            return None
+        return row["id"], row["tick"], row["participants"]
+
+    trip = departure(first)
+    return trip is not None and trip == departure(second)
+
+
 def waiting_message(row, reason):
     if row.get("task") == "shelter":
         return reason + " Your family can try again later."

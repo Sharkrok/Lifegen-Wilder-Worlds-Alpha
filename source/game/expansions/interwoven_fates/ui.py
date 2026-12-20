@@ -193,16 +193,16 @@ class QPRWindow:
         self.button((175, 420, 220, 30), "Close", "close")
         self.draw_keyboard_hint(459)
 
-    def draw_text(self, lines, height):
+    def draw_text(self, lines, height, *, top=42):
         import pygame
         from scripts.ui.elements.text_box_tweaked import UITextBoxTweaked
         from scripts.ui.scale import ui_scale
 
         if self.message:
-            lines = [*lines, "", self.message]
+            lines = [*lines, "", self.message] if lines else [self.message]
         self.body_text = UITextBoxTweaked(
             escape("\n".join(lines)).replace("\n", "<br>"),
-            ui_scale(pygame.Rect(15, 42, 550, height)),
+            ui_scale(pygame.Rect(15, top, 550, height)),
             object_id="#text_box_30_horizleft",
             container=self.window,
         )
@@ -424,21 +424,26 @@ def install_profile(owner):
         clear(self)
         return native_close_tab(self)
 
-    def refresh_after_transfer(self):
+    def refresh_after_bond_change(self):
         popup = getattr(self, "_ww_joining_window", None)
-        if popup is None or popup.window.alive() or not popup.transferred:
+        if popup is None or popup.window.alive() or not (popup.transferred or popup.bond_changed):
             return
         self.close_current_tab()
         self.clear_profile()
         self.build_profile()
         self.set_cat_location_bg(self.the_cat)
         self.toggle_relations_tab()
+        from scripts.game_structure.game.settings import game_setting_get
+        from scripts.game_structure.screen_settings import MANAGER
+
+        if game_setting_get("keybinds") and self.open_tab == "relations":
+            MANAGER.set_focus_set(self.relations_tab_button.get_focus_set())
 
     def finish_dialog(self):
         from scripts.game_structure.game.settings import game_setting_get
         from scripts.game_structure.screen_settings import MANAGER
 
-        refresh_after_transfer(self)
+        refresh_after_bond_change(self)
         for button_key, window_key, _, _ in entries:
             popup = getattr(self, window_key, None)
             if popup is None or popup.window.alive():

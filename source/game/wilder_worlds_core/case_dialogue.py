@@ -1,9 +1,8 @@
-"""Private replies on the trail of a Clanmate's death."""
 from dialogue.voices import disposition, temperament, upbringing
 
 
 def willing(cat, player):
-    """A cat with second thoughts can keep a secret even if they still like you."""
+
     rel = cat.relationships.get(player.ID)
     return (rel is not None and rel.trust >= 25 and rel.like >= 20
             and disposition(cat, player) not in ("hostile", "guarded"))
@@ -23,7 +22,7 @@ def help_offer(cat, player, victim):
 
 
 def reply(cat, player, victim, culprit, *, share=False, repeat=False):
-    """Only pass a name through to speech when the speaker can actually share it."""
+
     feeling = disposition(cat, player)
     manner = temperament(cat)
     name = cat.name
@@ -57,6 +56,7 @@ def reply(cat, player, victim, culprit, *, share=False, repeat=False):
 
 
 def challenge(cat, player, victim):
+
     feeling = disposition(cat, player)
     if feeling in ("close", "devoted"):
         return f"{cat.name} takes a step back. “You really think I could do that? After everything you and I have been through?”"
@@ -81,8 +81,27 @@ def receptive(cat, player):
     return disposition(cat, player) not in ("hostile", "guarded")
 
 
+def stand(cat, player, victim, killer, informed, promised):
+    name = cat.name
+    if not willing(cat, player):
+        if disposition(cat, player) == "hostile":
+            return f"“You want me to put my neck out for you?” {name} snorts. “Ask someone else.”", False
+        return f"{name} looks away. “Before I say anything, I’d like to know who else you’ve asked.”", False
+    if not informed:
+        return f"“I could stand beside you,” {name} says slowly. “But if they ask me what happened to {victim.name}, what can I tell them?”", False
+    if reluctance(cat, player, killer) >= 20:
+        return f"{name} digs a claw into the earth. “I know what happened. I can’t be the one to say it in front of everyone.”", False
+    if promised:
+        return f"“You gave me your word.” {name} takes a long breath. “I’m giving it back. We’ll tell them together.”", True
+    if temperament(cat) == "quiet":
+        return f"“You’ll go first, won’t you?” {name} waits for your nod. “All right. I’ll speak after you.”", True
+    if temperament(cat) == "blunt":
+        return f"“About time.” {name} gets to their paws. “When you’re ready, come and find me.”", True
+    return f"{name} brushes your shoulder with theirs. “When everyone turns to look at you, I’ll be right there.”", True
+
+
 def reluctance(cat, player, killer):
-    """Someone protecting a loved one may hesitate even with a friend."""
+
     if cat is killer:
         return 25 if temperament(cat) == "blunt" else 15
     if disposition(cat, killer) in ("close", "devoted"):
@@ -123,7 +142,7 @@ def listen(cat, player, victim):
 
 
 def compare(cat, player, matches):
-    """Compare only what the MC has actually collected. Never certify a suspect."""
+
     if not receptive(cat, player):
         return f"“Find somebody else to do your sniffing.” {cat.name} flicks the hairs back at you."
     if not matches:

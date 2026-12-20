@@ -109,12 +109,23 @@ def skill_paths(cat):
     )
 
 
+def interests(role):
+    return PATHS[role] + ("GARDENER",) if role == "medicine" else PATHS[role]
+
+
 def has_skill(cat, role, tier=0):
     skills = getattr(cat, "skills", None)
-    return bool(
-        skills
-        and any(skills.meets_skill_requirement(path, tier) for path in PATHS[role])
-    )
+    if not skills:
+        return False
+    if any(skills.meets_skill_requirement(path, tier) for path in PATHS[role]):
+        return True
+    if role != "medicine" or not skills.meets_skill_requirement("GARDENER", tier):
+        return False
+    if not tier:
+        return True
+    from wilder_worlds_core.specialist_roles import studies
+
+    return studies(cat)["courses"].get(role, {}).get("qualified", False)
 
 
 def aptitude(cat, role):
@@ -189,7 +200,7 @@ def offers(cat, actors, blocked=(), *, game=None):
 
     order.sort(
         key=lambda role: next(
-            (i for i, p in enumerate(skill_paths(cat)) if p in PATHS[role]), 99
+            (i for i, p in enumerate(skill_paths(cat)) if p in interests(role)), 99
         )
     )
     result = []

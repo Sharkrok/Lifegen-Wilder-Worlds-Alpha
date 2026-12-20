@@ -1,6 +1,3 @@
-"""
-Module that handles the name generation for all cats.
-"""
 import os
 import random
 import ujson
@@ -9,9 +6,8 @@ from scripts.cat.enums import CatRank, CatGroup, CatAge
 from scripts.housekeeping.datadir import get_save_dir
 
 class Name:
-    """
-    Stores & handles name generation.
-    """
+
+
     if os.path.exists('resources/dicts/names/names.json'):
         with open('resources/dicts/names/names.json', encoding='utf-8') as read_file:
             names_dict = ujson.loads(read_file.read())
@@ -79,7 +75,7 @@ class Name:
         return self.__repr__()
 
     def give_prefix(self, eyes, colour, biome):
-        """Generate possible prefix."""
+
         recent = getattr(globals().get('names'), 'prefix_history', None)
         if constants.CONFIG['cat_name_controls']['always_name_after_appearance']:
             named_after_appearance = True
@@ -100,7 +96,7 @@ class Name:
             self.prefix = _ww_name_generation.choose_prefix(self, self.names_dict['normal_prefixes'], random.choice, recent)
 
     def give_suffix(self, pelt, biome, tortie_pattern):
-        """Generate possible suffix."""
+
         if pelt is None or pelt == 'SingleColour':
             self.suffix = _ww_name_generation.choose_suffix(self, self.names_dict['normal_suffixes'], random.choice)
         else:
@@ -122,12 +118,8 @@ class Name:
                 self.suffix = _ww_name_generation.choose_suffix(self, self.names_dict['normal_suffixes'], random.choice)
 
     def get_specsuffix_name(self, rank: CatRank=CatRank.LEADER):
-        """
-        Return the cat's name with the appropriate special suffix. If no specsuffix is given for that rank, returns
-        default prefix + suffix. If specsuffix_hidden is true, return default prefix + suffix.
-        :param rank: CatRank matching
-        :return: Cat's name string
-        """
+
+
         if rank in self.names_dict['special_suffixes'] and (not self.specsuffix_hidden):
             return self.prefix + self.names_dict['special_suffixes'][rank]
         return self.prefix + self.suffix
@@ -150,6 +142,8 @@ class Name:
             return f'{self.prefix}egg'
         return self.prefix + self.suffix
 from wilder_worlds_core import name_generation as _ww_name_generation
+from wilder_worlds_core.saved_names import expand as _ww_extend_names
+_ww_extend_names(Name.names_dict)
 names = Name()
 names.prefix_history = []
 

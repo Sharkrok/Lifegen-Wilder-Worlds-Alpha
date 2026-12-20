@@ -1,9 +1,8 @@
-"""Queue a dream at the end of a real week, after other decisions have cleared."""
 from functools import wraps
 from html import escape
 import random
 
-from . import first_dream as story
+from . import first_dream as story, forest_news
 
 
 def open_dream(screen, game, cat, state):
@@ -14,6 +13,9 @@ def open_dream(screen, game, cat, state):
     from scripts.ui.windows.window_base_class import GameWindow
     from scripts.ui.scale import ui_scale
     from wilder_worlds_core import feature_ui as ui
+
+    camp = (cat.history.beginning or {}).get(forest_news.KEY) is state
+    key = forest_news.KEY if camp else story.KEY
 
     class Dream(GameWindow):
         def __init__(self):
@@ -35,7 +37,7 @@ def open_dream(screen, game, cat, state):
             self.faces = [ui.portrait(self, cat, 17, 56)]
             spirit = Cat.all_cats.get(state.get("teacher"))
             pupil = Cat.all_cats.get(state.get("pupil"))
-            if spirit is not None and state.get("page") in ("question", "offer", "outcome", "caught", "spar"):
+            if spirit is not None and state.get("page") in ("question", "offer", "outcome", "caught", "spar", "heard"):
                 self.faces.append(ui.portrait(self, spirit, 495, 16 if pupil else 56))
             if pupil is not None:
                 self.faces.append(ui.portrait(self, pupil, 495, 122))
@@ -46,16 +48,25 @@ def open_dream(screen, game, cat, state):
 
         def process_event(self, event):
             if event.type == pygame_gui.UI_BUTTON_START_PRESS and event.ui_element in self.buttons:
-                if game.clan.your_cat is not cat or (cat.history.beginning or {}).get(story.KEY) is not state:
+                if game.clan.your_cat is not cat or (cat.history.beginning or {}).get(key) is not state:
                     self.kill()
                     return True
-                story.respond(cat, state, self.buttons[event.ui_element], Cat, game, CatGroup.DARK_FOREST, random)
+                if camp:
+                    if state["page"] == "heard":
+                        state.pop("page")
+                    else:
+                        forest_news.listen(game, Cat, state, self.buttons[event.ui_element])
+                else:
+                    story.respond(cat, state, self.buttons[event.ui_element], Cat, game, CatGroup.DARK_FOREST, random)
                 if state.get("page"):
                     self.draw_page()
                 else:
                     from . import waking
-                    waking.remember(cat, game, "thorns")
+                    if not camp:
+                        waking.remember(cat, game, "thorns")
                     self.kill()
+                    screen.update_display_events_lists()
+                    screen.update_events_display()
                     run = getattr(screen, "_ww_dream_run", None)
                     if run and run is getattr(screen, "_ww_moon_run", None) and run.current(game):
                         run.queued = True
@@ -79,7 +90,8 @@ def install(cls, game):
     def finish(screen):
         result = done(screen)
         cat = game.clan.your_cat
-        if cat and story.schedule(cat, _tick(game)):
+        from scripts.cat.cats import Cat
+        if cat and (story.schedule(cat, _tick(game)) or forest_news.offer(game, Cat)):
             run = getattr(screen, "_ww_moon_run", None)
             screen._ww_dream_run = run if run and run.queued else None
             if run:
@@ -89,6 +101,8 @@ def install(cls, game):
     def pending(screen):
         cat = game.clan.your_cat
         state = (cat.history.beginning or {}).get(story.KEY) if cat else None
+        if cat and not (state and state.get("page")):
+            state = (cat.history.beginning or {}).get(forest_news.KEY)
         if (state and state.get("page") and not getattr(screen, "_ww_dream_window", None)
                 and not getattr(screen, "_ww_guide", None)
                 and not getattr(game, "_gathering_island_scene", None)

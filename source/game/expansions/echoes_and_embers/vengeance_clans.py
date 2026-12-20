@@ -166,11 +166,21 @@ def seize(state, leader, second, owner, game, *, participants=()):
     deputy(second, identifier, game)
 
 
-def liberation_successor(state, survivors, game):
-
+def liberation_successor(state, survivors, game, incumbent=None):
+    group = home_group(state)
+    if (
+        local(incumbent, state)
+        and incumbent.ID not in {state["villain_id"], *state["recruit_ids"]}
+        and str(incumbent.status.rank) == "deputy"
+    ):
+        if group == "1":
+            game.clan.leader = None
+            game.clan.leader_lives = 0
+        return incumbent
     clear_offices(state, game)
     if survivors:
-        deputy(survivors[0], home_group(state), game)
+        deputy(survivors[0], group, game)
+        return survivors[0]
 
 
 def herb_bins(state, game):

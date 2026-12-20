@@ -1,5 +1,6 @@
 import init
 
+
 import logging
 import threading
 
@@ -23,11 +24,13 @@ from scripts.game_structure.game.switches import (
 from scripts.game_structure.load_cat import load_cats, version_convert
 from scripts.game_structure.screen_settings import MANAGER, screen, screen_scale
 
+
 from scripts.screens import all_screens
 from scripts.screens.enums import GameScreen
 from scripts.ui.windows.save_check import SaveCheckWindow
 from scripts.ui.windows.save_error import handle_key as _ww_save_error_key
 from scripts.housekeeping.quit_game import quit_game
+
 
 clock = pygame.time.Clock()
 pygame.display.set_icon(pygame.image.load("resources/images/icon.png"))
@@ -38,11 +41,13 @@ game.rpc = _DiscordRPC("1076277970060185701", daemon=True)
 game.rpc.start()
 game.rpc.start_rpc.set()
 
+
 finished_loading = False
 
 
 def load_data():
     global finished_loading
+
 
     try:
         if not getattr(game, "audio", None):
@@ -50,11 +55,13 @@ def load_data():
             pygame.mixer.pre_init(buffer=44100)
             pygame.mixer.init()
 
+
             game.audio.sound.load_sounds()
     except pygame.error:
         print("Failed to initialize audio. Audio will be disabled.")
         game.audio.disabled = True
         game.audio.muted = True
+
 
     sprites.load_all()
 
@@ -92,6 +99,7 @@ images = []
 
 
 def loading_animation(scale: float = 1):
+
     color = pygame.Surface((200 * scale, 210 * scale))
     if game_setting_get("dark mode"):
         color.fill(constants.CONFIG["theme"]["light_mode_background"])
@@ -107,6 +115,7 @@ def loading_animation(scale: float = 1):
             im.blit(color, (0, 0), special_flags=pygame.BLEND_RGBA_MULT)
             images.append(im)
         del im
+
 
     del color
 
@@ -139,12 +148,8 @@ def loading_animation(scale: float = 1):
 
 
 def load_game():
-    """
-    Performs the functions needed to load the game.
 
-    This function is ran when the game loads and whenever the player
-    switches clans.
-    """
+
     global finished_loading
 
     game.cur_events_list.clear()
@@ -161,6 +166,7 @@ def load_game():
     loading_thread = threading.Thread(target=load_data)
     loading_thread.start()
     loading_animation(screen_scale)
+
 
     loading_thread.join()
     del loading_thread
@@ -183,9 +189,12 @@ while 1:
 
     if switch_get_value(Switch.switch_clan):
         load_game()
+
         game.all_screens[GameScreen.START].reload_errors()
 
+
     game.all_screens[game.current_screen].on_use()
+
     for event in pygame.event.get():
         cards = getattr(MANAGER, "_ww_name_cards", None)
         if cards is not None and cards.event(event):
@@ -212,7 +221,7 @@ while 1:
         ):
             pass
         else:
-            
+
             all_screens.get_screen(game.current_screen.replace(" ", "_")).handle_event(
                 event
             )
@@ -221,6 +230,7 @@ while 1:
             game.audio.sound.handle_sound_events(event)
 
         if event.type == pygame.QUIT:
+
             if (
                 switch_get_value(Switch.cur_screen)
                 in (
@@ -235,6 +245,7 @@ while 1:
             else:
                 SaveCheckWindow(switch_get_value(Switch.cur_screen), False, None)
 
+
         if event.type == pygame.MOUSEBUTTONDOWN:
             game.clicked = True
 
@@ -246,11 +257,13 @@ while 1:
                     print(f"(x: {_[0] * screen_scale}, y: {_[1] * screen_scale})")
                 del _
 
+
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_F2:
                 MANAGER.print_layer_debug()
             elif event.key == pygame.K_F3:
                 debug_mode.toggle_debug_mode()
+
             elif event.key == pygame.K_F11:
                 scripts.game_structure.screen_settings.toggle_fullscreen(
                     source_screen=all_screens.screen_dict[
@@ -263,6 +276,7 @@ while 1:
 
     MANAGER.update(time_delta)
 
+
     game.update_game()
     if game.switch_screens:
         all_screens.get_screen(
@@ -272,6 +286,7 @@ while 1:
         game.switch_screens = False
 
     debug_mode.pre_update(clock)
+
 
     MANAGER.draw_ui(screen)
 

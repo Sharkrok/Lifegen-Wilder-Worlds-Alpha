@@ -16,14 +16,14 @@ from scripts.events_module.text_adjust import event_text_adjust, adjust_list_tex
 from collections import defaultdict
 
 class HerbSupply:
-    """Handles managing the Clan's herb supply."""
+
     PLAYER_CLAN_KEY = 'player_clan'
     OUTSIDE_GROUP_KEY = 'mc_outside_group'
     HERB_OUTSIDER_DIVISOR = 4
 
     @staticmethod
     def _mc_outside_group():
-        """Returns the player cat's CatGroup if they're outside any clan, else None."""
+
         if not game.clan or not getattr(game.clan, 'your_cat', None):
             return None
         try:
@@ -35,9 +35,8 @@ class HerbSupply:
         return group
 
     def __init__(self, herb_supply: dict=None):
-        """
-        Initialize the class
-        """
+
+
         self._storage_groups = {self.PLAYER_CLAN_KEY: defaultdict(list), self.OUTSIDE_GROUP_KEY: defaultdict(list)}
         self._collected_groups = {self.PLAYER_CLAN_KEY: defaultdict(int), self.OUTSIDE_GROUP_KEY: defaultdict(int)}
         if herb_supply:
@@ -53,12 +52,12 @@ class HerbSupply:
 
     @property
     def active_key(self) -> str:
-        """The supply group key now (player clan or outsider group)."""
+
         return self.OUTSIDE_GROUP_KEY if self._mc_outside_group() is not None else self.PLAYER_CLAN_KEY
 
     @property
     def storage(self) -> dict:
-        """The stored-herb dict for the currently active group."""
+
         return self._storage_groups[self.active_key]
 
     @storage.setter
@@ -67,7 +66,7 @@ class HerbSupply:
 
     @property
     def collected(self) -> dict:
-        """this-moon collected-herb dict for the currently active group."""
+
         return self._collected_groups[self.active_key]
 
     @collected.setter
@@ -93,24 +92,20 @@ class HerbSupply:
 
     @property
     def combined_supply_dict(self) -> dict:
-        """
-        returns the group storage and collected herb dicts, for saving
-        """
+
+
         return {group_key: {'storage': {herb: list(amounts) for herb, amounts in self._storage_groups[group_key].items()}, 'collected': {herb: amount for herb, amount in self._collected_groups[group_key].items()}} for group_key in (self.PLAYER_CLAN_KEY, self.OUTSIDE_GROUP_KEY)}
 
     @property
     def entire_supply(self) -> dict:
-        """
-        Dict of the storage and collected herbs combined and totaled. Key is herb name, value is total of that herb
-        within the supply.
-        """
+
+
         return {herb: self.total_of_herb(herb) for herb in self.base_herb_list}
 
     @property
     def total(self) -> int:
-        """
-        return total int of all herb inventory
-        """
+
+
         total = 0
         for herb in self.storage:
             for stock in self.storage[herb]:
@@ -121,18 +116,16 @@ class HerbSupply:
 
     @property
     def sorted_by_lowest(self) -> list:
-        """
-        returns list of herbs ordered from the least supply to most
-        """
+
+
         sort_list = [x for x in self.entire_supply]
         sort_list.sort(key=lambda list_herb: self.entire_supply[list_herb])
         return sort_list
 
     @property
     def sorted_by_need(self) -> list:
-        """
-        returns list of herbs sorted by what is most needed and has the least supply
-        """
+
+
         final_sort_list = []
         extra = []
         if not self.in_need_of:
@@ -146,59 +139,51 @@ class HerbSupply:
 
     @property
     def low_qualifier(self) -> int:
-        """
-        returns the lowest qualifier for a low supply
-        """
+
+
         return 0
 
     @property
     def adequate_qualifier(self) -> int:
-        """
-        returns the lowest qualifier for an adequate supply
-        """
+
+
         return round(self.required_herb_count / constants.CONFIG['clan_resources']['herbs']['adequate'])
 
     @property
     def full_qualifier(self) -> int:
-        """
-        returns the lowest qualifier for a full supply
-        """
+
+
         return self.required_herb_count
 
     @property
     def excess_qualifier(self) -> int:
-        """
-        returns the lowest qualifier for an adequate supply
-        """
+
+
         return self.required_herb_count * constants.CONFIG['clan_resources']['herbs']['excess']
 
     def convert_old_save(self, herb_list):
-        """
-        used to start a new storage dict if the clan had old save file to convert
-        """
+
+
         for herb, count in herb_list.items():
             if herb in self.base_herb_list:
                 self._storage_groups[self.PLAYER_CLAN_KEY][herb] = [count]
 
     def set_required_herb_count(self, clan_size):
-        """
-        takes given clan_size and multiplies it by the required_herbs_per_cat from constants.CONFIG
-        """
+
+
         self.required_herb_count = int(clan_size * constants.CONFIG['clan_resources']['herbs']['required_herbs_per_cat'])
 
     def start_storage(self, clan_size):
-        """
-        start's a Clan's storage. Clans begin with a random set of herbs.
-        """
+
+
         self.set_required_herb_count(clan_size)
         for herb in self.base_herb_list:
             if randint(1, 4) == 1:
                 self._collected_groups[self.PLAYER_CLAN_KEY][herb] += randint(self.adequate_qualifier, self.full_qualifier)
 
     def handle_moon(self, clan_size: int, clan_cats: list, med_cats: list):
-        """
-        handle herbs on moon skip: add collected to supply, use herbs where needed, expire old herbs, look for new herbs
-        """
+
+
         self.log = []
         if self._mc_outside_group() == CatGroup.HOUSEHOLD:
             return
@@ -246,9 +231,8 @@ class HerbSupply:
         game.herb_events_list.extend(self.log)
 
     def total_of_herb(self, herb) -> int:
-        """
-        return total int of given herb in storage and collected
-        """
+
+
         total = 0
         if herb in self.storage:
             for stock in self.storage[herb]:
@@ -258,9 +242,8 @@ class HerbSupply:
         return total
 
     def get_overall_rating(self):
-        """
-        returns the rating of given supply, aka how "full" the supply is compared to clan size
-        """
+
+
         if self.total <= 0:
             return Supply.EMPTY
         lowest_herb = self.sorted_by_lowest[0]
@@ -276,9 +259,8 @@ class HerbSupply:
             return Supply.EXCESS
 
     def get_herb_rating(self, herb):
-        """
-        returns the rating of given herb, aka how "full" the supply is compared to clan size
-        """
+
+
         total = self.get_single_herb_total(herb)
         if not total:
             return Supply.EMPTY
@@ -292,9 +274,8 @@ class HerbSupply:
             return Supply.EXCESS
 
     def get_status_message(self, med_cat):
-        """
-        returns med den message for current herb supply status
-        """
+
+
         messages: list = _ww_week_period_messages(game, MESSAGES)['storage_status'][self.get_overall_rating()]
         for message in messages.copy():
             if 'lead_name' in message and (not game.clan.leader or not game.clan.leader.status.alive_in_your_cat_group):
@@ -304,15 +285,13 @@ class HerbSupply:
         return event_text_adjust(Cat=med_cat, text=choice(messages), main_cat=med_cat, clan=_ww_clinic_clan(game))
 
     def get_single_herb_total(self, herb: str) -> int:
-        """
-        returns int total supply of given herb
-        """
+
+
         return int(sum([stock for stock in self.storage.get(herb, [0])]) + self.collected.get(herb, 0))
 
     def get_highest_herb_in_group(self, group) -> str:
-        """
-        returns the herb in group that has the highest supply
-        """
+
+
         chosen_herb = group[0]
         highest_supply = 0
         for herb in group:
@@ -323,9 +302,8 @@ class HerbSupply:
         return chosen_herb
 
     def add_herb(self, herb: str, num_collected: int):
-        """
-        adds herb given to count for that moon
-        """
+
+
         outside_group = self._mc_outside_group()
         if outside_group == CatGroup.HOUSEHOLD:
             return
@@ -340,11 +318,8 @@ class HerbSupply:
             self.collected[herb] = num_collected
 
     def remove_herb(self, herb: str, num_removed: int):
-        """
-        removes given amount of given herb from the oldest supply first, then collection for that moon
-        :param herb: herb to remove
-        :param num_removed: POSITIVE number of herbs to remove
-        """
+
+
         surplus = self._remove_from_storage(herb, int(num_removed))
         if surplus and self.collected.get(herb, []):
             self.collected[herb] -= surplus
@@ -352,11 +327,8 @@ class HerbSupply:
                 self.collected[herb] = 0
 
     def handle_focus(self, med_cats: list, assistants: list=None):
-        """
-        Handles sending med cats to gather extra herbs in accordance to Clan focus
-        :param med_cats: a list of medicine cat objects,
-        :param assistants: a list of any non-meddies who are assisting the search for herbs
-        """
+
+
         herb_list = []
         for med in med_cats:
             if assistants:
@@ -375,13 +347,8 @@ class HerbSupply:
         return focus_text
 
     def get_found_herbs(self, med_cat, general_amount_bonus: bool=False, specific_quantity_bonus: float=0) -> vars():
-        """
-        Takes a med cat and chooses "random" herbs for them to find. Herbs found are based on cat's skill, how badly
-        the herb is needed, and herb rarity
-        :param med_cat: cat object for med doing the gathering
-        :param general_amount_bonus: set to True if cat should gather a boosted number of herbs
-        :param specific_quantity_bonus: a specific float to multiply the gathered herb amount by
-        """
+
+
         primary = med_cat.skills.primary.path
         secondary = None
         if med_cat.skills.secondary:
@@ -420,9 +387,8 @@ class HerbSupply:
         return self.handle_found_herbs_outcomes(found_herbs)
 
     def handle_found_herbs_outcomes(self, found_herbs: dict=None):
-        """
-        Handles adding herbs to the collection and preparing outcome for patrols
-        """
+
+
         list_of_herb_strs = []
         if found_herbs:
             for herb, count in found_herbs.items():
@@ -434,10 +400,8 @@ class HerbSupply:
         return (list_of_herb_strs, found_herbs)
 
     def _add_collection_to_storage(self, med_cats):
-        """
-        Adds herbs in self.collected to self.storage and clears self.collected dict. If Clan has a CAMP skill med,
-        this is where an expiration perk is added.
-        """
+
+
         for herb in [x for x in self.base_herb_list if x not in self.collected and x in self.storage]:
             self.storage.get(herb, []).insert(0, 0)
         for med in med_cats:
@@ -467,11 +431,8 @@ class HerbSupply:
         self.collected = {}
 
     def _use_herbs(self, treatment_cat, source_dict):
-        """
-        utilize current herb supply on given condition
-        :param treatment_cat: the cat object to be treated
-        :source_dict: a full dict of all possible conditions
-        """
+
+
         with _ww_herb_patient_scope(game.cat_class, game, treatment_cat):
             if not _ww_can_treat(game.cat_class, game, treatment_cat, self):
                 return
@@ -540,10 +501,8 @@ class HerbSupply:
                     self.__apply_lack_of_herb(treatment_cat, name, chosen_effect)
 
     def _gather_herbs(self, med_cat):
-        """
-        finds out what herbs an individual med cat gathered during moon skip and adds those herbs to collection
-        and log
-        """
+
+
         list_of_herb_strs, found_herbs = self.get_found_herbs(med_cat)
         if found_herbs:
             self.log.append(i18n.t('screens.med_den.gather_success', name=med_cat.name, herbs=adjust_list_text(list_of_herb_strs)))
@@ -551,10 +510,8 @@ class HerbSupply:
             self.log.append(i18n.t('screens.med_den.gather_fail', name=med_cat.name))
 
     def _remove_from_storage(self, herb: str, needed_num: int) -> int:
-        """
-        removes needed_num of given herb from storage until needed_num is met or storage is empty, if storage runs out
-        before needed_num is met, returns excess
-        """
+
+
         while needed_num > 0 and self.storage.get(herb):
             self.storage[herb][-1] -= needed_num
             if self.storage[herb][-1] < 0:
@@ -565,9 +522,8 @@ class HerbSupply:
         return needed_num
 
     def __apply_herb_effect(self, treated_cat, condition: str, herb_used: str, effect: str, amount_used: int, strength: int):
-        """
-        applies the given effect to the treated_cat
-        """
+
+
         if condition in treated_cat.illnesses:
             con_info = treated_cat.illnesses[condition]
         elif condition in treated_cat.injuries:
@@ -601,9 +557,8 @@ class HerbSupply:
 
     @staticmethod
     def __apply_lack_of_herb(treatment_cat, condition: str, effect):
-        """
-        if the condition is a perm condition or redcough, give some consequence for not treated it
-        """
+
+
         if condition in treatment_cat.illnesses and condition != 'redcough':
             return
         elif condition in treatment_cat.injuries:

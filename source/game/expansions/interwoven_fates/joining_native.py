@@ -1,16 +1,11 @@
 from copy import deepcopy
 import random
+from wilder_worlds_core.social_residence import _credit_exchange, _relation
 from . import cross_clan_records as records, joining_state as transitions
 from . import joining_trials as rules, joining_narrative as narrative
 from .event_visibility import audience, private_tag
 from .joining_transaction import atomic
 from . import joining_attendance as attendance
-
-
-def _relation(one, two):
-    if two.ID not in one.relationships:
-        one.create_one_relationship(two)
-    return one.relationships[two.ID]
 
 
 def _exempt(cat):
@@ -46,7 +41,7 @@ def receiving_leader(game, destination, owner):
     return candidates[0] if candidates else None
 
 
-def _event(game, cats, kind, text, details, *, clan_group=None, key=None):
+def _event(game, cats, kind, text, details, *, clan_group=None, key=None, history_text=None):
     from scripts.event_class import Single_Event
     from wilder_worlds_core.life_events import brook_record_life
 
@@ -66,7 +61,7 @@ def _event(game, cats, kind, text, details, *, clan_group=None, key=None):
         game.clan.age,
         location,
         kind,
-        text,
+        text if history_text is None else history_text,
         details,
         key=key,
         recipients=recipients,
@@ -76,24 +71,6 @@ def _event(game, cats, kind, text, details, *, clan_group=None, key=None):
         if tag:
             types.append(tag)
         game.cur_events_list.append(Single_Event(text, types, ids))
-
-
-def _credit_exchange(first, second, text, first_changes, second_changes):
-    changes = {}
-    for cat, other, deltas in (
-        (first, second, first_changes),
-        (second, first, second_changes),
-    ):
-        relation = _relation(cat, other)
-        actual = changes[cat.ID] = {}
-        for stat, delta in deltas.items():
-            before = getattr(relation, stat)
-            target = max(0 if stat == "romance" else -100, min(100, before + delta))
-            if target != before:
-                setattr(relation, stat, target)
-            actual[stat] = getattr(relation, stat) - before
-        relation.log.append(text)
-    return changes
 
 
 def _credit_medicine_trial(incoming, medics, grade, text):
@@ -342,6 +319,8 @@ def act(
     pair = records.find(first, second)
     if pair is None or pair.get("revision", 0) != expected_revision:
         raise ValueError("The saved pair changed. Reopen the joining-trial choice.")
+    if pair["stage"] == "ended":
+        return dict(status="bond_ended")
     trial = transitions._trial(pair, game.clan.age)
     if trial.get("complete") or trial.get("approved"):
         return dict(status="complete")

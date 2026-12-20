@@ -150,7 +150,7 @@ class TalkScreen(Screens):
     def adjust_text(self, text):
         if self.chosen_text_key == _ww_spirit_presence.KEY and text in (_ww_spirit_presence.MESSAGE, '[' + _ww_spirit_presence.MESSAGE + ']'):
             return text
-        ' replaces names and pronouns '
+
         process_text_dict = {}
         for abbrev in self.cat_dict:
             abbrev_cat = self.cat_dict[abbrev]
@@ -225,9 +225,8 @@ class TalkScreen(Screens):
             y_pos -= 40
 
     def refresh_current_scene(self):
-        """
-        Refreshes the current scene after a choice is made.
-        """
+
+
         for btn in self.choice_buttons:
             self.choice_buttons[btn].kill()
         self.choice_buttons = {}
@@ -242,9 +241,8 @@ class TalkScreen(Screens):
         self.created_choice_buttons = False
 
     def get_speaking_cat(self, text_string):
-        """
-        gets the current cat speaking for multi-character dialogue
-        """
+
+
         cat = self.the_cat
         if '|' in text_string:
             fragments = text_string.split('|')

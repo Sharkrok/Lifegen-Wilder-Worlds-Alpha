@@ -1,6 +1,3 @@
-"""
-Contains the Cat and Personality classes
-"""
 from __future__ import annotations
 from wilder_worlds_core import death_history as _ww_death_history
 from wilder_worlds_core import leader_memories as _ww_life_memory
@@ -56,7 +53,7 @@ from expansions.a_thousand_moons import native_ages as _ww_extended_ages
 _ww_extended_ages.configure(constants, game)
 
 class Cat:
-    """The cat class."""
+
     used_screen = screen
     current_pronoun_lang = None
     age_moons = {CatAge.NEWBORN: constants.CONFIG['cat_ages']['newborn'], CatAge.KITTEN: constants.CONFIG['cat_ages']['kitten'], CatAge.ADOLESCENT: constants.CONFIG['cat_ages']['adolescent'], CatAge.YOUNG_ADULT: constants.CONFIG['cat_ages']['young adult'], CatAge.ADULT: constants.CONFIG['cat_ages']['adult'], CatAge.SENIOR_ADULT: constants.CONFIG['cat_ages']['senior adult'], CatAge.SENIOR: constants.CONFIG['cat_ages']['senior']}
@@ -78,26 +75,8 @@ class Cat:
     disable_random = False
 
     def __init__(self, prefix=None, gender=None, status_dict: StatusDict=None, backstory='clanborn', parent1=None, parent2=None, adoptive_parents=None, suffix=None, specsuffix_hidden=False, ID=None, moons=None, example=False, faded=False, skill_dict=None, pelt: Pelt=None, loading_cat=False, *, disable_random=None, **kwargs):
-        """Initialise the cat.
 
-        :param prefix: Cat's prefix (e.g. Fire- for Fireheart)
-        :param gender: Cat's gender, default None
-        :param status_dict: Dict containing information for Cat's status, default None
-        :param backstory: Cat's origin, default "clanborn"
-        :param parent1: ID of parent 1, default None
-        :param parent2: ID of parent 2, default None
-        :param suffix: Cat's suffix (e.g. -heart for Fireheart)
-        :param specsuffix_hidden: Whether cat has a special suffix (-kit, -paw, etc.), default False
-        :param ID: Cat's unique ID, default None
-        :param moons: Cat's age, default None
-        :param example: If cat is an example cat, default False
-        :param faded: If cat is faded, default False
-        :param skill_dict: TODO find a good definition for this
-        :param pelt: Body details, default None
-        :param loading_cat: If loading a cat rather than generating a new one, default False
-        :param disable_random: If True, disables as much random generation junk as possible
-        :param kwargs: TODO what are the possible args here? ["biome", ]
-        """
+
         self._history = History(cat=self) if ID is None and (not faded) else None
         Cat.disable_random = bool(disable_random)
         if faded:
@@ -219,7 +198,7 @@ class Cat:
             self.backstory = self.backstory
         if self.gender is None:
             self.gender = 'female' if self.disable_random else choice(['female', 'male'])
-        'if self.genderalign == "":\n            self.genderalign = self.gender'
+
         if not loading_cat:
             self.init_generate_cat(skill_dict, _ww_initial_career=kwargs.get('_ww_initial_career'))
         self.in_camp = 1
@@ -236,7 +215,7 @@ class Cat:
         self._sprite: Optional['pygame.Surface'] = None
         self._sprite_mask: Optional['pygame.Mask'] = None
         self._sprite_working: bool = self.not_working()
-        'used to store whether we should be displaying sick sprite or not'
+
         self.all_cats[self.ID] = self
         if self.ID is not None and self.ID != '0':
             Cat.insert_cat(self)
@@ -246,17 +225,8 @@ class Cat:
                 _ww_collar_prepare(self)
 
     def init_faded(self, ID, status, prefix, suffix, moons, **kwargs):
-        """Perform faded-specific initialization
 
-        :param ID: Cat ID
-        :param status: Cat status
-        :param prefix: Cat's prefix
-        :param suffix: Cat's suffix
-        :param moons: Age in moons
-        :param kwargs:
 
-        :return: None
-        """
         self.ID = ID
         self.parent1 = None
         self.parent2 = None
@@ -272,12 +242,8 @@ class Cat:
         return True
 
     def init_moons_age(self, moons):
-        """
-        Gets the correct life stage for associated moons
 
-        :param moons: Age in moons
-        :return: None
-        """
+
         if moons > 480:
             self.age = CatAge.SENIOR
         elif moons == 0:
@@ -288,11 +254,8 @@ class Cat:
                     self.age = key_age
 
     def init_generate_cat(self, skill_dict, *, _ww_initial_career=None):
-        """
-        Used to roll a new cat
-        :param skill_dict: TODO what is a skill dict exactly
-        :return: None
-        """
+
+
         self.genderalign = self.gender
         trans_chance = randint(0, 50)
         nb_chance = randint(0, 75)
@@ -410,12 +373,12 @@ class Cat:
 
     @property
     def mentor(self):
-        """Return managed attribute '_mentor', which is the ID of the cat's mentor."""
+
         return self._mentor
 
     @mentor.setter
     def mentor(self, mentor_id: Any):
-        """Makes sure `Cat.mentor` can only be None (no mentor) or a string (mentor ID)."""
+
         if mentor_id is None or isinstance(mentor_id, str):
             self._mentor = mentor_id
         else:
@@ -423,10 +386,8 @@ class Cat:
 
     @property
     def pronouns(self) -> List[Dict[str, Union[str, int]]]:
-        """
-        Loads the correct pronouns for the loaded language.
-        :return: List of dicts for the cat's pronouns
-        """
+
+
         if self.faded:
             value = pronouns.get_default_pronouns()['0']
             return [value]
@@ -439,11 +400,8 @@ class Cat:
 
     @pronouns.setter
     def pronouns(self, val: Union[Dict[str, List[Dict[str, Union[str, int]]]], List[Dict[str, Union[str, int]]]]):
-        """
-        Sets the pronouns for the cat. Contains protection for "old-style" pronouns
-        :param val:
-        :return:
-        """
+
+
         if isinstance(val, dict):
             self._pronouns = val
             return
@@ -453,7 +411,7 @@ class Cat:
 
     @property
     def history(self) -> History:
-        """load history if it is None"""
+
         if self._history is None:
             self.load_history()
         return self._history
@@ -464,10 +422,8 @@ class Cat:
 
     @property
     def genderalign_string(self):
-        """
-        Returns the localized genderalign string, if one exists, or the original text if not
-        :return: string for display
-        """
+
+
         if self.genderalign in ('female', 'male', 'trans female', 'trans male', 'nonbinary'):
             return i18n.t(f'general.{self.genderalign}')
         return self.genderalign
@@ -477,18 +433,13 @@ class Cat:
         return i18n.t(f'general.{self.gender}')
 
     def is_alive(self):
-        """Check if this cat is alive
 
-        :return: True if alive, False if dead
-        """
+
         return not self.dead
 
     def _ww_bonds_native_die(self, body: bool=True, grief_allowed: bool=True):
-        """Kills cat.
-        :param body: defaults to True, use this to mark if the body was recovered so
-        that grief messages will align with body status
-        :param grief_allowed: defaults to True, set to False if death should not trigger grief
-        """
+
+
         from expansions.beneath_silverpelt.native_protection import protect as _ww_protect_life
         if _ww_protect_life(self):
             return
@@ -524,7 +475,7 @@ class Cat:
         self.pelt.rebuild_sprite = True
 
     def revive(self):
-        """ LG: Revives a cat from the dead. """
+
         _ww_reunion_return = _ww_prepare_reunion_return(self, Cat, game)
         if (self.history.beginning or {}).get('brook_soul_lost'):
             return None
@@ -543,7 +494,7 @@ class Cat:
         _ww_record_reunion_return(self, _ww_reunion_return, Cat, game)
 
     def exile(self):
-        """This is used to send a cat into exile."""
+
         self.status.exile_from_group()
         self.get_new_thought(CatThought.ON_EXILE)
         for app in self.apprentice:
@@ -553,9 +504,8 @@ class Cat:
         self.update_mentor()
 
     def return_home(self):
-        """
-        Handles the outside MC attempting to return to the Clan
-        """
+
+
         event_types = ['misc']
         if not int(random() * constants.CONFIG['lifegen']['shunned_cat']['return_home_chance']):
             self.thought = 'Is glad to be back'
@@ -567,9 +517,8 @@ class Cat:
         game.cur_events_list.insert(0, Single_Event(event_string, event_types, cats_involved=[self.ID]))
 
     def grief(self, body: bool):
-        """
-        compiles grief moon event text
-        """
+
+
         if body:
             body_status = 'body'
         else:
@@ -644,9 +593,8 @@ class Cat:
                 game.clan.grief_strings[cat.ID].append((text, (self.ID, cat.ID), 'negative'))
 
     def familial_grief(self, living_cat: Cat):
-        """
-        returns relevant grief strings for family members, if no relevant strings then returns None
-        """
+
+
         dead_cat = self
         if dead_cat.is_parent(living_cat):
             return 'child'
@@ -660,7 +608,7 @@ class Cat:
             return 'general'
 
     def leave_clan(self, new_social_status: CatSocial, new_group_ID: CatGroup=None, cat_age=None):
-        """Removes cat from the Clan willingly. Makes status changes and removes apprentices."""
+
         if not new_social_status:
             new_social_status = choice((CatSocial.KITTYPET, CatSocial.LONER, CatSocial.ROGUE))
         self.status.leave_group(new_social_status=new_social_status, cat_age=cat_age)
@@ -676,7 +624,7 @@ class Cat:
             Cat.fetch_cat(x).update_mentor()
 
     def become_lost(self):
-        """Makes a Clan cat a lost cat. Makes status changes and removes apprentices."""
+
         self.status.become_lost(new_social_status=choice([CatSocial.KITTYPET, CatSocial.LONER]))
         for app in self.apprentice.copy():
             app_ob = Cat.fetch_cat(app)
@@ -688,8 +636,8 @@ class Cat:
             Cat.fetch_cat(x).update_mentor()
 
     def add_to_clan(self) -> list:
-        """Makes an "outside cat" a Clan cat. Returns a list of IDs for any additional cats that
-        are coming with them."""
+
+
         if not self.status.is_exiled(CatGroup.PLAYER_CLAN_ID):
             self.history.add_beginning()
         self.status.add_to_group(new_group_ID=CatGroup.PLAYER_CLAN_ID, age=self.age)
@@ -707,12 +655,8 @@ class Cat:
         return ids
 
     def rank_change(self, new_rank: CatRank, resort=False, new_thought=True):
-        """Changes the status of a cat. Additional functions are needed if you want to make a cat a leader or deputy.
-        :param new_rank: CatRank that the cat is becoming
-        :param resort: If sorting type is 'rank', and resort is True, it will resort the cat list. This should
-                only be true for non-timeskip status changes.
-        :param new_thought: If true, cat will receive a special rank change thought. Default is True
-        """
+
+
         from integration.clean_bootstrap import can_promote
         if not can_promote(self, new_rank, game):
             return False
@@ -749,7 +693,7 @@ class Cat:
             Cat.sort_cats()
 
     def rank_change_traits_skill(self, mentor):
-        """Updates trait and skill upon ceremony"""
+
         if self.status.rank in (CatRank.WARRIOR, CatRank.MEDICINE_CAT, CatRank.MEDIATOR, CatRank.QUEEN):
             if mentor:
                 max_influence = randint(0, 2)
@@ -770,18 +714,15 @@ class Cat:
         self.name = Name(prefix=new_prefix, suffix=new_suffix, biome=game.clan.biome, specsuffix_hidden=self.specsuffix_hidden, cat=self)
 
     def manage_outside_trait(self):
-        """To be run every moon on outside cats
-        to keep trait and skills making sense."""
+
+
         if not self.status.is_outsider and (not self.status.is_other_clancat):
             return
         self.personality.set_kit(self.age.is_baby())
 
     def describe_cat(self, short=False):
-        """Generates a string describing the cat's appearance and gender.
 
-        :param short: Whether to truncate the output, default False
-        :type short: bool
-        """
+
         output = Pelt.describe_appearance(self, short)
         if i18n.config.get('locale') == 'en':
             output = f'an {output}' if output[0].lower() in 'aeiou' else f'a {output}'
@@ -789,9 +730,8 @@ class Cat:
         return output
 
     def convert_history(self, died_by, scar_events):
-        """
-        Handle old history save conversions
-        """
+
+
         deaths = []
         if died_by:
             deaths.extend(({'involved': None, 'text': death, 'moon': '?'} for death in died_by))
@@ -801,7 +741,7 @@ class Cat:
         self.history = History(died_by=deaths, scar_events=scars, cat=self)
 
     def load_history(self):
-        """Load this cat's history"""
+
         if self._history:
             return
         try:
@@ -829,18 +769,15 @@ class Cat:
             print(f"WARNING: There was an error reading the history file of cat #{self} or their history file was empty. Default history info was given. Close game without saving if you have save information you'd like to preserve!")
 
     def save_history(self, history_dir, *, save_file=None):
-        """Save this cat's history.
 
-        :param history_dir: Directory to save cat's history to
-        :type history_dir: str
-        """
+
         if not os.path.exists(history_dir):
             os.makedirs(history_dir)
         history_dict = self.history.make_dict()
         (save_file or safe_save)(f'{history_dir}/{self.ID}_history.json', history_dict)
 
     def shunned_demotion(self):
-        """ lifegen function for shunned cats being demoted"""
+
         text = ''
         if self.status.rank == CatRank.LEADER:
             self.rank_change(CatRank.WARRIOR)
@@ -869,7 +806,7 @@ class Cat:
         return text
 
     def _ww_native_lead_ceremony(self):
-        """Create a leader ceremony and add it to the history"""
+
         from expansions.beneath_silverpelt.ceremonies import defer as _ww_prophecy_ceremony
         if _ww_prophecy_ceremony(self, Cat, game):
             return
@@ -1075,7 +1012,7 @@ class Cat:
         self.history.lead_ceremony = full_ceremony
 
     def one_moon(self, other_clan_cats: list=None):
-        """Handles a moon skip for an alive cat."""
+
         old_age = self.age
         if not _ww_week_processing(game):
             self.moons += 1
@@ -1098,12 +1035,8 @@ class Cat:
             self.update_mentor()
 
     def get_new_thought(self, thought_type: CatThought=None, other_clan_cats: list=None, other_cat: Cat=None):
-        """
-        Generates a thought for the cat, which displays on their profile.
-        :param thought_type: Indicate what type of thought should be generated
-        :param other_clan_cats: If cat is in a different clan, pass the list of their clanmates
-        :param other_cat: If a specific other cat should be included, include their object here.
-        """
+
+
         if not thought_type:
             thought_type = CatThought.WHILE_DEAD if self.dead else CatThought.WHILE_ALIVE
         if self.status.is_other_clancat and (not self.dead):
@@ -1126,7 +1059,7 @@ class Cat:
         _ww_tick_duty.thought(self)
 
     def relationship_interaction(self):
-        """Randomly choose a cat of the Clan and have an interaction with them."""
+
         cats_to_choose = [iter_cat for iter_cat in Cat.living_clan_cats() if iter_cat.ID != self.ID and iter_cat.status.alive_in_player_clan and (iter_cat.age != CatAge.NEWBORN)]
         from wilder_worlds_core.social_residence import candidates
         cats_to_choose = candidates(None, cats_to_choose, self, game.clan)
@@ -1143,7 +1076,7 @@ class Cat:
             self.contact_with_ill_cat(relevant_relationship.cat_to)
 
     def moon_skip_illness(self, illness):
-        """handles the moon skip for illness"""
+
         if not self.is_ill():
             return True
         if self.illnesses[illness]['event_triggered']:
@@ -1173,7 +1106,7 @@ class Cat:
             return False
 
     def moon_skip_injury(self, injury):
-        """handles the moon skip for injury"""
+
         if not self.is_injured():
             return True
         if self.injuries[injury]['event_triggered'] is True:
@@ -1201,7 +1134,7 @@ class Cat:
             return False
 
     def moon_skip_permanent_condition(self, condition):
-        """handles the moon skip for permanent conditions"""
+
         if not self.is_disabled():
             return 'skip'
         if self.permanent_condition[condition]['event_triggered']:
@@ -1229,43 +1162,43 @@ class Cat:
             return 'continue'
 
     def get_parents(self):
-        """Returns list containing parents of cat(id)."""
+
         if not self.inheritance:
             self.inheritance = Inheritance(self)
         return self.inheritance.parents.keys()
 
     def get_siblings(self):
-        """Returns list of the siblings(id)."""
+
         if not self.inheritance:
             self.inheritance = Inheritance(self)
         return self.inheritance.siblings.keys()
 
     def get_children(self):
-        """Returns list of the children (ids)."""
+
         if not self.inheritance:
             self.inheritance = Inheritance(self)
         return self.inheritance.kits.keys()
 
     def is_grandparent(self, other_cat: Cat):
-        """Check if the cat is the grandparent of the other cat."""
+
         if not self.inheritance:
             self.inheritance = Inheritance(self)
         return other_cat.ID in self.inheritance.grand_kits.keys()
 
     def is_parent(self, other_cat: Cat):
-        """Check if the cat is the parent of the other cat."""
+
         if not self.inheritance:
             self.inheritance = Inheritance(self)
         return other_cat.ID in self.inheritance.kits.keys()
 
     def is_sibling(self, other_cat: Cat):
-        """Check if the cats are siblings."""
+
         if not self.inheritance:
             self.inheritance = Inheritance(self)
         return other_cat.ID in self.inheritance.siblings.keys()
 
     def is_littermate(self, other_cat: Cat):
-        """Check if the cats are littermates."""
+
         if not self.inheritance:
             self.inheritance = Inheritance(self)
         if other_cat.ID not in self.inheritance.siblings.keys():
@@ -1274,7 +1207,7 @@ class Cat:
         return other_cat.ID in litter_mates
 
     def is_half_sibling(self, other_cat: Cat):
-        """ Checks if the cats are half-siblings. These cats share one birth parent, but not two."""
+
         if not self.inheritance:
             self.inheritance = Inheritance(self)
         all_parents = [p for p in (self.parent1, self.parent2) if p is not None]
@@ -1288,19 +1221,19 @@ class Cat:
         return False
 
     def is_uncle_aunt(self, other_cat: Cat):
-        """Check if the cats are related as uncle/aunt and niece/nephew."""
+
         if not self.inheritance:
             self.inheritance = Inheritance(self)
         return other_cat.ID in self.inheritance.siblings_kits.keys()
 
     def is_cousin(self, other_cat: Cat):
-        """Check if this cat and other_cat are cousins."""
+
         if not self.inheritance:
             self.inheritance = Inheritance(self)
         return other_cat.ID in self.inheritance.cousins.keys()
 
     def is_related(self, other_cat, cousin_allowed):
-        """Checks if the given cat is related to the current cat, according to the inheritance."""
+
         if not self.inheritance:
             self.inheritance = Inheritance(self)
         if cousin_allowed:
@@ -1308,7 +1241,7 @@ class Cat:
         return other_cat.ID in self.inheritance.all_involved
 
     def get_relatives(self, cousin_allowed=True) -> list:
-        """Returns a list of ids of all nearly related ancestors."""
+
         if not self.inheritance:
             self.inheritance = Inheritance(self)
         if cousin_allowed:
@@ -1316,13 +1249,8 @@ class Cat:
         return self.inheritance.all_but_cousins
 
     def get_ill(self, name, event_triggered=False, lethal=True, severity='default', grief_cat=None):
-        """Add an illness to this cat.
 
-        :param name: name of the illness (str)
-        :param event_triggered: Whether to have this illness skip `moon_skip_illness` for 1 moon, default `False` (bool)
-        :param lethal: Allow lethality, default `True` (bool)
-        :param severity: Override severity, default `'default'` (str, accepted values `'minor'`, `'major'`, `'severe'`)
-        """
+
         with _ww_medical_scope(Cat, game, self):
             _ww_grief_token = _ww_grief_episode_token(name, grief_cat, Cat)
             if self.dead:
@@ -1363,19 +1291,8 @@ class Cat:
                         _ww_record_reunion_grief(self, grief_cat, Cat, game)
 
     def get_injured(self, name, event_triggered=False, lethal=True, potential_scars=None, severity='default', *, allow_additional=True):
-        """Add an injury to this cat.
 
-        :param name: The injury to add
-        :type name: str
-        :param event_triggered: Whether to process healing immediately, defaults to False
-        :type event_triggered: bool, optional
-        :param lethal: _description_, defaults to True
-        :type lethal: bool, optional
-        :param potential_scars: List of possible scars to get upon healing, defaults to None
-        :type potential_scars: array, optional
-        :param severity: _description_, defaults to 'default'
-        :type severity: str, optional
-        """
+
         with _ww_medical_scope(Cat, game, self):
             if self.dead:
                 return
@@ -1482,7 +1399,7 @@ class Cat:
         return new_condition
 
     def not_working(self):
-        """returns True if the cat cannot work, False if the cat can work"""
+
         from expansions.beneath_silverpelt.availability import native_away
         if native_away(self):
             return True
@@ -1494,7 +1411,7 @@ class Cat:
         return any((self.injuries[injury]['severity'] != 'minor' for injury in self.injuries))
 
     def not_work_because_hunger(self):
-        """returns True if the only condition, why the cat cannot work is because of starvation"""
+
         non_minor_injuries = [injury for injury in self.injuries if self.injuries[injury]['severity'] != 'minor']
         if len(non_minor_injuries) > 0:
             return False
@@ -1502,7 +1419,7 @@ class Cat:
         return 'starving' in non_minor_illnesses and len(non_minor_illnesses) == 1
 
     def retire_cat(self):
-        """This is only for cats that retire due to health condition"""
+
         if self.moons > 6 and self.status.rank.is_any_apprentice_rank():
             _ment = Cat.fetch_cat(self.mentor) if self.mentor else None
             self.rank_change(CatRank.WARRIOR)
@@ -1511,22 +1428,22 @@ class Cat:
         return
 
     def is_ill(self):
-        """Returns true if the cat is ill."""
+
         return len(self.illnesses) > 0
 
     def is_injured(self):
-        """Returns true if the cat is injured."""
+
         return len(self.injuries) > 0
 
     def is_disabled(self):
-        """Returns true if the cat have permanent condition"""
+
         return len(self.permanent_condition) > 0
 
     def available_to_work(self):
         return self.status.alive_in_player_clan and (not self.not_working())
 
     def contact_with_ill_cat(self, cat: Cat):
-        """handles if one cat had contact with an ill cat"""
+
         infectious_illnesses = []
         if self.is_ill() or cat is None or (not cat.is_ill()):
             return
@@ -1620,7 +1537,7 @@ class Cat:
         return True
 
     def __remove_mentor(self):
-        """Should only be called by update_mentor, also sets fields on mentor."""
+
         if not self.mentor:
             return
         mentor_cat = Cat.fetch_cat(self.mentor)
@@ -1636,7 +1553,7 @@ class Cat:
         self.mentor = None
 
     def __add_mentor(self, new_mentor_id: str):
-        """Should only be called by update_mentor, also sets fields on mentor."""
+
         self.patrol_with_mentor = 0
         self.mentor = new_mentor_id
         mentor_cat = Cat.fetch_cat(self.mentor)
@@ -1650,7 +1567,7 @@ class Cat:
             self.former_mentor.remove(mentor_cat.ID)
 
     def update_mentor(self, new_mentor: Any=None, *, clear=False):
-        """Takes mentor's ID as argument, mentor could just be set via this function."""
+
         if clear:
             self.__remove_mentor()
             self.mentor = None
@@ -1689,7 +1606,7 @@ class Cat:
                 self.__add_mentor(new_mentor.ID)
 
     def join_df(self):
-        """ Becoming a DF trainee """
+
         if (self.history.beginning or {}).get('brook_soul_lost'):
             return None
         if self is getattr(game.clan, 'your_cat', None):
@@ -1707,7 +1624,7 @@ class Cat:
         self.update_df_mentor()
 
     def leave_df(self):
-        """ Exiting the DF as a trainee """
+
         from expansions.echoes_and_embers.mentorship_rules import end_bond
         end_bond(self)
         self.joined_df = False
@@ -1719,7 +1636,7 @@ class Cat:
         self.df_mentor = None
 
     def update_df_mentor(self):
-        """Handles giving clan members df mentors"""
+
         if (self.history.beginning or {}).get('brook_soul_lost'):
             return None
         if self.dead or self.df_mentor:
@@ -1752,10 +1669,8 @@ class Cat:
             df_mentor.df_apprentices.append(self.ID)
 
     def is_potential_mate(self, other_cat: Cat, for_love_interest: bool=False, age_restriction: bool=True, first_cousin_mates: bool=False, ignore_no_mates: bool=False, *, _ww_external_pair=False):
-        """
-        Checks if this cat is potential mate for the other cat.
-        There are no restrictions if the current cat already has a mate or not (this allows poly-mates).
-        """
+
+
         try:
             first_cousin_mates = get_clan_setting('first cousin mates')
         except:
@@ -1786,13 +1701,8 @@ class Cat:
         return bool(not is_former_mentor or get_clan_setting('romantic with former mentor'))
 
     def is_dateable(self, other_cat: Cat, age_restriction: bool=True, ignore_no_mates: bool=False, *, _ww_local_outsider=False, _ww_local_realm=False):
-        """
-            LifeGen-specific function to see if a cat can be dated/flirted with.
-            Heavily based on is_potential_mate with some key differences.
-            The age limit is 12 moons instead of 14 since the player is allowed to make that choice.
-            Adolescents are allowed to flirt with each other.
-            This function should not be used in place of is_potential_mate.
-        """
+
+
         if self.ID == other_cat.ID:
             return False
         if not ignore_no_mates and (self.no_mates or other_cat.no_mates):
@@ -1819,7 +1729,7 @@ class Cat:
         return True
 
     def _ww_bonds_native_unset_mate(self, other_cat: Cat, breakup: bool=False, fight: bool=False):
-        """Unset the mate from both self and other_cat"""
+
         if not other_cat:
             return
         if len(self.mate) < 1 or len(other_cat.mate) < 1:
@@ -1859,6 +1769,8 @@ class Cat:
                     other_relationship.like -= 30
         self.mate.remove(other_cat.ID)
         other_cat.mate.remove(self.ID)
+        from wilder_worlds_core.social_residence import public_separation
+        public_separation(self, other_cat, game)
         if other_cat.ID not in self.previous_mates:
             self.previous_mates.append(other_cat.ID)
         if self.ID not in other_cat.previous_mates:
@@ -1869,7 +1781,7 @@ class Cat:
             self.inheritance.update_all_mates()
 
     def _ww_bonds_native_set_mate(self, other_cat: Cat):
-        """Sets up a mate relationship between self and other_cat."""
+
         if other_cat.ID not in self.mate:
             self.mate.append(other_cat.ID)
         if self.ID not in other_cat.mate:
@@ -1902,7 +1814,7 @@ class Cat:
             other_relationship.mate = True
 
     def unset_adoptive_parent(self, other_cat: Cat):
-        """Unset the adoptive parent from self"""
+
         self.adoptive_parents.remove(other_cat.ID)
         self.create_inheritance_new_cat()
         other_cat.create_inheritance_new_cat()
@@ -1922,7 +1834,7 @@ class Cat:
             other_relationship.trust -= 10
 
     def set_adoptive_parent(self, other_cat: Cat):
-        """Sets up a parent-child relationship between self and other_cat."""
+
         self.adoptive_parents.append(other_cat.ID)
         self.create_inheritance_new_cat()
         if not self.dead:
@@ -1941,11 +1853,11 @@ class Cat:
             other_relationship.trust += 10
 
     def create_inheritance_new_cat(self):
-        """Creates the inheritance class for a new cat."""
+
         self.inheritance = Inheritance(self, True)
 
     def create_one_relationship(self, other_cat: Cat):
-        """Create a new relationship between current cat and other cat. Returns: Relationship"""
+
         if other_cat.ID in self.relationships:
             return self.relationships[other_cat.ID]
         if other_cat.ID == self.ID:
@@ -1955,7 +1867,7 @@ class Cat:
         return self.relationships[other_cat.ID]
 
     def create_relationships_new_cat(self):
-        """Create relationships with members of the new cat's group."""
+
         if not self.status.group_ID:
             return
         for inter_cat in Cat.all_cats.values():
@@ -1971,7 +1883,10 @@ class Cat:
             self.relationships[inter_cat.ID] = Relationship(self, inter_cat)
 
     def init_all_relationships(self, *, _ww_local_clan=False):
-        """Create Relationships to all current Clancats."""
+
+        from wilder_worlds_core.affectionate_gifts import public_parents
+        from wilder_worlds_core.relationship_options import starting_family
+        known_parents = public_parents(self)
         for id in self.all_cats:
             the_cat = self.all_cats.get(id)
             if (the_cat.ID is not self.ID and the_cat.moons > -1) and (not _ww_local_clan or not (self.status.is_other_clancat or the_cat.status.is_other_clancat) or self.status.group_ID == the_cat.status.group_ID):
@@ -1989,25 +1904,8 @@ class Cat:
                 respect = 0
                 comfort = 0
                 trust = 0
-                if (self.moons >= 6 and the_cat.moons >= 6
-                        and getattr(game.clan, 'your_cat', None) not in (self, the_cat)
-                        and game_setting_get('random relation')):
-                    if game.clan and the_cat == game.clan.instructor and (game.clan.instructor.dead_for >= self.moons):
-                        pass
-                    elif randint(1, 20) == 1 and romance < 1:
-                        like += randint(-25, 5)
-                        respect += randint(-10, 15)
-                        trust += randint(-15, 5)
-                        comfort += randint(-15, 10)
-                    else:
-                        like += randint(-10, 35)
-                        respect += randint(-10, 25)
-                        trust += randint(-5, 15)
-                        comfort += randint(-5, 15)
-                        if randint(1, 100 - like) == 1 and self.moons > 11 and (the_cat.moons > 11) and (self.age == the_cat.age):
-                            romance += randint(15, 30)
-                            comfort = int(comfort * 1.3)
-                            trust = int(trust * 1.2)
+                are_parents, siblings = starting_family(self, the_cat, known_parents)
+                related = related or are_parents or siblings
                 if are_parents and like < 60:
                     like = 60
                 if siblings and like < 30:
@@ -2079,7 +1977,7 @@ class Cat:
                                     rel['trust'] = old_rel['trust']
                                 else:
                                     rel['trust'] = -old_rel['jealousy']
-                        new_rel = Relationship(cat_from=self, cat_to=cat_to, mates=rel['mates'] or False, family=rel['family'] or False, romance=rel['romance'] or 0, like=rel['like'] or 0, respect=rel['respect'] or 0, comfort=rel['comfort'] or 0, trust=rel['trust'] or 0, log=rel['log'])
+                        new_rel = Relationship(cat_from=self, cat_to=cat_to, mates=(rel['mates'] or False) and (not (cat_to.ID in self.previous_mates and self.ID in cat_to.previous_mates and (cat_to.ID not in self.mate) and (self.ID not in cat_to.mate))), family=rel['family'] or False, romance=rel['romance'] or 0, like=rel['like'] or 0, respect=rel['respect'] or 0, comfort=rel['comfort'] or 0, trust=rel['trust'] or 0, log=rel['log'])
                         tiers(new_rel, rel)
                         _ww_social_restore(new_rel, rel)
                         self.relationships[rel['cat_to_id']] = new_rel
@@ -2349,7 +2247,7 @@ class Cat:
         return output
 
     def set_faded(self):
-        """This function is for cats that are faded. It will set the sprite and the faded tag"""
+
         self.faded = True
         if self.age == CatAge.NEWBORN:
             file_name = 'faded_newborn'
@@ -2375,19 +2273,19 @@ class Cat:
 
     @staticmethod
     def begin_moon_cache():
-        """Activate the living-clan-cat cache for the duration of a moon skip."""
+
         Cat._rebuild_living_clan_cache()
 
     @staticmethod
     def end_moon_cache():
-        """Deactivate the living-clan-cat cache once a moon skip is finished."""
+
         Cat._living_clan_cache = None
         Cat._living_clan_cache_len = -1
 
     @staticmethod
     def living_clan_cats():
-        """Returns cats currently alive in the player clan.
-        """
+
+
         if Cat._living_clan_cache is not None:
             if Cat._living_clan_cache_len != len(Cat.all_cats):
                 Cat._rebuild_living_clan_cache()
@@ -2396,7 +2294,7 @@ class Cat:
 
     @staticmethod
     def fetch_cat(ID: str):
-        """Fetches a cat object. Works for both faded and non-faded cats. Returns none if no cat was found."""
+
         if not ID or isinstance(ID, Cat):
             return ID
         elif not isinstance(ID, str):
@@ -2408,7 +2306,7 @@ class Cat:
 
     @staticmethod
     def load_faded_cat(cat: str):
-        """Loads a faded cat, returning the cat object. This object is saved nowhere else."""
+
         if not cat.isdigit():
             return
         try:
@@ -2516,8 +2414,8 @@ class Cat:
 
     @staticmethod
     def get_adjusted_age(cat: Cat):
-        """Returns the moons + dead_for moons rather than the moons at death for dead cats, so dead cats are sorted by
-        total age, rather than age at death"""
+
+
         if cat.dead:
             if constants.CONFIG['sorting']['sort_rank_by_death']:
                 if switch_get_value(Switch.sort_type) == 'rank':
@@ -2613,12 +2511,8 @@ class Cat:
             return _ww_week_save_cat(self, _ww_inventory_save(self, {'ID': self.ID, 'name_prefix': self.name.prefix, 'name_suffix': self.name.suffix, 'specsuffix_hidden': self.name.specsuffix_hidden, 'gender': self.gender, 'gender_align': self.genderalign, 'pronouns': self._pronouns if self._pronouns is not None else {i18n.config.get('locale'): self.pronouns}, 'birth_cooldown': self.birth_cooldown, 'status': self.status.get_status_dict(), 'dark_forest_affinity': self.dark_forest_affinity, 'starclan_affinity': self.starclan_affinity, 'backstory': self.backstory or None, 'moons': self.moons, 'trait': self.personality.trait, 'facets': self.personality.get_facet_string(), 'parent1': self.parent1, 'parent2': self.parent2, 'adoptive_parents': self.adoptive_parents, 'mentor': self.mentor or None, 'former_mentor': list(self.former_mentor) if self.former_mentor else [], 'patrol_with_mentor': self.patrol_with_mentor or 0, 'mate': self.mate, 'previous_mates': self.previous_mates, 'paralyzed': self.pelt.paralyzed, 'no_kits': self.no_kits, 'no_retire': self.no_retire, 'no_mates': self.no_mates, 'pelt_name': self.pelt.name, 'pelt_color': self.pelt.colour, 'pelt_length': self.pelt.length, 'sprite_newborn': self.pelt.cat_sprites['newborn'], 'sprite_kitten': self.pelt.cat_sprites['kitten'], 'sprite_adolescent': self.pelt.cat_sprites['adolescent'], 'sprite_adult': self.pelt.cat_sprites['adult'], 'sprite_senior': self.pelt.cat_sprites['senior'], 'sprite_para_adult': self.pelt.cat_sprites['para_adult'], 'eye_colour': self.pelt.eye_colour, 'eye_colour2': self.pelt.eye_colour2 or None, 'reverse': self.pelt.reverse, 'white_patches': self.pelt.white_patches, 'vitiligo': self.pelt.vitiligo, 'points': self.pelt.points, 'white_patches_tint': self.pelt.white_patches_tint, 'tortie_marking': self.pelt.tortie_marking, 'tortie_base': self.pelt.tortie_base, 'tortie_color': self.pelt.tortie_colour, 'tortie_pattern': self.pelt.tortie_pattern, 'skin': self.pelt.skin, 'tint': self.pelt.tint, 'skill_dict': self.skills.get_skill_dict(), 'scars': self.pelt.scars or [], 'accessory': self.pelt.accessory, 'experience': self.experience, 'current_apprentice': list(self.apprentice), 'former_apprentices': list(self.former_apprentices), 'faded_offspring': self.faded_offspring, 'opacity': self.pelt.opacity, 'prevent_fading': self.prevent_fading, 'favourite': self.favourite if self.favourite else 0, 'w_done': self.w_done if self.w_done else False, 'talked_to': self.talked_to if self.talked_to else False, 'insulted': self.insulted if self.insulted else False, 'flirted': self.flirted if self.flirted else False, 'joined_df': self.joined_df if self.joined_df else False, 'inventory': self.pelt.inventory if self.pelt.inventory else [], 'revives': self.revives if self.revives else 0, 'backstory_str': self.backstory_str if self.backstory_str else '', 'courage': self.courage if self.courage else 0, 'compassion': self.compassion if self.compassion else 0, 'intelligence': self.intelligence if self.intelligence else 0, 'empathy': self.empathy if self.empathy else 0, 'did_activity': self.did_activity if self.did_activity else False, 'df_mentor': self.df_mentor if self.df_mentor else None, 'df_apprentices': list(self.df_apprentices) if self.df_apprentices else [], 'faith': self.faith if self.faith else 0, 'no_faith': self.no_faith if self.no_faith else False, 'connected_dialogue': self.connected_dialogue if self.connected_dialogue else {}, 'lock_faith': self.lock_faith if self.lock_faith else 'flexible', 'df_patrols': self.df_patrols if self.df_patrols else 0, 'df_join_moon': self.df_join_moon if self.df_join_moon else 0, 'graduated_df': self.graduated_df if self.graduated_df else False, 'old_status': self.old_status if self.old_status else ''}))
 
     def determine_next_and_previous_cats(self, filter_func: Callable[[Cat], bool]=None):
-        """Determines where the next and previous buttons point to, relative to this cat.
 
-        :param filter_func: Allows you to constrain the list by any attribute of
-            the Cat object. Takes a function which takes in a Cat instance and
-            returns a boolean.
-        """
+
         sorted_specific_list = [check_cat for check_cat in Cat.all_cats_list if check_cat.dead == self.dead and check_cat.status.alive_in_player_clan == self.status.alive_in_player_clan and (not check_cat.faded) and (check_cat.moons >= 0)]
         if game.clan.demon in sorted_specific_list:
             sorted_specific_list.remove(game.clan.demon)
@@ -2665,16 +2559,14 @@ def create_cat(rank, moons=None, biome=None):
     return new_cat
 
 def create_example_cats():
-    """
-    creates kittens for the player to choose from
-    """
+
+
     for cat_index in range(12):
         game.choose_cats[cat_index] = create_cat(rank=CatRank.KITTEN)
 
 def create_option_preview_cat(scar: str=None, acc: str=None):
-    """
-    Creates a cat with the specified scar
-    """
+
+
     new_cat = Cat(loading_cat=True, pelt=Pelt(name='SingleColour', colour='WHITE', length='medium', eye_color='SAGE', reverse=False, white_patches=None, vitiligo=None, points=None, tortie_marking=None, tortie_base=None, tortie_pattern=None, tortie_colour=None, tint='gray', skin='BLUE', scars=[scar] if scar else [], adult_sprite=8, accessory=[acc] if acc else []))
     new_cat.age = CatAge.ADULT
     return new_cat

@@ -1,4 +1,3 @@
-"""Observe committed native interaction boundaries without replaying effects."""
 from collections import Counter
 from functools import wraps
 import logging
@@ -104,6 +103,7 @@ class Boundary:
                 state.extra['interaction_sequence'] = sequence
                 state.dirty = True
         except Exception:
+
             logger.exception('Interaction result could not be recorded')
         return False
 
@@ -117,6 +117,14 @@ def record_scene(function):
         action = switch_get_value(Switch.talk_category)
         label = {'flirt': 'Flirt scene result', 'insult': 'Insult scene result'}.get(action, 'Talk scene result')
         metadata = {'scene': current_scene}
+        offer = dialogue_object.get('_ww_social_news')
+        if isinstance(offer, dict) and offer.get('menu'):
+            metadata['news_menu'] = True
+        if isinstance(offer, dict) and isinstance(offer.get('fact'), dict):
+            fact = offer['fact']
+            if fact.get('uid') and fact.get('private') is False:
+                from wilder_worlds_core.social_news import conversation_id
+                metadata['news_conversation'] = conversation_id(self.cat, self.you, game, fact)
         if action == 'insult' and dialogue_object.get('insult_withheld') is True:
             label = 'Insult withheld scene result'
             metadata['insult_delivered'] = False

@@ -185,12 +185,24 @@ def patrol(outcome, patrol, chosen_lifegen_cats, game, native):
         ),
         accountable=patrol_actor(outcome, patrol),
     )
+    reactions = [row for row in reactions if row["leader"] in cats and not row["leader"].dead]
     if not reactions:
         return result
+    from dialogue.voices import disposition
+
     narrative, effects, details, art = result
     details = dict(details)
+    actor = game.clan.your_cat
     for row in reactions:
-        cat = row["cat"]
+        cat, leader = row["cat"], row["leader"]
+        if actor is cat:
+            row["text"] = f"You flinch at the sound of {leader.name}’s voice."
+        elif actor is leader:
+            row["text"] = f"{cat.name} draws back when you move closer."
+        elif disposition(cat, leader) == "hostile":
+            row["text"] = f"{cat.name} bares their teeth at {leader.name}."
+        else:
+            row["text"] = f"{cat.name} keeps a tail-length away from {leader.name}."
         prior_log = details.get(cat, "")
         details[cat] = (prior_log + "<br><br>" if prior_log else "") + row["text"]
     return (

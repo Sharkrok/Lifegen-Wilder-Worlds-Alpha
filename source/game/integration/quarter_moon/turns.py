@@ -5,7 +5,7 @@ from wilder_worlds_core import neighbor_population as _ww_neighbor_population
 from wilder_worlds_core import neighbor_life as _ww_neighbor_life
 from expansions.the_warriors_path import native_duty as _ww_tick_duty
 from wilder_worlds_core.leadership import can_succeed as _ww_can_succeed
-'Weekly native dispatcher with distinct diagnostic and release activation.'
+
 from functools import wraps
 from .clock import Calendar
 from . import persistence, native_health, cooldowns, pregnancy, resources, milestones, narrative, warning_text, new_life

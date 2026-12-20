@@ -1,17 +1,6 @@
-"""
-
-This file contains:
-  The start screen,
-  The switch clan screen,
-  The settings screen,
-  And the statistics screen.
-
-
-
-"""
-
 import os
-import webbrowser
+import platform
+import subprocess
 import traceback
 import random
 from html import escape
@@ -40,9 +29,8 @@ from ..housekeeping.version import get_version_info
 from ..ui.generate_button import get_button_dict, ButtonStyles
 
 
-
 class StartScreen(Screens):
-    
+
 
     def __init__(self, name=None):
         super().__init__(name)
@@ -51,7 +39,7 @@ class StartScreen(Screens):
         self.error_open = False
 
     def choose_random_menu(self, folder_path):
-        """This will choose a random menu to display from the menus folder."""
+
         files = os.listdir(folder_path)
         png_files = [file for file in files if file.endswith('.png')]
 
@@ -62,10 +50,11 @@ class StartScreen(Screens):
             return "resources/images/menu.png"
 
     def handle_event(self, event):
-        """This is where events that occur on this page are handled.
-        For the pygame_gui rewrite, button presses are also handled here."""
+
+
         if event.type == pygame_gui.UI_TEXT_BOX_LINK_CLICKED:
             if event.link_target.startswith("https://"):
+                import webbrowser
                 webbrowser.open(event.link_target)
             return
         if event.type == pygame_gui.UI_BUTTON_START_PRESS:
@@ -93,7 +82,7 @@ class StartScreen(Screens):
             elif event.ui_element == self.quit:
                 quit_game(savesettings=False, clearevents=False)
             elif event.ui_element == self.social_buttons["discord_button"]:
-                webbrowser.open("https://discord.gg/26ccZuJUK")
+                open_url('https://discord.gg/26ccZuJUK')
             elif event.ui_element == self.social_buttons["tumblr_button"]:
                 open_url("https://officialclangen.tumblr.com/")
             elif event.ui_element == self.social_buttons["twitter_button"]:
@@ -104,15 +93,10 @@ class StartScreen(Screens):
             ) and self.continue_button.is_enabled and not reload_before_continue(game):
                 self.change_screen(GameScreen.CAMP)
 
-    
-    
-    
-    
-    
 
     def exit_screen(self):
-        
-        
+
+
         self.continue_button.kill()
         self.switch_clan_button.kill()
         self.new_clan_button.kill()
@@ -176,11 +160,12 @@ class StartScreen(Screens):
             self.error_open = False
 
     def screen_switches(self):
-        
+
 
         super().screen_switches()
         if game.event_editing:
             game.event_editing = False
+
 
         bg = pygame.image.load(self.choose_random_menu("resources/menus")).convert()
 
@@ -196,6 +181,7 @@ class StartScreen(Screens):
             {"mainmenu_bg": bg},
         )
         self.set_bg("mainmenu_bg")
+
 
         self.hide_menu_buttons()
         Screens.show_mute_buttons()
@@ -285,7 +271,7 @@ class StartScreen(Screens):
         )
 
         self.error_gethelp = pygame_gui.elements.UITextBox(
-            'Having trouble opening your Clan? Send the error below and a screenshot to the <a href="https://discord.gg/26ccZuJUK">Wilder Worlds Discord</a>.',
+            'Having trouble opening your Clan? Share the error and a screenshot in the <a href="https://discord.gg/26ccZuJUK">Wilder Worlds Discord</a>.',
             ui_scale(pygame.Rect((527, 215), (175, 300))),
             object_id="#text_box_22_horizleft",
             starting_height=3,
@@ -298,6 +284,7 @@ class StartScreen(Screens):
             get_button_dict(ButtonStyles.SQUOVAL, (178, 30)),
             object_id="@buttonstyles_squoval",
             manager=MANAGER,
+
             starting_height=2,
             tool_tip_text="Opens the data directory. "
             "This is where save files "
@@ -307,6 +294,7 @@ class StartScreen(Screens):
         self.closebtn = UIImageButton(
             ui_scale(pygame.Rect((693, 215), (22, 22))),
             "",
+
             starting_height=2,
             object_id="#exit_window_button",
             manager=MANAGER,
@@ -326,7 +314,7 @@ class StartScreen(Screens):
                     f"{get_cache_dir()}/changelog_popup_shown", encoding="utf-8"
                 ) as read_file:
                     lastCommit = read_file.readline()
-                    if lastCommit == 'WW-ALPHA-0.1.07-2026.12.18':
+                    if lastCommit == 'WW-ALPHA-0.1.08-2026.12.19':
                         show_changelog = False
 
             if show_changelog:
@@ -334,7 +322,7 @@ class StartScreen(Screens):
                 with open(
                     f"{get_cache_dir()}/changelog_popup_shown", "w", encoding="utf-8"
                 ) as write_file:
-                    write_file.write('WW-ALPHA-0.1.07-2026.12.18')
+                    write_file.write('WW-ALPHA-0.1.08-2026.12.19')
 
         self.warning_label_background = UISurfaceImageButton(
             ui_scale(pygame.Rect((50, 601), (700, 32))),
@@ -376,13 +364,14 @@ class StartScreen(Screens):
                 if x not in game.clan.clan_cats:
                     game.clan.remove_cat(x)
 
+
         game_settings_load()
 
 from wilder_worlds_core.feature_routes import install as _install_feature_routes
 _install_feature_routes('start-screen.extensions', StartScreen)
 
-
-
+from integration.core_features.lifegen_import_ui import install_start as install_import
+install_import(StartScreen, allow_lifegen_import=False)
 
 from integration.core_features.menu_native import install as _ww_core_menu_layout
 _ww_core_menu_layout(StartScreen)

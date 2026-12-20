@@ -33,7 +33,7 @@ def stage_available(step, checks, evidence=None):
 def catch(key, prey, skill, base, *bonuses):
     if prey is None:
         success = (
-            "You reach your assessor with a controlled, sheathed-paw practice strike."
+            "You tap your assessor’s shoulder with one paw, claws sheathed."
         )
         failure = "Your assessor spots the twitch of a paw and sidesteps your blow."
     elif prey == "mouse":
@@ -141,13 +141,13 @@ SCENES = {
                 option(
                     "account",
                     "Get back on time and talk through the hunt",
-                    "You returned along the agreed route and explained your attempts.",
+                    "On the way back, you tell {assessor} how you crept up on the mouse, right down to where you put each paw.",
                     changes={"feedback": 1},
                 ),
                 option(
                     "avoid",
                     "Give a quick answer and skip what went wrong",
-                    "You returned but avoided discussing the parts that need practice.",
+                    "“It went fine,” you mumble, quickening your pace.",
                     changes={"feedback": -1},
                 ),
             ),
@@ -482,7 +482,7 @@ SCENES = {
                 option(
                     "rush",
                     "Spring before the opening closes",
-                    "You rushed the approach before settling your stance.",
+                    "You spring before you’ve got your hind paws firmly under you.",
                     changes={"stealth": -2},
                     check=catch("ambush", None, "FIGHTER", 0.45, "stealth"),
                 ),

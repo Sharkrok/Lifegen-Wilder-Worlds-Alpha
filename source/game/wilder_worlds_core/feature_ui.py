@@ -72,7 +72,7 @@ def inset_surface(bounds, units, fill="#b0a077"):
 
 
 def inset(container, rect, *, fill="#b0a077"):
-    """A flat, single-line panel for closely spaced groups of controls."""
+
     import pygame
     from pygame_gui.core import UIContainer
     from pygame_gui.elements import UIImage
@@ -285,3 +285,26 @@ def portrait(container, cat, x, y, size=100):
                     manager=MANAGER, container=container)
     image.disable()
     return image
+
+
+def visit_scene(view, row, session, partner):
+    context = session["context"]
+    player = view.game.clan.your_cat
+    met = session["phase"] == "conversation" or row.get("meeting", {}).get("met")
+    guard = view.owner.all_cats.get(context["guard"]) if session["phase"] == "approach" else None
+    companion = partner if met else guard
+    view.widgets.append(portrait(view.window, player, 24, 36, 110))
+    if companion is not None:
+        view.widgets.append(portrait(view.window, companion, 564, 44, 110))
+    heading = str(partner.name) if met else "Leaving camp" if session["phase"] == "approach" else "Back in camp"
+    view.text((136, 38, 424, 43), "<b>" + escape(heading) + "</b>", heading=True, centered=True)
+    when = "Dusk" if context["period"] == "dusk" else "Night"
+    where = context["place"]["name"] if met else str(view.game.clan.name) + "Clan"
+    view.text((136, 84, 424, 72), escape(when + " • " + where), centered=True)
+
+
+def leaving_camp(partner, guard):
+    text = "You’ve arranged to meet " + escape(str(partner.name)) + "."
+    if guard is not None:
+        text += "<br><br>" + escape(str(guard.name)) + " sits just inside the camp entrance, ears pricked."
+    return text + "<br><br>How will you slip out?"

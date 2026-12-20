@@ -10,12 +10,13 @@ STATES = frozenset({"sick", "grieving", "shunned", "injured"})
 
 
 def conversation_order(shuffled, history, speaker=None, listener=None):
-    """Try fresh openings first. Keep every candidate for the cast checks."""
+
     from dialogue.voices import disposition
 
     stance = disposition(speaker, listener)
     if len(shuffled) < 2 or (not history and stance == "neutral"):
         return shuffled
+
 
     latest = {
         key: index
@@ -36,8 +37,12 @@ def conversation_order(shuffled, history, speaker=None, listener=None):
 
     def priority(item):
         key, block = item
+        if key == "WW_warrior_vigil":
+            return -2, 0, -1
         last = latest.get(key, -1)
         recent = heard.get(opening(block), last)
+
+
         for rule in block.get("relationships") or ():
             if (not isinstance(rule, dict) or rule.get("cats_from") != ["t_c"]
                     or rule.get("cats_to") != ["y_c"]):
@@ -54,6 +59,7 @@ def conversation_order(shuffled, history, speaker=None, listener=None):
         "close": {"min_like_30", "min_like_40", "min_trust_30", "min_comfort_30"},
         "respectful": {"min_respect_50"},
     }.get(stance, ())
+
 
     return sorted(shuffled, key=priority)
 
@@ -178,6 +184,7 @@ def response(cat, you, game, pools):
             and not verified.intersection(STATES | {"player_grieving", "player_sick", "player_injured"})):
         personal = familiar_words(cat, verified, stance)
         if stance in ("hostile", "guarded", "devoted"):
+
             options = personal
         else:
             options.extend(personal)
@@ -236,6 +243,60 @@ def exchange(intro, *choices):
     return result
 
 
+def vigil_opening(cat, you, game):
+    from .talk_facts import beginning
+    from .warrior_vigils import KEY as vigil_key
+    from .remembered_talk import follow_up
+    from dialogue.voices import disposition
+
+    row = beginning(you).get(vigil_key)
+    if not isinstance(row, dict) or row.get("state") != "completed" or row.get("discussed_with"):
+        return None
+    stance = disposition(cat, you)
+    if stance not in ("close", "devoted"):
+        return None
+    memory = follow_up(cat, you, game, stance, (), include_vigil=True)
+    if not memory or not memory[0].startswith("remember.vigil."):
+        return None
+    verified = facts(cat, you, game)
+    if ("target_adult" not in verified or "omen_shared_knowledge" in verified
+            or verified.intersection(STATES | {"player_" + key for key in STATES})):
+        return None
+    return dict(vigil_replies(cat, you, game, memory[1]), frequency=1,
+                cats={"t_c": {}, "y_c": {}}, _ww_supplemental_response_id=memory[0])
+
+
+def vigil_replies(cat, you, game, opening):
+    from dialogue.voices import disposition, temperament
+    from .services import optional_callback
+
+    dedication = optional_callback(game, "native.remembrance.dedication")
+    enabled = getattr(getattr(game, "_wilder_worlds_runtime", None), "selected", ())
+    name = dedication(you) if dedication and "a-thousand-moons" in enabled else None
+    choices = []
+    if name and all(c.isalpha() or c in " ’'-" for c in name):
+        choices.append(("Tell them who it’s for.", [
+            f"[You tell t_c how you chose your name so you’d hear a little of {name} every time someone called you.]",
+            "I’d like to hear a story about the two of you sometime. If you feel up to it."
+            if temperament(cat) == "quiet" else
+            f"Then I’m glad you told me. Next time I call you, I’ll think of {name} too.",
+        ], "trust", 2))
+    choices.extend([
+        ("I kept trying my name out.",
+         "Go on, say it out loud. I’ll cheer loud enough for the whole Clan."
+         if temperament(cat) == "wry" else
+         "Say it again. I want to hear how it sounds when you say it.", "like", 1),
+        ("I still feel like an apprentice.",
+         "Well, I’d trust you to guard my nest. Even if you did spend half the night wondering who put you in charge."
+         if temperament(cat) == "blunt" else
+         "I’d sleep soundly with you on watch, y_c. I mean it.", "comfort", 1),
+        ("Can we just sit a while?",
+         "[t_c settles beside you, tail curled over your paws.]"
+         if disposition(cat, you) == "devoted" else "[t_c makes room beside you.]", "trust", 0),
+    ])
+    return exchange([opening], *choices)
+
+
 def install(owner, game):
     if owner.__dict__.get("_ww_supplemental_talk", False):
         return
@@ -248,14 +309,33 @@ def install(owner, game):
 
     @wraps(native)
     def choose(self, possible_dialogue, flirt=False):
+        import i18n
+        from scripts.game_structure.game.switches import Switch, switch_get_value
+
+        if (
+            not flirt and not getattr(self, "debug", False)
+            and i18n.config.get("locale") == "en"
+            and switch_get_value(Switch.talk_category) == "talk"
+        ):
+            from .crush_talk import prepare
+
+            possible_dialogue = prepare(possible_dialogue, self.cat, self.you, game)
+            vigil = vigil_opening(self.cat, self.you, game)
+            if vigil:
+                possible_dialogue = dict(possible_dialogue, WW_warrior_vigil=vigil)
+
         key, block = native(self, possible_dialogue, flirt)
+        if key == "WW_warrior_vigil":
+            from .warrior_vigils import read, store
+
+            row = read(self.you, game)
+            row["discussed_with"] = str(self.cat.ID)
+            store(self.you, game, row)
+            return key, block
         if key == "general":
             import logging
 
             logging.getLogger(__name__).debug("No matching dialogue scene. Using the quiet fallback.")
-        import i18n
-        from scripts.game_structure.game.switches import Switch, switch_get_value
-
         if (
             flirt
             or getattr(self, "debug", False)
@@ -299,11 +379,13 @@ def install(owner, game):
 
 
 def familiar_words(cat, verified, stance):
-    """Everyday conversation only. A special scene or medical update has its own words."""
+
     from dialogue.voices import upbringing, temperament
 
     home = upbringing(cat)
     manner = temperament(cat)
+
+
     voices = {
         "hostile": {
             "quiet": "I waited for you to leave. You didn’t. So I will.",
@@ -401,7 +483,7 @@ def familiar_words(cat, verified, stance):
 
 
 def camp_scene(key, speaker, listener, block):
-    """Keep the original cast, conditions and scene keys. Only change spoken text."""
+
     if key not in {
         "warrior_14", "warrior_15", "warrior_16", "warrior_17", "warrior_18", "warrior_19",
         "brooding_like_6", "brooding_nice_tokit01", "brooding_kitten6", "brooding_kitten8",

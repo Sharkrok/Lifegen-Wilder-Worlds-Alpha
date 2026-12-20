@@ -2,8 +2,7 @@ from scripts.ui.elements.image_button import UIImageButton
 
 
 class CatButton(UIImageButton):
-    """Basic UIButton subclass for at sprite buttons. It stores the cat ID.
-    Can also be used as a general button that holds some data"""
+
 
     def __init__(
         self,

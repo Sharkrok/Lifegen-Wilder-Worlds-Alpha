@@ -220,7 +220,8 @@ def install_patrol(cls):
     def completed(self,path,*args,**kwargs):
         before=getattr(self,'_ww_patrol_record',None);result=original(self,path,*args,**kwargs)
         ticket=getattr(self,'_ww_mentor_trust_ticket',None)
-        if ticket and path!='decline' and getattr(self,'_ww_patrol_record',None) not in (None,before):
+        from wilder_worlds_core.clan_stories import safe_return
+        if ticket and path=='proceed' and safe_return(self, hunt=True) and getattr(self,'_ww_patrol_record',None) not in (None,before):
             try:
                 addition=returning(self,ticket)
                 if addition and isinstance(result,tuple) and len(result)==4:result=(result[0]+'\n\n'+addition,*result[1:])
@@ -242,12 +243,15 @@ def returning(patrol,ticket,*,checkpoint=None):
     if (plan.get('status')!='started' or ticket.get('source')!=plan.get('source')
             or set(ticket.get('members',()))!=set(plan.get('formation',{}).get('members',()))):return None
     if not set(ticket['members'])<={str(c.ID) for c in patrol.patrol_cats} or not set(ticket['members'])<=set(native.get('cats',[])):return None
+    from wilder_worlds_core.clan_stories import willing_pair
+    if not willing_pair(teacher, pupil) or not any(c is game.clan.your_cat for c in (teacher, pupil)):return None
+    if not all(any(c is p for c in patrol.patrol_cats) for p in (teacher, pupil)):return None
     witnesses=[c for c in patrol.patrol_cats if context.here(game,c)];observers=[str(c.ID) for c in witnesses]
     def operation(value,saved):
         s=value['sessions'][ticket['session']];t=s['trust']
         if t.get('return_record'):return None
         source=h.event(value,game,teacher,pupil,'mentor_native_patrol_returned',dict(session=s['uid'],native_record=native['uid'],native_patrol=deepcopy(native['patrol']),actual_participants=list(native['cats']),learner_led_final_stretch=True,mentor_watched_without_interrupting=True),sources=[t['route_lead'],s['social']['patrol']['source']],observers=observers)
-        row=h.emit(value,saved,game,s,teacher,pupil,'trust_patrol_return',f'After the patrol encounter, {pupil.name} leads the final stretch back. {teacher.name} watches their choices without interrupting.',dict(trust_patrol_return=True,trust_source=source['uid']),observers=observers)
+        row=h.emit(value,saved,game,s,teacher,pupil,'trust_patrol_return',f'{pupil.name} takes the lead on the way back to camp. For once, {teacher.name} follows without a word.',dict(trust_patrol_return=True,trust_source=source['uid']),observers=observers)
         t['return_record']=row['uid'];h.seal(value,game,s,teacher,pupil)
         saved.records[native['uid']]=deepcopy(saved.records[native['uid']])
         saved.records[native['uid']]['text']+='\n\n'+row['text']

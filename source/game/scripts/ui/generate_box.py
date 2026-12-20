@@ -85,6 +85,7 @@ def get_tileset(style: BoxData) -> Tileset:
 
     surface = style.surface
 
+
     width = (
         ceil(ui_scale_value(surface.get_width()) / style.tilecount[0])
         * style.tilecount[0]
@@ -99,6 +100,7 @@ def get_tileset(style: BoxData) -> Tileset:
     tile_edge_length = round(height / style.tilecount[1])
     tile_size = (tile_edge_length, tile_edge_length)
     ninetile = True
+
 
     topleft = _get_tile_from_coords(scaled_base, (0, 0), tile_size)
     top = _get_tile_from_coords(scaled_base, (1, 0), tile_size)
@@ -190,15 +192,8 @@ def get_box(
     sides=True,
     use_extra_if_available: bool = True,
 ) -> pygame.Surface:
-    """
-    Generate a surface of arbitrary length and height from a given input surface
-    :param style: the BoxStyles style to create from, or BoxData to draw from
-    :param unscaled_dimensions: the SCALED dimensions of the final box
-    :param sides: Whether to render the sides of the box or just end it abruptly.
-        Tuple of booleans in order: Top, right, bottom, left. Also accepts a single boolean for all 4 values
-    :param use_extra_if_available: Whether to use the expanded tileset if the style has it. Default True.
-    :return: A surface
-    """
+
+
     if isinstance(style, BoxStyles):
         style = boxstyles[style.value]
 
@@ -220,12 +215,7 @@ def _get_box(
     *,
     scale,
 ) -> pygame.Surface:
-    """
-    A wrapper for get_box that lets it be typehinted & still cache properly
-    :param style:
-    :param scaled_dimensions:
-    :return:
-    """
+
 
     notouchytouchyeverpls = scale
 
@@ -303,10 +293,12 @@ def _get_box(
             )
         )
 
+
     tilecount = (
         scaled_dimensions[0] // tileset.edge_length,
         scaled_dimensions[1] // tileset.edge_length,
     )
+
 
     extra_width = (
         0
@@ -361,14 +353,13 @@ def _get_box(
     )
 
 
-
-
     row_length = tilecount[0] + (1 if extra_width_tiles is not None else 0)
     row_x = [x * tileset.edge_length for x in range(row_length - 1)]
     if extra_width_tiles is not None:
         row_x.append(row_x[-1] + extra_width)
     else:
         row_x.append(row_x[-1] + tileset.edge_length)
+
 
     top_row = (
         [tileset.topleft]
@@ -382,6 +373,7 @@ def _get_box(
     coords = [(x, 0) for x in row_x]
     top_row = tuple(zip(top_row, coords))
 
+
     middle_row = (
         [tileset.left]
         + [tileset.middle] * (tilecount[0] - 2)
@@ -391,6 +383,7 @@ def _get_box(
             else [tileset.right]
         )
     )
+
 
     extra_row = (
         (
@@ -406,6 +399,7 @@ def _get_box(
         else None
     )
 
+
     bottom_row = (
         [tileset.bottomleft]
         + [tileset.bottom] * (tilecount[0] - 2)
@@ -420,6 +414,7 @@ def _get_box(
         (x, scaled_dimensions[1] - tileset.bottomleft.get_height()) for x in row_x
     ]
     bottom_row = tuple(zip(bottom_row, coords))
+
 
     surface = pygame.Surface(scaled_dimensions, flags=pygame.SRCALPHA)
 

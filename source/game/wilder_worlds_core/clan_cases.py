@@ -1,4 +1,3 @@
-"""Optional investigations. A suspicion never changes the actual murder record."""
 import random
 
 from .hearing_jurisdiction import current_group
@@ -21,7 +20,9 @@ GUIDE = (
     "A trusted friend can help you search. Ask a Clanmate about the fur you found or give them time to talk. "
     "After two clues you can confront a suspect. A failed accusation costs trust. "
     "You can promise to keep quiet or warn the cat you plan to tell. To go public, "
-    "choose Tell the Clan on a later turn. Breaking your word can cost you trust."
+    "choose Tell the Clan on a later turn. Breaking your word can cost you trust. "
+    "Once you know who did it, ask a Clanmate to speak beside you. You won’t give away "
+    "the name. A cat who agrees must still be willing and in camp when you speak."
 )
 
 
@@ -33,6 +34,7 @@ def remember(cat, owner, game):
     group = cat.status.get_last_living_group() if cat.dead else cat.status.group_ID
     if not home or str(group) != home or actor.moons < 6 or not present(actor, owner, game):
         return
+
     local = [c.ID for c in owner.all_cats.values()
              if c is not cat and c.moons >= 6 and current_group(c, game.clan) == home
              and present(c, owner, game)]
@@ -64,7 +66,7 @@ def cases(owner, game):
 
 
 def facts(victim, owner, row=None):
-    """Match the latest death, including its place among repeated deaths that moon."""
+
     from .death_disclosure import matching
     from .hearing_jurisdiction import disclosure_groups
 
@@ -75,6 +77,7 @@ def facts(victim, owner, row=None):
     moon = (row or {}).get("moon", death.get("moon"))
     if deaths and (type(moon) is not int or death.get("moon") != moon):
         return None, {}
+
     records = (victim.history.murder or {}).get("is_victim", [])
     if not isinstance(records, list):
         return None, {}
@@ -111,6 +114,7 @@ def facts(victim, owner, row=None):
             return None
         return revealed
 
+
     known = read(entry)
     if known is None:
         return None, {}
@@ -146,6 +150,7 @@ def find_clue(victim, killer, row, owner, actor):
         return f"At the edge of a scuffed patch of earth, you find {texture} snagged on a root."
     if killer.ID not in row["roster"]:
         return "The scent fades at the edge of camp. There’s no telling who else passed this way."
+
     matches = [str(cat.name) for cid in row["roster"] if (cat := owner.all_cats.get(cid))
                and cat is not actor and not getattr(cat, "faded", False)
                and trace(cat) == (color, length)]
@@ -156,7 +161,36 @@ def find_clue(victim, killer, row, owner, actor):
     return "Too many Clanmates have fur like this. It’s time to start asking questions."
 
 
-QUESTIONS = ("ask", "listen", "compare", "check")
+QUESTIONS = ("ask", "listen", "compare", "check", "stand")
+
+
+def supporters(victim, row, owner, game, killer, known):
+    actor = game.clan.your_cat
+    aware = known.get("aware_individuals", ())
+    if not killer or actor.ID not in aware:
+        return
+    for cid, record in row.get("support", {}).items():
+        cat = owner.all_cats.get(cid)
+        if (cat and cat is not actor and cat is not killer and cid in aware
+                and cid in row["roster"] and record.get("agreed") is True
+                and record.get("player") == actor.ID and record.get("victim") == victim.ID
+                and record.get("culprit") == killer.ID and not cat.dead and not cat.faded
+                and current_group(cat, game.clan) == row["home"] and present(cat, owner, game)
+                and case_dialogue.willing(cat, actor)):
+            yield cat
+
+
+def ask_to_stand(cat, actor, victim, killer, known, row, when):
+    source = row.get("source") or {}
+    promised = source.get("cat") == cat.ID and source.get("answer") == "promise"
+    informed = cat.ID in known.get("aware_individuals", ())
+    line, agreed = case_dialogue.stand(cat, actor, victim, killer, informed, promised)
+    row.setdefault("support", {})[cat.ID] = dict(
+        player=actor.ID, victim=victim.ID, culprit=killer.ID, week=when, agreed=agreed
+    )
+    if promised and agreed:
+        source["released"] = True
+    return line
 
 
 def questions(cat, actor, row):
@@ -254,7 +288,7 @@ def answer(victim, row, cat, choice, owner, game):
 def after_report(row, owner, game, killer):
     source = row.get("source") or {}
     actor = game.clan.your_cat
-    if (source.get("answer") != "promise" or source["player"] != actor.ID
+    if (source.get("answer") != "promise" or source.get("released") or source["player"] != actor.ID
             or source["culprit"] != killer.ID):
         return ""
     cat = owner.all_cats.get(source["cat"])
@@ -292,13 +326,22 @@ def options(victim, row, owner, game):
             if case_dialogue.willing(c, actor):
                 yield ("help", c.ID), f"Ask {c.name}", "Ask this cat to help you investigate."
     if killer in local and actor.ID in known.get("aware_individuals", []):
-        yield ("report", killer.ID), "Tell the Clan", f"Tell the Clan what you know about {killer.name}."
+        detail = f"Tell the Clan what you know about {killer.name}."
+        for ally in supporters(victim, row, owner, game, killer, known):
+            detail += f" {ally.name} will speak with you."
+        yield ("report", killer.ID), "Tell the Clan", detail
         if (not row["claim"] and actor.ID in row["roster"] and
                 (trusted(killer, actor) or killer.ID in actor.mate or killer.is_sibling(actor)
                  or killer.is_parent(actor) or actor.is_parent(killer))):
             yield ("cover", killer.ID), "Take the blame", f"Try to protect {killer.name}. Others may see through it."
     for c in local:
-        yield from questions(c, actor, row)
+        informed = killer is not None and actor.ID in known.get("aware_individuals", ())
+        for item in questions(c, actor, row):
+            if informed and c is not killer and item[0][0] == "check":
+                continue
+            yield item
+        if informed and c is not killer and c.ID not in row.get("support", {}):
+            yield ("stand", c.ID), "Ask for support", "Ask what they can tell the Clan without naming a suspect."
 
 
 def act(victim, row, action, owner, game, rng=random):
@@ -318,6 +361,11 @@ def act(victim, row, action, owner, game, rng=random):
     helper = owner.all_cats.get(row["helper"])
     assisted = bool(helper and present(helper, owner, game) and case_dialogue.willing(helper, actor)
                     and current_group(helper, game.clan) == row["home"] and helper is not killer)
+    if kind == "stand":
+        row["last"] = tick(game)
+        line = ask_to_stand(cat, actor, victim, killer, known, row, row["last"])
+        row["notes"] = (row["notes"] + [line])[-8:]
+        return line
     if kind == "help":
         row["helper"] = cat.ID
         row["last"] = tick(game)
@@ -366,6 +414,7 @@ def act(victim, row, action, owner, game, rng=random):
     elif kind in QUESTIONS:
         text = interview(cat, actor, victim, killer, known, row, kind, roll, chance, owner, tick(game))
     if reveal:
+        allies = list(supporters(victim, row, owner, game, killer, known)) if kind == "report" else []
         killer.history.reveal_murder(victim, killer.ID, clan_reveal=True, shunned_cat=killer)
         if row["claim"]:
             claims.correct(victim, row, owner, game, "reveal", known)
@@ -373,7 +422,19 @@ def act(victim, row, action, owner, game, rng=random):
         text = (case_dialogue.confession(killer, actor, victim) if kind != "report"
                 else f"You tell the Clan that {killer.name} killed {victim.name}.")
         from scripts.event_class import Single_Event
-        game.cur_events_list.append(Single_Event(text, ["birth_death"], [victim.ID, killer.ID]))
+        involved = [victim.ID, killer.ID, actor.ID]
+        if allies:
+            names = [str(ally.name) for ally in allies]
+            if len(names) == 1:
+                text += f" {names[0]} steps up beside you. “I know it too. Let me tell you what I know.”"
+            else:
+                together = ", ".join(names[:-1]) + " and " + names[-1]
+                text += f" {together} step forward. One by one, they give their accounts."
+            for ally in allies:
+                involved.append(ally.ID)
+                bond = actor.relationships.get(ally.ID) or actor.create_one_relationship(ally)
+                bond.trust = min(100, bond.trust + 3)
+        game.cur_events_list.append(Single_Event(text, ["birth_death"], list(dict.fromkeys(involved))))
         if kind == "report" and (reply := after_report(row, owner, game, killer)):
             text += " " + reply
     row["last"] = tick(game)

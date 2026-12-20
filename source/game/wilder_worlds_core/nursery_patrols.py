@@ -1,4 +1,3 @@
-"""What reaches the nursery when a patrol returns. Leave the source record intact."""
 import re
 
 from .hearing_jurisdiction import current_group
@@ -7,6 +6,7 @@ from .patrol_evidence import can_share, review
 
 FIELD = "nursery_listeners"
 OUTINGS = {"hunting", "training", "border", "med", "territory"}
+
 OLD_SUMMARY = re.compile(
     r"^[^.!?\n]+ leads (?:the (?:dawn|daytime|dusk|night) "
     r"(?:hunting (?:trip|practice)|border patrol|herb gathering|training)\b"
@@ -19,7 +19,7 @@ def young(cat):
 
 
 def remember(metadata, audience, owner):
-    """Record age at delivery. A returning crew can reach more listeners next week."""
+
     for uid in audience:
         cat = owner.all_cats.get(uid)
         if cat is not None and young(cat):
@@ -30,7 +30,8 @@ def listener_age(viewer, record):
     audience = record.get("patrol", {}).get("hub_report", {})
     ages = audience.get(FIELD, {}) if isinstance(audience, dict) else {}
     age = ages.get(str(viewer.ID)) if isinstance(ages, dict) else None
-    return age if type(age) is int and 0 <= age < 6 else getattr(viewer, "moons", 6)
+
+    return age if type(age) is int and age < 6 else getattr(viewer, "moons", 6)
 
 
 def duplicate(types, metadata, words):
@@ -134,6 +135,125 @@ def report_week(record):
     return max(0, tick - 1) if type(tick) is int else 0
 
 
+GATHERING = (
+    "The camp has been quiet for so long. Now it fills with voices, all at once. You squirm deeper into the nest.",
+    "A tumble of voices wakes you. The cats who went to the Gathering are back. You try to pick out a voice you know.",
+    "“All the Clans? Together?” you ask. “Just for tonight,” comes the sleepy answer. “At the full moon we put our claws away.”",
+    "Everyone’s back from the Gathering. You want to know whether the other Clans have kits your age. How come they never get to come along?",
+    "The cats coming back from the Gathering smell of so many strangers. You try to sort out where one scent ends and the next begins.",
+    "You listen to the cats who went to the Gathering talking over one another. Next time, you might get to see it for yourself.",
+)
+RETURN_PREFIX = "The delegates return from the full-moon Gathering."
+
+
+def age_at(viewer, clan, when):
+
+    from integration.quarter_moon.clock import Calendar, WEEKS_PER_MOON
+
+    moons = getattr(viewer, "moons", None)
+    if type(moons) is int and moons < 0:
+        return -1
+    if type(moons) is not int or getattr(viewer, "dead", False):
+        return 6
+    if type(when) is not int or when < 0 or type(getattr(clan, "age", None)) is not int:
+        return moons
+    now = Calendar.load(clan.age, getattr(clan, "_ww_weekly_clock", None)).tick
+    age = Calendar.load(moons, getattr(viewer, "_ww_weekly_age", None)).tick
+    return (age - max(0, now - when)) // WEEKS_PER_MOON
+
+
+def event_tick(event):
+    from .event_records import ORIGIN, valid_origin
+
+    meta = getattr(event, "_ww_event_unknown_fields", {}) or {}
+    origin = getattr(event, "_ww_event_origin", meta.get(ORIGIN))
+    if valid_origin(origin):
+        return origin["tick"]
+    return None
+
+
+def journal_tick(row):
+    moon, week = row.get("observed_moon"), row.get("observed_week")
+    if type(moon) is int and type(week) is int and 0 <= week < 4:
+        return moon * 4 + week
+    return None
+
+
+HERB_SCENTS = (
+    "A sharp, leafy smell makes your nose twitch. You turn your face into the moss.",
+    "A cat brushes past your nest. Something bitter clings to their fur. You sneeze.",
+    "Someone’s chewing leaves nearby. You wriggle closer to the warm belly beside you.",
+    "A paw, cool and smelling of crushed stems, slips past your ear. You twitch it away.",
+)
+
+
+def _impression(age, types, cats, viewer, text, *, gathering=False, when=None):
+
+    if age >= 6:
+        return None
+    if age < 0:
+        return ""
+    if str(viewer.ID) in cats or "alert" in types or "faith" in types:
+        return None
+    if gathering:
+        return GATHERING[age]
+    if "interaction" in types or "observed_change" in types:
+        return ""
+    if not cats:
+
+        return None
+    if "ceremony" in types:
+        if isinstance(text, str) and "final warrior assessment" in text:
+            return ""
+        if age == 0:
+            return "A single voice carries across the clearing. Then the whole Clan calls out together. You feel it through the floor of the nest."
+        if age == 1:
+            return "The Clan is calling out a new name. You try to join in, but all that comes out is a squeak."
+        return None
+    if age == 0:
+        if "birth_death" in types:
+            return "A low murmur runs through the den. For a little while, every cat who passes your nest steps very softly."
+        if "health" in types:
+            return HERB_SCENTS[(when or 0) % len(HERB_SCENTS)]
+        return ""
+    return None
+
+
+def event_view(event, game, seen, *, gathering=False):
+    from copy import copy
+
+    viewer = game.clan.your_cat
+    when = event_tick(event)
+    age = age_at(viewer, game.clan, when)
+    if age < 6 and duplicate(event.types, getattr(event, "_ww_event_unknown_fields", {}), event.text):
+        return None
+    words = _impression(age, event.types, event.cats_involved, viewer, event.text,
+                        gathering=gathering, when=when)
+    if words is None:
+        return event
+    source = getattr(event, "_ww_returning_delegate", None) if gathering else None
+    if source and words and 2 <= age < 6:
+        name = source[1]
+        words = {
+            2: f"“All the Clans? Together?” you ask {name}. “Just for tonight. At the full moon we put our claws away.”",
+            3: f"“Do the other Clans have kits my age?” you ask {name}. “They do. And I bet they’re asking why they can’t go to the Gathering, too.”",
+            4: f"You sniff the strange scents clinging to {name}. “Did you sit next to all the Clans?” “It felt like it. I barely had room for my tail!”",
+            5: f"“Could I sit with you at the Gathering when I’m an apprentice?” you ask {name}. “If we both get picked, save me a spot.”",
+        }[age]
+    if not words or (when, words) in seen:
+        return None
+    seen.add((when, words))
+    view = copy(event)
+    view.text, view.cat_dict = words, {}
+    view.cats_involved = [source[0]] if source and 2 <= age < 6 else []
+
+
+    view._ww_event_unknown_fields = {}
+    if hasattr(view, "gathering_report_id"):
+        del view.gathering_report_id
+    return view
+
+
 def observation(report, age, *, when=0):
     topic = subject(report)
     party = [cat for cat in report["participants"] if cat["id"] in report["witnesses"]]
@@ -170,7 +290,13 @@ def observation(report, age, *, when=0):
     elif topic == "training":
         words = f"{who} went out to practice. You try a little pounce of your own on a scrap of moss."
     elif topic == "border":
-        words = f"{who} went to check the border. You try to picture how far you’d have to walk to get there."
+        words = (
+            f"{who} {back} back from the border. You put a paw in one of the tracks. "
+            "You’ll have to grow a bit before it fits."
+            if age < 4 else
+            f"{who} {back} back from the border. You straighten your whiskers and walk "
+            "across the clearing just the way you saw the patrol do it."
+        )
     elif topic == "hunting":
         words = f"{who} went hunting. You keep an eye on the fresh-kill pile."
     else:
@@ -195,23 +321,93 @@ def glimpse(record, viewer, clan):
     return observation(public, age, when=report_week(record))
 
 
-def hub(rows, game):
+DEPARTURES = "ww_nursery_departures"
+
+
+def remember_departure(row, owner, game):
+    from .childhood import present, young as in_nursery
+    from .hearing_jurisdiction import official
+    from .services import history_beginning
+
+    kit = game.clan.your_cat
+    if (not in_nursery(kit) or kit.moons < 2 or row.get("dispatch_viewer") != kit.ID
+            or not row.get("week_end_crew") or row.get("status") != "completed"
+            or row["kind"] not in ("border", "hunting")
+            or row["group"] != current_group(kit, game.clan)):
+        return
+    crew = row["participants"]
+    if not crew or kit.ID in crew or any(not row.get("names", {}).get(i) for i in crew):
+        return
+    history = history_beginning(kit)
+    entries = history.setdefault(DEPARTURES, [])
+    if not isinstance(entries, list) or any(
+        not isinstance(item, dict) or item.get("tick") == row["tick"] for item in entries
+    ):
+        return
+    party = {i: row["names"][i] for i in crew}
+    who = names([{"name": name} for name in party.values()])
+    deputy = official(owner, game.clan, row["group"], "deputy")
+    if (deputy is not None and deputy.ID == row.get("decided_by")
+            and deputy.ID not in party and present(deputy, owner, game)):
+        party[deputy.ID] = str(deputy.name)
+        words = (f"You listen for your name as {deputy.name} calls for {who}. "
+                 "You know you’re too little to go. Still, you listen right to the end.")
+    elif kit.moons == 2:
+        words = f"You watch {who} leave camp. You can see the tip of a tail. Now even that’s gone."
+    elif row["kind"] == "border":
+        words = (f"You watch {who} head out to check the border. You try to follow, "
+                 "but only as far as the entrance. You’ll have to imagine the rest.")
+        if row.get("period") == "night":
+            words = f"You watch {who} leave camp. How do you find the border in the dark?"
+    else:
+        words = (f"You creep after {who} on the way out to hunt. "
+                 "You stop at the entrance. Someday you’ll get to take the next step.")
+    entries.append(dict(tick=row["tick"], actor=kit.ID, activity=row["id"],
+                        names=party, text=words))
+
+
+def departures(viewer):
+    history = getattr(getattr(viewer, "history", None), "beginning", None)
+    entries = history.get(DEPARTURES) if isinstance(history, dict) else None
+    if not isinstance(entries, list):
+        return
+    for item in entries:
+        if (not isinstance(item, dict) or item.get("actor") != viewer.ID
+                or type(item.get("tick")) is not int or item["tick"] < 0
+                or not isinstance(item.get("activity"), str)
+                or not isinstance(item.get("text"), str)
+                or not isinstance(item.get("names"), dict)
+                or not all(isinstance(i, str) and isinstance(name, str)
+                           for i, name in item["names"].items())):
+            continue
+        yield dict(uid="departure|" + item["activity"], tick=item["tick"],
+                   activity=item["activity"], title="Leaving camp", text=item["text"],
+                   cats=list(item["names"]), names=dict(item["names"]), destination=None)
+
+
+def hub(rows, game, *, memories=False):
     viewer = game.clan.your_cat
     records = game.clan._ww_journal.records
-    result, seen = [], set()
+    result = list(departures(viewer)) if memories else []
+    watched = {row["tick"] for row in result}
+    seen = set()
     for row in rows:
         record = records.get(row["uid"], {})
-        age = listener_age(viewer, record)
+        age = listener_age(viewer, record) if record else age_at(viewer, game.clan, row["tick"])
         if age >= 6:
-            result.append(row)
+            if not memories:
+                result.append(row)
             continue
-        if age < 0:
+        if not memories or age < 0:
+            continue
+        if row["tick"] in watched and not record and row["uid"].startswith(("departure|", "weekly|")):
             continue
         if record:
             view = glimpse(record, viewer, game.clan)
         elif row["uid"].startswith("border-announcement|") and age >= 2:
             view = ("A warning", "You hear a warning about the border. Even if a rabbit runs across it, you have to stop.", [])
         elif row["uid"].startswith("departure|") and age >= 2:
+
             view = ("Leaving camp", row["text"], row["cats"])
         elif row["uid"].startswith("weekly|") and age >= 2:
             view = ("From the nursery", "You hear the older cats talking about an outing. You prick up your ears.", [])
@@ -224,39 +420,58 @@ def hub(rows, game):
         if key in seen:
             continue
         seen.add(key)
-        result.append(dict(row, title=title, text=words, cats=ids, destination=None))
+        item = dict(row, title=title, text=words, cats=ids, destination=None)
+        if record and ids:
+            party = record["patrol"]["public_report"]["participants"]
+            item["names"] = {cat["id"]: cat["name"] for cat in party if cat["id"] in ids}
+        result.append(item)
+    result.sort(key=lambda row: row["tick"], reverse=True)
     return result
 
 
 def journal(rows, game):
-    """Keep the same perspective in the Journal, even after a change of MC."""
+
     viewer = game.clan.your_cat
     seen = set()
-    for row in rows:
+    from .social_news import journal_conversations
+
+    for row in journal_conversations(rows, game):
         types = row.get("types", ())
+        action = row.get("social_action")
+        if isinstance(action, dict) and "ww_visit_actor" in action:
+            if viewer is None or str(viewer.ID) != action["ww_visit_actor"]:
+                continue
         if "faith" in types:
             reader = row.get("ww_faith_viewer", row.get("roles", {}).get("y_c"))
             if reader is None or str(reader) != str(getattr(viewer, "ID", None)):
                 continue
         if "patrol_result" in types and viewer is not None:
-            from .hub_reports import known
+            from .hub_reports import known, participated
 
+            if not participated(row, viewer):
+                continue
             patrol = row.get("patrol", {})
             if ("hub_report" in patrol or "public_report" in patrol) and not known(row, viewer):
                 continue
             if listener_age(viewer, row) < 6:
-                view = glimpse(row, viewer, game.clan)
-                if not view:
-                    continue
-                title, words, ids = view
-                key = (row.get("moon"), row.get("week"), title, words)
-                if key in seen:
-                    continue
-                seen.add(key)
-                row = dict(row, category=title, text=words, cats=ids,
-                           actors={uid: row.get("actors", {})[uid] for uid in ids if uid in row.get("actors", {})},
-                           roles={})
+                continue
         elif (young(viewer) or row.get("ww_nursery_viewer") is not None) and duplicate(
                 types, row, row.get("text")):
             continue
+        elif viewer is not None and (row.get("category") == "Event" or "observed_change" in types):
+            when = journal_tick(row)
+            age = age_at(viewer, game.clan, when)
+            words = row.get("text")
+            gathering = isinstance(words, str) and words.startswith(RETURN_PREFIX)
+            if gathering and row.get("roles", {}).get("y_c") not in (None, str(viewer.ID)):
+                continue
+            if age < 6 and duplicate(types, row, words):
+                continue
+            impression = _impression(age, types, row.get("cats", ()), viewer, words,
+                                     gathering=gathering, when=when)
+            if impression is not None:
+                if not impression or (when, impression) in seen:
+                    continue
+                seen.add((when, impression))
+                row = dict(row, text=impression, cats=[], roles={}, actors={})
         yield row

@@ -1,4 +1,3 @@
-"""Lossless bounded pages for large native recovery evidence."""
 import json
 
 

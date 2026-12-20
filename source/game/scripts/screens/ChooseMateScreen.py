@@ -52,9 +52,11 @@ class ChooseMateScreen(Screens):
         self.offspring_tab_button = None
         self.potential_mates_button = None
 
+
         self.all_mates = []
         self.all_offspring = []
         self.all_potential_mates = []
+
 
         self.mates_page = 0
         self.offspring_page = 0
@@ -64,9 +66,11 @@ class ChooseMateScreen(Screens):
         self.offspring_cat_buttons = {}
         self.potential_mates_buttons = {}
 
+
         self.mates_container = None
         self.offspring_container = None
         self.potential_container = None
+
 
         self.kits_selected_pair = True
         self.single_only = False
@@ -80,17 +84,20 @@ class ChooseMateScreen(Screens):
         self.offspring_page_display = None
         self.mate_page_display = None
 
+
         self.open_tab = "potential"
         self.tab_buttons = {}
 
         self.no_kits_message = None
 
+
         self.work_thread = None
 
     def handle_event(self, event):
-        """Handles events."""
+
         if event.type == pygame_gui.UI_BUTTON_START_PRESS:
             self.mute_button_pressed(event)
+
 
             if event.ui_element == self.back_button:
                 self.selected_mate_index = 0
@@ -113,6 +120,7 @@ class ChooseMateScreen(Screens):
                 else:
                     print("invalid next cat", self.next_cat)
 
+
             elif event.ui_element == self.checkboxes.get("single_only"):
                 if self.single_only:
                     self.single_only = False
@@ -131,6 +139,7 @@ class ChooseMateScreen(Screens):
                 else:
                     self.kits_selected_pair = True
                 self.update_offspring_container()
+
 
             elif event.ui_element == self.offspring_next_page:
                 self.offspring_page += 1
@@ -174,7 +183,7 @@ class ChooseMateScreen(Screens):
                 self.change_screen(GameScreen.PROFILE)
 
     def screen_switches(self):
-        """Sets up the elements that are always on the page"""
+
         super().screen_switches()
         self.show_mute_buttons()
 
@@ -186,7 +195,7 @@ class ChooseMateScreen(Screens):
         )
 
         self.info = pygame_gui.elements.UITextBox(
-            "screens.choose_mate.info",
+            "You can only see the mates and kits your cat knows about. ""Choose 'No mates' to see cats with no known mate. The lines show ""how well they get along. Small hearts show romantic interest.",
             ui_scale(pygame.Rect((0, 5), (375, 100))),
             object_id=get_text_box_theme("#text_box_22_horizcenter_spacing_95"),
             anchors={"centerx": "centerx"},
@@ -235,9 +244,11 @@ class ChooseMateScreen(Screens):
             manager=MANAGER,
         )
 
+
         contain_rect = ui_scale(pygame.Rect((85, 400), (630, 219)))
 
         self.mates_container = pygame_gui.core.UIContainer(contain_rect, MANAGER)
+
 
         self.mates_next_page = UISurfaceImageButton(
             ui_scale(pygame.Rect((366, 179), (34, 34))),
@@ -255,6 +266,7 @@ class ChooseMateScreen(Screens):
         )
 
         self.offspring_container = pygame_gui.core.UIContainer(contain_rect, MANAGER)
+
 
         self.offspring_next_page = UISurfaceImageButton(
             ui_scale(pygame.Rect((366, 179), (34, 34))),
@@ -288,6 +300,7 @@ class ChooseMateScreen(Screens):
 
         self.potential_container = pygame_gui.core.UIContainer(contain_rect, MANAGER)
 
+
         self.potential_next_page = UISurfaceImageButton(
             ui_scale(pygame.Rect((366, 179), (34, 34))),
             Icon.ARROW_RIGHT,
@@ -311,6 +324,7 @@ class ChooseMateScreen(Screens):
             container=self.potential_container,
         )
 
+
         self.single_only_text = pygame_gui.elements.UITextBox(
             "screens.choose_mate.no_mates",
             ui_scale(pygame.Rect((517, 11), (104, -1))),
@@ -325,9 +339,11 @@ class ChooseMateScreen(Screens):
             container=self.potential_container,
         )
 
+
         self.mates_page = 0
         self.offspring_page = 0
         self.potential_mates_page = 0
+
 
         self.toggle_mate = UIImageButton(
             ui_scale(pygame.Rect((323, 310), (153, 30))),
@@ -335,6 +351,7 @@ class ChooseMateScreen(Screens):
         )
 
         self.open_tab = "potential"
+
 
         self.update_current_cat_info()
 
@@ -377,7 +394,7 @@ class ChooseMateScreen(Screens):
             self.the_cat.unset_mate(self.selected_cat, breakup=True)
 
     def update_both(self, *, reset_pages=True):
-        """Updates both the current cat and selected cat info."""
+
 
         self.update_current_cat_info(
             reset_selected_cat=False, reset_pages=reset_pages
@@ -385,16 +402,14 @@ class ChooseMateScreen(Screens):
         self.update_selected_cat()
 
     def update_mates_container(self):
-        """Updates everything in the mates container, including the list of current mates,
-        and the page"""
 
-        self.all_mates = self.chunks([Cat.fetch_cat(i) for i in self.the_cat.mate], 30)
+
+        self.all_mates = self.chunks([Cat.fetch_cat(i) for i in _ww_mates(self.the_cat, editable=True)], 30)
         self.update_mates_container_page()
 
     def update_mates_container_page(self):
-        """Updates just the current page for the mates container, does
-        not refresh the list. It will also update the disable status of the
-        next and last page buttons"""
+
+
         for ele in self.mates_cat_buttons:
             self.mates_cat_buttons[ele].kill()
         self.mates_cat_buttons = {}
@@ -403,8 +418,9 @@ class ChooseMateScreen(Screens):
             self.fav[marker].kill()
         self.fav = {}
 
+
         if len(self.all_mates) == 1 and len(self.all_mates[0]) == 1:
-            
+
             self.mates_page = 0
             self.mates_last_page.disable()
             self.mates_next_page.disable()
@@ -480,17 +496,11 @@ class ChooseMateScreen(Screens):
             i += 1
 
     def update_offspring_container(self):
-        """Updates everything in the mates container, including the list of current mates, checkboxes
-        and the page"""
-        self.all_offspring = [
-            Cat.fetch_cat(i)
-            for i in list(self.the_cat.inheritance.kits)
-            if isinstance(Cat.fetch_cat(i), Cat)
-        ]
-        if self.selected_cat and self.kits_selected_pair:
-            self.all_offspring = [
-                i for i in self.all_offspring if self.selected_cat.is_parent(i)
-            ]
+
+
+        from expansions.interwoven_fates.event_visibility import known_offspring
+        partner = self.selected_cat if self.kits_selected_pair else None
+        self.all_offspring = known_offspring(self.the_cat, partner)
 
         self.all_offspring = self.chunks(self.all_offspring, 24)
 
@@ -512,9 +522,8 @@ class ChooseMateScreen(Screens):
         self.update_offspring_container_page()
 
     def update_offspring_container_page(self):
-        """Updates just the current page for the mates container, does
-        not refresh the list. It will also update the disable status of the
-        next and last page buttons"""
+
+
         for ele in self.offspring_cat_buttons:
             self.offspring_cat_buttons[ele].kill()
         self.offspring_cat_buttons = {}
@@ -599,9 +608,9 @@ class ChooseMateScreen(Screens):
 
             self.no_kits_message = pygame_gui.elements.UITextBox(
                 (
-                    "screens.choose_mate.no_kits_pair"
+                    "You don't know of any kits these two have had together."
                     if self.kits_selected_pair and self.selected_cat
-                    else "screens.choose_mate.no_kits_single"
+                    else "You don't know of any kits this cat has had."
                 ),
                 ui_scale(pygame.Rect((0, 0), (497, 120))),
                 container=self.offspring_container,
@@ -613,8 +622,7 @@ class ChooseMateScreen(Screens):
             )
 
     def update_potential_mates_container(self):
-        """Updates everything in the potential mates container, including the list of current mates, checkboxes
-        and the page"""
+
 
         if "single_only" in self.checkboxes:
             self.checkboxes["single_only"].kill()
@@ -648,14 +656,11 @@ class ChooseMateScreen(Screens):
 
         self.all_potential_mates = self.chunks(self.get_valid_mates(), 24)
 
-        
 
         self.update_potential_mates_container_page()
 
     def update_potential_mates_container_page(self):
-        """Updates just the current page for the mates container, does
-        not refresh the list. It will also update the disable status of the
-        next and last page buttons"""
+
 
         for ele in self.potential_mates_buttons:
             self.potential_mates_buttons[ele].kill()
@@ -783,8 +788,8 @@ class ChooseMateScreen(Screens):
         self.mate_page_display = None
 
     def update_current_cat_info(self, reset_selected_cat=True, *, reset_pages=True):
-        """Updates all elements with the current cat, as well as the selected cat.
-        Called when the screen switched, and whenever the focused cat is switched"""
+
+
         self.the_cat = Cat.all_cats[switch_get_value(Switch.cat)]
         if not self.the_cat.inheritance:
             self.the_cat.create_inheritance_new_cat()
@@ -863,9 +868,10 @@ class ChooseMateScreen(Screens):
         )
 
         info = self.the_cat.get_info_block()
-        if self.the_cat.mate:
-            info += f"\n{len(self.the_cat.mate)} " + i18n.t(
-                "general.mate", count=len(self.the_cat.mate)
+        mates = _ww_mates(self.the_cat, editable=True)
+        if mates:
+            info += f"\n{len(mates)} " + i18n.t(
+                "general.mate", count=len(mates)
             )
         self.current_cat_elements["info"] = pygame_gui.elements.UITextBox(
             info,
@@ -876,8 +882,8 @@ class ChooseMateScreen(Screens):
 
         if reset_selected_cat:
             self.selected_cat = None
-            if self.the_cat.mate:
-                self.selected_cat = Cat.fetch_cat(self.the_cat.mate[0])
+            if mates:
+                self.selected_cat = Cat.fetch_cat(mates[0])
             self.update_selected_cat()
 
         self.draw_tab_button()
@@ -886,8 +892,7 @@ class ChooseMateScreen(Screens):
         self.update_offspring_container()
 
     def draw_tab_button(self):
-        """Draw the tab buttons, and will switch the currently open tab if the button is
-        not supposed to show up."""
+
 
         for x in self.tab_buttons:
             self.tab_buttons[x].kill()
@@ -906,7 +911,7 @@ class ChooseMateScreen(Screens):
 
         mates_tab_shown = False
         button_rect.bottomleft = ui_scale_offset((7, 8))
-        if self.the_cat.mate:
+        if _ww_mates(self.the_cat, editable=True):
             self.tab_buttons["mates"] = UISurfaceImageButton(
                 button_rect,
                 "screens.choose_mate.current",
@@ -973,15 +978,19 @@ class ChooseMateScreen(Screens):
             self.tab_buttons["potential"].disable()
 
     def update_selected_cat(self):
-        """Updates all elements of the selected cat"""
+
 
         for ele in self.selected_cat_elements:
             self.selected_cat_elements[ele].kill()
         self.selected_cat_elements = {}
 
-        if not isinstance(self.selected_cat, Cat):
+        if not isinstance(self.selected_cat, Cat) or (
+            self.selected_cat.ID in self.the_cat.mate
+            and self.selected_cat.ID not in _ww_mates(self.the_cat)
+        ):
             self.selected_cat = None
             self.toggle_mate.disable()
+            self.toggle_mate.hide()
             return
 
         self.draw_compatible_line_affection()
@@ -994,7 +1003,7 @@ class ChooseMateScreen(Screens):
                     if self.selected_cat.ID in self.the_cat.mate
                     else (
                         "resources/images/heart_breakup.png"
-                        if self.selected_cat.ID in self.the_cat.previous_mates
+                        if self.selected_cat.ID in _ww_mates(self.the_cat, former=True)
                         else "resources/images/heart_maybe.png"
                     )
                 ).convert_alpha(),
@@ -1021,9 +1030,10 @@ class ChooseMateScreen(Screens):
         )
 
         info = self.selected_cat.get_info_block()
-        if self.selected_cat.mate:
-            info += f"\n{len(self.selected_cat.mate)} " + i18n.t(
-                "general.mate", count=len(self.selected_cat.mate)
+        other_mates = _ww_mates(self.selected_cat)
+        if other_mates:
+            info += f"\n{len(other_mates)} " + i18n.t(
+                "general.mate", count=len(other_mates)
             )
 
         self.selected_cat_elements["info"] = pygame_gui.elements.UITextBox(
@@ -1076,7 +1086,7 @@ class ChooseMateScreen(Screens):
             del warning_rect
 
     def draw_compatible_line_affection(self, *, create_relationships=True):
-        """Draws the heart-line based on capability, and draws the hearts based on romantic love."""
+
         compatibility = get_personality_compatibility(self.the_cat, self.selected_cat)
 
         if compatibility == CatCompatibility.POSITIVE:
@@ -1086,6 +1096,7 @@ class ChooseMateScreen(Screens):
         else:
             line = "resources/images/line_neutral.png"
 
+
         self.selected_cat_elements["compat_line"] = pygame_gui.elements.UIImage(
             ui_scale(pygame.Rect((0, 190), (200, 78))),
             pygame.transform.scale(
@@ -1094,6 +1105,7 @@ class ChooseMateScreen(Screens):
             ),
             anchors={"centerx": "centerx"},
         )
+
 
         if self.the_cat.dead:
             romantic_love = 0
@@ -1127,6 +1139,7 @@ class ChooseMateScreen(Screens):
                 ),
             )
             x_pos += 27
+
 
         if self.selected_cat.dead:
             romantic_love = 0
@@ -1167,7 +1180,7 @@ class ChooseMateScreen(Screens):
         self.loading_screen_on_use(self.work_thread, self.update_both)
 
     def get_valid_mates(self):
-        """Get a list of valid mates for the current cat"""
+
 
         valid_mates = [
             i
@@ -1180,7 +1193,7 @@ class ChooseMateScreen(Screens):
             and i.status.is_outsider == self.the_cat.status.is_outsider
             and i.status.group_ID == self.the_cat.status.group_ID
             and i.ID not in self.the_cat.mate
-            and (not self.single_only or not i.mate)
+            and (not self.single_only or not _ww_mates(i))
             and (
                 not self.have_kits_only
                 or get_clan_setting("same sex birth")
@@ -1192,3 +1205,5 @@ class ChooseMateScreen(Screens):
 
 from expansions.interwoven_fates.mate_picker import install as _ww_interwoven_mate_picker
 _ww_interwoven_mate_picker(ChooseMateScreen)
+
+from expansions.interwoven_fates.event_visibility import known_mates as _ww_mates

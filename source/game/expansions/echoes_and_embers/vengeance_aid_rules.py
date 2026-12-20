@@ -214,8 +214,10 @@ def resolve_battle(
             key + ":" + item["id"],
             record,
         )
+    successor = None
     if battle["attacker_won"]:
-        for cat in vclans.offices(state, owner, game):
+        leader, incumbent = vclans.offices(state, owner, game)
+        for cat in (leader, incumbent):
             if (
                 cat
                 and str(cat.ID) in {state["villain_id"], *state["recruit_ids"]}
@@ -225,22 +227,29 @@ def resolve_battle(
                 cat.exile()
         survivors = [c for c in loyal if vclans.local(c, state) and c.moons >= 12]
         survivors.sort(key=lambda c: c.experience, reverse=True)
-        vclans.liberation_successor(state, survivors, game)
+        successor = vclans.liberation_successor(state, survivors, game, incumbent)
         state["stage"] = "liberated"
         request["stage"] = "liberated"
     else:
         request["stage"] = "defeated"
     force.returning(state, request, game, reason="battle_finished")
+    if not battle["attacker_won"]:
+        outcome = f"{villain.name} holds the camp. The relief party has to turn back."
+    elif successor is not None:
+        outcome = (
+            f"{villain.name} has lost the camp. {successor.name} takes charge until "
+            "a medicine cat can escort the new leader to meet the ancestors."
+        )
+    else:
+        outcome = f"{villain.name} has lost the camp. The Clan has yet to choose a successor."
+    people = [petitioner, commander, villain]
+    if successor is not None and all(cat is not successor for cat in people):
+        people.append(successor)
     record(
-        [petitioner, commander, villain],
+        people,
         game.clan.age,
         vclans.name(state, game),
         "vengeance_liberation",
-        f"{commander.name} leads the dispatched relief party to answer {petitioner.name}'s plea. "
-        + (
-            "Together they overthrow the usurper; survivors choose a successor, whose leadership journey must wait until they and a medicine-cat escort can travel."
-            if battle["attacker_won"]
-            else "The usurper repels the relief force. Wounded survivors retreat."
-        ),
+        f"{commander.name} leads a patrol to answer {petitioner.name}’s plea for help. " + outcome,
         {"battle": battle},
     )

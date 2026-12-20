@@ -10,11 +10,7 @@ from scripts.housekeeping.datadir import get_save_dir
 def safe_save(
     path: Union[str, Path], write_data, check_integrity=False, max_attempts: int = 15
 ):
-    """If write_data is not a string, assumes you want this
-    in json format. If check_integrity is true, it will read back the file
-    to check that the correct data has been written to the file.
-    If not, it will simply write the data to the file with no other
-    checks."""
+
 
     if type(write_data) is not str:
         _data = ujson.dumps(write_data, indent=4)
@@ -34,12 +30,14 @@ def safe_save(
 
     i = 0
     while True:
+
         with open(temp_file_path, "w", encoding="utf-8") as write_file:
             write_file.write(_data)
             write_file.flush()
             os.fsync(write_file.fileno())
 
         if check_integrity:
+
             with open(temp_file_path, "r", encoding="utf-8") as read_file:
                 _read_data = read_file.read()
 
@@ -60,16 +58,13 @@ def safe_save(
 
 
 def save_clanlist(loaded_clan=None, only_switch=False):
-    """
-    Save clanlist to file
-    :param loaded_clan: currently loaded clan name
-    :param only_switch: If true, don't save previous clan before switching
-    :return: None
-    """
+
+
     currentclan_path = Path(get_save_dir()) / "currentclan.txt"
     if loaded_clan:
         clanlist_path = Path(get_save_dir()) / "clanlist.txt"
         if clanlist_path.exists():
+
             clanlist_path.unlink()
 
         if not only_switch:
@@ -80,23 +75,22 @@ def save_clanlist(loaded_clan=None, only_switch=False):
 
 
 def read_clans():
-    """
-    Get clan data
-    :return:
-    """
+
+
     from wilder_worlds_core.first_save import recover
 
     save_dir = Path(get_save_dir())
     recover(save_dir)
     clanlist_path = Path(get_save_dir()) / "clanlist.txt"
-    """save_dir/clanlist.txt"""
+
     currentclan_path = Path(get_save_dir()) / "currentclan.txt"
-    """save_dir/currentclan.txt"""
+
 
     if not save_dir.exists():
         save_dir.mkdir(parents=True)
         print("Created saves folder")
         return None
+
 
     clan_list: List[str] = [
         d.name for d in save_dir.iterdir()
@@ -105,6 +99,7 @@ def read_clans():
              or (save_dir / (d.name + 'clan.txt')).is_file())
     ]
     clan_list.sort()
+
 
     if clanlist_path.exists():
         with open(clanlist_path, "r", encoding="utf-8") as f:
@@ -125,6 +120,7 @@ def read_clans():
     if loaded_clan and loaded_clan in clan_list:
         clan_list.remove(loaded_clan)
         clan_list.insert(0, loaded_clan)
+
 
     if not clan_list:
         print("No clans found")

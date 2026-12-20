@@ -113,7 +113,7 @@ def shared_care(base, owner, game):
     if not weeks or weeks[-1]["tick"] != base["tick"]:
         return None
     current = weeks[-1]
-    _, carer = kit_care.feeding_carer(actor, list(owner.all_cats.values()), game=game)
+    _, carer = kit_care.feeding_carer(actor, list(owner.all_cats.values()), game=game, direct_only=True)
     if carer is None or not available(carer, actor, owner, game):
         return None
     family = family_for(actor)

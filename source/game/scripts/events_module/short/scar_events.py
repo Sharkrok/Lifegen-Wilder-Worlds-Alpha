@@ -10,10 +10,8 @@ from scripts.conditions import (
 from scripts.game_structure import game
 
 
-
-
 class Scar_Events:
-    """All events with a connection to conditions."""
+
 
     bite_scars = ["CATBITE", "CATBITETWO"]
     rat_scars = ["RATBITE", "TOE"]
@@ -79,10 +77,10 @@ class Scar_Events:
 
     @staticmethod
     def handle_scars(cat, injury_name):
-        """
-        This function handles the scars
-        """
+
+
         scar_pool = cat.injuries[injury_name].get("potential_scars", [])
+
 
         if not scar_pool and injury_name not in Scar_Events.scar_allowed:
             return None, None
@@ -168,6 +166,7 @@ class Scar_Events:
             if "NORIGHT" in cat.pelt.scars:
                 scar_pool = [i for i in scar_pool if i not in ("RIGHTEAR",)]
 
+
             if int(random.random() * 3):
                 condition_scars = {
                     "LEGBITE",
@@ -191,8 +190,10 @@ class Scar_Events:
 
                 scar_pool = list(set(scar_pool).difference(condition_scars))
 
+
             if not scar_pool:
                 return None, None
+
 
             cat.history.add_scar(
                 i18n.t(
@@ -210,6 +211,7 @@ class Scar_Events:
                     if acc
                     not in cat.pelt.tail_accessories
                 )
+
 
             if "NOLEFTEAR" in cat.pelt.scars and specialty == "NORIGHTEAR":
                 cat.pelt.scars = tuple(

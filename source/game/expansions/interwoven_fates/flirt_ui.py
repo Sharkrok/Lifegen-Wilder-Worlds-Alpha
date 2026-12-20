@@ -235,7 +235,7 @@ def install_profile(owner):
                 return
         size = (172, 30)
         screen._ww_flirt_entry = UISurfaceImageButton(
-            ui_scale(pygame.Rect((414, 459), size)),
+            ui_scale(pygame.Rect((314, 502), size)),
             "Relationship matters",
             get_button_dict(ButtonStyles.SQUOVAL, size),
             object_id="@buttonstyles_squoval",

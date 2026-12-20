@@ -1,4 +1,4 @@
-from .import_profiles import COMPLETE_COPY_POLICY
+from .import_profiles import COPY_EDITIONS
 
 FILENAME = "ww-save-selection.json"
 
@@ -10,7 +10,7 @@ def selection_data(selected):
 def require_match(folder, profile, decode):
     path = folder / FILENAME
     if not path.is_file():
-        if path.exists() or profile["policy"] == COMPLETE_COPY_POLICY:
+        if path.exists() or profile["policy"] in COPY_EDITIONS:
             raise ValueError(
                 "This save has no verified expansion selection. Choose a save created in this edition."
             )

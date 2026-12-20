@@ -124,6 +124,13 @@ def request_npc(
     )
 
 
+def start_plan(pair, trial):
+    previous = pair.get("trials")
+    if previous is None or previous["incoming_id"] != trial["incoming_id"]:
+        pair.pop("last_trial_attempt", None)
+    pair["trials"] = trial
+
+
 def _request(
     game,
     first,
@@ -187,7 +194,7 @@ def _request(
             opinion.trust,
             rng,
         )
-        updated["trials"] = trial
+        start_plan(updated, trial)
         hostile = opinion.like <= -35 or opinion.trust <= -35
         welcoming = opinion.like >= 40 and opinion.trust >= 25
         label = (
@@ -257,6 +264,8 @@ def withdraw(
     owner, pair = _context(
         game, first, second, expected_clan, expected_tick, expected_revision
     )
+    if pair["stage"] == "ended":
+        return dict(status="bond_ended")
     if pair.get("trials") is None:
         return dict(status="no_request")
     trial = joining_state._trial(pair, game.clan.age)

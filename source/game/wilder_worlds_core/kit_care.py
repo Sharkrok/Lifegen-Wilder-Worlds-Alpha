@@ -8,7 +8,7 @@ from .object_graph import Graph
 from .services import history_beginning, optional_callback, rank
 
 KEY = "ww_dependent_kit_care"
-KINDS = frozenset(("family", "nursery", "housefolk", "unavailable"))
+KINDS = frozenset(("family", "nursery", "housefolk", "communal", "unavailable"))
 
 
 def age(cat):
@@ -43,7 +43,7 @@ def read(kit):
             or row["kind"] not in KINDS
             or row["kind"] in ("family", "nursery")
             and not isinstance(row["carer"], str)
-            or row["kind"] in ("housefolk", "unavailable")
+            or row["kind"] in ("housefolk", "communal", "unavailable")
             and row["carer"] is not None
         ):
             raise ValueError(
@@ -78,7 +78,7 @@ def nearby(cat, kit):
     )
 
 
-def feeding_carer(kit, population, *, game=None):
+def feeding_carer(kit, population, *, game=None, direct_only=False):
 
     weeks = read(kit)
     if (
@@ -99,103 +99,116 @@ def feeding_carer(kit, population, *, game=None):
         if game is not None
         else None
     )
+    if row["kind"] == "communal" and not direct_only:
+        carer = _backup(kit, population, away)
     if carer is not None and away is not None and away(carer):
         carer = None
     return True, carer if nearby(carer, kit) else None
 
 
-def _parents(kit, registry, available):
+def _parent_ids(kit):
+    from .parentage_visibility import public_blood
+
+    blood = public_blood(kit)
+    if not blood and not (getattr(kit, "parent1", None) or getattr(kit, "parent2", None)):
+        history = kit.history.beginning or {}
+        if not history.keys() & {
+            "ww_initial_family", "ww_starting_family", "ww_found_parentage", "ww_secret_litter",
+            "ww_birth_origin", "brook_secret_birth", "brook_cross_parentage",
+        }:
+            blood = kit.get_parents()
+    return dict.fromkeys((*blood, *getattr(kit, "adoptive_parents", ())))
+
+
+def direct_carers(kit, owner):
+    from .birth_rescue import carer_for
+
     parents = [
-        registry[i]
-        for i in kit.get_parents()
-        if i in registry and available(registry[i], kit)
+        owner.all_cats[uid] for uid in _parent_ids(kit)
+        if uid in owner.all_cats and owner.all_cats[uid].moons >= 12
     ]
-    if (
-        len(parents) == 2
-        and parents[0].gender != "female"
-        and parents[1].gender == "female"
-    ):
-        parents.reverse()
+    parents.sort(key=lambda cat: ("recovering from birth" not in cat.injuries, cat.gender != "female"))
+    rescuer = carer_for(kit, owner)
+    if rescuer is not None and rescuer.moons >= 12 and rescuer not in parents:
+        parents.append(rescuer)
     return parents
+
+
+def _backup(kit, population, away):
+    if kit.status.group_ID is None:
+        return None
+    return min(
+        (cat for cat in population
+         if cat.moons >= 12 and not getattr(cat, "example", False)
+         and cat.status.alive_in_your_cat_group and nearby(cat, kit)
+         and not (away and away(cat))),
+        key=lambda cat: (rank(cat) != "queen", cat.gender != "female", cat.ID),
+        default=None,
+    )
+
+
+def _errand(kit, mother, father, tick):
+    from hashlib import sha256
+
+    litter = (kit.history.beginning or {}).get("ww_litter_news", {})
+    members = sorted(litter.get("members") or [kit.ID])
+    seed = "|".join([mother.ID, father.ID, str(tick - age(kit)), *members])
+    return age(kit) >= 2 and int.from_bytes(sha256(seed.encode()).digest()[:4], "big") % 40 == age(kit) - 2
+
+
+def _relief(kit, carer, owner, game, tick):
+    if kit.status.group_ID is None or getattr(kit.status, "is_outsider", False):
+        return None
+    ids = _parent_ids(kit)
+    parents = [cat for cat in direct_carers(kit, owner) if cat.ID in ids]
+    mother = next((cat for cat in parents if cat.gender == "female"), None)
+    if (mother is None or mother.dead or mother.faded or not capable(mother)
+            or mother.status.group_ID != kit.status.group_ID
+            or mother.status.is_lost(kit.status.group_ID)
+            or mother.status.is_exiled(kit.status.group_ID)
+            or mother.status.is_shunned(kit.status.group_ID)):
+        return None
+    away = optional_callback(game, "native.camp.away_on_journey")
+    father = next((cat for cat in parents if cat.gender == "male"
+                   and nearby(cat, kit) and not (away and away(cat))), None)
+    if father is None:
+        return None
+    on_patrol = optional_callback(game, "weekly.activity.on-patrol")
+    if carer is father and (
+        (on_patrol and on_patrol(mother))
+        or (not mother.in_camp and mother.ID in getattr(game, "patrolled", ()))
+    ):
+        return father, mother, "patrol"
+    if carer is mother and _errand(kit, mother, father, tick):
+        return father, mother, "prey"
+    return None
 
 
 def plans(owner, game):
     now = Calendar.load(game.clan.age, game.clan._ww_weekly_clock).tick
     people = [
-        cat
-        for cat in owner.all_cats.values()
-        if not cat.dead
-        and not cat.faded
-        and cat.status.alive_in_your_cat_group
+        cat for cat in owner.all_cats.values()
+        if not cat.dead and not cat.faded and cat.status.alive_in_your_cat_group
         and not getattr(cat, "example", False)
     ]
     kits = sorted((cat for cat in people if 0 <= cat.moons < 3), key=lambda cat: cat.ID)
     away = optional_callback(game, "native.camp.away_on_journey")
-
-    def available(cat, kit):
-        return (
-            owner.all_cats.get(cat.ID) is cat
-            and nearby(cat, kit)
-            and (away is None or not away(cat))
-        )
-
-    rows, used, litters = [], {}, {}
+    rows = []
     for kit in kits:
         weeks = read(kit)
-        if weeks and weeks[-1]["tick"] > now:
-            raise ValueError("The saved kit-care history is ahead of this week.")
-        same_week = bool(weeks and weeks[-1]["tick"] == now)
-        if same_week:
-            previous = owner.all_cats.get(weeks[-1]["carer"])
-            if (
-                previous is not None
-                and available(previous, kit)
-                or weeks[-1]["kind"] == "housefolk"
-                and str(kit.status.group) == "household"
-            ):
-                continue
-        parents = _parents(kit, owner.all_cats, available)
         old = weeks[-1] if weeks else None
-        carer = parents[0] if parents else None
-        kind = "family" if carer else "unavailable"
-        litter = (getattr(kit.history, "beginning", None) or {}).get(
-            "ww_litter_news", {}
-        )
-        identity = tuple(litter.get("members", ())) or (kit.ID,)
-        if carer is None:
-            from .birth_rescue import carer_for
-
-            rescuer = carer_for(kit, owner)
-            previous = owner.all_cats.get(old["carer"]) if old else None
-            shared = owner.all_cats.get(litters.get(identity))
-            volunteers = [
-                cat
-                for cat in people
-                if cat.moons >= 12
-                and available(cat, kit)
-                and (kit.status.group_ID is not None or cat is rescuer)
-            ]
-            if shared in volunteers:
-                carer = shared
-            elif previous in volunteers:
-                carer = previous
-            elif volunteers:
-                carer = min(
-                    volunteers,
-                    key=lambda cat: (
-                        used.get(cat.ID, 0),
-                        rank(cat) != "queen",
-                        -(cat.personality.sociability - cat.personality.aggression),
-                        cat.ID,
-                    ),
-                )
-            if carer is not None:
-                kind = "nursery"
-            elif str(kit.status.group) == "household":
-                kind = "housefolk"
+        if old and old["tick"] > now:
+            raise ValueError("The saved kit-care history is ahead of this week.")
+        carer = next((cat for cat in direct_carers(kit, owner)
+                      if nearby(cat, kit) and not (away and away(cat))), None)
         if carer is not None:
-            used[carer.ID] = used.get(carer.ID, 0) + 1
-            litters[identity] = carer.ID
+            kind = "family" if carer.ID in _parent_ids(kit) else "nursery"
+        elif _backup(kit, people, away) is not None:
+            kind = "communal"
+        elif str(kit.status.group) == "household":
+            kind = "housefolk"
+        else:
+            kind = "unavailable"
         row = dict(
             tick=now,
             age=age(kit),
@@ -203,19 +216,185 @@ def plans(owner, game):
             carer=carer.ID if carer else None,
             kind=kind,
         )
-        changed = old is None or (old["carer"], old["kind"], old["group"]) != (
-            row["carer"],
-            row["kind"],
-            row["group"],
-        )
-        if same_week and not changed:
+        changed = old is None or any(old[key] != row[key] for key in ("carer", "kind", "group"))
+        if old and old["tick"] == now and not changed:
             continue
         announce = changed and (kind != "family" or old is not None)
         rows.append((kit, carer, row, announce))
     return rows
 
 
-def advance(owner, game, *, factory, change):
+def _relief_words(father, mother, kits, reason, player):
+    dad, mum = escape(str(father.name)), escape(str(mother.name))
+    names = joined_names([escape(str(kit.name)) for kit in kits])
+    duty = "is out on patrol" if reason == "patrol" else "goes to fetch fresh-kill"
+    record = f"While {mum} {duty}, {dad} curls around {names} and tucks a tail over the nest."
+    if player is father:
+        return record, f"While {mum} {duty}, you settle beside {names}. A tiny paw catches your whiskers."
+    if player is mother:
+        action = "head out on patrol" if reason == "patrol" else "slip out for some fresh-kill"
+        return record, f"As you {action}, you glance back. {dad} has already curled around {names}."
+    if player in kits:
+        nest = joined_names(["you", *(escape(str(kit.name)) for kit in kits if kit is not player)])
+        return record, f"While {mum} {duty}, {dad} curls around {nest}. You burrow under his chin. His purr tickles your nose."
+    return record, record
+
+
+def _care_words(carer, kits, kind, player, *, game=None):
+
+    names = joined_names([escape(str(kit.name)) for kit in kits])
+    if carer is not None:
+        name = escape(str(carer.name))
+        record = f"{name} curls around {names} and tucks a tail over the nest."
+    elif kind == "housefolk":
+        record = f"The housefolk bundle {names} into a soft blanket and bring warm milk."
+    else:
+        record = f"{names} {'is' if len(kits) == 1 else 'are'} cold and hungry. No one has come to feed the {'kit' if len(kits) == 1 else 'kits'}."
+
+    if player is carer:
+        return record, f"You scoop {names} close with your tail. Tiny paws knead your belly."
+    if not any(kit is player for kit in kits):
+        return record, record
+
+    nest = joined_names(["you", *(escape(str(kit.name)) for kit in kits if kit is not player)])
+    if kind == "housefolk":
+        return record, f"Soft cloth folds around {nest}. A drop of warm milk lands on your nose. You lick it off."
+    if carer is None:
+        return record, "Your belly aches. You mew for someone to feed you. No one comes."
+
+    from dialogue.voices import disposition, temperament, upbringing
+
+    bond = disposition(carer, player)
+    if game is not None and kind == "family" and player.status.group_ID is None:
+        from .refuge_move import appointments
+
+        if any(row.get("origin") and carer.ID in row["participants"]
+               for row in appointments(player, game, previous=True)):
+            start = f"There’s no nursery wall at your back. {name} curls around {nest}, blocking the wind."
+            if age(player) < 2:
+                return record, start + " You nose through the fur until you feel a heartbeat."
+            if bond in ("hostile", "guarded"):
+                return record, start + " “Quiet. Those pawsteps might be coming this way.”"
+            if temperament(carer) == "blunt":
+                return record, start + " “Cold? Get your paws under my belly, then.”"
+            return record, start + " “Hear that? Just the grass. Go back to sleep. I’m here.”"
+
+    weeks = read(player)
+    returning = bool(weeks) and any(
+        old["tick"] < weeks[-1]["tick"] and old["carer"] == carer.ID
+        for old in weeks
+    )
+    if age(player) < 2:
+        if returning:
+            return record, f"That scent again. You turn your nose toward it as {name} curls around {nest}."
+        if bond in ("hostile", "guarded"):
+            return record, f"{name} noses {nest} together. You wriggle closer, but the warm flank goes stiff."
+        if bond in ("devoted", "close", "friendly"):
+            return record, f"{name} gathers {nest} close. You know that purr. Your paws start kneading before you find the soft belly fur."
+        return record, f"A cold nose brushes your ear. {name} curls around {nest}. You burrow into the warm fur until only your tail sticks out."
+
+    if bond == "hostile":
+        words = "Mind the claws this time." if returning else "Keep those claws to yourself."
+    elif bond == "guarded":
+        words = "It’s my turn again." if returning else "Easy. I’ll stay until you fall asleep."
+    else:
+        close = bond in ("devoted", "close", "friendly")
+        home = upbringing(carer)
+        tone = temperament(carer)
+        if returning:
+            if home == "kittypet":
+                words = "Back under your favorite blanket?" if close else "Room for a furry blanket?"
+            elif home in ("loner", "rogue"):
+                words = "I’m back. My turn to keep watch." if close else "Still sleeping with one ear up?"
+            elif tone == "wry":
+                words = "Still saving me a spot?" if close else "You’ve grown! Where do I put my paws now?"
+            elif tone == "blunt":
+                words = "Missed you, scrap." if close else "It’s me again. Budge up."
+            elif tone == "quiet":
+                words = "You knew my step." if close else "It’s only me."
+            else:
+                words = "I missed you, little love." if close else "Remember me? Here, have a sniff."
+            return record, f"{name} nudges the moss aside and curls around {nest}. “{words}”"
+        if home == "kittypet":
+            words = ("You like my tail better than a blanket, don’t you?"
+                     if close else "There. Almost as soft as a blanket.")
+        elif home in ("loner", "rogue"):
+            words = ("I’ll keep one ear up for both of us. You sleep."
+                     if close else "Tuck your nose under here. Keeps the wind out.")
+        elif tone == "wry":
+            words = ("Got you! Now, where did you hide my tail?"
+                     if close else "Mind the whiskers! I’m still using those.")
+        elif tone == "blunt":
+            words = "I’ve got you, little scrap. Sleep." if close else "Move over a whisker. There."
+        elif tone == "quiet":
+            words = "I missed your little squeak." if close else "Shh. Just me."
+        else:
+            words = "There you are, little love. Come closer." if close else "Cold paws? Here, tuck them under mine."
+    return record, f"{name} settles beside {nest}. “{words}”"
+
+
+def _same_as_last_week(kit, current):
+
+
+    for old in reversed(read(kit)):
+        if old["tick"] < current["tick"]:
+            return old["tick"] == current["tick"] - 1 and all(
+                old[key] == current[key] for key in ("kind", "carer", "group")
+            )
+    return False
+
+
+def _words(owner, key, kits, player, *, game=None):
+    kind, identifier, mother, reason = key
+    carer = owner.all_cats.get(identifier)
+    if mother is not None:
+        return _relief_words(carer, owner.all_cats[mother], kits, reason, player)
+    return _care_words(carer, kits, kind, player, game=game)
+
+
+def _publish(owner, game, factory, tick, changed, notices):
+
+
+    keep = []
+    for event in game.cur_events_list:
+        fields = getattr(event, "_ww_event_unknown_fields", None)
+        row = fields.get(KEY) if isinstance(fields, dict) and set(fields) == {KEY} else None
+        if (not isinstance(row, dict) or row.get("tick") != tick
+                or set(row) != {"tick", "kind", "carer", "kits"}
+                or row["kind"] not in ("nursery", "family", "housefolk", "unavailable")
+                or not isinstance(row["kits"], list)
+                or not all(isinstance(uid, str) and uid in owner.all_cats for uid in row["kits"])
+                or not changed.intersection(row["kits"])
+                or row["carer"] is not None and (not isinstance(row["carer"], str) or row["carer"] not in owner.all_cats)):
+            keep.append(event)
+            continue
+        for uid in row["kits"]:
+            if uid not in changed:
+                kit = owner.all_cats[uid]
+                carer = owner.all_cats.get(row["carer"])
+                key = row["kind"], row["carer"], None, None
+                if carer is not None and carer.gender == "male" and row["kind"] == "family":
+                    relief = _relief(kit, owner.all_cats.get(read(kit)[-1]["carer"]), owner, game, tick)
+                    if not relief or relief[0] is not carer:
+                        continue
+                    key = "family", carer.ID, relief[1].ID, relief[2]
+                notices.setdefault(key, []).append(kit)
+    events = []
+    for key, kits in notices.items():
+        kind, identifier, _, _ = key
+        _, text = _words(owner, key, kits, game.clan.your_cat, game=game)
+        ids = [kit.ID for kit in kits]
+        involved = [identifier, *ids] if identifier is not None else ids.copy()
+        event = factory(text, ["misc", "relation"], involved)
+        event._ww_event_unknown_fields = {
+            KEY: dict(tick=tick, carer=identifier, kits=ids, kind=kind)
+        }
+        events.append(event)
+    game.cur_events_list[:] = keep + events
+    return events
+
+
+def advance(owner, game, *, factory, change, introduced=()):
 
     from .read_queries import scope
 
@@ -228,6 +407,13 @@ def advance(owner, game, *, factory, change):
     people = {
         cat.ID: cat for kit, carer, _, _ in selected for cat in (kit, carer) if cat
     }
+    reliefs = {}
+    for kit, carer, row, announce in selected:
+        if row["kind"] == "family" and kit.ID not in introduced:
+            relief = _relief(kit, carer, owner, game, row["tick"])
+            if relief and (announce or relief[2] == "prey"):
+                reliefs[kit.ID] = relief
+                people[relief[0].ID] = relief[0]
     for cat in people.values():
         graph.object(cat)
         graph.object(cat.history)
@@ -236,57 +422,39 @@ def advance(owner, game, *, factory, change):
     state = random.getstate()
     notifications = {}
     try:
+        changed, notices = set(), {}
         for kit, carer, row, announce in selected:
             beginning = history_beginning(kit)
             beginning.setdefault(KEY, dict(schema=1, weeks=[]))["weeks"].append(
                 deepcopy(row)
             )
-            if announce:
-                notifications.setdefault((row["kind"], row["carer"]), []).append(kit)
-        events = []
-        for (kind, identifier), kits in notifications.items():
-            subjects = joined_names([escape(str(kit.name)) for kit in kits])
-            if identifier is not None:
-                carer = owner.all_cats[identifier]
-                text = f"{escape(str(carer.name))} settles with {subjects} and takes on their care in the nest."
-                for kit in kits:
-                    change([carer], [kit], trust=2, comfort=2, log=text)
-                    change([kit], [carer], like=2, comfort=2, log=text)
-                involved = [carer.ID, *(kit.ID for kit in kits)]
-            elif kind == "housefolk":
-                text = f"The housefolk make a warm nest for {subjects} and tend to their feeding."
-                involved = [kit.ID for kit in kits]
+            if not announce and kit.ID not in reliefs:
+                continue
+            changed.add(kit.ID)
+            if kit.ID in reliefs:
+                father, mother, reason = reliefs[kit.ID]
+                key = "family", father.ID, mother.ID, reason
+            elif row["kind"] == "communal" or (row["kind"] == "family" and carer.gender == "male"):
+                continue
             else:
-                text = f"There is no available adult here to care for {subjects}. They need warmth and help with feeding."
-                involved = [kit.ID for kit in kits]
-            event = factory(text, ["misc", "relation"], involved)
-            event._ww_event_unknown_fields = {
-                KEY: dict(
-                    tick=selected[0][2]["tick"],
-                    carer=identifier,
-                    kits=[kit.ID for kit in kits],
-                    kind=kind,
-                )
-            }
-
-            ids = {kit.ID for kit in kits}
-
-            def superseded(old):
-                fields = getattr(old, "_ww_event_unknown_fields", {})
-                row = fields.get(KEY) if isinstance(fields, dict) else None
-                return (
-                    isinstance(row, dict)
-                    and row.get("tick") == selected[0][2]["tick"]
-                    and bool(row.get("kits"))
-                    and set(row["kits"]).issubset(ids)
-                )
-
-            game.cur_events_list[:] = [
-                old for old in game.cur_events_list if not superseded(old)
-            ]
-            game.cur_events_list.append(event)
-            events.append(event)
-        return events
+                key = row["kind"], row["carer"], None, None
+            notifications.setdefault(key, []).append(kit)
+            if kit.ID not in introduced and (
+                kit.ID in reliefs or row["kind"] == "unavailable" or not _same_as_last_week(kit, row)
+            ):
+                notices.setdefault(key, []).append(kit)
+        for key, kits in notifications.items():
+            identifier = key[1]
+            if identifier is None:
+                continue
+            carer = owner.all_cats[identifier]
+            text, _ = _words(owner, key, kits, None)
+            for kit in kits:
+                change([carer], [kit], trust=2, comfort=2, log=text)
+                change([kit], [carer], like=2, comfort=2, log=text)
+        if not changed:
+            return []
+        return _publish(owner, game, factory, selected[0][2]["tick"], changed, notices)
     except BaseException:
         graph.restore()
         random.setstate(state)

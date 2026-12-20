@@ -1,4 +1,3 @@
-
 from contextvars import ContextVar
 from functools import wraps
 
@@ -37,6 +36,23 @@ class FamilyState:
                 value = cat.inheritance
             self.inheritances[identifier] = value
         return self.inheritances[identifier]
+
+
+def _nursery_litter(kit):
+    if getattr(kit, "moons", 6) >= 6:
+        return None
+    history = getattr(getattr(kit, "history", None), "beginning", None)
+    if not isinstance(history, dict):
+        return None
+    for key in ("ww_initial_family", "ww_found_parentage", "ww_litter_news"):
+        row = history.get(key)
+        if not isinstance(row, dict):
+            continue
+        members = row.get("members")
+        if (isinstance(members, list) and kit.ID in members
+                and all(isinstance(i, str) and i for i in members)):
+            return frozenset(members)
+    return None
 
 
 def matches(tag, first, second):
@@ -78,6 +94,13 @@ def matches(tag, first, second):
             return bid in state.inheritance(first).get_siblings_mates()
         if tag == 'adoptive siblings':
             return aid in state.inheritance(second).get_no_blood_siblings()
+        if tag in ("siblings", "littermates") and aid != bid:
+            left, right = _nursery_litter(first), _nursery_litter(second)
+            if left is not None or right is not None:
+                together = ((left is None or bid in left) and (right is None or aid in right)
+                            and getattr(first, "moons", None) == getattr(second, "moons", None))
+                if together or tag == "littermates":
+                    return together
         inheritance = state.inheritance(first)
         fields = {'siblings': 'siblings', 'cousins': 'cousins',
                   "parent's sibling/sibling's kit": 'siblings_kits',
@@ -109,14 +132,16 @@ def event_candidates(validate):
         if batch is None or _STATE.get() is not batch[0] or len(possible_cats) < 2:
             return validate(abbrev, cat_block, possible_cats, your_cat, the_cat)
 
+
         spec = cat_block[abbrev]
         if spec and (len(spec) != 1 or not isinstance(spec.get("cluster"), list)
                      or not all(isinstance(tag, str) for tag in spec["cluster"])):
             return validate(abbrev, cat_block, possible_cats, your_cat, the_cat)
 
-        _, pools = batch
+        _, pools, _ = batch
         roster = tuple(map(id, possible_cats))
         if roster not in pools:
+
             pools[roster] = None if any(cat.status.is_shunned() for cat in possible_cats) else {}
         choices = pools[roster]
         if choices is None:
@@ -124,18 +149,31 @@ def event_candidates(validate):
         key = (abbrev, id(your_cat), id(the_cat), tuple(spec["cluster"]) if spec else None)
         if key not in choices:
             choices[key] = tuple(validate(abbrev, cat_block, possible_cats, your_cat, the_cat))
+
+
         return list(choices[key])
 
-    return shortlist
+    @wraps(validate)
+    def filtered(abbrev, cat_block, possible_cats, your_cat, the_cat):
+        choices = shortlist(abbrev, cat_block, possible_cats, your_cat, the_cat)
+        batch = _CANDIDATES.get()
+        if (batch is None or _STATE.get() is not batch[0] or batch[2] is None
+                or abbrev not in ("r_c:0", "r_c:1", "r_c:2")):
+            return choices
+        return [cat for cat in choices if batch[2](cat, abbrev)]
+
+    return filtered
 
 
 def event_selector(select):
+
+
     families = []
     pools = {}
 
     @wraps(select)
-    def select_cast(*args, **kwargs):
-        token = _CANDIDATES.set((families, pools))
+    def select_cast(*args, visit_filter=None, **kwargs):
+        token = _CANDIDATES.set((families, pools, visit_filter))
         try:
             return select(*args, **kwargs)
         finally:

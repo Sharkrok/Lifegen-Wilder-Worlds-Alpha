@@ -1,3 +1,7 @@
+from wilder_worlds_core.df_meetings import clock
+from . import forest_news
+
+
 def brook_df_progress(cat):
     if cat.history.beginning is None:
         cat.history.beginning = {}
@@ -32,6 +36,7 @@ def brook_df_ceremony(cat, owner, game, record):
         "dark_forest_graduation",
         text,
         {
+            "forest_tick": clock(game).tick,
             "completed_patrols": progress,
             "saved_successful_patrols": getattr(cat, "df_patrols", 0),
             "threshold": 3,
@@ -40,8 +45,8 @@ def brook_df_ceremony(cat, owner, game, record):
     )
     from scripts.event_class import Single_Event
 
-    game.cur_events_list.append(
-        Single_Event(text, ["ceremony", "misc"], [c.ID for c in (cat, mentor) if c])
+    forest_news.publish(
+        game, Single_Event(text, ["ceremony", "misc"], [c.ID for c in (cat, mentor) if c])
     )
     return text
 
@@ -84,8 +89,8 @@ def brook_df_patrol_complete(
         )
         from scripts.event_class import Single_Event
 
-        game.cur_events_list.append(
-            Single_Event(joined, ["relation", "misc"], [cat.ID, recruit.ID])
+        forest_news.publish(
+            game, Single_Event(joined, ["relation", "misc"], [cat.ID, recruit.ID])
         )
         text += " " + joined
     return text.strip()

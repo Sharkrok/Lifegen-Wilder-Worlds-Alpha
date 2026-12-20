@@ -42,6 +42,71 @@ def install_short(owner, game):
     owner._ww_local_social_residence = True
 
 
+def outsider_promise(first, second, game, *, private=False):
+    if second.ID not in first.mate or first.ID not in second.mate:
+        return False
+    dates = []
+    for cat, other in ((first, second), (second, first)):
+        book = cat.history.beginning or {}
+        rows = book.get("brook_outsider_mates") if isinstance(book, dict) else None
+        row = rows.get(other.ID) if isinstance(rows, dict) else None
+        if (
+            not isinstance(row, dict)
+            or type(row.get("since")) is not int
+            or not 0 <= row["since"] <= game.clan.age
+            or row.get("status", "active") != "active"
+            or (private and row.get("revealed"))
+        ):
+            return False
+        dates.append(row["since"])
+    return dates[0] == dates[1]
+
+
+MOVING_ON = "ww_moving_on"
+
+
+def moving_on(cat, owner, game, rng, chance):
+    known = border_service(game, "mate-known")
+    for identifier in tuple(cat.mate):
+        other = owner.all_cats.get(identifier)
+        if other is None:
+            cat.mate.remove(identifier)
+            continue
+        if other.no_mates or "grief stricken" in cat.illnesses:
+            continue
+        if other.dead:
+            if other.dead_for < 4:
+                continue
+        elif not other.status.is_outsider or outsider_promise(cat, other, game):
+            continue
+        if rng.random() <= chance:
+            yield other, known is None or known(cat, other, game.clan.your_cat, owner, game)
+
+
+def home_mates(cat, owner, game=None):
+    known = border_service(game, "mate-known")
+    return [
+        other for identifier in dict.fromkeys(cat.mate)
+        if (other := owner.all_cats.get(identifier)) is not None
+        and other.status.alive_in_player_clan
+        and (known is None or known(cat, other, game.clan.your_cat, owner, game))
+    ]
+
+
+def mate_words(text, first, second, game, owner):
+    for token, cat in (("m_c", first), ("r_c", second)):
+        names_key, noun_key = f"[{token}_mates]", f"({token}_mate/mates)"
+        if names_key not in text and noun_key not in text:
+            continue
+        names = [str(other.name) for other in home_mates(cat, owner, game)]
+        if len(names) > 2:
+            group = ", ".join(names[:-1]) + ", and " + names[-1]
+        else:
+            group = " and ".join(names) or "the others"
+        text = text.replace(names_key, group).replace(noun_key, "mates" if len(names) > 1 else "mate")
+    return text
+
+
 def mate_text(key, poly, first, second, world, rng):
 
     groups = [current_group(cat, world) for cat in (first, second)]
@@ -78,7 +143,7 @@ def mate_text(key, poly, first, second, world, rng):
     elif key in ("high_romantic_makeup", "low_romantic_makeup"):
         options = (
             "m_c and r_c meet at the border to talk through their separation. They choose to become mates again, although they still have different Clans to return to.",
-            "After talking at the border, m_c and r_c renew their promise as mates. Making up does not change either cat's Clan; they part when it is time to go home.",
+            "“I still come to the border every night,” m_c admits. “I know,” r_c whispers. “So do I.” Before they part, they agree to be mates again.",
         )
     elif key == "like_to_romance":
         options = (
@@ -97,10 +162,253 @@ def mate_text(key, poly, first, second, world, rng):
             )
             if cautious
             else (
-                "m_c and r_c meet at the border and choose each other as mates. When they part, each still has a different Clan to return to.",
-                "Beneath the open sky at the border, m_c and r_c promise to remain mates despite the distance between their Clans.",
+                "“Same place tomorrow?” m_c asks as they part at the border. “Of course,” r_c purrs. “We’re mates now, aren’t we?”",
+                "“Will you be my mate?” m_c asks at the border. r_c leans across the scent line to touch noses. “I thought you’d never ask.”",
             )
         )
     else:
         raise ValueError("This cross-Clan mate decision has no contextual account.")
     return rng.choice(options)
+
+
+def _relation(one, two):
+    if two.ID not in one.relationships:
+        one.create_one_relationship(two)
+    return one.relationships[two.ID]
+
+
+def _credit_exchange(first, second, text, first_changes, second_changes):
+    changes = {}
+    for cat, other, deltas in (
+        (first, second, first_changes),
+        (second, first, second_changes),
+    ):
+        relation = _relation(cat, other)
+        actual = changes[cat.ID] = {}
+        for stat, delta in deltas.items():
+            before = getattr(relation, stat)
+            target = max(0 if stat == "romance" else -100, min(100, before + delta))
+            if target != before:
+                setattr(relation, stat, target)
+            actual[stat] = getattr(relation, stat) - before
+        relation.log.append(text)
+    return changes
+
+
+def reaction_kind(mate, partner, new_partner):
+    from scripts.game_structure import constants
+    from scripts.events_module.relationship.romantic_events import RomanticEvents
+
+    rel = _relation(mate, partner)
+    config = constants.CONFIG["mates"]["poly"]
+    conditions = (
+        (mate, partner, "current_mate_condition"),
+        (partner, mate, "current_mate_condition"),
+        (mate, new_partner, "mates_to_each_other"),
+        (new_partner, mate, "mates_to_each_other"),
+    )
+    allowed = all(
+        RomanticEvents.relationship_fulfill_condition(_relation(a, b), config[key])
+        for a, b, key in conditions
+    )
+    trait = str(mate.personality.trait).lower()
+    trust = rel.trust
+    bond = (rel.like + rel.romance + rel.comfort) / 3
+    unforgiving = trait in ("vengeful", "bloodthirsty", "strict", "cold", "jealous")
+    if (
+        trust < 25
+        or bond < 30
+        or (unforgiving and trust < 55)
+    ):
+        return "breakup"
+    if allowed and trust >= 50 and bond >= 45 and not unforgiving:
+        return "welcome"
+    return "argument"
+
+
+def _breakup(mate, partner, text):
+    fields = ("romance", "like", "trust", "comfort")
+    opinions = {
+        cat.ID: _relation(cat, other)
+        for cat, other in ((mate, partner), (partner, mate))
+    }
+    before = {
+        identifier: {stat: getattr(rel, stat) for stat in fields}
+        for identifier, rel in opinions.items()
+    }
+    mate.unset_mate(partner, breakup=True, fight=True)
+    for rel in opinions.values():
+        rel.log.append(text)
+    return {
+        identifier: {
+            stat: getattr(rel, stat) - before[identifier][stat] for stat in fields
+        }
+        for identifier, rel in opinions.items()
+    }
+
+
+def _react(mate, partner, new_partner, kind, *, private=False, promised=True, alternate=False):
+    if kind == "breakup":
+        accusation = (
+            f"“You called {new_partner.name} your mate while you were still sharing my nest,”"
+            if promised
+            else f"“So that’s where you went. To see {new_partner.name},”"
+        )
+        text = f'{accusation} {mate.name} tells {partner.name}. “Find somewhere else to sleep. We’re through.”'
+        if alternate:
+            text = (
+                f'“Go on, then. Go back to {new_partner.name}.” '
+                f'{mate.name} won’t look at {partner.name}. “You and I are done.”'
+            )
+        account = "The argument ended in a breakup." if private else text
+        local = _breakup(mate, partner, account)
+        foreign = _credit_exchange(
+            mate, new_partner, account, {"trust": -6, "like": -4}, {"comfort": -4}
+        )
+    elif kind == "welcome":
+        text = (
+            f'“I can see why you love {new_partner.name},” {mate.name} says at last. '
+            f'“But why couldn’t you tell me, {partner.name}?” '
+            f'When they settle down for the night, {mate.name} leaves room for two.'
+        )
+        if alternate:
+            text = (
+                f'{mate.name} leans against {partner.name}. '
+                f'“I’m glad you’ve got {new_partner.name}. Just promise me I won’t '
+                'be the last to know next time.”'
+            )
+        account = "It took a long talk to clear the air." if private else text
+        local = _credit_exchange(
+            mate, partner, account, {"trust": -6}, {"comfort": -2}
+        )
+        foreign = _credit_exchange(
+            mate, new_partner, account, {"trust": -2}, {"comfort": -2}
+        )
+    else:
+        text = (
+            f'“How many nights did I wait up for you while you were with {new_partner.name}?” '
+            f'{mate.name} pulls away from {partner.name}. “I’m still your mate. '
+            'That doesn’t mean I want you in my nest tonight.”'
+        )
+        if alternate:
+            text = (
+                f'“How long, {partner.name}?” {mate.name} flicks an ear impatiently. '
+                f'“I know about {new_partner.name}. I want to know how long you’ve been lying to me.”'
+            )
+        if not promised:
+            text = (
+                f'“Did you think I wouldn’t hear about you and {new_partner.name}?” '
+                f'{mate.name} pulls away from {partner.name}. “Don’t. I want to sleep alone tonight.”'
+                if not alternate else
+                f'{mate.name} cuts {partner.name} off. “I already know about {new_partner.name}. '
+                'I want to hear you say it.”'
+            )
+        account = "A bitter argument left things strained." if private else text
+        local = _credit_exchange(
+            mate, partner, account, {"trust": -15, "comfort": -8}, {"comfort": -3}
+        )
+        foreign = _credit_exchange(
+            mate, new_partner, account, {"trust": -5}, {"comfort": -3}
+        )
+    return text, {"existing_partners": local, "cross_clan": foreign}
+
+
+def home_mate_reactions(
+    first, second, cats, game, reactions, *, witness=None, promised=True
+):
+    home = current_group(first, game.clan)
+    away = current_group(second, game.clan)
+    if home is None or away is None or (promised and home == away):
+        return
+    for partner, other, group in ((first, second, home), (second, first, away)):
+        for identifier in dict.fromkeys(partner.mate):
+            mate = cats.get(identifier)
+            key = f"{partner.ID}|{identifier}"
+            if (
+                key in reactions
+                or mate is other
+                or mate is partner
+                or (witness is not None and mate is not witness)
+                or current_group(mate, game.clan) != group
+                or partner.ID not in mate.mate
+            ):
+                continue
+            kind = reaction_kind(mate, partner, other)
+            text, changes = _react(
+                mate, partner, other, kind, private=promised or witness is not None, promised=promised,
+                alternate=any(row["reaction"] == kind for row in reactions.values()),
+            )
+            reactions[key] = dict(moon=game.clan.age, reaction=kind)
+            yield [mate, partner, other], text, dict(
+                reaction=kind, affair=True, relationship_changes=changes
+            )
+
+
+def border_service(game, action):
+    runtime = getattr(game, "_wilder_worlds_runtime", None)
+    name = "interwoven-fates." + action
+    return runtime.get(name) if name in getattr(runtime, "capabilities", ()) else None
+
+
+def public_separation(first, second, game):
+    if second.ID in first.mate or first.ID in second.mate:
+        return
+    for cat, former in ((first, second), (second, first)):
+        edge = cat.relationships.get(former.ID)
+        if edge is not None:
+            edge.mate = False
+    if first.dead or second.dead or not getattr(game, "clan", None):
+        return
+    close = border_service(game, "public-separation")
+    if close:
+        home, away = current_group(first, game.clan), current_group(second, game.clan)
+        if home is not None and away is not None and home != away:
+            close(first, second)
+
+
+HOME_REACTION = "ww_home_mate_reaction"
+
+
+def household_news(cats, text, details, game):
+    from scripts.event_class import Single_Event
+    from .clan_relations import groups
+    from .event_records import clan_notice
+    from .life_events import brook_record_life
+
+    mate, partner, other = cats
+    home = current_group(partner, game.clan)
+    here = groups(game.clan).get(home)
+    ids = [mate.ID, partner.ID, other.ID]
+    brook_record_life(
+        cats, game.clan.age, getattr(here, "name", game.clan.name),
+        "cross_clan_mate_reaction", text, details, recipients=ids[:2],
+    )
+    viewer = getattr(game.clan, "your_cat", None)
+    if home is None or current_group(viewer, game.clan) != home:
+        return
+    tags = ["relation", "other_clans", "misc"]
+    if viewer is mate or viewer is partner:
+        tags.append(HOME_REACTION)
+    else:
+        ids = ids[:2]
+        if details["reaction"] == "breakup":
+            text = f"{mate.name} has moved out of the nest they shared with {partner.name}. They’re no longer mates."
+        elif details["reaction"] == "argument":
+            text = f"{partner.name} tries to sit beside {mate.name}. Without a word, {mate.name} gets up and moves away."
+        else:
+            text = f"{mate.name} lifts the edge of the nest to let {partner.name} curl up beside them."
+    game.cur_events_list.append(clan_notice(Single_Event(text, tags, ids), game, home))
+
+
+def public_mates(first, second, owner, game):
+
+    if second.ID not in first.mate or first.ID not in second.mate:
+        return
+    home, away = current_group(first, game.clan), current_group(second, game.clan)
+    if home is None or away is None or home == away:
+        return
+    announce = border_service(game, "public-mates")
+    if announce and announce(first, second, owner, game):
+        return
+    for cats, text, details in home_mate_reactions(first, second, owner.all_cats, game, {}):
+        household_news(cats, text, details, game)

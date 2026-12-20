@@ -1,4 +1,3 @@
-"""Validated weekly activation plans, separate from diagnostic opt-in."""
 from copy import deepcopy
 from dataclasses import dataclass
 import re
@@ -100,7 +99,7 @@ class Plan:
         self.applied.clear()
 
 def prepare(game, actors):
-    """Preflight every supported record without changing native values or RNG."""
+
     validate_native_catalog()
     plan = Plan(game, actors)
     clock = Calendar.load(game.clan.age, getattr(game.clan, '_ww_weekly_clock', None))

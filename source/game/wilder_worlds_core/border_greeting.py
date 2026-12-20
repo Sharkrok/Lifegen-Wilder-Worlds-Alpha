@@ -57,14 +57,19 @@ def eligible(cat, player, neighbor, world):
         if 0 <= now - note["week"] < 4:
             return False
     links = player.relationships.get(cat.ID), cat.relationships.get(player.ID)
-    return all(link is not None and (link.like > 0 or link.trust > 0) for link in links)
+    from .clan_stories import willing_pair
+
+    return willing_pair(cat, player) and all(
+        link is not None and (link.like > 0 or link.trust > 0) for link in links
+    )
 
 
 CONTACTS = "ww_gathering_friends"
 
 
 def contact(player, other):
-    entries = (player.history.beginning or {}).get(CONTACTS, {})
+    history = getattr(player, "history", None)
+    entries = (getattr(history, "beginning", None) or {}).get(CONTACTS, {})
     if not isinstance(entries, dict):
         return None
     note = entries.get(str(other.ID))
@@ -108,17 +113,25 @@ def recognize(patrol, game, result):
         return result
     cat = getattr(event, "_ww_location_actors", {}).get("r_c:0")
     player = game.clan.your_cat
-    if not cat or cat.dead or cat.faded or patrol.patrol_cats != [player]:
-        return result
+    from .clan_stories import fit_to_talk, willing_pair
     from .twoleg_food import tick
 
-    note = signal(player, cat, game)
+    if (not fit_to_talk(cat) or not fit_to_talk(player)
+            or len(patrol.patrol_cats) != 1 or patrol.patrol_cats[0] is not player
+            or getattr(event, "_ww_ignored_border_greeting", False)
+            or getattr(event, "_ww_greeting_answered", False)
+            or not willing_pair(player, cat)):
+        return result
     pair = clan_pair(patrol, game, player)
+    if not pair or current_group(cat, game.clan) != pair[1]:
+        return result
+    for source in (event, patrol):
+        chosen = getattr(source, "chosen_lifegen_cats", None)
+        if chosen is not None and (len(chosen) != 1 or chosen[0] is not cat):
+            return result
+    note = signal(player, cat, game)
     if not note:
-        if (pair and current_group(cat, game.clan) == pair[1]
-                and not getattr(event, "_ww_ignored_border_greeting", False)
-                and getattr(event, "chosen_lifegen_cats", None) == [cat]
-                and not getattr(event, "_ww_greeting_answered", False)):
+        if getattr(event, "chosen_lifegen_cats", None):
             _encounter(player, cat, game, "greeted")
         return result
     if pair != (note["home"], note["neighbor"]):

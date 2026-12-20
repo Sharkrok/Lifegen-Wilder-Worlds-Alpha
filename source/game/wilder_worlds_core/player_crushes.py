@@ -40,21 +40,29 @@ def mark(game, registry, target, source):
 def selected(player, registry):
 
     history = player.history.beginning or {}
+    if not isinstance(history, dict):
+        return []
     identifiers = set()
-    for identifier, row in history.get(KEY, {}).items():
+    choices = history.get(KEY)
+    for identifier, row in choices.items() if isinstance(choices, dict) else ():
         if isinstance(row, dict) and (
             row.get("source") == "manual_flirt"
             or row.get("source") == "accepted_date"
             and row.get("accepted") is not False
         ):
             identifiers.add(str(identifier))
-    for row in history.get("ww_age_courtship", {}).values():
+    courtship = history.get("ww_age_courtship")
+    for row in courtship.values() if isinstance(courtship, dict) else ():
         if isinstance(row, dict) and str(row.get("actor")) == str(player.ID):
             identifiers.add(str(row.get("target")))
-    for row in history.get("brook_life_events", ()):
+    events = history.get("brook_life_events")
+    for row in events if isinstance(events, (list, tuple)) else ():
+        if not isinstance(row, dict):
+            continue
         involved = row.get("involved", ())
         if (
             row.get("kind") == "Flirt"
+            and isinstance(involved, (list, tuple))
             and len(involved) >= 2
             and str(involved[0]) == str(player.ID)
         ):

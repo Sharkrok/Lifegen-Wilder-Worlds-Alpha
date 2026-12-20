@@ -1,5 +1,5 @@
 from wilder_worlds_core.parentage_visibility import public_blood as _ww_public_blood, display_blood as _ww_display_blood, blood_ids as _ww_blood_ids, projection_masks as _ww_projection_masks
-'Display-only family graphs; gameplay inheritance remains authoritative.'
+
 import json
 from copy import deepcopy
 from types import SimpleNamespace
@@ -56,7 +56,7 @@ def display_edges(cats):
     return _ww_projection_masks(hidden, cats.values(), partial=partial)
 
 def faded_source(key, data):
-    """Use native name/status readers without constructing or registering a Cat."""
+
     from scripts.cat.status import Status
     from scripts.cat.names import Name
     from scripts.cat.cats import Cat
@@ -92,8 +92,8 @@ class DisplayCat:
 
     def __init__(self, source, graph, hidden):
         self.source, self.graph = (source, graph)
-        self.parent1 = None if str(source.ID) in hidden or source.parent1 not in _ww_display_blood(source) else source.parent1
-        self.parent2 = None if str(source.ID) in hidden or source.parent2 not in _ww_display_blood(source) else source.parent2
+        self.parent1 = None if source.parent1 not in _ww_display_blood(source, masked=str(source.ID) in hidden) else source.parent1
+        self.parent2 = None if source.parent2 not in _ww_display_blood(source, masked=str(source.ID) in hidden) else source.parent2
         self.adoptive_parents = list(source.adoptive_parents)
         self.mate = list(getattr(source, 'mate', ()))
         self.previous_mates = list(getattr(source, 'previous_mates', ()))
@@ -157,15 +157,21 @@ def family_inheritance(cat):
     from scripts.cat.cats import Cat
     from scripts.game_structure import game
     from .family_records import save_root
+    from wilder_worlds_core.relationship_knowledge import family_mate_changes
     hidden = display_edges(Cat.all_cats)
-    if not hidden:
+    changes = family_mate_changes(game, Cat)
+    if not hidden and (not changes):
         if not cat.inheritance:
             cat.create_inheritance_new_cat()
         known = set(cat.inheritance.get_children()).intersection(Cat.all_cats)
         current = {key for key, child in Cat.all_cats.items() if cat.ID in (child.parent1, child.parent2) or cat.ID in child.adoptive_parents}
         if known == current:
             return cat.inheritance
-    return DisplayGraph(Cat.all_cats, hidden, save_root(game)).inheritance(cat.ID)
+    graph = DisplayGraph(Cat.all_cats, hidden, save_root(game))
+    for identifier, mates in changes.items():
+        node = graph.cats[str(identifier)]
+        node.mate, node.previous_mates = mates
+    return graph.inheritance(cat.ID)
 
 def public_parents(cat):
     from scripts.cat.cats import Cat
@@ -174,7 +180,7 @@ def public_parents(cat):
     return tuple(family_inheritance(cat).parents)
 
 def display_blood_parents(cat, hidden):
-    return () if str(cat.ID) in hidden else _ww_display_blood(cat)
+    return _ww_display_blood(cat, masked=str(cat.ID) in hidden)
 
 def display_parents(cat):
     from scripts.cat.cats import Cat

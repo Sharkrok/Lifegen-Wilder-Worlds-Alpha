@@ -51,7 +51,13 @@ def validate_battle(state, request, loyal, occupiers, official, owner, game):
         leader is owner.fetch_cat(state["villain_id"])
         and (
             deputy is None
-            or str(deputy.ID) in {state["villain_id"], *state["recruit_ids"]}
+            or (
+                owner.fetch_cat(deputy.ID) is deputy
+                and str(deputy.status.rank) == "deputy"
+                and expected.get(deputy.ID) in (
+                    None, "defender" if deputy.ID in state["recruit_ids"] else "attacker"
+                )
+            )
         ),
         "The occupied Clan leadership changed",
     )

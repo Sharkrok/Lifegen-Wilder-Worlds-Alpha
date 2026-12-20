@@ -107,33 +107,13 @@ class MeetingWindow:
         partner = self.owner.all_cats[context["partner"]]
         self.revision = row["revision"]
         self.session_revision = saved["revision"]
-        self.text((22, 5, 650, 42), "<b>Private visit</b>", heading=True)
-        self.text(
-            (22, 54, 490, 75),
-            "<b>"
-            + escape(str(partner.name))
-            + "</b><br>"
-            + escape(context["place"]["name"]),
-        )
-        self.button((530, 54, 150, 32), "Save", ("save",))
-        self.text(
-            (22, 129, 650, 30),
-            escape({"dusk": "Dusk", "night": "Night"}[context["period"]])
-            + ": this time is reserved for the visit.",
-            small=True,
-        )
+        self.button((530, 9, 150, 32), "Save", ("save",))
+        ui.visit_scene(self, row, saved, partner)
         panel = ui.panel(self.window, (20, 168, 660, 230))
         self.widgets.append(panel)
         if saved["phase"] == "approach":
             guard = self.owner.all_cats.get(context["guard"])
-            body = (
-                "You plan to meet "
-                + escape(str(partner.name))
-                + ". You have not told the rest of the Clan about this visit."
-            )
-            if guard is not None:
-                body += "<br><br>" + escape(str(guard.name)) + " is on the camp watch."
-            body += "<br><br>How will you leave?"
+            body = ui.leaving_camp(partner, guard)
             self.button((20, 418, 660, 34), "Leave quietly", ("choose", "quiet"))
             if guard is not None:
                 self.button((20, 460, 660, 34), "Speak to the guard", ("choose", "ask"))
@@ -158,15 +138,23 @@ class MeetingWindow:
         else:
             body = escape(saved["result"]).replace("\n", "<br>")
         if self.confirm and saved["phase"] != "completed":
-            body = "Turn back from this visit?<br><br>The time stays spent. Your decisions so far will be kept."
+            leaving = saved["phase"] == "conversation"
+            body = ("Head home now?<br><br>You’ll remember what you’ve said so far. This time is already spent."
+                    if leaving else "Turn back before you meet?<br><br>You won’t get this time back.")
             for control, action in self.actions.items():
                 if action[0] == "choose":
                     control.hide()
-            self.button((20, 420, 320, 36), "Turn back", ("choose", "end"))
+            self.button((20, 420, 320, 36), "Head home" if leaving else "Turn back", ("choose", "end"))
             self.button((360, 420, 320, 36), "Continue the visit", ("keep",))
         if self.notice:
             body += "<br><br>" + escape(self.notice)
         self.details = ui.text(panel, (14, 8, 630, 212), body)
+        kits = (saved.get("scene") or {}).get("kit_ids")
+        if kits:
+            from wilder_worlds_core.name_cards import set_context
+
+            litter = [self.owner.all_cats[key] for key in kits if key in self.owner.all_cats]
+            set_context(self.details, [partner, *litter], whole=False)
         self.widgets.append(self.details)
         if saved["phase"] != "completed":
             self.button((20, 554, 230, 30), "End visit early", ("end",))

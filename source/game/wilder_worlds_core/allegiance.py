@@ -58,6 +58,7 @@ def refuge_error(actor, row, owner, game):
         return "This application is not a current secret escape from the occupied Clan. Withdraw it and review your joining options."
     private = row.get("private_request")
     if row.get("task") == "shelter" and private is None and not row.get("family_admission"):
+
         return ""
     if (
         not isinstance(private, dict)
@@ -885,7 +886,7 @@ def decide(
                             refuge_move.waiting_message(row, "The deputy office was not relinquished.")
                         )
                     for observer in (
-                        () if row.get("secret_refuge") else owner.all_cats.values()
+                        () if row.get("secret_refuge") else participants
                     ):
                         if (
                             observer is not traveller

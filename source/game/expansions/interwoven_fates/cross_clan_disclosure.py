@@ -1,98 +1,71 @@
 from copy import deepcopy
 import random
 from . import courtship, cross_clan_records as records
-from .joining_native import _credit_exchange, _event, _relation
+from .joining_native import _credit_exchange, _event
 from .transfer_transaction import moving
 
 
-def reaction_kind(mate, partner, new_partner):
-    from scripts.game_structure import constants
-    from scripts.events_module.relationship.romantic_events import RomanticEvents
+def react_to_bond(pair, first, second, owner, game, *, witness=None):
+    from wilder_worlds_core.social_residence import home_mate_reactions, household_news
 
-    rel = _relation(mate, partner)
-    config = constants.CONFIG["mates"]["poly"]
-    conditions = (
-        (mate, partner, "current_mate_condition"),
-        (partner, mate, "current_mate_condition"),
-        (mate, new_partner, "mates_to_each_other"),
-        (new_partner, mate, "mates_to_each_other"),
-    )
-    allowed = all(
-        RomanticEvents.relationship_fulfill_condition(_relation(a, b), config[key])
-        for a, b, key in conditions
-    )
-    trait = str(mate.personality.trait).lower()
-    trust = rel.trust
-    bond = (rel.like + rel.romance + rel.comfort) / 3
-    if allowed and trust >= 40:
-        return "welcome"
-    if (
-        trust < 25
-        or bond < 30
-        or (trait in ("vengeful", "bloodthirsty", "strict", "cold") and trust < 55)
+    if pair["stage"] != "secret_mates" or not (pair["revealed"] or witness is not None):
+        return
+    reactions = pair.setdefault("mate_reactions", {})
+    for cats, text, details in home_mate_reactions(
+        first, second, owner.all_cats, game, reactions, witness=witness
     ):
-        return "breakup"
-    return "argument"
+        details.update(pair_key=pair["key"], known_to_clans=pair["revealed"])
+        if witness is None:
+            household_news(cats, text, details, game)
+        else:
+            _event(game, cats, "private_mate_reaction", text, details)
 
 
-def _breakup(mate, partner, text):
-    fields = ("romance", "like", "trust", "comfort")
-    opinions = {
-        cat.ID: _relation(cat, other)
-        for cat, other in ((mate, partner), (partner, mate))
-    }
-    before = {
-        identifier: {stat: getattr(rel, stat) for stat in fields}
-        for identifier, rel in opinions.items()
-    }
-    mate.unset_mate(partner, breakup=True, fight=True)
-    for rel in opinions.values():
-        rel.log.append(text)
-    return {
-        identifier: {
-            stat: getattr(rel, stat) - before[identifier][stat] for stat in fields
-        }
-        for identifier, rel in opinions.items()
-    }
+def managed_courtship(first, second):
+    try:
+        pair = records.find(first, second)
+    except records.PairError:
+        return True
+    return pair is not None and pair["stage"] in ("secret_meetings", "secret_mates")
 
 
-def _react(mate, partner, new_partner, kind):
-    if kind == "breakup":
-        text = (
-            f'"You let me find out about {new_partner.name} like this?" '
-            f'{mate.name} steps away from {partner.name}. "I can’t be your mate anymore."'
-        )
-        local = _breakup(mate, partner, text)
-        foreign = _credit_exchange(
-            mate, new_partner, text, {"trust": -6, "like": -4}, {"comfort": -4}
-        )
-    elif kind == "welcome":
-        text = (
-            f'{mate.name} brushes against {partner.name}. "I’m happy for you and '
-            f'{new_partner.name}. I just wish you’d told me sooner."'
-        )
-        local = _credit_exchange(
-            mate, partner, text, {"trust": -3}, {"trust": 3, "comfort": 2}
-        )
-        foreign = _credit_exchange(
-            mate, new_partner, text, {"like": 3, "trust": 4}, {"like": 3, "comfort": 3}
-        )
+def public_separation(first, second):
+    try:
+        pair = records.find(first, second)
+    except records.PairError:
+        return
+    if pair and pair["stage"] == "secret_mates" and pair["revealed"]:
+        pair["stage"] = "ended"
+        records.store(pair, first, second, expected_revision=pair["revision"])
+
+
+def public_mates(first, second, owner, game):
+    try:
+        pair = records.find(first, second)
+    except records.PairError:
+        return False
+    pair = pair or courtship.new_acquaintance(
+        first, second, game.clan.age
+    )
+    if pair["stage"] == "ended":
+        pair.pop("trials", None)
+        pair.pop("last_trial_attempt", None)
+        pair.pop("stay_separate", None)
+    if pair.get("trials") is not None or pair["stage"] == "united":
+        return False
+    if pair["stage"] == "secret_mates" and pair["revealed"]:
+        return True
+    pair["stage"] = "secret_mates"
+    pair.setdefault("mates_since", game.clan.age)
+    if pair["revealed"]:
+        react_to_bond(pair, first, second, owner, game)
     else:
-        text = (
-            f'"How long have you been seeing {new_partner.name}?" {mate.name} demands. '
-            f'After a long argument, {mate.name} and {partner.name} agree to stay together. '
-            '"No more secrets. Promise me."'
-        )
-        local = _credit_exchange(
-            mate, partner, text, {"trust": -15, "comfort": -8}, {"comfort": -3}
-        )
-        foreign = _credit_exchange(
-            mate, new_partner, text, {"trust": -5}, {"comfort": -3}
-        )
-    return text, {"existing_partners": local, "cross_clan": foreign}
+        pair = apply(pair, first, second, owner, game, reported=True)
+    records.store(pair, first, second, expected_revision=pair["revision"])
+    return True
 
 
-def apply(pair, first, second, owner, game, *, announced=False):
+def apply(pair, first, second, owner, game, *, announced=False, reported=False):
 
     updated = deepcopy(pair)
     if updated["revealed"]:
@@ -154,16 +127,23 @@ def apply(pair, first, second, owner, game, *, announced=False):
     updated["revealed_moon"] = game.clan.age
     for info in pending:
         info["known_to_clans"] = True
+    broken = family_breach = False
     if announced and getattr(game.clan, "your_cat", None) in (first, second):
         from .family_plans import current, consequence, notify
         actor = game.clan.your_cat
         mate = second if actor is first else first
+        meeting = updated.get("ww_weekly_meeting") or {}
+        broken = meeting.get("keep_private") == actor.ID
         story, _ = current(actor, mate, game)
         if story and story.get("promise") == "quiet" and story.get("decision") != "tell":
             story.pop("decision", None)
             line = consequence(story, actor, mate, "tell", game)
             if line:
                 notify(game, actor, line.strip(), story, "broken")
+                family_breach = True
+        if broken and not family_breach:
+            meeting["broken_by"] = actor.ID
+        meeting.pop("keep_private", None)
     for kit in kits:
         info = (kit.history.beginning or {}).get("brook_cross_parentage")
         if info is not None:
@@ -184,7 +164,16 @@ def apply(pair, first, second, owner, game, *, announced=False):
         "friends": ("we’re friends", "are friends"),
         "ended": ("we used to be close", "used to be close"),
     }.get(updated["stage"], ("we’re together", "are together"))
-    if announced:
+    if broken or family_breach:
+        from dialogue.voices import disposition, temperament
+
+        text = f'Facing both Clans, {actor.name} says, “{mate.name} and I {news[1]}.”'
+        close = disposition(mate, actor) in ("close", "devoted")
+        loss = 12 if close or temperament(mate) == "blunt" else 8
+        details["relationship_changes"] = _credit_exchange(
+            actor, mate, text, {}, {} if family_breach else {"trust": -loss, "comfort": -4}
+        )
+    elif announced:
         text = f'{first.name} and {second.name} tell both Clans, "Yes, {news[0]}."'
         gains = {"trust": 3, "comfort": 2}
         details["relationship_changes"] = _credit_exchange(
@@ -198,41 +187,14 @@ def apply(pair, first, second, owner, game, *, announced=False):
 
         names = joined_names([escape(str(kit.name)) for kit in kits])
         text += f" Both Clans now know they’re the parents of {names}."
-    from .bond_announcements import describe
+    if not reported or kits:
+        from .bond_announcements import describe
 
-    response, reactions = describe(updated, first, second, owner, game)
-    text += response
-    details["clan_reactions"] = reactions
-    _event(game, [first, second, *kits], "cross_clan_bond_revealed", text, details)
-    reactions = updated.setdefault("mate_reactions", {})
-    for partner, new_partner in ((first, second), (second, first)):
-        for identifier in list(partner.mate):
-            mate = owner.all_cats.get(identifier)
-            if (
-                mate is None
-                or mate.dead
-                or mate.faded
-                or mate.status.is_outsider
-                or mate is new_partner
-                or partner.ID not in mate.mate
-                or str(mate.status.group_ID) != str(partner.status.group_ID)
-            ):
-                continue
-            key = str(partner.ID) + "|" + str(mate.ID)
-            if key in reactions:
-                continue
-            kind = reaction_kind(mate, partner, new_partner)
-            text, changes = _react(mate, partner, new_partner, kind)
-            reactions[key] = dict(moon=game.clan.age, reaction=kind)
-            _event(
-                game,
-                [mate, partner, new_partner],
-                "cross_clan_mate_reaction",
-                text,
-                dict(
-                    reaction=kind, pair_key=updated["key"], relationship_changes=changes
-                ),
-            )
+        response, reactions = describe(updated, first, second, owner, game)
+        text += response
+        details["clan_reactions"] = reactions
+        _event(game, [first, second, *kits], "cross_clan_bond_revealed", text, details)
+    react_to_bond(updated, first, second, owner, game)
     return updated
 
 

@@ -14,16 +14,12 @@ from pydantic_core import CoreSchema
 def create_generate_json_schema_with_externals(
     defs_to_remove: List[str], refs_to_rename: Dict[str, str]
 ) -> type[GenerateJsonSchema]:
-    """
-    Creates a custom json schema generator, which excludes specific definitions and allows the altering of refs
-    to them.
 
-    Adapted from: https://github.com/pydantic/pydantic/discussions/4168#discussioncomment-9547600
-    Author: FunkMonkey (https://github.com/FunkMonkey)
-    """
 
     class GenerateJsonSchemaWithExternals(GenerateJsonSchema):
         def generate_inner(self, schema: Any) -> JsonSchemaValue:
+
+
             if "model_name" in schema and schema["model_name"] in defs_to_remove:
                 return {}
 
@@ -33,6 +29,7 @@ def create_generate_json_schema_with_externals(
             self, schema: CoreSchema, mode: JsonSchemaMode = "validation"
         ) -> JsonSchemaValue:
             result = super(GenerateJsonSchemaWithExternals, self).generate(schema, mode)
+
 
             if "$defs" in result:
                 defs = result["$defs"]
@@ -48,6 +45,7 @@ def create_generate_json_schema_with_externals(
             )._build_definitions_remapping()
             json_remapping = remapping.json_remapping
 
+
             for key, ref in json_remapping.items():
                 if ref in refs_to_rename:
                     json_remapping[key] = JsonRef(refs_to_rename[ref])
@@ -58,10 +56,7 @@ def create_generate_json_schema_with_externals(
 
 
 def get_defs_from_pydantic_model(model: BaseModel) -> List[JsonSchemaValue]:
-    """
-    Generate only the $def items for all common schema types.
-    Returns a dict with just the definitions, no properties.
-    """
+
 
     full_schema = model.model_json_schema()
     return {"$defs": full_schema.get("$defs", {})}

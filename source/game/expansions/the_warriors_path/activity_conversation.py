@@ -17,8 +17,9 @@ PERIODS = {
 }
 
 
-def available(speaker, player, owner, game):
-    if not social_news.eligible(speaker, player, owner, game):
+def available(speaker, player, owner, game, *, shared_lesson=False):
+    check = social_news.can_meet if shared_lesson else social_news.eligible
+    if not check(speaker, player, owner, game):
         return False
     group = current_group(player, game.clan)
     if current_group(speaker, game.clan) != group:
@@ -116,9 +117,9 @@ def description(speaker, player, owner, row):
 
     leader = row["leader"]
     together = player.ID in row["participants"]
-    subject = "We're" if together else "I'm"
+    subject = "We’re" if together else "I’m"
     task = {
-        "training": "practicing " + row["focus"].lower(),
+        "training": "sparring" if row["focus"].lower() == "sparring" else "practicing " + row["focus"].lower(),
         "hunting": "going hunting",
         "border": "checking the border",
         "med": "looking for herbs",
@@ -137,7 +138,7 @@ def description(speaker, player, owner, row):
     if leader == player.ID:
         text += " I'll follow your lead."
     elif leader != speaker.ID:
-        text += f" {owner.all_cats[leader].name} will lead the way."
+        text += f" {owner.all_cats[leader].name} is taking us out." if others or together else f" {owner.all_cats[leader].name} is taking me."
     elif len(row["participants"]) > 1:
         text += " I’ll lead the way."
     if row.get("report_order"):

@@ -14,9 +14,8 @@ if TYPE_CHECKING:
     from scripts.cat.cats import Cat
 
 
-
 class OutsiderEvents:
-    """All events with a connection to outsiders."""
+
 
     @staticmethod
     def killing_outsiders(cat: "Cat"):
@@ -28,6 +27,7 @@ class OutsiderEvents:
             return
 
         deaths = load_lang_resource("events/death/outsider_deaths/outsider_deaths.json")
+
 
         if random.getrandbits(6) == 1 and not cat.dead:
             foreign_group = None

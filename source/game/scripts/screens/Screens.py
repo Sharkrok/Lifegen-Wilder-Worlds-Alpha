@@ -56,12 +56,10 @@ class Screens:
     active_bg: Optional[str] = None
 
     def change_screen(self, new_screen):
-        """Use this function when switching screens.
-        It will handle keeping track of the last screen and cur screen.
-        Last screen must be tracked to ensure a clear transition between screens."""
 
-        
+
         game.last_screen_forupdate = self.name
+
 
         if self.name in (
             GameScreen.CAMP,
@@ -107,7 +105,9 @@ class Screens:
         if name is not None:
             game.all_screens[name] = self
 
+
         self.loading_window = {}
+
 
         self.work_done = {}
 
@@ -131,8 +131,7 @@ class Screens:
     def loading_screen_start_work(
         self, target: callable, thread_name: str = "work_thread", args: tuple = tuple()
     ) -> PropagatingThread:
-        """Creates and starts the work_thread.
-        Returns the started thread."""
+
 
         work_thread = PropagatingThread(
             target=self._work_target, args=(target, args), name=thread_name, daemon=True
@@ -160,12 +159,11 @@ class Screens:
         loading_screen_pos: tuple = None,
         delay: float = 0.7,
     ) -> None:
-        """Handles all actions that must be run every frame for the loading window to work.
-        Also handles creating and killing the loading window.
-        """
+
 
         if not isinstance(work_thread, PropagatingThread):
             return
+
 
         if (
             not self.loading_window.get(work_thread.name)
@@ -179,7 +177,10 @@ class Screens:
             self.loading_window[work_thread.name].kill()
             self.loading_window.pop(work_thread.name)
 
+
         if self.work_done.get(work_thread.name, False):
+
+
             work_thread.join()
 
             self.work_done.pop(work_thread.name)
@@ -190,7 +191,7 @@ class Screens:
             if pause is not None and pause():
                 return
 
-        
+
         if getattr(game, "_gathering_island_scene", None):
             return
         if len(switch_get_value(Switch.windows_dict)) > 0:
@@ -209,11 +210,12 @@ class Screens:
         return
 
     def on_use(self):
-        """Runs every frame this screen is used."""
+
         self.show_bg()
 
     def screen_switches(self):
-        """Runs when this screen is switched to."""
+
+
         if (
             switch_get_value(Switch.cur_screen) in constants.MENU_SCREENS
             and game.last_screen_forupdate not in constants.MENU_SCREENS
@@ -240,22 +242,22 @@ class Screens:
         self.bg_transition = True
 
     def handle_event(self, event):
-        """This is where events that occur on this page are handled.
-        For the pygame_gui rewrite, button presses are also handled here."""
+
+
         if event.type == pygame_gui.UI_BUTTON_START_PRESS:
             out = self.mute_button_pressed(event)
             if out:
                 return
 
     def exit_screen(self):
-        """Runs when screen exits"""
+
         pass
 
 
     @classmethod
     def hide_menu_buttons(cls):
-        """This hides the menu buttons, so they are no longer visible
-        or interact-able. It does not delete the buttons from memory."""
+
+
         for name, button in cls.menu_buttons.items():
             button.hide()
         from wilder_worlds_core.hub_ui import restore_sound
@@ -263,7 +265,7 @@ class Screens:
 
     @classmethod
     def show_menu_buttons(cls):
-        """This shows all menu buttons, and makes them interact-able."""
+
         rebuild_moon_n_season_indicator()
 
         for name, button in cls.menu_buttons.items():
@@ -279,15 +281,14 @@ class Screens:
 
     @classmethod
     def hide_mute_buttons(cls):
-        """this hides the mute buttons, so they are no longer visible
-        or interact-able. It does not delete the buttons from memory."""
+
 
         Screens.menu_buttons["mute_button"].hide()
         Screens.menu_buttons["unmute_button"].hide()
 
     @classmethod
     def show_mute_buttons(cls):
-        """This shows all mute buttons, and makes them interact-able."""
+
 
         if game.audio.muted or game.audio.disabled or game_setting_get("audio_mute"):
             cls.menu_buttons["unmute_button"].show()
@@ -297,8 +298,8 @@ class Screens:
             cls.menu_buttons["mute_button"].show()
 
     def mute_button_pressed(self, event):
-        """This is a short-up to deal with mute button presses.
-        This will fail if event.type != pygame_gui.UI_BUTTON_START_PRESS"""
+
+
         if game.audio.disabled:
             return False
         if event.ui_element == Screens.menu_buttons["mute_button"]:
@@ -322,16 +323,16 @@ class Screens:
 
     @classmethod
     def set_disabled_menu_buttons(cls, disabled_buttons=()):
-        """This sets all menu buttons as interact-able, except buttons listed in disabled_buttons."""
+
         for name, button in cls.menu_buttons.items():
             button.disable() if name in disabled_buttons or name == "season_indicator" else button.enable()
 
     def menu_button_pressed(self, event):
-        """This is a short-up to deal with menu button presses.
-        This will fail if event.type != pygame_gui.UI_BUTTON_START_PRESS"""
+
 
         if event.ui_element == Screens.menu_buttons["events"]:
             self.change_screen(GameScreen.EVENTS)
+
         elif (
             Screens.menu_buttons.get("supplies")
             and event.ui_element
@@ -340,12 +341,14 @@ class Screens:
             ]
         ):
             FreshkillManagementWindow()
+
         elif (
             Screens.menu_buttons.get("supplies")
             and event.ui_element
             == Screens.menu_buttons["supplies"].child_button_dicts["screens.core.herbs"]
         ):
             HerbManagementWindow()
+
         elif (
             event.ui_element
             == Screens.menu_buttons["dens"].child_button_dicts[
@@ -353,6 +356,7 @@ class Screens:
             ]
         ):
             self.change_screen(GameScreen.LEADER_DEN)
+
         elif (
             event.ui_element
             == Screens.menu_buttons["dens"].child_button_dicts[
@@ -360,6 +364,7 @@ class Screens:
             ]
         ):
             self.change_screen(GameScreen.MED_DEN)
+
         elif (
             event.ui_element
             == Screens.menu_buttons["dens"].child_button_dicts[
@@ -367,34 +372,41 @@ class Screens:
             ]
         ):
             self.change_screen(GameScreen.WARRIOR_DEN)
+
         elif (
             event.ui_element
             == Screens.menu_buttons["dens"].child_button_dicts["screens.core.clearing"]
         ):
             self.change_screen(GameScreen.MEDIATION)
+
         elif event.ui_element in (
             Screens.menu_buttons["back_to_camp"],
             Screens.menu_buttons["heading"],
         ):
             self.change_screen(GameScreen.CAMP)
+
         elif event.ui_element == Screens.menu_buttons["cats"]:
             self.change_screen(GameScreen.LIST)
+
         elif event.ui_element == Screens.menu_buttons["patrols"]:
             self.change_screen(GameScreen.PATROL)
+
         elif event.ui_element == Screens.menu_buttons["main_menu"]:
             SaveCheckWindow(
                 switch_get_value(Switch.cur_screen),
                 True,
                 Screens.menu_buttons["main_menu"],
             )
+
         elif event.ui_element == Screens.menu_buttons["allegiances"]:
             self.change_screen(GameScreen.ALLEGIANCES)
+
         elif event.ui_element == Screens.menu_buttons["clan_settings"]:
             self.change_screen(GameScreen.CLAN_SETTINGS)
 
     @classmethod
     def update_heading_text(cls, text, text_kwargs=None):
-        """Updates the menu heading text"""
+
         from html import escape
         from pygame_gui.core.utility import translate
         from scripts.ui.scale import ui_scale_value
@@ -402,6 +414,7 @@ class Screens:
         heading = cls.menu_buttons["heading"]
         heading._ww_heading_source = (text, dict(text_kwargs or {}))
         label = translate(text, **(text_kwargs or {}))
+
         width = heading.get_abs_rect().width - ui_scale_value(40)
         tooltip = "screens.core.header_tooltip"
         wrap_width = None
@@ -429,17 +442,7 @@ class Screens:
         radius: int = 5,
         vignette_alpha: int = None,
     ):
-        """
-        Add custom backgrounds to the Screen.
-        :param bgs: A dictionary of names and Surfaces representing the game window background
-        :param blur_bgs: A dictionary of names and Surfaces/None representing the fullscreen backdrop.
-        If a key is supplied with a None value, the default clan season background will be used.
-        If no matching key is supplied, the input bg will be appropriately scaled and blurred to fit. Optional.
-        :param radius: If a bg is missing a corresponding blur_bg value, this value determines how much
-        to blur the bg to make the background. Default 10.
-        :param vignette_alpha: Change the strength of the vignette. Value must be between 0 and 255. Default 0 (disabled/none).
-        :return: None
-        """
+
 
         vignette = scripts.screens.screens_core.screens_core.vignette
         if vignette_alpha is None:
@@ -450,15 +453,18 @@ class Screens:
             raise Exception("Vignette alpha out of range. Permitted values: 0-255.")
         vignette.set_alpha(vignette_alpha)
 
+
         for name, bg in bgs.items():
             self.game_bgs[name] = pygame.transform.scale(
                 bg, scripts.game_structure.screen_settings.game_screen_size
             )
 
+
             if blur_bgs is not None and name in blur_bgs:
                 if blur_bgs[name] is None:
                     self.fullscreen_bgs[name] = "default"
                     continue
+
 
                 self.fullscreen_bgs[
                     name
@@ -467,6 +473,7 @@ class Screens:
                 )
                 continue
 
+
             self.fullscreen_bgs[
                 name
             ] = scripts.screens.screens_core.screens_core.process_blur_bg(
@@ -474,11 +481,7 @@ class Screens:
             )
 
     def set_bg(self, bg: Optional[str] = None, blur_bg: Optional[str] = None):
-        """
-        Set the currently active background for a screen.
-        :param bg: "default", or a key in either the game_bgs or default_game_bgs dictionaries.
-        :return: None
-        """
+
 
         if bg is None:
             self.active_bg = "default"
@@ -506,12 +509,11 @@ class Screens:
                 f"Unidentified fullscreen background requested: '{blur_bg}'"
             )
 
+
         self.bg_transition = True
 
     def show_bg(self, theme=None):
-        """Blit the currently selected blur_bg and bg. Must be called somewhere in on_use.
-        :param theme: Allows overriding the displayed theme (dark/light mode).
-        """
+
 
         if theme is None:
             theme = self.theme
@@ -526,6 +528,7 @@ class Screens:
             self.active_bg = "default"
         blur_bg = None
         bg = None
+
 
         try:
             season = game.clan.current_season
@@ -544,8 +547,10 @@ class Screens:
                 ]
             )
 
+
         if self.active_bg in self.game_bgs:
             bg = self.game_bgs[self.active_bg]
+
         elif (
             self.active_bg
             in scripts.screens.screens_core.screens_core.default_game_bgs[theme]
@@ -561,6 +566,7 @@ class Screens:
             GameScreen.SETTINGS,
             GameScreen.SWITCH_CLAN,
         ]:
+
             blur_bg = scripts.screens.screens_core.screens_core.default_fullscreen_bgs[
                 theme
             ]["mainmenu_bg"]
@@ -583,13 +589,19 @@ class Screens:
         ):
             self.bg_transition_time = 10
             self.previous_season = season
+
+
         if (
             scripts.game_structure.screen_settings.game_screen_size
             != scripts.game_structure.screen_settings.screen.get_size()
         ):
+
             if self.bg_transition:
+
+
                 self.bg_transition_time = 5
                 self.bg_transition = False
+
 
             if self.bg_transition_time > 0 and blur_bg:
                 temp = blur_bg.copy()
@@ -599,7 +611,9 @@ class Screens:
                 scripts.game_structure.screen_settings.screen.blit(temp, (0, 0))
                 self.bg_transition_time -= 1
             elif blur_bg:
+
                 scripts.game_structure.screen_settings.screen.blit(blur_bg, (0, 0))
+
         scripts.game_structure.screen_settings.screen.blit(bg, ui_scale_blit((0, 0)))
 
     def set_cat_location_bg(self, cat, bg: str = "default"):
@@ -615,19 +629,15 @@ class Screens:
             self.set_bg(bg=bg)
 
     def display_change_save(self) -> Dict:
-        """
-        Used to save a dictionary of data to help rebuild the screen the way it was when we return.
-        :return: A dictionary of data to be used later to rebuild the screen
-        """
+
+
         heading = scripts.screens.screens_core.screens_core.menu_buttons["heading"]
         text, text_kwargs = getattr(heading, "_ww_heading_source", (heading.text, heading.text_kwargs))
         return {"heading": text, "heading_kwargs": text_kwargs.copy()}
 
     def display_change_load(self, variable_dict: Dict):
-        """
-        Used to load the screen back to how it was following a display change.
-        :return: None
-        """
+
+
         try:
             self.update_heading_text(
                 variable_dict.pop("heading"), text_kwargs=variable_dict.pop("heading_kwargs", None)
@@ -646,8 +656,9 @@ class Screens:
                 _settings = ujson.loads(read_file.read())
                 return "dark" if _settings["dark mode"] else "light"
 
+
     def update_previous_next_cat_buttons(self):
-        """Updates disabled status of previous and next cat buttons. Does nothing if the screen does not have both previous and next cat buttons."""
+
         if not hasattr(self, "previous_cat_button") or not hasattr(
             self, "next_cat_button"
         ):

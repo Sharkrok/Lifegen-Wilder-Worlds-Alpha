@@ -11,16 +11,8 @@ from scripts.cat.pelts import Pelt
 logger = logging.getLogger(__name__)
 
 def generate_sprite(cat, life_state=None, scars_hidden=False, acc_hidden=False, always_living=False, disable_sick_sprite=False, only_accessory=False, accessory_to_render=None) -> pygame.Surface:
-    """
-    Generates the sprite for a cat, with optional arguments that will override certain things.
 
-    :param life_state: sets the age life_stage of the cat, overriding the one set by its age. Set to string.
-    :param scars_hidden: If True, doesn't display the cat's scars. If False, display cat scars.
-    :param acc_hidden: If True, hide the accessory. If false, show the accessory.
-    :param always_living: If True, always show the cat with living lineart
-    :param disable_sick_sprite: If true, never use the not_working lineart.
-                    If false, use the cat.not_working() to determine the no_working art.
-    """
+
     poses: list = sprites.POSE_DATA['poses']
     sprite_poses = {x: str(poses.index(x)) for x in poses}
     if life_state is not None:
@@ -114,13 +106,8 @@ def generate_sprite(cat, life_state=None, scars_hidden=False, acc_hidden=False, 
         gradient_surface = sprites.sprites['line_ur_gradient' + cat_sprite] if dead and cat.status.group == CatGroup.UNKNOWN_RESIDENCE else None
 
         def _recolor_lineart(sprite, color=None, source: pygame.Surface=None) -> pygame.Surface:
-            """
-            Helper function to set the appropriate lineart color for the living status of the cat
-            :param sprite: lineart to recolor
-            :param color: color to apply to all pixels
-            :param source: source surface of same size as sprite to use instead of color
-            :return:
-            """
+
+
             if not dead:
                 return sprite
             if color is None and source is None:

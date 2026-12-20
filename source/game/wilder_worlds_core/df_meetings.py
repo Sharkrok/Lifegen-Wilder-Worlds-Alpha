@@ -17,6 +17,33 @@ def clock(game):
     return Calendar.load(game.clan.age, getattr(game.clan, "_ww_weekly_clock", None))
 
 
+def member(cat):
+    if cat is None or getattr(cat, "faded", False):
+        return False
+    if (getattr(getattr(cat, "history", None), "beginning", None) or {}).get("brook_soul_lost"):
+        return False
+    if getattr(cat, "dead", False):
+        return str(cat.status.group) == "dark_forest"
+    return getattr(cat, "joined_df", False) is True
+
+
+def audience(event, viewer):
+    recipient = (getattr(event, "_ww_event_unknown_fields", None) or {}).get("ww_forest_viewer")
+    if recipient is not None:
+        return viewer is not None and recipient == viewer.ID
+    text = getattr(event, "text", None)
+    if isinstance(text, str) and "Dark Forest" in text and (
+        " assumes command of the Dark Forest," in text
+        or " is recognized as deputy to the Dark Forest commander " in text
+        or text.startswith(("The Dark Forest deputy stands down", "Beneath the shadowed trees,",
+                            "The Dark Forest offensive disperses"))
+        or " accepted the invitation to join the Dark Forest during a patrol" in text
+        or " rallies the living followers of the Dark Forest." in text
+    ):
+        return member(viewer)
+    return None
+
+
 def present(cat, owner, game):
     if (
         cat is None

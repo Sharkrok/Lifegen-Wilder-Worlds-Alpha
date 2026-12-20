@@ -121,7 +121,7 @@ class DeputyScreen(Screens):
             self.update_selected_cat()
 
     def update_selected_cat(self):
-        """Updates the image and information on the currently selected mentor"""
+
         for ele in self.selected_details:
             self.selected_details[ele].kill()
         self.selected_details = {}
@@ -151,7 +151,7 @@ class DeputyScreen(Screens):
             self.confirm_mentor.disable()
 
     def update_cat_list(self):
-        """Updates the cat sprite buttons. """
+
         candidates = self.get_valid_cats()
         if self.selected_cat is not None and self.selected_cat not in candidates:
             self.selected_cat = None

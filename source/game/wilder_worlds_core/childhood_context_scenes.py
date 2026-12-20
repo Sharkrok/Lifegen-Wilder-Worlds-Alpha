@@ -1,38 +1,76 @@
 from .childhood_scenes import Scene, Choice
 
 
-def returning_hunters(proof):
+def returning_hunters(proof, hunter=None, kit=None, *, parent=False):
+    from dialogue.voices import disposition, temperament, upbringing
     from .litter_news import joined_names
 
     speaker = proof["names"][proof["speaker"]]
+    bond = disposition(hunter, kit)
+    manner = temperament(hunter)
+    origin = upbringing(hunter) if hunter is not None else "clan"
+    if bond in ("hostile", "guarded"):
+        opening = f"“Mind my paws.” {speaker} steps around you on the way to the fresh-kill pile."
+        advice = "“Sit still. You’ll hear a lot more if you stop asking questions.”"
+        game = f"“Can I have a turn?” you ask. “Another time.” {speaker} is already walking away."
+        style = "friction"
+    else:
+        if parent:
+            opening = (f"You smell {speaker} before you see the fresh-kill. "
+                       "You race over and bury your nose in familiar fur.")
+        elif bond in ("close", "devoted"):
+            opening = f"{speaker} spots you peering out of the nursery. “There’s my hunting partner!”"
+        else:
+            opening = f"{speaker} smells of fresh prey. You trot over before anyone else can get a word in."
+        if origin == "kittypet":
+            advice = ("“I used to wait for the rattle of a bowl. Much easier. "
+                      "Now I listen for little feet under the leaves.”")
+        elif origin in ("loner", "rogue"):
+            advice = ("“When I hunted alone, I’d sit by a hole and wait. "
+                      "Mice forget you’re there if you wait long enough.”")
+        elif manner == "quiet":
+            advice = "“Lie down beside me. Hear that? Something’s moving under the leaves.”"
+        elif manner == "blunt":
+            advice = "“Ears first. If you wait till you see the mouse, it’s probably seen you.”"
+        else:
+            advice = ("“Try closing your eyes.” You hear a tiny scrape behind you. “Mouse!” you squeak. "
+                      f"“Almost.” {speaker} lifts a claw off a dry leaf.")
+        if manner == "blunt":
+            game = (f"“Watch me!” You spring at the tip of {speaker}’s tail. “Too high. "
+                    "Try again.” The second time you pin it. “Better.”")
+        elif bond in ("close", "devoted") or parent or manner == "wry":
+            game = (f"“My turn to hunt!” You pounce on {speaker}’s tail. “Oh, help!” "
+                    "The tail wriggles under your paws. “Tell the Clan I fought bravely!”")
+        else:
+            game = (f"“Can I try?” {speaker} flicks a scrap of moss past your nose. "
+                    "You catch it on the second bounce. “Quick paws!”")
+        style = "play"
     companions = [
         proof["names"][identifier]
         for identifier in proof["catch"]["cats"]
         if identifier != proof["speaker"]
     ]
     company = (
-        "“Just me. You should’ve seen my face when a leaf landed on my tail.”"
-        if not companions
-        else "“" + joined_names(companions) + " came with me. We took turns leading the way.”"
+        "“Just me.”" if not companions
+        else "“" + joined_names(companions) + " came with me.”"
     )
     return Scene(
         "returned_hunters",
-        "Questions about a patrol",
+        "Back from the hunt",
         "care",
-        f"{speaker} smells of fresh prey. You trot over before anyone else can get a word in.",
+        opening,
         (
             Choice(
-                "Ask how hunters find their prey",
-                f"“How do you know where to look?” you ask {speaker}. “Try closing your eyes.” "
-                "You hear a tiny scrape behind you. “Mouse!” you squeak. "
-                f"“Almost.” {speaker} lifts a claw off a dry leaf.",
+                "How do you find prey?",
+                f"“How do you know where to look?” you ask {speaker}. {advice}",
                 "curiosity",
             ),
             Choice(
-                "Ask who went on the patrol",
+                "Who went with you?",
                 f"“Who went hunting with you?” you ask {speaker}. {company}",
                 "connection",
             ),
+            Choice("Ask for a turn at hunting", game, style),
         ),
     )
 

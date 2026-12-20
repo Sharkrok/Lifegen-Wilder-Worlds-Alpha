@@ -9,116 +9,44 @@ from .hearing_jurisdiction import current_group
 KEY = "ww_mediation_replies"
 FIELDS = ("like", "trust", "comfort", "respect", "romance")
 _effects = ContextVar("ww_native_mediation_replies", default=None)
-REPLIES = {
-    "gentle": {
-        "improved": (
-            "I'm glad we had the chance to talk. I want us to get along.",
-            "It feels good to hear each other out. Thank you for helping us talk.",
-        ),
-        "worsened": (
-            "That left me feeling worse. I need a quiet moment before we try again.",
-            "I don't want to say something hurtful. Can we leave this for a while?",
-        ),
-        "mixed": (
-            "Some of that helped. I still need to think about the rest.",
-            "I'm glad we talked, though some of it was hard to hear.",
-        ),
-        "unchanged": (
-            "Thank you for making room for both of us to speak.",
-            "I'd like a little time to think about what we said.",
-        ),
-    },
-    "guarded": {
-        "improved": (
-            "I can listen to that. Give me a little time to think it over.",
-            "That helped me understand them a little better. I'll think on it.",
-        ),
-        "worsened": (
-            "I've heard enough for now. Let me decide what to do with it.",
-            "That has given me more reason to be careful. I'd rather stop here.",
-        ),
-        "mixed": (
-            "I see a little more of their side. I'm keeping some doubts to myself.",
-            "Some of that was useful. I still have my reservations.",
-        ),
-        "unchanged": (
-            "I'll keep my own counsel for now.",
-            "I've listened. I need some space to think.",
-        ),
-    },
-    "bold": {
-        "improved": (
-            "Good. Let's keep talking to each other like that.",
-            "That was worth saying! I feel better about this now.",
-        ),
-        "worsened": (
-            "That didn't help. I need a break from this conversation.",
-            "Enough for now. I'm getting more worked up, and I know it.",
-        ),
-        "mixed": (
-            "We made some progress. There are still things I want to say.",
-            "Some of that helped. The rest will have to wait until I've thought it over.",
-        ),
-        "unchanged": (
-            "We've had our say. Let's leave it there for now.",
-            "All right, I've listened. I want some time to think before we try again.",
-        ),
-    },
-    "thoughtful": {
-        "improved": (
-            "I can see their point more clearly now. That was useful.",
-            "I understand a little more than I did before we talked.",
-        ),
-        "worsened": (
-            "I have more doubts now. I'd like some time to sort them out.",
-            "That has made this harder for me. I want to consider why.",
-        ),
-        "mixed": (
-            "I understand some parts better now. Others have given me more to consider.",
-            "There was something useful in that. I need time to work through the rest.",
-        ),
-        "unchanged": (
-            "I want to think about what I heard before I add anything else.",
-            "I'll consider what we said. I don't have more to add just yet.",
-        ),
-    },
-    "hesitant": {
-        "improved": (
-            "I think that helped. It was easier once I started speaking.",
-            "I'm glad I said something. I feel a little better now.",
-        ),
-        "worsened": (
-            "I don't feel any better about this. Can we stop for a while?",
-            "I think I need a moment on my own. That was harder than I expected.",
-        ),
-        "mixed": (
-            "I'm glad we talked, though I'm still uncertain about some of it.",
-            "Some of that made sense to me. I need to think about the rest.",
-        ),
-        "unchanged": (
-            "Could I have a little time to think? I don't have another answer yet.",
-            "I heard what was said. I'd like a moment before I say anything else.",
-        ),
-    },
-    "forthright": {
-        "improved": (
-            "That helped. I can be clearer with them from here.",
-            "I'm glad we said it aloud. I feel better about where we stand.",
-        ),
-        "worsened": (
-            "I'm less willing to hear them out right now. Leave it there.",
-            "That has made things worse for me. I want to stop here.",
-        ),
-        "mixed": (
-            "Some of that helped, and some of it didn't. I need time to think.",
-            "I understand more of their side now. I still have things to work out.",
-        ),
-        "unchanged": (
-            "I've said what I wanted to say. That's enough for now.",
-            "I've heard them out. I'll decide what to do with it in my own time.",
-        ),
-    },
-}
+REPLIES = {'gentle': {'improved': ('Will you stay a little longer? There’s room beside me.',
+                         'I’m glad you came. I wasn’t sure you would.'),
+            'worsened': ('Please. If we go on like this, one of us is going to say something awful.',
+                         'I think I’d better go before my claws come out.'),
+            'mixed': ('You meant well. I wish you’d asked me first.',
+                      'That part I understand. The rest still stings.'),
+            'unchanged': ('Could we sit quietly for a bit?', 'I’ve heard you. Let me sleep on it.')},
+ 'guarded': {'improved': ('I didn’t think you’d listen. You did.',
+                          'All right. I can meet you halfway.'),
+             'worsened': ('Out of my way.', 'I’ve heard quite enough.'),
+             'mixed': ('I believe you. I’m still angry.', 'You can sit there. Give me a little room.'),
+             'unchanged': ('I said I’d listen. I listened.', 'Are we done?')},
+ 'bold': {'improved': ('Come on, then. Race you to the fresh-kill pile!',
+                       'There! Why couldn’t we have said that in the first place?'),
+          'worsened': ('You can finish that thought without me!',
+                       'One more word and I’ll forget we’re meant to be making peace.'),
+          'mixed': ('Fine, you’ve got a point. One.',
+                    'All right, I laughed. I’m still cross with you.'),
+          'unchanged': ('Well? I’ve got nothing else to say.', 'My paws are itching. I need a walk.')},
+ 'thoughtful': {'improved': ('Oh. I hadn’t thought of it that way.',
+                             'I should’ve asked you myself. I’m glad I did.'),
+                'worsened': ('Every time I ask, the story changes.',
+                             'I think I liked it better when I didn’t know.'),
+                'mixed': ('I can see why you did it. Would you do it again?',
+                          'That explains a lot. I wish it explained all of it.'),
+                'unchanged': ('Give me until morning. I want to think.',
+                              'Wait. Let me go over that again.')},
+ 'hesitant': {'improved': ('I… think I’d like that.', 'Would you mind if I sat a little closer?'),
+              'worsened': ('I want to go back to my nest.', 'I can’t do this. Please let me past.'),
+              'mixed': ('I’m glad you said it. I just… need a little time.',
+                        'I thought I’d feel better once I knew.'),
+              'unchanged': ('I don’t know what to say yet.', 'Can we try again when it’s quieter?')},
+ 'forthright': {'improved': ('Good. Now look me in the eye and tell me the rest.',
+                             'I can live with that. Can you?'),
+                'worsened': ('We’re done here.', 'I’d sooner share a nest with a fox.'),
+                'mixed': ('Fair enough. I still don’t like it.',
+                          'I heard you. That doesn’t make it all right.'),
+                'unchanged': ('My answer’s the same.', 'I’ve said my piece. Your turn.')}}
 
 
 def voice(cat):
@@ -178,6 +106,36 @@ def outcome(before, after):
     )
 
 
+def willingness(cat, other, mediator):
+    from dialogue.voices import disposition
+
+    guide = disposition(cat, mediator)
+    bond = disposition(cat, other)
+    if guide == "hostile":
+        return False, "You? You’re the last cat I’d tell."
+    if guide == "guarded":
+        return False, "How do I know the whole camp won’t hear about it by sunhigh?"
+    if bond == "hostile" and guide not in ("close", "devoted", "respectful"):
+        return False, f"I won’t sit down with {other.name}. Don’t ask me again."
+    if bond == "guarded" and guide == "neutral" and voice(cat) in ("hesitant", "guarded"):
+        return False, "I don’t know you well enough to talk about this."
+    if bond in ("guarded", "hostile"):
+        return True, "For your sake, I’ll listen. That’s all I can promise."
+    if bond in ("devoted", "close"):
+        return True, f"Of course. I’d hate to lose {other.name} over this."
+    return True, "All right. I can stay a little while."
+
+
+def invitation(mediator, one, two):
+    answers = [(cat, *willingness(cat, other, mediator)) for cat, other in ((one, two), (two, one))]
+    if all(ready for _, ready, _ in answers):
+        return None
+    return "<br>".join(
+        f"{escape(str(cat.name))} {'nods' if ready else 'turns away'}. “{escape(words)}”"
+        for cat, ready, words in answers
+    )
+
+
 def reply(cat, other, action, result, game):
 
     beginning = cat.history.beginning
@@ -203,6 +161,22 @@ def reply(cat, other, action, result, game):
         (style + ":" + result + ":" + str(i), text)
         for i, text in enumerate(REPLIES[style][result])
     ]
+    from dialogue.voices import disposition, upbringing
+
+    bond = disposition(cat, other)
+    if bond in ("hostile", "guarded"):
+        lines = {
+            "improved": ("I’ll hear you out. From over here.", "Fine. A truce until morning."),
+            "worsened": ("Keep your claws and your stories to yourself.", "Don’t follow me."),
+            "mixed": ("Maybe you meant it. I’m still keeping my distance.", "A truce? I’ll think about it."),
+            "unchanged": ("I’m going. Stay where you are.", "I’m no fonder of you than I was before."),
+        }
+        options = [("wary:" + result + str(n), line) for n, line in enumerate(lines[result])]
+    elif bond in ("close", "devoted") and result in ("worsened", "mixed"):
+        options = [("hurt:0", "I’d have let it go if it’d been anyone else. But you?"),
+                   ("hurt:1", "I still want you beside me. Just… give me a little while.")]
+    elif upbringing(cat) == "kittypet" and result == "improved":
+        options.insert(0, ("house:0", "My housefolk used to put our bowls side by side after a scrap. Share a mouse?"))
     unused = [item for item in options if item[0] not in recent]
     if not unused:
         last = {identifier: i for i, identifier in enumerate(recent)}
@@ -225,19 +199,14 @@ def install(owner, game):
 
     @wraps(native)
     def mediate(mediator, one, two, allow_romantic, sabotage=False):
-        before = (feelings(one, two), feelings(two, one))
-        observed = {"pairs": {(one.ID, two.ID), (two.ID, one.ID)}, "before": {}}
-        token = _effects.set(observed)
-        try:
-            result = native(mediator, one, two, allow_romantic, sabotage)
-        finally:
-            _effects.reset(token)
-        if not isinstance(result, str) or not result.strip():
-            return result
+        player = getattr(game.clan, "your_cat", None)
+        present = any(player is cat for cat in (mediator, one, two))
+        if not present:
+            return native(mediator, one, two, allow_romantic, sabotage)
         import i18n
 
         if i18n.config.get("locale") != "en":
-            return result
+            return native(mediator, one, two, allow_romantic, sabotage)
         group = current_group(game.clan.your_cat, game.clan)
         people = mediator, one, two
         if (
@@ -250,11 +219,26 @@ def install(owner, game):
                 for cat in people
             )
         ):
+            return native(mediator, one, two, allow_romantic, sabotage)
+
+        if mediator is player and not sabotage:
+            if declined := invitation(mediator, one, two):
+                return declined
+        before = (feelings(one, two), feelings(two, one))
+        observed = {"pairs": {(one.ID, two.ID), (two.ID, one.ID)}, "before": {}}
+        token = _effects.set(observed)
+        try:
+            result = native(mediator, one, two, allow_romantic, sabotage)
+        finally:
+            _effects.reset(token)
+        if not isinstance(result, str) or not result.strip():
             return result
 
         action = "sabotage" if sabotage else "mediation"
         lines = []
         for index, (cat, other) in enumerate(((one, two), (two, one))):
+            if player is cat:
+                continue
             start = observed["before"].get((cat.ID, other.ID), before[index])
             line = reply(cat, other, action, outcome(start, feelings(cat, other)), game)
             if line is not None:

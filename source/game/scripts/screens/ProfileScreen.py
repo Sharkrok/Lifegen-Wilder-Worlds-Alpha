@@ -150,7 +150,7 @@ class ProfileScreen(Screens):
         if self.the_cat.ID not in game.clan.your_cat.relationships:
             game.clan.your_cat.create_one_relationship(self.the_cat)
         from wilder_worlds_core.relationship_options import remember_conversation
-        remember_conversation(game.clan.your_cat, self.the_cat)
+        remember_conversation(game.clan.your_cat, self.the_cat, player=game.clan.your_cat)
         if talk_type == 'talk':
             if not self.the_cat.dead and (not game.clan.your_cat.dead) and (not game.clan.your_cat.status.is_shunned()):
                 _ww_week_reward_apply(game, self.the_cat.relationships[game.clan.your_cat.ID], 'like', randint(0, 5))
@@ -585,7 +585,7 @@ class ProfileScreen(Screens):
             restore_focus(self.see_relationships_button)
 
     def clear_profile(self):
-        """Clears all profile objects."""
+
         for ele in self.profile_elements:
             self.profile_elements[ele].kill()
         self.profile_elements = {}
@@ -625,7 +625,7 @@ class ProfileScreen(Screens):
         _ww_personal_knowledge.close_knowledge(self)
         _ww_remembrance_ui.close(self)
         _ww_notes_import.close(self)
-        'Rebuild builds the cat profile. Run when you switch cats\n        or for changes in the profile.'
+
         from integration.core_features.timeline_ui import close
         close(self)
         self.the_cat = Cat.all_cats.get(switch_get_value(Switch.cat))
@@ -661,7 +661,7 @@ class ProfileScreen(Screens):
         self.profile_elements['cat_name'].kill()
         self.profile_elements['cat_name'] = pygame_gui.elements.UITextBox(cat_name, ui_scale(pygame.Rect((0, 0), (-1, 40))), manager=MANAGER, object_id=get_text_box_theme('#text_box_40_horizcenter'), anchors={'centerx': 'centerx'})
         self.profile_elements['cat_name'].set_relative_position(ui_scale_offset((0, 66)))
-        self.profile_elements['cat_thought'] = pygame_gui.elements.UITextBox(_ww_spirit_presence.MESSAGE if _ww_spirit_presence.unavailable(self.the_cat) else _ww_leader_privacy.thought(self.the_cat, game), ui_scale(pygame.Rect((0, 98), (518, -1))), wrap_to_height=True, object_id=get_text_box_theme('#text_box_30_horizcenter'), manager=MANAGER, anchors={'centerx': 'centerx'})
+        self.profile_elements['cat_thought'] = UITextBoxTweaked(_ww_spirit_presence.MESSAGE if _ww_spirit_presence.unavailable(self.the_cat) else _ww_leader_privacy.thought(self.the_cat, game), ui_scale(pygame.Rect((0, 96), (518, 49))), wrap_to_height=False, object_id=get_text_box_theme('#text_box_26_horizcenter'), manager=MANAGER, anchors={'centerx': 'centerx'})
         from wilder_worlds_core.profile_panels import build as _ww_panels
         _ww_panels(self, game, Cat, get_text_box_theme)
         if get_clan_setting('backgrounds'):
@@ -769,7 +769,7 @@ class ProfileScreen(Screens):
 
     def generate_column1(self, the_cat):
         _ww_known_mates = _ww_relationship_knowledge.visible_mates(the_cat, game, Cat)
-        'Generate the left column information'
+
         output = ''
         if the_cat.genderalign is None or the_cat.genderalign == the_cat.gender:
             output += the_cat.gender_string
@@ -840,7 +840,7 @@ class ProfileScreen(Screens):
         return output
 
     def _ww_embers_native_column2(self, the_cat):
-        """Generate the right column information"""
+
         output = ''
         text_colour = None
         if self.the_cat.status.group == CatGroup.UNKNOWN_RESIDENCE:
@@ -967,10 +967,8 @@ class ProfileScreen(Screens):
         return _ww_tick_duty.profile(the_cat, output)
 
     def place_work_buttons(self):
-        """
-        Places work buttons
-        Leader ceremony, queen, elder, moonplace, exile return
-        """
+
+
         if self.the_cat.ID == game.clan.your_cat.ID:
             y_pos = 105
         else:
@@ -1006,13 +1004,12 @@ class ProfileScreen(Screens):
             count += 1
 
     def toggle_history_tab(self, sub_tab_switch=False):
-        """Opens the history tab
-        param sub_tab_switch should be set to True if switching between sub tabs within the History tab
-        """
+
+
         previous_open_tab = self.open_tab
         self.close_current_tab()
         if previous_open_tab == 'history' and sub_tab_switch is False:
-            "If the current open tab is history and we aren't switching between sub tabs,\n            just close the tab and do nothing else."
+
             pass
         else:
             self.open_tab = 'history'
@@ -1042,7 +1039,7 @@ class ProfileScreen(Screens):
         _ww_remembrance_ui.attach(self, game)
 
     def toggle_user_notes_tab(self):
-        """Opens the User Notes portion of the History Tab"""
+
         self.load_user_notes()
         if self.user_notes is None:
             self.user_notes = i18n.t('screens.profile.user_notes')
@@ -1051,7 +1048,7 @@ class ProfileScreen(Screens):
         self.update_disabled_buttons_and_text()
 
     def save_user_notes(self):
-        """Saves user-entered notes."""
+
         clanname = game.clan.name
         notes = self.user_notes
         notes_directory = get_save_dir() + '/' + clanname + '/notes'
@@ -1064,7 +1061,7 @@ class ProfileScreen(Screens):
         safe_save(notes_file_path, _ww_notes_runtime.native_document(game, self.the_cat, new_notes))
 
     def load_user_notes(self):
-        """Loads user-entered notes."""
+
         self.user_notes = None
         clanname = game.clan.name
         notes_directory = get_save_dir() + '/' + clanname + '/notes'
@@ -1081,14 +1078,14 @@ class ProfileScreen(Screens):
             print(f'ERROR: there was an error reading the Notes file of cat #{self.the_cat.ID}.\n', e)
 
     def toggle_history_sub_tab(self):
-        """To toggle the history-sub-tab"""
+
         if self.open_sub_tab == 'life events':
             self.toggle_history_tab(sub_tab_switch=True)
         elif self.open_sub_tab == 'user notes':
             self.toggle_user_notes_tab()
 
     def get_acc_name(self, acc):
-        """ grabs accessory names for display in the customiser """
+
         acc_name = str(i18n.t(f'cat.accessories.{acc}', count=0)).capitalize()
         collar_found = False
         if acc in Pelt.collar_accessories:
@@ -1108,7 +1105,7 @@ class ProfileScreen(Screens):
         return acc_name
 
     def get_all_history_text(self):
-        """Generates a string with all important history information."""
+
         output = ''
         if self.open_sub_tab == 'life events':
             life_history = [str(self.get_backstory_text())]
@@ -1144,9 +1141,8 @@ class ProfileScreen(Screens):
         return living_cats
 
     def get_afterlife_acceptance_text(self):
-        """
-        Returns adjusted afterlife acceptance blurb.
-        """
+
+
         cat_dict = {'m_c': (str(self.the_cat.name), choice(self.the_cat.pronouns))}
         if self.the_cat.dead and self.the_cat.history.afterlife_acceptance:
             self.the_cat.history.reconcile_afterlife_acceptance()
@@ -1156,9 +1152,8 @@ class ProfileScreen(Screens):
         return None
 
     def _ww_before_stolen_background(self):
-        """
-        returns the backstory blurb
-        """
+
+
         cat_dict = {'m_c': (str(self.the_cat.name), choice(self.the_cat.pronouns))}
         bs_blurb = None
         if self.the_cat.backstory:
@@ -1233,9 +1228,8 @@ class ProfileScreen(Screens):
         return text
 
     def get_scar_text(self):
-        """
-        returns the adjusted scar text
-        """
+
+
         scar_text = []
         scar_history = self.the_cat.history.get_death_or_scars(scar=True)
         moons = switch_get_value(Switch.show_history_moons)
@@ -1260,9 +1254,8 @@ class ProfileScreen(Screens):
         return scar_history
 
     def get_apprenticeship_text(self):
-        """
-        returns adjusted apprenticeship history text (mentor influence and app ceremony)
-        """
+
+
         if CatGroup.PLAYER_CLAN_ID not in self.the_cat.status.all_groups:
             return ''
         mentor_influence = self.the_cat.history.mentor_influence
@@ -1317,11 +1310,8 @@ class ProfileScreen(Screens):
         return apprenticeship_history
 
     def get_mentorship_text(self):
-        """
 
-        returns full list of previously mentored apprentices.
 
-        """
         text = ''
         all_real_apprentices = [str(Cat.fetch_cat(i).name) for i in self.the_cat.former_apprentices if isinstance(Cat.fetch_cat(i), Cat)]
         if all_real_apprentices:
@@ -1334,10 +1324,12 @@ class ProfileScreen(Screens):
         leader_index = 0
         if _ww_leader_privacy.foreign(self.the_cat, game):
             return _ww_leader_privacy.known_history(self.the_cat, game, show_moons=switch_get_value(Switch.show_history_moons))
-        '\n        returns adjusted death history text\n        '
+
         text = ''
-        death_history = self.the_cat.history.get_death_or_scars(death=True)
-        murder_history = self.the_cat.history.murder
+        from wilder_worlds_core.death_disclosure import profile_deaths, profile_status
+        death_history, murder_history = profile_deaths(
+            self.the_cat.history.get_death_or_scars(death=True), self.the_cat.history.murder, game.clan
+        )
         moons = switch_get_value(Switch.show_history_moons)
         if death_history and (not self.the_cat.dead) and (CatRank.LEADER not in self.the_cat.status.all_ranks.keys()):
             return ''
@@ -1376,8 +1368,10 @@ class ProfileScreen(Screens):
                     text = _ww_death_history.earlier_death(text, self.the_cat, death, game)
                 if 'is_victim' in murder_history:
                     for event in murder_history['is_victim']:
-                        if event['moon'] == death['moon']:
-                            status_text = self.the_cat.history.get_murder_status_text(murder=event, Cat=Cat)
+                        if event['moon'] == death['moon'] and (
+                            not death.get("involved") or str(event.get("murderer")) == str(death["involved"])
+                        ):
+                            status_text = i18n.t(profile_status(event, game.clan))
                             status_text = event_text_adjust(Cat, _ww_death_history.history_tokens(status_text), main_cat=self.the_cat, random_cat=Cat.fetch_cat(death['involved']))
                             text += f' ({status_text}) '
                             break
@@ -1396,24 +1390,25 @@ class ProfileScreen(Screens):
         return text
 
     def get_murder_text(self):
-        """
-        returns adjusted murder history text FOR THE MURDERER
 
-        """
+
         murder_history = self.the_cat.history.murder
         victim_text = ''
         moons = switch_get_value(Switch.show_history_moons)
         victims = []
         if murder_history and 'is_murderer' in murder_history:
             victims = murder_history['is_murderer']
+        from wilder_worlds_core.death_disclosure import profile_knows, profile_status
         for victim in victims:
+            if not profile_knows(victim, self.the_cat.ID, game.clan):
+                continue
             if not Cat.fetch_cat(victim['victim']):
                 continue
             name = str(Cat.fetch_cat(victim['victim']).name)
             text = i18n.t('cat.history.murdered', name=self.the_cat.name, victims=name)
             if moons:
                 text += f" ({i18n.t('general.moon_date', moon=victim['moon'])}) "
-            text += f' {self.the_cat.history.get_murder_status_text(murder=victim, Cat=Cat)}'
+            text += f' {i18n.t(profile_status(victim, game.clan))}'
             victim_text += f'{text}<br>'
         return victim_text
 
@@ -1423,7 +1418,7 @@ class ProfileScreen(Screens):
                               lambda key, label: _ww_week_caption(game, self.the_cat, key, label))
 
     def get_condition_details(self, name):
-        """returns the relevant condition details as one string with line breaks"""
+
         text_list = []
         cat_name = self.the_cat.name
         if name in self.the_cat.permanent_condition:
@@ -1489,7 +1484,7 @@ class ProfileScreen(Screens):
         return faith_text
 
     def toggle_accessories_tab(self):
-        """Opens accessories tab"""
+
         previous_open_tab = self.open_tab
         self.close_current_tab()
         self.page = 0
@@ -1553,11 +1548,11 @@ class ProfileScreen(Screens):
                         pos_y += 73
 
     def toggle_relations_tab(self):
-        """Opens relations tab"""
+
         previous_open_tab = self.open_tab
         self.close_current_tab()
         if previous_open_tab == 'relations':
-            'If the current open tab is relations, just close the tab and do nothing else.'
+
             pass
         else:
             self.open_tab = 'relations'
@@ -1570,7 +1565,7 @@ class ProfileScreen(Screens):
         previous_open_tab = self.open_tab
         self.close_current_tab()
         if previous_open_tab == 'your tab':
-            'If the current open tab is relations, just close the tab and do nothing else. '
+
             pass
         else:
             self.open_tab = 'your tab'
@@ -1593,7 +1588,7 @@ class ProfileScreen(Screens):
         previous_open_tab = self.open_tab
         self.close_current_tab()
         if previous_open_tab == 'dangerous':
-            'If the current open tab is dangerous, just close the tab and do nothing else.'
+
             pass
         else:
             self.open_tab = 'dangerous'
@@ -1619,7 +1614,7 @@ class ProfileScreen(Screens):
             self.update_disabled_buttons_and_text()
 
     def update_disabled_buttons_and_text(self):
-        """Sets which tab buttons should be disabled. This is run when the cat is switched. """
+
         if self.the_cat.moons == 0:
             self.accessories_tab_button.disable()
         else:
@@ -1854,7 +1849,7 @@ class ProfileScreen(Screens):
         _ww_embers_ui.profile_close(self)
         _ww_remembrance_ui.close(self)
         _ww_notes_import.close(self)
-        'Closes current tab.'
+
         from integration.core_features.timeline_ui import close
         close(self)
         if self.open_tab is None:
@@ -1950,7 +1945,7 @@ class ProfileScreen(Screens):
             return pygame.transform.scale(biome_platforms.subsurface(pygame.Rect(season_x.get(game.clan.current_season.lower(), season_x['greenleaf']), 0, 80, 70)), (240, 210))
 
     def get_dead_cat_talk(self):
-        """ determining placing the talk button for dead cats """
+
         sc_talk = df_talk = game.clan.your_cat.status.group == CatGroup.STARCLAN and self.the_cat.status.group == CatGroup.STARCLAN or (self.the_cat.status.group == CatGroup.STARCLAN and game.clan.your_cat.skills.meets_skill_requirement(SkillPath.STAR)) or (game.clan.your_cat.status.group == CatGroup.STARCLAN and self.the_cat.skills.meets_skill_requirement(SkillPath.STAR))
         df_talk = game.clan.your_cat.status.group == CatGroup.DARK_FOREST and self.the_cat.status.group == CatGroup.DARK_FOREST or (self.the_cat.status.group == CatGroup.DARK_FOREST and game.clan.your_cat.skills.meets_skill_requirement(SkillPath.DARK)) or (game.clan.your_cat.status.group == CatGroup.DARK_FOREST and self.the_cat.skills.meets_skill_requirement(SkillPath.DARK))
         ur_talk = game.clan.your_cat.status.group == CatGroup.DARK_FOREST and self.the_cat.status.group == CatGroup.DARK_FOREST or (self.the_cat.status.group == CatGroup.DARK_FOREST and game.clan.your_cat.skills.meets_skill_requirement(SkillPath.DARK)) or (game.clan.your_cat.status.group == CatGroup.DARK_FOREST and self.the_cat.skills.meets_skill_requirement(SkillPath.DARK))
@@ -1971,9 +1966,8 @@ class ProfileScreen(Screens):
                 return True
 
     def build_inventory(self, event):
-        """
-        Puts together the accessory inventory
-        """
+
+
         b_data = event.ui_element.blit_data[1]
         b_2data = []
         pos_x = 2
@@ -1987,9 +1981,8 @@ class ProfileScreen(Screens):
         self.build_profile()
 
     def inventory_display(self, cat, accessory, pos_x, pos_y):
-        """
-        Creates the individual accessory buttons
-        """
+
+
         if accessory in cat.pelt.accessory:
             button_id = '#fav_marker'
         else:
@@ -2004,9 +1997,8 @@ class ProfileScreen(Screens):
             self.cat_list_buttons[str(cat) + str(accessory) + '_sprite'] = pygame_gui.elements.UIImage(ui_scale(pygame.Rect((100 + pos_x, 365 + pos_y), (50, 50))), acc_sprite, manager=MANAGER)
 
     def generate_inventory(self, value, pos_x, pos_y):
-        """
-        Puts together the inventory structure.
-        """
+
+
         n = value
         if n >= len(self.accessories_list):
             return

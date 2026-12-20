@@ -8,7 +8,7 @@ from scripts.ui.scale import ui_scale
 
 
 class EventLoadingAnimation(GameWindow):
-    """Handles the event loading animation"""
+
 
     def __init__(self, pos):
         if pos is None:
@@ -44,7 +44,7 @@ class EventLoadingAnimation(GameWindow):
         return frames
 
     def animate(self):
-        """Loops over the event frames and displays the animation"""
+
         i = 0
         while not self.end_animation:
             i = (i + 1) % (len(self.frames))

@@ -433,16 +433,15 @@ class MakeClanScreen(Screens):
             else:
                 self.open_choose_background()
         elif event.ui_element == self.elements['random']:
-            self.elements['name_entry'].set_text(choice(_ww_name_generation.kit_pool(names.names_dict)))
+            self.elements['name_entry'].set_text(choice(_ww_name_generation.kit_pool(names.names_dict, self.your_cat)))
             self.elements['error'].hide()
         elif event.ui_element == self.elements['previous_step']:
             self.selected_cat = None
             self.open_choose_leader()
 
     def handle_create_other_cats(self):
-        """
-        Creates the rest of the Clan
-        """
+
+
         self.create_clan_cats()
         self.leader = Cat(status_dict={'rank': CatRank.LEADER, 'age': CatAge.ADULT})
         self.deputy = Cat(status_dict={'rank': CatRank.DEPUTY, 'age': CatAge.ADULT})
@@ -452,9 +451,8 @@ class MakeClanScreen(Screens):
         self.members.append(self.your_cat)
 
     def create_clan_cats(self):
-        """ 
-        Creates the other Clan cats
-        """
+
+
         e = random.sample(range(12), 3)
         not_allowed = ['NOPAW', 'NOTAIL', 'HALFTAIL', 'NOEAR', 'BOTHBLIND', 'RIGHTBLIND', 'LEFTBLIND', 'BRIGHTHEART', 'NOLEFTEAR', 'NORIGHTEAR', 'MANLEG']
         c_size = 15
@@ -715,7 +713,7 @@ class MakeClanScreen(Screens):
                 self.refresh_symbol_list()
 
     def clear_all_page(self):
-        """Clears the entire page, including layout images"""
+
         for image in self.elements:
             self.elements[image].kill()
         for tab in self.tabs:
@@ -730,7 +728,7 @@ class MakeClanScreen(Screens):
             item = {}
 
     def refresh_text_and_buttons(self):
-        """Refreshes the button states and text boxes"""
+
         if self.sub_screen == 'game mode':
             if self.game_mode == 'classic':
                 display_text = self.classic_mode_text
@@ -869,7 +867,7 @@ class MakeClanScreen(Screens):
                 self.elements['done_button'].enable()
 
     def refresh_selected_camp(self):
-        """Updates selected camp image and tabs"""
+
         self.tabs['tab1'].kill()
         self.tabs['tab2'].kill()
         self.tabs['tab3'].kill()
@@ -899,9 +897,8 @@ class MakeClanScreen(Screens):
         self.draw_art_frame()
 
     def get_possible_camps(self):
-        """
-        LG: returns a dict of all possible camps based on selected biome and social
-        """
+
+
         if self.social == CatSocial.CLANCAT:
             camp_dict = {'Forest': {'1': {'camp_name': 'camp_classic', 'button_width': 85}, '2': {'camp_name': 'camp_gully', 'button_width': 70}, '3': {'camp_name': 'camp_grotto', 'button_width': 85}, '4': {'camp_name': 'camp_lakeside', 'button_width': 100}, '5': {'camp_name': 'camp_pine', 'button_width': 100}, '6': {'camp_name': 'camp_birch', 'button_width': 85}}, 'Mountainous': {'1': {'camp_name': 'camp_cliff', 'button_width': 70}, '2': {'camp_name': 'camp_cavern', 'button_width': 90}, '3': {'camp_name': 'camp_crystal_river', 'button_width': 130}, '4': {'camp_name': 'camp_rocky_slope', 'button_width': 135}, '5': {'camp_name': 'camp_quarry', 'button_width': 85}, '6': {'camp_name': 'camp_ruins', 'button_width': 85}}, 'Plains': {'1': {'camp_name': 'camp_grasslands', 'button_width': 115}, '2': {'camp_name': 'camp_tunnels', 'button_width': 90}, '3': {'camp_name': 'camp_wastelands', 'button_width': 115}, '4': {'camp_name': 'camp_taiga', 'button_width': 100}, '5': {'camp_name': 'camp_desert', 'button_width': 100}, '6': {'camp_name': 'camp_city', 'button_width': 85}, '7': {'camp_name': 'camp_farm', 'button_width': 85}, '8': {'camp_name': 'camp_bushland', 'button_width': 105}, '9': {'camp_name': 'camp_castle', 'button_width': 95}, '10': {'camp_name': 'camp_bridge', 'button_width': 85}}, 'Beach': {'1': {'camp_name': 'camp_tidepools', 'button_width': 110}, '2': {'camp_name': 'camp_tidal_cave', 'button_width': 110}, '3': {'camp_name': 'camp_shipwreck', 'button_width': 110}, '4': {'camp_name': 'camp_fjord', 'button_width': 80}, '5': {'camp_name': 'camp_tropical_island', 'button_width': 140}, '6': {'camp_name': 'camp_quay', 'button_width': 75}}}
         elif self.social == CatSocial.ROGUE:
@@ -939,8 +936,8 @@ class MakeClanScreen(Screens):
         self.elements['cat_info'].show()
 
     def refresh_cat_images_and_info(self, selected=None):
-        """Update the image of the cat selected in the middle. Info and image.
-        Also updates the location of selected cats."""
+
+
         column_poss = [50, 100]
         self.refresh_selected_cat_info(selected)
         for u in range(6):
@@ -970,7 +967,7 @@ class MakeClanScreen(Screens):
         return chosen_biome
 
     def _get_cat_tooltip_string(self, cat: Cat):
-        """Get tooltip for cat. Tooltip displays name, sex, age group, and trait."""
+
         return f"<b>{cat.name}</b><br>{cat.genderalign_string}<br>{i18n.t('general.' + cat.age, count=1)}<br>{i18n.t('cat.personality.' + cat.personality.trait)}<br>{cat.skills.skill_string(short=True)}"
 
     def open_name_cat(self):
@@ -994,7 +991,7 @@ class MakeClanScreen(Screens):
         _feature_dispatch('make-clan.restore_name', self)
 
     def open_name_clan(self):
-        """Opens the name Clan screen"""
+
         self.clear_all_page()
         self.sub_screen = 'name clan'
         self.elements['random'] = UISurfaceImageButton(ui_scale(pygame.Rect((224, 595), (34, 34))), Icon.DICE, get_button_dict(ButtonStyles.ICON, (34, 34)), object_id='@buttonstyles_icon', manager=MANAGER, sound_id='dice_roll')
@@ -1025,7 +1022,7 @@ class MakeClanScreen(Screens):
     def open_choose_leader(self):
         if _feature_dispatch('make-clan.back_to_setup', self):
             return
-        'Set up the screen for the choose leader phase.'
+
         self.clear_all_page()
         self.sub_screen = 'choose leader'
         self.elements['background'] = pygame_gui.elements.UIImage(ui_scale(pygame.Rect((0, 414), (800, 286))), self.leader_img, manager=MANAGER)
@@ -1181,7 +1178,7 @@ class MakeClanScreen(Screens):
         self.update_disabled_buttons()
 
     def get_acc_name(self, acc):
-        """ grabs accessory names for display in the customiser """
+
         acc_name = str(i18n.t(f'cat.accessories.{acc}', count=1)).capitalize()
         collar_found = False
         if acc in Pelt.collar_accessories:
@@ -2582,7 +2579,7 @@ class MakeClanScreen(Screens):
         self.elements['save_confirm'] = pygame_gui.elements.UITextBox('Welcome to the world, ' + str(self.your_cat.name) + '!', ui_scale(pygame.Rect((100, 235), (600, 30))), object_id=get_text_box_theme('#text_box_30_horizcenter'), manager=MANAGER)
 
     def delete_example_cats(self):
-        """ Deletes the other generated kits so they don't also get added to the Clan """
+
         key_copy = tuple(Cat.all_cats.keys())
         for i in key_copy:
             if i not in [game.clan.your_cat.ID] + self.current_members:
@@ -2590,10 +2587,8 @@ class MakeClanScreen(Screens):
                 self.remove_cat(Cat.all_cats[i].ID)
 
     def remove_cat(self, ID):
-        """
-        This function is for completely removing the cat from the game,
-        it's not meant for a cat that's simply dead
-        """
+
+
         if Cat.all_cats[ID] in Cat.all_cats_list:
             Cat.all_cats_list.remove(Cat.all_cats[ID])
         if ID in Cat.all_cats:

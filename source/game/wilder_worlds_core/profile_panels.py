@@ -1,83 +1,8 @@
-"""Read-only profile details. Opening a profile never rolls the simulation's RNG."""
-from hashlib import blake2b
 from html import escape
-
-from .talk_facts import visible
-
-PREY = {
-    "forest": ("shrew", "vole", "dormouse", "robin", "wood mouse", "blackbird", "mole"),
-    "mountain": ("shrew", "woodpecker", "blackbird", "squirrel", "rabbit"),
-    "plains": ("prairie dog", "packrat", "woodrat", "cottontail", "prairie shrew"),
-    "desert": ("rock squirrel", "kangaroo rat", "lizard", "quail", "woodrat"),
-    "beach": ("eel", "sea bass", "auklet", "gull", "woodrat", "squid"),
-    "wetlands": ("crayfish", "eel", "bullfrog", "blackbird", "rice rat", "muskrat"),
-}
-
-
-def appearance(cat, clan):
-    key = f"{clan.name}/{cat.ID}"
-    a, b, c, d = blake2b(key.encode(), digest_size=4).digest()
-    build = ("wiry", "stocky", "slender", "broad", "lanky", "compact")[a % 6]
-    size = ("small", "average", "average", "large")[b % 4]
-    lines = [("Build", build), ("Size", size)]
-    if cat.moons >= 2:
-        prey = PREY.get(str(clan.biome).lower(), PREY["forest"])
-        first = c % len(prey)
-        second = (first + 1 + d % (len(prey) - 1)) % len(prey)
-        lines.extend((("Favorite prey", prey[first]), ("Dislikes", prey[second])))
-    return lines
-
-
-def standing(cat, cats):
-    """Summarize how Clanmates feel about this cat, in the incoming direction."""
-    opinions = []
-    for other in cats:
-        if (other is cat or other.dead or not other.status.alive_in_player_clan
-                or other.status.group_ID != cat.status.group_ID):
-            continue
-        rel = other.relationships.get(cat.ID)
-        if rel is not None:
-            opinions.append(rel)
-    if not opinions:
-        return []
-    respect = round(sum(r.respect for r in opinions) / len(opinions))
-    trust = round(sum(r.trust for r in opinions) / len(opinions))
-    reputation = "respected" if respect >= 10 else "in doubt" if respect <= -10 else "ordinary"
-    confidence = "strong" if trust >= 10 else "shaky" if trust <= -10 else "steady"
-    return [("Reputation", f"{reputation} ({respect:+})"), ("Clan trust", f"{confidence} ({trust:+})")]
-
-
-def outlook(cat, clan):
-    illnesses = visible(cat.illnesses)
-    if "grief stricken" in illnesses:
-        return "grieving", "familiar company"
-    if cat.moons < 1:
-        return "sleepy", "warmth"
-    pile = getattr(clan, "freshkill_pile", None)
-    nutrition = getattr(pile, "nutrition_info", {}).get(cat.ID)
-    if nutrition and nutrition.percentage < 50:
-        return "hungry", "fresh-kill"
-    if (illnesses or set(visible(cat.injuries)) - {"pregnant", "recovering from birth"}):
-        return "worn out", "some rest"
-    if cat.status.is_shunned():
-        return "lonely", "a friendly face"
-    if cat.moons < 6:
-        return ("curious", "to explore camp") if cat.moons >= 3 else ("playful", "a playmate")
-    if cat.status.rank.is_any_apprentice_rank():
-        return ("eager", "a lesson") if cat.mentor else ("uncertain", "a mentor")
-    if cat.personality.sociability >= 11:
-        return "chatty", "company"
-    if cat.personality.sociability <= 4:
-        return "quiet", "some peace"
-    if cat.apprentice:
-        return "focused", "to train a pupil"
-    if str(cat.status.rank) == "elder":
-        return "relaxed", "a sunny spot"
-    return "content", "a little free time"
 
 
 def health_summary(cat, details, translate, caption):
-    """Use the same clock and disclosure rules as the original condition view."""
+
     if getattr(cat, "faded", False) or cat.moons < 0:
         return ""
     groups = (("injuries", cat.injuries), ("illnesses", cat.illnesses),
@@ -117,29 +42,14 @@ def label_line(line):
 
 
 def groups(screen, game, owner):
+
     cat = screen.the_cat
     about = screen.generate_column1(cat).strip().splitlines()
     clan = screen.generate_column2(cat).strip().splitlines()
-    extra = []
     health = screen.health_summary()
-    if not cat.faded and cat.moons >= 0:
-        traits = appearance(cat, game.clan)
-        extra.append(("Build", f"{traits[1][1]}, {traits[0][1]}"))
-        if not cat.dead and cat.status.alive_in_player_clan:
-            mood, wish = outlook(cat, game.clan)
-            extra.extend((("Mood", mood), ("Wants", wish)))
-            ceremony = cat.history.app_ceremony or {}
-            if ceremony.get("honor"):
-                clan.append("Honored for: " + escape(str(ceremony["honor"])))
-            for label, value in standing(cat, owner.all_cats.values()):
-                clan.append(f"{label}: {value}")
-        extra.extend(traits[2:])
     nutrition = [line for line in clan if line.lower().startswith("nutrition: ")]
     if nutrition:
         clan.remove(nutrition[0])
-    personal = [line for line in clan if line.startswith(("Trait: ", "Background: "))]
-    clan = [line for line in clan if line not in personal]
-    personal.extend(f"{key}: {escape(str(value))}" for key, value in extra)
     if len(about) >= 2:
         about[:2] = ["Gender: " + about[0], "Life stage: " + about[1]]
     for index, line in enumerate(about):
@@ -149,10 +59,11 @@ def groups(screen, game, owner):
                 age += " (" + about.pop(1).partition(": ")[2] + ")"
             about.insert(0, age)
             break
+
     mates = [line for line in about if line.casefold().startswith(("mate: ", "mates: "))]
     about = [line for line in about if line not in mates]
     clan.extend(mates)
-    columns = [("About", about), ("Clan life", clan), ("Personal", personal)]
+    columns = [("About", about), ("Clan life", clan)]
     return [(title, "<br>".join(label_line(line) for line in lines if line))
             for title, lines in columns if lines], health, nutrition
 
@@ -188,10 +99,16 @@ def build(screen, game, owner, theme):
     from scripts.ui.scale import ui_scale
     from . import feature_ui as ui
 
+    thought = screen.profile_elements.get("cat_thought")
+    if getattr(thought, "scroll_bar", None) is not None:
+        from .leader_memories import plain
+
+        thought.set_tooltip(escape(plain(thought.html_text.replace("<br>", " "))))
     columns, health, nutrition = groups(screen, game, owner)
     faith = faith_score(screen.the_cat)
     width = 528 // len(columns)
     height = 166
+
     parents = ""
     if faith is None and 0 <= screen.the_cat.moons < 6:
         heading, about = columns[0]
@@ -208,7 +125,7 @@ def build(screen, game, owner, theme):
         screen.profile_elements[f"cat_info_column{index + 1}"] = UITextBoxTweaked(
             body, ui_scale(pygame.Rect(6, 27, width - 18, height - 31)),
             object_id="#text_box_22_horizleft", line_spacing=1,
-            container=panel, manager=MANAGER, pre_parsing_enabled=index < 2,
+            container=panel, manager=MANAGER, pre_parsing_enabled=True,
         )
     top += height + 4
     if health:

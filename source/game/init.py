@@ -1,11 +1,3 @@
-
-
-"""
-This line is responsible for initializing all the technical little details so that ClanGen
-can run properly.
-It sets up logging, then loads the version hash from version.ini (if it exists).
-"""
-
 from wilder_worlds_core.windows_paths import install as _ww_install_native_paths
 _ww_install_native_paths()
 import os
@@ -72,9 +64,8 @@ prune_logs(logs_to_keep=10, retain_empty_logs=False)
 
 
 def log_crash(logtype, value, tb):
-    """
-    Log uncaught exceptions to file
-    """
+
+
     logging.critical("Uncaught exception", exc_info=(logtype, value, tb))
     sys.__excepthook__(type, value, tb)
 

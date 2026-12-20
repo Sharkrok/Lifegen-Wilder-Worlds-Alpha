@@ -1,4 +1,3 @@
-"""Reject an editable-source cache that does not describe one current snapshot."""
 import hashlib
 import io
 import tokenize

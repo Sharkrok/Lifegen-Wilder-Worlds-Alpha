@@ -14,6 +14,11 @@ def update_text():
     except (OSError, UnicodeError):
         return "Couldn't open the update notes. Check that you extracted the whole game."
 
+    links = {
+        "Download Buttergen (ZIP)": "https://github.com/Tropicaluwu/Buttergen/archive/refs/heads/stable.zip",
+        "How to play": "https://github.com/Tropicaluwu/Buttergen",
+        "Join Buttergen’s Discord": "https://discord.gg/Kxdvk5eXC9",
+    }
     invite = "https://discord.gg/26ccZuJUK"
     lines = []
     for paragraph in notes.strip().split("\n\n"):
@@ -22,8 +27,13 @@ def update_text():
         text = escape(paragraph, quote=False).replace("\n- ", "<br><br>• ")
         if text.startswith("- "):
             text = "• " + text[2:]
+        elif "<br><br>• " in text:
+            heading, body = text.split("<br><br>• ", 1)
+            text = f"<b>{heading}</b><br><br>• {body}"
         elif len(text) < 45:
             text = f"<b>{text}</b>"
+        for label, url in links.items():
+            text = text.replace(f"{label}  {url}", f'<a href="{url}">{label}</a>')
         text = text.replace(invite, f'<a href="{invite}">{invite}</a>')
         lines.append(text.replace("\n", "<br>"))
     return "<br><br>".join(lines)
@@ -45,7 +55,7 @@ class ChangelogWindow(GameWindow):
         )
 
         self.changelog_popup_subtitle = UITextBoxTweaked(
-            'Alpha v0.1.07 Update',
+            'Alpha v0.1.08 Update',
             ui_scale(pygame.Rect((0, 35), (500, -1))),
             line_spacing=1,
             object_id="#changelog_popup_subtitle",

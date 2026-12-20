@@ -86,7 +86,7 @@ def enemy_resentment(rescuer, saved, cats, game, rng):
     return reactions, text
 
 
-def apply(receipt, pairs, owner, game, rng=random, *, record=None):
+def apply(receipt, pairs, owner, game, rng=random, *, record=None, witnesses=()):
     import i18n
     from scripts.game_structure.game.switches import (
         Switch,
@@ -118,6 +118,8 @@ def apply(receipt, pairs, owner, game, rng=random, *, record=None):
             distinct.append((first, second))
     if not distinct:
         return dict(applied=False, text="", pairs=[])
+    witness_ids = set(witnesses)
+    present = tuple(cat for cat in cats if cat.ID in witness_ids)
     identity = [[a.ID, b.ID] for a, b in distinct]
     participants = {c.ID: c for pair in distinct for c in pair}
     prior = []
@@ -195,7 +197,7 @@ def apply(receipt, pairs, owner, game, rng=random, *, record=None):
                 and first.ID not in heroes
             ):
                 heroes.add(first.ID)
-                for observer in cats:
+                for observer in present:
                     if (
                         not available(observer)
                         or observer.ID in (first.ID, second.ID)
@@ -206,8 +208,9 @@ def apply(receipt, pairs, owner, game, rng=random, *, record=None):
                         observer.create_one_relationship(first)
                     rel = observer.relationships[first.ID]
                     rel.respect = min(100, rel.respect + 2)
+                    rel.log.append(f"{observer.name} saw {first.name} rescue {second.name}.")
                     observers.append(observer.ID)
-            reactions, reaction_text = enemy_resentment(first, second, cats, game, rng)
+            reactions, reaction_text = enemy_resentment(first, second, present, game, rng)
             if reaction_text:
                 line += " " + reaction_text
                 for reaction in reactions:

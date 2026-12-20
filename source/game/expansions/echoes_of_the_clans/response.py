@@ -159,7 +159,7 @@ def resolve(
 
 
 def _speech(report, mc, target, success):
-    """Respond to a public headline without repeating a private explanation."""
+
     from wilder_worlds_core.gathering_privacy import visible_facts
 
     home = player_group(report)

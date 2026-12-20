@@ -247,10 +247,8 @@ class EventsScreen(Screens):
                     self.save_button.save_game(current_screen=self)
 
     def save_scroll_and_page_position(self):
-        """
-        Adds current event display vert scroll bar position to switches.saved_scroll_positions dict and adds current page to switches.saved_page_positions dict
 
-        """
+
         bar = self.event_display.vert_scroll_bar
         position = bar.start_percentage if bar is not None and bar.visible else 0
         switch_set_dict_value(Switch.saved_scroll_positions, self.current_display, position)
@@ -280,9 +278,8 @@ class EventsScreen(Screens):
             self.alert[self.selected_display].set_relative_position((x_pos, y_pos))
 
     def handle_tab_switch(self, display_type, is_rescale=False, *, expanded_event=None):
-        """
-        saves current tab scroll position, removes alert, and then switches to the new tab
-        """
+
+
         if not is_rescale:
             self.save_scroll_and_page_position()
         self.current_display = display_type
@@ -366,10 +363,8 @@ class EventsScreen(Screens):
         _ww_childhood_ui.attach(self, 'events')
 
     def reset_page_buttons(self, is_page_update=False):
-        """
-        Resets page button and page counter states
-        :param is_page_update: Set True if page buttons do not need to be recreated.
-        """
+
+
         if self.page_control and (not is_page_update):
             for ele in self.page_control.values():
                 ele.kill()
@@ -421,9 +416,8 @@ class EventsScreen(Screens):
         _ww_embers_encounter_ui.restore_display(self, game, embers_state)
 
     def make_event_scrolling_container(self):
-        """
-        kills and recreates the self.event_display container
-        """
+
+
         if self.event_display:
             self.event_display.kill()
         rect = pygame.Rect(ui_scale_offset((211, 275)), (self.events_frame.rect[2] + ui_scale_value(13), self.events_frame.rect[3] - ui_scale_value(19)))
@@ -523,7 +517,7 @@ class EventsScreen(Screens):
         repair(game.cur_events_list, Cat)
         from wilder_worlds_core.leader_event_privacy import visible_event as _ww_visible_leader_news
         _ww_leader_visible = [e for e in game.cur_events_list if _ww_visible_leader_news(e, game)]
-        '\n        Categorize events from game.cur_events_list into display categories for screen\n        '
+
         from wilder_worlds_core.leader_event_deaths import misleading_outsider_notice
         from expansions.interwoven_fates.event_visibility import visible_event
         viewer = game.clan.your_cat
@@ -548,11 +542,8 @@ class EventsScreen(Screens):
         _ww_hub_reports.categorize(self, game, Cat)
 
     def update_events_display(self, is_page_update=False, *, expanded_event=None):
-        """
-        Kills and recreates the event display, updates the clan info, sets the event display scroll position if it was
-        previously saved
-        :param is_page_update: Set to True if we don't need to recreate the page buttons
-        """
+
+
         if not game.clan.your_cat:
             print('Are you playing a normal ClanGen save? Switch to a LifeGen save or create a new cat!')
             print('Choosing random cat to play...')
@@ -643,6 +634,7 @@ class EventsScreen(Screens):
             anchor = {'top_target': display_element_container}
         del catbutton_rect
         self.event_display.scrollable_container.update(1)
+        _ww_hub_reports.patrol_alert(self, game.clan.your_cat, self.page_chunks[self.current_page - 1])
         self.event_display.set_dimensions((self.event_display.get_relative_rect()[2], self.event_display.get_relative_rect()[3]))
         if expanded_button is not None:
             self.make_cat_buttons(expanded_button)
@@ -661,9 +653,8 @@ class EventsScreen(Screens):
             self.death_button.hide()
 
     def update_list_buttons(self):
-        """
-        re-enable all event tab buttons, then disable the currently selected tab
-        """
+
+
         for ele in self.event_buttons:
             self.event_buttons[ele].enable()
         self.event_buttons[self.current_display].disable()
@@ -699,7 +690,7 @@ class EventsScreen(Screens):
         outsider_choice(self, game)
 
     def timeskip_done(self):
-        """Various sorting and other tasks that must be done with the timeskip is over."""
+
         rebuild_moon_n_season_indicator(change_moon=True, visible=True)
         try:
             game.audio.check(should_fade_out=True)

@@ -1,10 +1,3 @@
-"""Show a committed result's details without repeating its action.
-
-The owning screen keeps the result that produced this dialog. Closing it returns
-focus to the control that opened it, so keyboard users can continue where they
-left off. Names and any other rich text are escaped by the result's UI builder.
-"""
-
 from . import feature_ui as ui
 
 

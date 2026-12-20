@@ -1,5 +1,3 @@
-"""What a shunned cat hears, and what a Clanmate remembers of the answer."""
-
 from functools import wraps
 
 from dialogue.voices import disposition, temperament, upbringing
@@ -22,7 +20,7 @@ def previous(observer, player, game, case):
 
 
 def select_case(eligible, observer, player, game, severity):
-    """History can defer an already verified case. It can never supply a case."""
+
     if any(str(cat.status.rank) == "newborn" for cat in (observer, player)):
         return None
     now = tick(game)

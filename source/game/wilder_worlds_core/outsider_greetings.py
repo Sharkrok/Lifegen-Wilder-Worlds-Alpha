@@ -142,7 +142,18 @@ def available(cat, owner, game):
     )
 
 
+def nearby_outsider(cat, group, kind):
+    return bool(
+        group
+        and cat.status.is_outsider
+        and str(cat.status.social) == kind
+        and cat.status.is_near(group)
+    )
+
+
 def candidates(event, actor, other_clan, owner, game):
+    from dialogue.voices import disposition
+
     kind = EVENTS.get(event.event_id)
     if kind is None or not present(actor, owner, game):
         return []
@@ -167,7 +178,10 @@ def candidates(event, actor, other_clan, owner, game):
                 and group != foreign
             ):
                 continue
-        elif not cat.status.is_outsider or str(cat.status.social) != kind:
+        elif not nearby_outsider(cat, own, kind):
+            continue
+        if any(disposition(a, b) in ("guarded", "hostile")
+               for a, b in ((actor, cat), (cat, actor))):
             continue
         if (why := reason(actor, cat, owner, game)) is not None:
             pool.append((cat, why))

@@ -66,11 +66,71 @@ def outside_groups(owner, game):
     ]
 
 
+def _dependent_kits(game, groups):
+    from types import SimpleNamespace
+
+    from wilder_worlds_core.kit_care import direct_carers
+    from wilder_worlds_core.refuge_move import KEY, outside_together
+    from wilder_worlds_core.services import optional_callback
+
+    solitary = {
+        cat.ID: (cat, context)
+        for context, residents in groups
+        if context["residence"]["group"] is None
+        for cat in residents
+    }
+    owner = SimpleNamespace(all_cats={key: cat for key, (cat, _) in solitary.items()})
+    away = optional_callback(game, "native.camp.away_on_journey")
+    dependents = {}
+    for kit, context in solitary.values():
+        if kit.moons >= 12:
+            continue
+        history = getattr(getattr(kit, "history", None), "beginning", None) or {}
+        if not history.get(KEY) or (away and away(kit)):
+            continue
+        for parent in direct_carers(kit, owner):
+            if (outside_together(kit, parent) and not (away and away(parent))
+                    and not parent.not_working()):
+                dependents.setdefault(parent.ID, []).append(context)
+                break
+    return dependents
+
+
+def _share_catch(game, home, kits, amount, limits, randint):
+    pile = game.clan.freshkill_pile
+    shares = []
+    for context in kits:
+        with resource_scope(game, context):
+            missing = max(0, pile.amount_food_needed() - pile.total_amount)
+            if missing:
+                shares.append((context, missing))
+    if not shares:
+        return amount
+
+    with resource_scope(game, home):
+        needed = max(0, pile.amount_food_needed() - pile.total_amount)
+    needed += sum(portion for _, portion in shares)
+    for _ in range(3):
+        if amount >= needed:
+            break
+        amount += randint(*limits)
+    for context, portion in shares:
+        if amount <= 0:
+            break
+        portion = min(amount, portion)
+        with resource_scope(game, context):
+            pile.add_freshkill(portion, apply_outsider_yield=False)
+        amount -= portion
+    return amount
+
+
 def hunt(game, groups, prey_config, randint):
 
     pile = game.clan.freshkill_pile
     if pile is None or game.clan.game_mode not in ("expanded", "cruel season"):
         return
+    dependents = _dependent_kits(game, groups)
+    family_catches = []
     for context, residents in groups:
         if context["residence"]["group_type"] == "household":
             continue
@@ -81,10 +141,20 @@ def hunt(game, groups, prey_config, randint):
             limits = prey_config[
                 "auto_apprentice_prey" if cat.moons < 12 else "auto_warrior_prey"
             ]
-            amount += randint(*limits)
+            caught = randint(*limits)
+            if cat.ID in dependents:
+                family_catches.append((context, dependents[cat.ID], caught, limits))
+            else:
+                amount += caught
         if amount:
             with resource_scope(game, context):
                 pile.add_freshkill(amount, apply_outsider_yield=False)
+
+    for context, kits, caught, limits in family_catches:
+        remaining = _share_catch(game, context, kits, caught, limits, randint)
+        if remaining:
+            with resource_scope(game, context):
+                pile.add_freshkill(remaining, apply_outsider_yield=False)
 
 
 def households(game, groups):

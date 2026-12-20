@@ -1,4 +1,3 @@
-"""Personal accounts stay separate from the council's public evidence."""
 from .hearing_jurisdiction import case_group, current_group, disclosure_groups
 from .sneaking import present
 from .twoleg_food import tick
@@ -61,6 +60,7 @@ def choices(victim, row, owner, game, known):
             or row["last"] >= tick(game) or getattr(game, "_ww_weekly_turn_processing", False)
             or not _local(actor, row, owner, game)):
         return
+
     if not claim["listeners"] or next(_remaining(row, owner, game), None) is None:
         return
     public = public_here(known, row)
@@ -84,6 +84,7 @@ def correct(victim, row, owner, game, kind, known):
     claim = row["claim"]
     source = actor
     if kind == "challenge":
+
         source = next((cat for cid in claim.get("informed", ())
                        if cid in row["roster"] and cid in claim["heard"]
                        and cid in known.get("aware_individuals", ())
@@ -124,7 +125,7 @@ def correct(victim, row, owner, game, kind, known):
 
 
 def hearing_rows(accused, owner, game):
-    """Match private follow-ups to this public case without adding testimony."""
+
     from . import clan_cases, hearings
 
     group = current_group(game.clan.your_cat, game.clan)

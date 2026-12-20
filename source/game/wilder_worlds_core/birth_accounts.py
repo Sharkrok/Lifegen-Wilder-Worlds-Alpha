@@ -40,8 +40,6 @@ def capture(mother, owner, game, start):
     if len(game.cur_events_list) <= start:
         return
     group = current_group(mother, game.clan)
-    if group is None or not present(mother, owner, game):
-        return
     when = news.tick(game)
     for event in game.cur_events_list[start:]:
         cast = getattr(event, "cat_dict", {})
@@ -60,6 +58,15 @@ def capture(mother, owner, game, start):
         ]
         if not kits:
             continue
+        from .personal_feed import BIRTH_ATTENDANCE
+
+        fields = dict(getattr(event, "_ww_event_unknown_fields", {}) or {})
+        if BIRTH_ATTENDANCE in fields:
+            continue
+        fields[BIRTH_ATTENDANCE] = [mother.ID]
+        event._ww_event_unknown_fields = fields
+        if group is None or not present(mother, owner, game):
+            continue
         first = (news.history(kits[0]) or {}).get("ww_litter_news")
         if not isinstance(first, dict) or not isinstance(first.get("members"), list):
             continue
@@ -76,6 +83,8 @@ def capture(mother, owner, game, start):
             for kit in kits
         ):
             continue
+
+
         witnesses = [mother]
         if (
             other is not None and other is not mother
@@ -89,6 +98,7 @@ def capture(mother, owner, game, start):
             )
         ):
             witnesses.append(other)
+        fields[BIRTH_ATTENDANCE] = [cat.ID for cat in witnesses]
         source = dict(
             kind="nursery_birth", world=str(game.clan.name), group=group,
             tick=when, mother=mother.ID, members=list(members),

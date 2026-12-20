@@ -23,6 +23,11 @@ def static(widget):
 LITTERMATES = ((None, "Random", 92), (0, "None", 68), *((i, str(i), 40) for i in range(1, 5)))
 
 
+def littermate_title(count):
+    label = next(label for value, label, _ in LITTERMATES if value == count)
+    return f"Littermates ({label})"
+
+
 def littermate_buttons(screen):
     from .initial_parentage import STARTING_CHOICES
 
@@ -34,12 +39,12 @@ def littermate_buttons(screen):
                   tooltip="Choose your family background in the Clan.")
     )
     screen.elements["ww_litter_title"] = static(
-        ui.text(None, (130, 529, 345, 32), "Littermates", centered=True)
+        ui.text(None, (130, 529, 345, 32), littermate_title(screen._ww_littermates), centered=True)
     )
     x = 130
     for count, label, width in LITTERMATES:
         screen.elements[f"ww_litter_{count}"] = static(
-            ui.button(None, (x, 565, width, 34), label, selected=count == screen._ww_littermates)
+            ui.button(None, (x, 565, width, 34), label, enabled=count != screen._ww_littermates)
         )
         x += width + 5
 
@@ -266,6 +271,64 @@ class StartingPreferences:
         return True
 
 
+def marking_conflict(pelt):
+    from scripts.cat.pelts import Pelt
+
+    white = getattr(pelt, "white_patches", None)
+    if not getattr(pelt, "points", None) or white in (None, "None"):
+        return None
+    if white == "FULLWHITE":
+        return "A fully white coat covers the points on the face, paws and tail."
+    if white in Pelt.high_white or white in Pelt.mostly_white:
+        return "These white patches can hide much of the point coloring on the face, paws and tail."
+    return None
+
+
+class MarkingChoice:
+    def __init__(self, screen, reason, proceed):
+        import pygame
+        from scripts.ui.scale import ui_scale
+        from scripts.ui.windows.window_base_class import GameWindow
+
+        self.screen = screen
+        self.pelt = screen.custom_cat.pelt
+        self.proceed = proceed
+        self.window = GameWindow(ui_scale(pygame.Rect(155, 226, 490, 248)))
+        static(ui.text(self.window, (14, 9, 446, 34), "White patches and points", heading=True, centered=True))
+        static(ui.text(self.window, (25, 51, 424, 78),
+                       reason + " You can try either marking on its own before you decide.", centered=True))
+        self.actions = {}
+        for index, (label, action) in enumerate((
+            ("Keep points", "white_patches"), ("Keep white patches", "points"),
+            ("Back to editing", "back"), ("Continue with both", "both"),
+        )):
+            self.actions[ui.button(self.window, (22 + 222 * (index % 2), 137 + 41 * (index // 2), 210, 34), label)] = action
+
+    def handle(self, event):
+        import pygame, pygame_gui
+
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+            action = "back"
+        elif event.type == pygame_gui.UI_BUTTON_START_PRESS:
+            action = self.actions.get(event.ui_element)
+        else:
+            return
+        if not action:
+            return
+        self.window.kill()
+        screen = self.screen
+        screen._ww_marking_choice = None
+        if screen.sub_screen != "customize cat" or self.pelt is not screen.custom_cat.pelt:
+            return
+        if action == "both":
+            return self.proceed()
+        if action != "back":
+            setattr(self.pelt, action, None)
+            screen.update_custom_cat_pages()
+            screen.update_sprite()
+            screen.update_disabled_buttons()
+
+
 def _keep_custom_cat(cls):
     customize = cls.handle_customize_cat_event
     name_cat = cls.handle_choose_name_event
@@ -274,8 +337,16 @@ def _keep_custom_cat(cls):
     def edit_cat(screen, event):
         next_step = event.ui_element is screen.elements.get("next_step")
         preview, skill = screen.custom_cat, screen.skill
+        if next_step and (reason := marking_conflict(preview.pelt)):
+            screen._ww_marking_choice = MarkingChoice(screen, reason, lambda: finish(screen, event, next_step, preview, skill))
+            return
+        return finish(screen, event, next_step, preview, skill)
+
+    def finish(screen, event, next_step, preview, skill):
         result = customize(screen, event)
         if next_step and screen.sub_screen == "choose name":
+
+
             screen._ww_editor = (screen.your_cat, preview, skill)
             typed = getattr(screen, "_ww_kit_name", None)
             if typed is not None:
@@ -295,6 +366,7 @@ def _keep_custom_cat(cls):
         kitten, screen.custom_cat, screen.skill = draft
         screen._ww_kit_name = screen.elements["name_entry"].get_text()
         screen._ww_editor = screen.your_cat = None
+
         if kitten.all_cats.get(kitten.ID) is kitten:
             del kitten.all_cats[kitten.ID]
             kitten.all_cats_list[:] = [cat for cat in kitten.all_cats_list if cat is not kitten]
@@ -309,6 +381,20 @@ def _keep_custom_cat(cls):
 def install(cls, game):
     if cls.__dict__.get("_ww_starting_preferences", False):
         return
+    from . import neighbor_setup
+
+    check_name = cls.name_entry_error
+
+    @wraps(check_name)
+    def name_error(screen, name):
+        error = check_name(screen, name)
+        if not error and screen.sub_screen == "name clan":
+            if any(key and key.casefold() == neighbor_setup.prefix(name).casefold()
+                   for key, _ in neighbor_setup.active(screen)):
+                return "A neighboring Clan already has that name."
+        return error
+
+    cls.name_entry_error = name_error
     _keep_custom_cat(cls)
     start, event, clear, leave = (
         cls.screen_switches,
@@ -319,6 +405,14 @@ def install(cls, game):
     prepare, rebuild = cls.display_change_prepare_rebuild, cls.display_change_rebuild
 
     def close(screen):
+        other = getattr(screen, "_ww_customize", None)
+        if other and other.alive():
+            other.kill()
+        screen._ww_customize = None
+        decision = getattr(screen, "_ww_marking_choice", None)
+        if decision and decision.window.alive():
+            decision.window.kill()
+        screen._ww_marking_choice = None
         names = getattr(screen, "_ww_name_editor", None)
         if names is not None and names.alive():
             names.kill()
@@ -344,6 +438,8 @@ def install(cls, game):
         screen._ww_background = starting_choice(draft["fields"].get("_ww_background")) if draft else "random"
         screen._ww_littermates = draft["fields"].get("_ww_littermates") if draft else None
         screen._ww_names = deepcopy(draft["fields"].get("_ww_names", {})) if draft else {}
+        screen._ww_total = draft["fields"].get("_ww_total", 4) if draft else 4
+        screen._ww_neighbors = deepcopy(draft["fields"].get("_ww_neighbors", [])) if draft else []
         screen._ww_clan_color = draft["fields"].get("_ww_clan_color") if draft else None
         if not draft:
             screen._ww_editor = screen._ww_kit_name = None
@@ -371,6 +467,7 @@ def install(cls, game):
                 if screen.sub_screen == "choose name":
                     littermate_buttons(screen)
                 if screen.sub_screen == "name clan":
+                    neighbor_setup.setup_row(screen, static)
                     screen.elements["ww_color"] = static(ui.button(
                         None, (610, 595, 160, 30),
                         "Edit Clan color" if screen._ww_clan_color is not None else "Clan color",
@@ -405,6 +502,9 @@ def install(cls, game):
     def handle(screen, ev):
         from integration.core_features.journal_ui import entry_pressed
 
+        decision = getattr(screen, "_ww_marking_choice", None)
+        if decision and decision.window.alive():
+            return decision.handle(ev)
         backgrounds = getattr(screen, "_ww_background_picker", None)
         names = getattr(screen, "_ww_name_editor", None)
         if names is not None and names.alive():
@@ -424,9 +524,24 @@ def install(cls, game):
             for count, _, _ in LITTERMATES:
                 button = screen.elements[f"ww_litter_{count}"]
                 if entry_pressed(ev, button):
-                    screen.elements[f"ww_litter_{screen._ww_littermates}"].unselect()
+                    screen.elements[f"ww_litter_{screen._ww_littermates}"].enable()
                     screen._ww_littermates = count
-                    button.select()
+                    button.disable()
+                    screen.elements["ww_litter_title"].set_text(littermate_title(count))
+                    return
+        other = getattr(screen, "_ww_customize", None)
+        if other and other.alive():
+            return
+        if screen.sub_screen == "name clan" and "ww_customize" in screen.elements:
+            if entry_pressed(ev, screen.elements["ww_customize"]):
+                screen._ww_customize = neighbor_setup.editor(screen)
+                return
+            for count in neighbor_setup.TOTALS:
+                if entry_pressed(ev, screen.elements[f"ww_total_{count}"]):
+                    screen.elements[f"ww_total_{screen._ww_total}"].enable()
+                    screen._ww_total = count
+                    screen.elements[f"ww_total_{count}"].disable()
+                    screen.elements["error"].hide()
                     return
         if normal() and entry_pressed(ev, screen.elements.get("ww_color")):
             from .clan_colors import editor
@@ -458,6 +573,8 @@ def install(cls, game):
             state["clan_draft"]["fields"]["_ww_background"] = screen._ww_background
             state["clan_draft"]["fields"]["_ww_littermates"] = screen._ww_littermates
             state["clan_draft"]["fields"]["_ww_names"] = deepcopy(screen._ww_names)
+            state["clan_draft"]["fields"]["_ww_total"] = screen._ww_total
+            state["clan_draft"]["fields"]["_ww_neighbors"] = deepcopy(screen._ww_neighbors)
             state["clan_draft"]["fields"]["_ww_clan_color"] = screen._ww_clan_color
             state["clan_draft"]["fields"]["_ww_play_preferences"] = policy.checked(
                 screen._ww_play_preferences

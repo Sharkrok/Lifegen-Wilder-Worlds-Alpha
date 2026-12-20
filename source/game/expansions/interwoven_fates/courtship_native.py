@@ -19,6 +19,9 @@ def apply_promise(pair, first, second, game):
     response, reactions = describe(updated, first, second, Cat, game)
     text += response
     _event(game, [first, second], 'public_cross_clan_mates' if updated['revealed'] else 'secret_cross_clan_mates', text, dict(pair_key=updated['key'], known_to_clans=updated['revealed'], clan_reactions=reactions))
+    if updated['revealed']:
+        from .cross_clan_disclosure import react_to_bond
+        react_to_bond(updated, first, second, Cat, game)
     from expansions.echoes_and_embers.lifetime_bonds import touch
     touch(first, second, game)
     return updated
@@ -41,7 +44,9 @@ def promise(game, first, second, *, expected_clan, expected_tick, expected_revis
         return dict(status='already_promised', pair=pair)
     if not courtship.can_promise(pair, first, second):
         return dict(status='promise_unavailable')
-    with atomic(game, [first, second], rng=rng):
+    from .transfer_transaction import moving
+    transaction = moving(game, Cat, rng=rng) if pair['revealed'] else atomic(game, [first, second], rng=rng)
+    with transaction:
         updated = apply_promise(pair, first, second, game)
         saved = records.store(updated, first, second, expected_revision=expected_revision)
         return dict(status='promised', pair=saved)

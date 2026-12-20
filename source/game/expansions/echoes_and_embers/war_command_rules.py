@@ -1,6 +1,3 @@
-"""Retained Dark Forest command succession rules; provenance retained privately."""
-
-
 def brook_dw_state(owner, game):
 
     holders = [
@@ -70,9 +67,19 @@ def brook_dw_notice(text, cats, game, record, kind, details=None):
 
     cats = list({c.ID: c for c in cats if c is not None}.values())
 
+    from wilder_worlds_core.df_meetings import clock
+    from . import forest_news
+
+    private = kind in (forest_news.COMMAND, forest_news.DEPUTY, "dark_forest_deputy_vacant",
+                       "dark_forest_campaign_aborted", "dark_forest_mobilization")
+    if private:
+        details = dict(details or {}, forest_tick=clock(game).tick)
     record(cats, game.clan.age, game.clan.name, kind, text, details or {})
 
     event = Single_Event(text, ["other_clans", "misc"], [c.ID for c in cats])
+    if private:
+        forest_news.publish(game, event)
+        return
     if kind == "dark_forest_battle":
         from wilder_worlds_core.death_episodes import token
 

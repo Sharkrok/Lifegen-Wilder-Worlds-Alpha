@@ -1,4 +1,3 @@
-"""Keep native extension loading usable in deeply nested Windows folders."""
 from copy import copy
 from functools import wraps
 from importlib.machinery import ExtensionFileLoader
@@ -29,6 +28,7 @@ def install():
     def create_module(loader, spec):
         origin = extended_path(spec.origin)
         if origin != spec.origin:
+
             spec = copy(spec)
             spec.origin = origin
         return original(loader, spec)

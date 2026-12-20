@@ -86,6 +86,8 @@ def family_kits(pair, incoming, owner):
 def preview(game, first, second, pair, owner):
     from .joining_arrival import prepare
 
+    if pair.get("stage") == "ended":
+        return None
     trial = pair["trials"]
     incoming = owner.all_cats.get(trial["incoming_id"])
     if incoming not in (first, second):
@@ -150,6 +152,8 @@ def finish_npc(
     pair = records.find(first, second)
     if pair is None or pair.get("revision", 0) != expected_revision:
         raise ValueError("The saved NPC pair changed")
+    if pair["stage"] == "ended":
+        return dict(status="bond_ended")
     if not _available(first, second):
         return dict(status="participants_unavailable")
     with atomic(game, [first, second], rng=rng):
@@ -211,6 +215,8 @@ def _finish(
     pair = records.find(first, second)
     if pair is None or pair.get("revision", 0) != expected_revision:
         raise ValueError("The saved pair changed. Reopen the final joining choice.")
+    if pair["stage"] == "ended":
+        return dict(status="bond_ended")
     trial = joining_state._trial(pair, game.clan.age)
     if trial.get("complete"):
         return dict(status="complete")

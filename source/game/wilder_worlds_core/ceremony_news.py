@@ -74,6 +74,7 @@ def valid(row):
 def audience(subject, event, owner, game, absence):
     from .player_ceremonies import available
 
+
     listed = getattr(event, "cats_involved", ())
     if (
         not isinstance(listed, (list, tuple))
@@ -108,6 +109,8 @@ def witnesses(row):
 def attended(player, fact):
     if player.ID in (fact.get("witnesses") or ()):
         return True
+
+
     from .player_ceremonies import HISTORY
 
     origin = fact.get("origin")
@@ -185,6 +188,12 @@ def record(
     if absence is not None:
         row["announced_absences"] = absence
     people = audience(cat, event, owner, game, absence)
+    if event is not None:
+        from .personal_feed import ATTENDANCE
+
+        fields = dict(getattr(event, "_ww_event_unknown_fields", {}) or {})
+        fields[ATTENDANCE] = list(people)
+        event._ww_event_unknown_fields = fields
     if people:
         row["attendees"] = people
         row["attendance_id"] = news.seal([identifier, people])
@@ -194,7 +203,7 @@ def record(
         cat.history.beginning = {}
     cat.history.beginning[KEY] = updated
     if absence is not None:
-        ceremony_absences.annotate(event, absence)
+        ceremony_absences.annotate(event, absence, cat, game.clan.your_cat)
     from .remembrance import ceremony_moment
 
     ceremony_moment(cat, row, event, (cat, *participants), owner, game)
@@ -287,6 +296,8 @@ def retell(item, source, speaker, owner, game):
     )
     if original is None:
         return False
+
+
     role = original["origin"]["role"]
     teller = owner.all_cats[chain[-1]]
     title = ("an " if role[0] in "aeiou" else "a ") + role

@@ -60,15 +60,40 @@ def advance(villain, trial_key, owner, game, rng=random, *, record=None):
         or game.clan.age <= state["last_moon"]
     ):
         return False
-    return run(
-        villain,
-        trial_key,
-        owner,
-        game,
-        rng,
-        rules.brook_vengeance_campaign_month,
-        record=record,
+    from contextlib import ExitStack
+    from functools import partial
+    from wilder_worlds_core.population_transaction import creating
+
+    with ExitStack() as stack:
+        def find():
+            stack.enter_context(creating(owner, game, rng))
+            return meet_outsider(owner, rng)
+
+        return run(
+            villain, trial_key, owner, game, rng,
+            partial(rules.brook_vengeance_campaign_month, find=find),
+            record=record,
+        )
+
+
+def meet_outsider(owner, rng):
+    from scripts.cat.cats import BACKSTORIES
+    from scripts.cat.enums import CatSocial
+    from scripts.cat.personality import Personality
+    from scripts.events_module.consequences import create_new_cat
+    from .vengeance_rules import REVENGE_TRAITS
+
+    social = rng.choice((CatSocial.ROGUE, CatSocial.LONER))
+    backgrounds = BACKSTORIES["backstory_categories"][f"current_{social.value}_backstories"]
+    traits = sorted(REVENGE_TRAITS.intersection(Personality.trait_ranges["normal_traits"]))
+    outsider, = create_new_cat(
+        owner, moons=rng.randint(15, 120), outside=True,
+        original_social=social, backstory=rng.choice(backgrounds),
+        _ww_known_encounter=False,
     )
+    outsider.personality = Personality(trait=rng.choice(traits))
+    outsider.get_new_thought()
+    return outsider
 
 
 def run(villain, trial_key, owner, game, rng, operation, *, record=None):

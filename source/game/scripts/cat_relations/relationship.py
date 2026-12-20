@@ -31,7 +31,7 @@ class Relationship:
         else:
             self.log = []
         self.no_longer_neutral = []
-        '\n        List of rel types that made it out of the neutral tier (ROMANCE is not included). This list is used to indicate which types should not return to a neutral state.\n        '
+
         self.romance = romance
         self.like = like
         self.respect = respect
@@ -42,7 +42,7 @@ class Relationship:
         return {'cat_from_id': self.cat_from.ID, 'cat_to_id': self.cat_to.ID, 'mates': self.mate, 'family': self.family, 'romance': self.romance, 'like': self.like, 'respect': self.respect, 'comfort': self.comfort, 'trust': self.trust, 'log': self.log, 'no_longer_neutral': self.no_longer_neutral}
 
     def link_relationship(self):
-        """Add the other relationship object to this easily access and change the other side."""
+
         if self.cat_from.ID in self.cat_to.relationships:
             self.opposite_relationship = self.cat_to.relationships[self.cat_from.ID]
         else:
@@ -51,7 +51,7 @@ class Relationship:
             self.opposite_relationship = relation
 
     def start_interaction(self) -> None:
-        """This function handles the simple interaction of this relationship."""
+
         from wilder_worlds_core.social_scenes import scene_line
         from wilder_worlds_core.social_residence import local_pair
         if not local_pair(self.cat_from, self.cat_to, game.clan):
@@ -85,6 +85,11 @@ class Relationship:
             Relationship.used_interaction_ids.clear()
         self.chosen_interaction = chosen_interaction
         self.used_interaction_ids.append(self.chosen_interaction.id)
+        from wilder_worlds_core.relationship_occasions import private_scene
+        interaction_str = scene_line(game, self.cat_from, self.chosen_interaction, choice, other=self.cat_to)
+        private = private_scene(game, self, interaction_str)
+        if private is not None:
+            return
         self.interaction_affect_relationships(positive, intensity, rel_type)
         if self.chosen_interaction.get_injuries:
             injuries = []
@@ -105,7 +110,6 @@ class Relationship:
                 if possible_scar or possible_death:
                     for condition in injuries:
                         injured_cat.history.add_possible_history(condition, status=injured_cat.status, scar_text=possible_scar, death_text=possible_death)
-        interaction_str = scene_line(game, self.cat_from, self.chosen_interaction, choice, other=self.cat_to)
         interaction_str = self.adjust_interaction_string(interaction_str)
         effect = 'relationships.neutral_postscript'
         if positive:
@@ -120,7 +124,7 @@ class Relationship:
         game.cur_events_list.append(Single_Event(interaction_str, relevant_event_tabs, cat_dict={'m_c': self.cat_from, 'r_c': self.cat_to}))
 
     def adjust_interaction_string(self, string):
-        """Adjusts the string text for viewing"""
+
         cat_dict = {'m_c': (str(self.cat_from.name), choice(self.cat_from.pronouns)), 'r_c': (str(self.cat_to.name), choice(self.cat_to.pronouns))}
         event_text = process_text(string, cat_dict)
         if game.clan.all_other_clans:
@@ -129,20 +133,8 @@ class Relationship:
         return event_text
 
     def get_value_change_amount(self, is_positive: bool, intensity: str) -> int:
-        """Finds and returns the int amount that the relationship type will change by according to given intensity and additional modifiers
 
-        Parameters
-        ----------
-        is_positive : bool
-            True if the relationship value is positive, False if negative.
-        intensity : str
-            the intensity of the affect
 
-        Returns
-        -------
-        amount : int
-            the amount (negative or positive) for the given parameter
-        """
         amount = constants.CONFIG['relationship']['value_change_amount'][intensity]
         if not is_positive:
             amount = amount * -1
@@ -156,20 +148,8 @@ class Relationship:
         return amount
 
     def interaction_affect_relationships(self, is_positive: bool, intensity: str, rel_type: str) -> None:
-        """Affects the relationship according to the chosen types.
 
-        Parameters
-        ----------
-        is_positive : bool
-            if the relationship value is positive
-        intensity : str
-            the intensity of the affect
-        rel_type : str
-            relationship value type which needs to be affected
 
-        Returns
-        -------
-        """
         amount = self.get_value_change_amount(is_positive, intensity)
         if intensity == 'high':
             passive_buff = int(amount / constants.CONFIG['relationship'][f'passive_influence_div'])
@@ -190,16 +170,8 @@ class Relationship:
             self.change_according_dictionary(rel_dict)
 
     def change_according_dictionary(self, dictionary: dict) -> None:
-        """Change the relationship value types according to the in- or decrease of the given dictionary.
 
-        Parameters
-        ----------
-        dictionary : dict
-            dictionary which defines the changes to the relationship
 
-        Returns
-        -------
-        """
         for key, value in dictionary.items():
             if value == 'neutral':
                 continue
@@ -207,17 +179,8 @@ class Relationship:
             setattr(self, key, getattr(self, key) + amount)
 
     def positive_interaction(self) -> bool:
-        """Returns if the interaction should be a positive interaction or not.
 
-        Parameters
-        ----------
 
-        Returns
-        -------
-        positive : bool
-            if the event has a positive or negative impact of the relationship
-
-        """
         bool_ballot = [True, True, False]
         comp = get_personality_compatibility(self.cat_from, self.cat_to)
         if comp == CatCompatibility.POSITIVE:
@@ -230,19 +193,8 @@ class Relationship:
         return choice(bool_ballot)
 
     def get_interaction_type(self, positive: bool) -> str:
-        """Returns the type of the interaction which should be made.
 
-        Parameters
-        ----------
-        positive : bool
-            if the event has a positive or negative impact of the relationship,
-            this defines which weight will be used to get the type of the interaction
 
-        Returns
-        -------
-        rel_type : string
-            the relationship type which will happen
-        """
         value_weights = {v: 1 for v in [*RelType]}
         for attr, rel_type in zip([getattr(self, r) for r in [*RelType]], [*RelType]):
             if positive:
@@ -266,21 +218,8 @@ class Relationship:
         return chosen_type
 
     def get_relevant_interactions(self, possible_interactions: list, intensity: str=None) -> list:
-        """
-        Filter interactions based on the status and other constraints.
 
-            Parameters
-            ----------
-            possible_interactions : list
-                the interactions which need to be filtered
-            intensity : str
-                the intensity of the interactions
 
-            Returns
-            -------
-            filtered : list
-                a list of interactions, which fulfill the criteria
-        """
         from wilder_worlds_core.social_residence import local_pair
         if not local_pair(self.cat_from, self.cat_to, game.clan):
             return []
@@ -301,10 +240,8 @@ class Relationship:
         return filtered
 
     def relationship_qualifies(self, qualifying_values: dict) -> bool:
-        """
-        Returns True if this relationship's rel_types are within the given value and the maximum possible values (-100 for negative values, 100 for positive values)
-        :param qualifying_values: Dict of the needed values. Key should be the rel_type name and value should be the lowest required int (i.e. if you give a value of -40, the associated rel_type must be between -100 and -40. If you give a value of 40, the associated rel_type must be between 40 and 100.)
-        """
+
+
         for rel_type, value in qualifying_values.items():
             if value == 0:
                 continue
@@ -318,50 +255,43 @@ class Relationship:
         return getattr(self, value_enum) if hasattr(self, value_enum) else None
 
     def get_reltype_tiers(self) -> list[RelTier]:
-        """
-        Returns a list of all current rel_type tier strings
-        """
+
+
         return [self.romance_tier, self.like_tier, self.trust_tier, self.comfort_tier, self.respect_tier]
 
     def get_rel_type_attributes(self, rel_type) -> (int, RelTier):
-        """
-        Returns a tuple of rel_type integer and tier
-        """
+
+
         return (getattr(self, rel_type), getattr(self, f'{rel_type}_tier'))
 
     @property
     def total_relationship_value(self) -> int:
-        """
-        Returns the total int of all relationship types.
-        """
+
+
         return self.romance + self.like + self.respect + self.comfort + self.trust
 
     @property
     def total_abs_relationship_value(self) -> int:
-        """
-        Returns the sum of the absolute values of all relationship types.
-        """
+
+
         return abs(self.romance) + abs(self.like) + abs(self.respect) + abs(self.comfort) + abs(self.trust)
 
     @property
     def has_extreme_negative(self) -> bool:
-        """
-        Returns True if the relationship has an extreme negative value.
-        """
+
+
         return any((tier for tier in self.get_reltype_tiers() if tier.is_extreme_neg))
 
     @property
     def has_mid_negative(self) -> bool:
-        """
-        Returns True if the relationship has a mid negative value.
-        """
+
+
         return any((tier for tier in self.get_reltype_tiers() if tier.is_mid_neg))
 
     @property
     def has_extreme_positive(self) -> bool:
-        """
-        Returns True if the relationship has an extreme positive value.
-        """
+
+
         return any((tier for tier in self.get_reltype_tiers() if tier.is_extreme_pos))
 
     @property
@@ -370,7 +300,7 @@ class Relationship:
 
     @property
     def romance(self) -> int:
-        """0-100 scale, 0 is no romantic interest and 100 is full romantic interest"""
+
         return self._romance
 
     @romance.setter
@@ -566,9 +496,8 @@ class Relationship:
 
     @staticmethod
     def _get_tier_group(rel_type) -> Optional[str]:
-        """
-        Returns the tier group for the given value.
-        """
+
+
         for group, interval in constants.CONFIG['relationship']['value_intervals'].items():
             if rel_type <= interval:
                 return group

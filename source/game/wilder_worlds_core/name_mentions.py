@@ -68,7 +68,7 @@ def recorded_catalog(participants, cats, *, involved):
 
 
 def recorded_text(text, cats, involved, snapshots):
-    """Bind this passage before a larger text box sees the rest of the roster."""
+
     if not isinstance(involved, (list, tuple)) or not isinstance(snapshots, dict):
         return bound(escape(text), {})
     participants = []
@@ -182,7 +182,14 @@ def decorate(text, names, *, display=False):
     parser = Mentions(names, display=display)
     parser.feed(text)
     parser.close()
-    return "".join(parser.parts), parser.links
+    value = "".join(parser.parts)
+    if display:
+        value = re.sub(
+            r"""(<a href=["'](?:cat-preview|cat)://[^"']+["']>[^<]+)</a>((?:[’']s\b)?[,.;:!?]+|[’']s\b)""",
+            r"\1\2</a>",
+            value,
+        )
+    return value, parser.links
 
 
 def bound(text, names):

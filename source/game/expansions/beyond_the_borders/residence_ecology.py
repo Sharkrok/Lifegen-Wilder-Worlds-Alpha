@@ -19,7 +19,7 @@ def identity_seed(scope):
 
 
 def review(state, supported=None):
-    """Validate generated ownership/provenance without changing saved data."""
+
     ecology = state.get("ecology")
     if ecology is None:
         if any(

@@ -7,7 +7,7 @@ from scripts.cat.cats import Cat
 from scripts.game_structure import image_cache
 from scripts.game_structure import game
 from scripts.game_structure.screen_settings import MANAGER
-from ..cat.enums import CatGroup
+from ..cat.enums import CatGroup, CatRank
 
 from ..ui.elements.surface_image_button import UISurfaceImageButton
 from ..ui.elements.sprite_button import UISpriteButton
@@ -54,7 +54,7 @@ class ChooseRebornScreen(Screens):
                 self.selected_cat = event.ui_element.return_cat_object()
                 self.update_selected_cat()
                 self.update_tabs()
-                
+
             elif event.ui_element == self.confirm_cat and self.selected_cat:
                 self.update_selected_cat()
                 self.change_cat(self.selected_cat)
@@ -63,7 +63,7 @@ class ChooseRebornScreen(Screens):
                 else:
                     switch_set_value(Switch.continue_after_death, True)
 
-                
+
             elif event.ui_element == self.back_button:
                 self.change_screen(GameScreen.PROFILE)
                 switch_set_value(Switch.continue_after_death, False)
@@ -119,7 +119,7 @@ class ChooseRebornScreen(Screens):
             elif event.ui_element == self.previous_page_button:
                 self.current_page -= 1
                 self.update_cat_list()
-            
+
 
     def display_change_save(self):
         state = super().display_change_save()
@@ -175,7 +175,7 @@ class ChooseRebornScreen(Screens):
             object_id="@buttonstyles_squoval",
         )
         self.confirm_cat.disable()
-       
+
         self.previous_page_button = UISurfaceImageButton(
             ui_scale(pygame.Rect((315, 579), (34, 34))),
             Icon.ARROW_LEFT,
@@ -270,12 +270,11 @@ class ChooseRebornScreen(Screens):
             self.selected_cat = None
         self.update_selected_cat()
         self.update_cat_list()
-        
+
 
     def exit_screen(self):
 
-        
-        
+
         for ele in self.cat_list_buttons:
             self.cat_list_buttons[ele].kill()
         self.cat_list_buttons = {}
@@ -325,18 +324,20 @@ class ChooseRebornScreen(Screens):
         game.cur_events_list.clear()
         game.clan.your_cat = new_mentor
 
+
         for cat in Cat.all_cats_list:
             if cat.talked_to is True:
                 cat.talked_to = False
 
         switch_set_value(Switch.attended_half_moon, False)
-        if game.clan.your_cat.status.rank.is_any_adult_warrior_like_rank():
+        role = game.clan.your_cat.status.rank
+        if role.is_any_adult_warrior_like_rank() or role in (CatRank.MEDICINE_CAT, CatRank.MEDIATOR, CatRank.QUEEN):
             game.clan.your_cat.w_done = True
         switch_set_value(Switch.cat, game.clan.your_cat.ID)
         self.change_screen(GameScreen.PROFILE)
 
     def update_selected_cat(self):
-        """Updates the image and information on the currently selected mentor"""
+
         for ele in self.selected_details:
             self.selected_details[ele].kill()
         self.selected_details = {}
@@ -373,10 +374,12 @@ class ChooseRebornScreen(Screens):
                 object_id="#text_box_34_horizcenter", manager=MANAGER)
 
     def update_cat_list(self):
-        """Updates the cat sprite buttons."""
+
         valid_mentors = self.chunks(self.get_valid_cats(), 30)
 
+
         self.current_page = max(1, min(self.current_page, len(valid_mentors)))
+
 
         if len(valid_mentors) <= 1:
             self.previous_page_button.disable()
@@ -393,6 +396,7 @@ class ChooseRebornScreen(Screens):
         display_cats = []
         if valid_mentors:
             display_cats = valid_mentors[self.current_page - 1]
+
 
         for ele in self.cat_list_buttons:
             self.cat_list_buttons[ele].kill()
@@ -440,7 +444,7 @@ class ChooseRebornScreen(Screens):
         else:
             self.confirm_cat.enable()
             self.cant_switch_warning.hide()
-        
+
         if self.current_list == "alive":
             self.starclan_tab.hide()
             self.darkforest_tab.hide()
@@ -482,7 +486,7 @@ class ChooseRebornScreen(Screens):
                         ):
                         valid_mentors.append(cat)
 
-        
+
         return valid_mentors
 
     def on_use(self):

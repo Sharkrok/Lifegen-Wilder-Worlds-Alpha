@@ -32,7 +32,7 @@ from scripts.game_structure.game.switches import switch_get_value, Switch, switc
 from scripts.events_module.filter_random_cats import choose_random_cats
 from scripts.lifegen_utility import get_cluster
 logger = logging.getLogger(__name__)
-'\nWhen adding new patrols, use \n to add a paragraph break in the text\n'
+
 
 class Patrol:
     used_patrols = []
@@ -131,8 +131,8 @@ class Patrol:
 
     @_ww_dream_dates.record_patrol
     def proceed_patrol(self, path: str='proceed') -> Tuple[str, str, list, Optional[str]]:
-        """Proceed the patrol to the next step.
-        path can be: "proceed", "antag", or "decline" """
+
+
         if _ww_coastal_patrols.authored(self.patrol_event):
             _ww_coastal_patrols.checked(self, game, Cat)
         if _ww_border_greeting.authored(self.patrol_event):
@@ -159,19 +159,8 @@ class Patrol:
         return self.determine_outcome(antagonize=path == 'antag', chosen_lifegen_cats=self.patrol_event.chosen_lifegen_cats)
 
     def add_patrol_cats(self, patrol_cats: List[Cat], clan: Clan, patrol_type: str=None) -> None:
-        """Add the list of cats to the patrol class and handles to set all needed values.
 
-        Parameters
-        ----------
-        patrol_cats : list
-            list of cats which are on the patrol
 
-        clan: Clan
-            the Clan class of the game, this parameter is needed to make tests possible
-
-        Returns
-        ----------
-        """
         _ww_focal_cat = _ww_dispatch.actor(self, game, patrol_cats)
         for cat in patrol_cats:
             self.patrol_cats.append(cat)
@@ -745,7 +734,7 @@ class Patrol:
 
     @record_roll
     def calculate_success(self, success_outcome: PatrolOutcome, fail_outcome: PatrolOutcome) -> Tuple[PatrolOutcome, bool]:
-        """Returns both the chosen event, and a boolean that's True if success, and False is fail."""
+
         success_chance, skill_updates, _details, _context = self._companion_chance(success_outcome, fail_outcome, trace=True)
         date_bonus = False
         if switch_get_value(Switch.patrol_category) == 'date':
@@ -788,19 +777,8 @@ class Patrol:
                 raise Exception('Something went wrong loading patrols!')
 
     def balance_hunting(self, possible_patrols: list):
-        """Filter the incoming hunting patrol list to balance the different kinds of hunting patrols.
-        With this filtering, there should be more prey possible patrols.
 
-            Parameters
-            ----------
-            possible_patrols : list
-                list of patrols which should be filtered
 
-            Returns
-            ----------
-            filtered_patrols : list
-                list of patrols which is filtered
-        """
         biome = _ww_patrol_biome(self, game.clan.override_biome or game.clan.biome)
         season = game.clan.current_season
         if switch_get_value(Switch.patrol_category) != 'clangen':
@@ -808,7 +786,7 @@ class Patrol:
         return _ww_balance_hunting(possible_patrols, _ww_prey_weights(PATROL_BALANCE, biome, season), PATROL_WEIGHT_ADAPTION, choose=choices)
 
     def get_patrol_art(self) -> pygame.Surface:
-        """Return's patrol art surface"""
+
         if not self.patrol_event or not isinstance(self.patrol_event.patrol_art, str):
             return pygame.Surface((600, 600), flags=pygame.SRCALPHA)
         root_dir = 'resources/images/patrol_art/'
@@ -990,6 +968,8 @@ def _ww_complete_mission_patrol(self, response):
 Patrol.proceed_patrol = _ww_complete_mission_patrol
 Patrol.setup_patrol = _ww_setup_mission_patrol
 from wilder_worlds_core import coastal_patrols as _ww_coastal_patrols
+from expansions.interwoven_fates.family_plans import install_patrol as _ww_family_patrol
+_ww_family_patrol(Patrol, game)
 from wilder_worlds_core import border_marks as _ww_border_marks
 _ww_border_marks.install_patrol(Patrol, Cat, game)
 from wilder_worlds_core import remembrance as _ww_remembrance
@@ -1004,6 +984,3 @@ from wilder_worlds_core import rogue_tracks as _ww_rogue_tracks
 _ww_rogue_tracks.install_patrol(Patrol, Cat, game)
 from expansions.beneath_silverpelt.availability import install_patrol_reads as _ww_silverpelt_patrol_reads
 _ww_silverpelt_patrol_reads(Patrol)
-
-from expansions.interwoven_fates.family_plans import install_patrol as _ww_family_patrol
-_ww_family_patrol(Patrol, game)

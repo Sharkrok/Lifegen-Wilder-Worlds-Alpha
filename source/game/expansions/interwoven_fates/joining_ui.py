@@ -7,6 +7,43 @@ from . import courtship
 from .ui import QPRWindow, player_cat
 
 
+def witness_prompt(choice):
+    first, second = choice["cats"]
+    place = f" at {choice['place']}" if choice["place"] else ""
+    sighting = f"You saw {first.name} and {second.name} together{place}."
+    reaction = choice["reaction"]
+    if reaction == "breakup":
+        response = f"You told {first.name} it was over. That was between the two of you. Do you want both Clans to know why?"
+    elif reaction == "argument":
+        response = f"You and {first.name} had a fight about it. What would it be like to hear the whole Clan arguing over it, too?"
+    elif reaction == "welcome":
+        response = f"You still want {first.name} beside you in the nest. But do you want the Clans to hear about this from you?"
+    elif choice["relatives"]:
+        kin = next(cat for cat in choice["cats"] if cat.ID in choice["relatives"])
+        response = f"{kin.name} is kin. If you tell both Clans, will they ever trust you again?"
+    else:
+        response = "Word will reach both Clans if you speak up. If you say nothing, another cat might still spot them."
+    return [sighting, "", response]
+
+
+def clan_name(game, group):
+    destination = (
+        (game.clan.displayname or game.clan.name)
+        if group == "1"
+        else next(
+            (
+                str(clan.name)
+                for clan in game.clan.all_other_clans
+                if str(clan.group_ID) == group
+            ),
+            "the receiving Clan",
+        )
+    )
+    if not destination.endswith("Clan"):
+        destination += "Clan"
+    return destination
+
+
 class JoiningWindow(QPRWindow):
     def private_visit_button(self):
         from scripts.game_structure import game
@@ -28,6 +65,7 @@ class JoiningWindow(QPRWindow):
         self.arrival_plan = None
         self.trial_notice = ""
         self.transferred = resume is not None and resume.get("transferred", False)
+        self.bond_changed = resume is not None and resume.get("bond_changed", False)
         self.witness_mode = resume["witness_mode"] if resume is not None else False
         self.witness_index, self.witness_key = 0, None
         self.restored_witness = resume["witness"] if resume is not None else None
@@ -51,6 +89,7 @@ class JoiningWindow(QPRWindow):
     def capture_display(self):
         view = super().capture_display()
         view["transferred"] = self.transferred
+        view["bond_changed"] = self.bond_changed
         view["witness_mode"] = self.witness_mode
         view["witness"] = (
             (self.witness_key, self.revision)
@@ -91,13 +130,21 @@ class JoiningWindow(QPRWindow):
             self.show_text([str(error)])
             return
         if not contacts:
-            self.show_text(
-                [
-                    "You haven’t made a promise across the border or seen a secret meeting yet.",
+            from .cross_clan_witnesses import last_decision
+
+            try:
+                account = last_decision(self.actor, owner.all_cats.get, moon)
+            except ValueError as error:
+                self.show_text([str(error)])
+                return
+            if account:
+                self.show_text([account, "", "There’s nothing else to decide right now."])
+            else:
+                self.show_text([
+                    "You have no cross-Clan bonds or secret meetings to follow up on right now.",
                     "",
-                    "To find an eligible partner, open Choose Mate and select Cross-Clan cats.",
-                ]
-            )
+                    "To meet a potential mate, open Choose Mate and select Cross-Clan cats.",
+                ])
             return
         per_page = 8
         pages = (len(contacts) + per_page - 1) // per_page
@@ -185,10 +232,14 @@ class JoiningWindow(QPRWindow):
                         return
                 else:
                     self.witness_index = index
-            if self.witness_mode or pair is None and witnessed:
+            ended = pair is not None and pair["stage"] == "ended"
+            if self.witness_mode or (pair is None or ended) and witnessed:
                 self.witness_mode = True
-                self.draw_witnesses(witnessed, lines, has_bond=pair is not None)
+                self.draw_witnesses(witnessed, lines, has_bond=pair is not None and not ended)
                 self.show_text(lines)
+                return
+            if ended:
+                self.show_text([f"You and {subject.name} are no longer mates."])
                 return
             if pair is None:
                 if not courtship.valid(actor, subject, romance=True):
@@ -238,20 +289,7 @@ class JoiningWindow(QPRWindow):
                 raise ValueError(
                     "The joining cat is unavailable. Their saved trials have been retained."
                 )
-            destination = (
-                (game.clan.displayname or game.clan.name)
-                if trial["destination"] == "1"
-                else next(
-                    (
-                        str(clan.name)
-                        for clan in game.clan.all_other_clans
-                        if str(clan.group_ID) == trial["destination"]
-                    ),
-                    "the receiving Clan",
-                )
-            )
-            if not destination.endswith("Clan"):
-                destination += "Clan"
+            destination = clan_name(game, trial["destination"])
             if trial.get("complete") and pair.get("stage") == "united":
                 heading = f"{incoming.name} joined {destination}."
             elif trial.get("declined_by_cat"):
@@ -304,7 +342,9 @@ class JoiningWindow(QPRWindow):
                 pair.get("last_trial_attempt"),
                 (incoming.history.beginning or {}).get("brook_trial_attempt_moon"),
             )
-            if any(type(value) is int and value == game.clan.age for value in stamps):
+            if not trial.get("complete") and not trial.get("approved") and any(
+                type(value) is int and value == game.clan.age for value in stamps
+            ):
                 self.trial_notice = (
                     f"{incoming.name} has already attempted a trial this moon."
                 )
@@ -356,15 +396,6 @@ class JoiningWindow(QPRWindow):
                     self.button((20, 400, 260, 30), "Join the Clan", "join")
                 self.button((300, 400, 260, 30), "Stay in home Clan", "stay")
             elif trial.get("complete"):
-                cooldowns = pair.get("transfer_cooldowns", {})
-                if not isinstance(cooldowns, dict):
-                    raise ValueError("Saved joining-request cooldowns need review")
-                until = cooldowns.get(incoming.ID + "|" + trial["destination"])
-                if type(until) is int and until > game.clan.age:
-                    lines.append(
-                        f"{incoming.name} can ask to join {destination} again in "
-                        f"{until - game.clan.age} {'moon' if until - game.clan.age == 1 else 'moons'}."
-                    )
                 self.request_buttons(game, actor, pair, lines)
             elif trial["next"] == 3:
                 self.button((165, 400, 240, 30), "Ask the leader", "judge")
@@ -408,7 +439,10 @@ class JoiningWindow(QPRWindow):
         from scripts.ui.scale import ui_scale
 
         text = escape("\n".join(lines)).replace("\n", "<br>")
-        if self.message and show_message:
+        if self.message and self.witness_mode and show_message:
+            result = escape(self.message).replace("\n", "<br>")
+            text = result + ("<br><br>" + text if text else "")
+        elif self.message and show_message:
             text = (
                 "<b>Latest result</b><br>"
                 + escape(self.message).replace("\n", "<br>")
@@ -454,19 +488,16 @@ class JoiningWindow(QPRWindow):
         self.witness_key = None
         if choices:
             choice = choices[self.witness_index % len(choices)]
-            first, second = choice["cats"]
             self.witness_key = choice["key"]
             self.revision = choice["revision"]
-            lines += [
-                f"You saw {first.name} and {second.name} meeting secretly.",
-                "",
-                "If you speak up, both Clans will hear about it. Their mates and kin may find out, too. If you stay quiet, someone else could still tell.",
-            ]
+            if len(choices) > 1:
+                lines += [f"Meeting {self.witness_index % len(choices) + 1} of {len(choices)}", ""]
+            lines.extend(witness_prompt(choice))
             self.button((20, 400, 260, 30), "Tell both Clans", "expose_witness")
             self.button((300, 400, 260, 30), "Keep their secret", "keep_witness")
             if len(choices) > 1:
                 self.button((20, 445, 260, 30), "Next meeting", "next_witness")
-        else:
+        elif not self.message:
             lines.append("There’s nothing else to decide about this cat.")
         if has_bond:
             self.button((300, 445, 260, 30), "Your bond with this cat", "back_bond")
@@ -475,6 +506,8 @@ class JoiningWindow(QPRWindow):
         from .joining_requests import destinations
 
         choices = destinations(pair, actor, self.subject, game.clan.age)
+        if not pair["revealed"] and (pair.get("ww_weekly_meeting") or {}).get("keep_private") == actor.ID:
+            lines.append(f"You promised {self.subject.name} to keep this quiet. Revealing your bond or asking to move will break that promise.")
         for index, destination in enumerate(choices):
             label = (
                 "Partner joins your Clan"
@@ -484,10 +517,19 @@ class JoiningWindow(QPRWindow):
             self.button(
                 (20 + 280 * index, 400, 260, 30), label, ("request", destination)
             )
-        if not choices and pair["stage"] == "secret_mates":
-            lines.append(
-                "A new request is unavailable while a trial is active, a transfer cooldown applies, or the joining cat is a leader."
-            )
+        if pair["stage"] == "secret_mates":
+            cooldowns = pair.get("transfer_cooldowns", {})
+            for incoming, partner in ((actor, self.subject), (self.subject, actor)):
+                group = str(partner.status.group_ID)
+                remaining = cooldowns.get(incoming.ID + "|" + group, 0) - game.clan.age
+                if incoming.status.is_leader:
+                    lines.append(f"{incoming.name} can’t move away while leading the Clan.")
+                elif remaining > 0:
+                    unit = "moon" if remaining == 1 else "moons"
+                    lines.append(
+                        f"{incoming.name} can ask to join {clan_name(game, group)} "
+                        f"again in {remaining} {unit}."
+                    )
         if (
             pair["stage"] == "secret_mates"
             and not pair.get("stay_separate")
@@ -701,12 +743,10 @@ class JoiningWindow(QPRWindow):
 
                 switch_set_value(Switch.saved_clan, False)
                 trial = result["pair"].get("trials")
-                if status == "exposed":
-                    self.message = "You spoke up. Word has reached both Clans."
-                elif status == "kept_secret":
-                    self.message = (
-                        "You keep what you saw to yourself."
-                    )
+                if status in ("exposed", "kept_secret", "promised", "staying_separate", "requested"):
+                    self.bond_changed = True
+                if status in ("exposed", "kept_secret"):
+                    self.message = result["message"]
                 elif status == "promised":
                     self.message = "You’re mates now. You each stay with your own Clan."
                 elif status == "staying_separate":
@@ -750,6 +790,7 @@ class JoiningWindow(QPRWindow):
                     "promise_unavailable": "This pair cannot make a cross-Clan promise right now.",
                     "already_decided": "You’ve already decided what to do about this meeting.",
                     "already_revealed": "Both Clans have already heard.",
+                    "bond_ended": "You’re no longer mates. The move is off.",
                     "already_attempted_this_moon": "A trial has already been attempted this moon.",
                 }.get(
                     status,
@@ -787,7 +828,7 @@ def saved_contacts(actor, owner, moon):
             ):
                 continue
             pair = records.find(actor, other)
-            if pair is not None and (
+            if pair is not None and pair["stage"] != "ended" and (
                 pair.get("trials") is not None
                 or not other.dead
                 and pair["stage"] in ("friends", "secret_meetings", "secret_mates")
@@ -831,6 +872,7 @@ def available_on_profile(target, game):
         )
         return bool(
             pair is not None
+            and pair["stage"] != "ended"
             and (
                 pair.get("trials") is not None
                 or pair.get("stage") in ("friends", "secret_meetings", "secret_mates")

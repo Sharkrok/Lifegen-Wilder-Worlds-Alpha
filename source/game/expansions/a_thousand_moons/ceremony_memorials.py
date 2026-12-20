@@ -135,9 +135,37 @@ def close_tie(apprentice, cause):
     return None
 
 
+def dedication(cat, game, owner):
+    from wilder_worlds_core.warrior_vigils import read as vigil_record
+
+    try:
+        vigil = vigil_record(cat, game)
+        book = read(cat, clock(game))
+        naming = book["ceremony"]
+        if (not naming or naming["state"] != "resolved" or not naming["published"]
+                or not naming.get("selected") or not vigil or vigil["state"] != "completed"
+                or naming["tick"] != vigil["appointed_tick"]
+                or naming.get("named_prefix") != cat.name.prefix
+                or naming.get("named_suffix") != cat.name.suffix
+                or str(cat.name) != cat.name.prefix + cat.name.suffix):
+            return None
+        selected = naming["selected"]
+        for option in options(cat, game, owner):
+            if (option["episode"] == selected["episode"] and option["part"] == selected["part"]
+                    and option["suffix"] == naming["named_suffix"]):
+                return option["name"]
+    except ValueError:
+        return None
+
+
 def install_deaths(owner, game):
     if owner.__dict__.get("_ww_training_memorial_deaths", False):
         raise RuntimeError("Warrior-name death memories are already installed")
+    from wilder_worlds_core.services import register_optional_callbacks
+
+    register_optional_callbacks(game, {
+        "native.remembrance.dedication": lambda cat: dedication(cat, game, owner),
+    })
     native = owner.die
 
     @wraps(native)

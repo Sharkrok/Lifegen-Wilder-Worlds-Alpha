@@ -94,8 +94,11 @@ def book(cat):
 
 def candidates(relation, kind, game):
     from .mediator_crush import present
+    from .clan_stories import willing_pair
 
     first, second = relation.cat_from, relation.cat_to
+    if not willing_pair(first, second):
+        return []
     owner = type(first)
     group = current_group(first, game.clan)
     if (
@@ -134,6 +137,7 @@ def candidates(relation, kind, game):
                 or third is None
                 or current_group(third, game.clan) != group
                 or not present(third, owner, game)
+                or not willing_pair(first, third) or not willing_pair(second, third)
                 or not all(
                     friendly(one, two)
                     for other in (first, second)
@@ -205,14 +209,11 @@ def install(cls, game, rng):
         frame["source"] = row
         when = "earlier this week" if receipt["tick"] == row["tick"] else "last week"
         text = (
-            "m_c and r_c talk about the patrol they went on "
-            + when
-            + " and the prey their group brought home. They plan to share the story with their Clanmates."
+            f"m_c and r_c are still swapping stories about the hunt {when}. "
+            "By the time they’ve finished, the prey they brought back sounds twice as big."
             if third is None
-            else str(third.name)
-            + " joins m_c and r_c in remembering their patrol "
-            + when
-            + ". They talk about bringing prey home together, each adding their own part of the story."
+            else f"m_c and r_c are halfway through the story of their hunt {when} when "
+            f"{third.name} cuts in. “Hang on. You’ve left out the best bit!”"
         )
         return native_adjust(relation, text)
 

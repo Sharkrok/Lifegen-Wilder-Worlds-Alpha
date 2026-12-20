@@ -24,7 +24,7 @@ from scripts.clan_package.get_clan_cats import find_alive_cats_with_rank
 from scripts.game_structure.game.switches import switch_set_value, switch_get_value, Switch
 
 class Pregnancy_Events:
-    """All events which are related to pregnancy such as kitting and defining who are the parents."""
+
     biggest_family = {}
     PREGNANT_STRINGS: Optional[Dict[str, Union[List, Dict[str, List]]]] = {}
     NEWBORN_REL_REACTIONS: Dict = {}
@@ -40,7 +40,7 @@ class Pregnancy_Events:
 
     @staticmethod
     def set_biggest_family():
-        """Gets the biggest family of the clan."""
+
         biggest_family = None
         for cat in Cat.all_cats.values():
             ancestors = cat.get_relatives()
@@ -54,19 +54,19 @@ class Pregnancy_Events:
 
     @staticmethod
     def biggest_family_is_big():
-        """Returns if the current biggest family is big enough to 'activates' additional inbreeding counters."""
+
         living_cats = len([i for i in Cat.all_cats.values() if i.status.alive_in_player_clan])
         return len(Pregnancy_Events.biggest_family) > living_cats / 10
 
     @staticmethod
     def handle_pregnancy_age(clan):
-        """Increase the moon for each pregnancy in the pregnancy dictionary"""
+
         for pregnancy_key in clan.pregnancy_data.keys():
             clan.pregnancy_data[pregnancy_key]['moons'] += 1
 
     @staticmethod
     def handle_having_kits(cat, clan):
-        """Handles pregnancy of a cat."""
+
         if not clan:
             return
         if not Pregnancy_Events.biggest_family:
@@ -101,7 +101,7 @@ class Pregnancy_Events:
 
     @staticmethod
     def handle_adoption(cat: Cat, other_cat=None, clan=game.clan):
-        """Handle if the there is no pregnancy but the pair triggered kits chance."""
+
         if other_cat and (not other_cat.status.alive_in_player_clan and (not _ww_litter_news.receiving_pair(cat, other_cat, clan)) or other_cat.birth_cooldown > 0):
             return
         if cat.ID in clan.pregnancy_data:
@@ -140,7 +140,7 @@ class Pregnancy_Events:
 
     @staticmethod
     def _ww_native_zero_moon_pregnant(cat: Cat, other_cat=None, clan=game.clan):
-        """Handles if the cat is zero moons pregnant."""
+
         if other_cat and (not other_cat.status.alive_in_player_clan and (not _ww_litter_news.receiving_pair(cat, other_cat, clan)) and (not _ww_cross_conception_allowed(cat, other_cat, clan)) or other_cat.birth_cooldown > 0):
             return
         if cat.ID in clan.pregnancy_data:
@@ -182,7 +182,7 @@ class Pregnancy_Events:
 
     @staticmethod
     def handle_one_moon_pregnant(cat: Cat, clan=game.clan):
-        """Handles if the cat is one moon pregnant."""
+
         if cat.ID not in clan.pregnancy_data.keys():
             return
         if cat.dead:
@@ -223,7 +223,7 @@ class Pregnancy_Events:
     @staticmethod
     def handle_two_moon_pregnant(cat: Cat, clan=game.clan):
         _ww_young_birth = _ww_young.birth_info(cat, clan)
-        'Handles if the cat is two moons pregnant.'
+
         from expansions.beneath_silverpelt.native_protection import attempt_serial, protected_since, corrected_text
         _ww_guard_before = attempt_serial(cat)
         if cat.ID not in clan.pregnancy_data.keys():
@@ -256,7 +256,7 @@ class Pregnancy_Events:
                     kit.status.generate_new_status(age=kit.age, social=cat.status.social, group_ID=cat.status.group_ID)
                 kit.backstory = 'outsider1'
                 if cat.status.is_exiled(CatGroup.PLAYER_CLAN_ID):
-                    name = choice(_ww_name_generation.visitor_pool(names.names_dict, 'normal_prefixes'))
+                    name = choice(_ww_name_generation.visitor_pool(names.names_dict, 'normal_prefixes', cat=kit))
                     kit.name = Name(prefix=name, suffix='', cat=kit)
                     extra_naming_text = i18n.t('conditions.pregnancy.reject_clan_tradition', name=cat.name)
                 if other_cat and (not other_cat.status.is_outsider):
@@ -264,7 +264,7 @@ class Pregnancy_Events:
                 if cat.status.is_lost(CatGroup.PLAYER_CLAN_ID):
                     kit.backstory = 'outsider3'
                     if not keep_clan_tradition:
-                        name = choice(_ww_name_generation.visitor_pool(names.names_dict, 'normal_prefixes'))
+                        name = choice(_ww_name_generation.visitor_pool(names.names_dict, 'normal_prefixes', cat=kit))
                         kit.name = Name(prefix=name, suffix='', cat=kit)
                         extra_naming_text = i18n.t('conditions.pregnancy.reject_clan_tradition', name=cat.name)
                     else:
@@ -376,7 +376,7 @@ class Pregnancy_Events:
 
     @staticmethod
     def check_if_can_have_kits(cat, single_parentage, allow_unmated, allow_affair):
-        """Check if the given cat can have kits, see for age, birth-cooldown and so on."""
+
         if not cat:
             return False
         if cat.birth_cooldown > 0:
@@ -397,11 +397,8 @@ class Pregnancy_Events:
 
     @staticmethod
     def check_second_parent(cat: Cat, second_parent: Cat, single_parentage: bool, allow_unmated: bool, allow_affair: bool, same_sex_birth: bool, same_sex_adoption: bool):
-        """
-        This checks to see if the chosen second parent and CAT can have kits. It assumes CAT can have kits.
-        returns:
-        parent can have kits, kits are adopted
-        """
+
+
         if not Pregnancy_Events.check_if_can_have_kits(second_parent, single_parentage, allow_unmated, allow_affair):
             return (False, False)
         if cat.gender == second_parent.gender:
@@ -418,7 +415,7 @@ class Pregnancy_Events:
         _ww_preferred = _ww_partner.preferred_parent(cat, game)
         if _ww_preferred is not None:
             return (_ww_preferred, False)
-        '\n        Return the second parent of a cat, which will have kits.\n        Also returns a bool that is true if an affair was triggered.\n        '
+
         samesex = get_clan_setting('same sex birth')
         allow_affair = get_clan_setting('affair')
         mate = None
@@ -472,10 +469,8 @@ class Pregnancy_Events:
 
     @staticmethod
     def determine_highest_romantic_relation(cat, mate, mate_relation, samesex):
-        """
-        Function to handle everything around love affairs.
-        Will return a second parent if a love affair is triggerd, and none otherwise.
-        """
+
+
         highest_romantic_relation = _ww_young.highest_relation(cat.relationships.values(), exclude_mate=True, potential_mate=True)
         if mate and highest_romantic_relation:
             chance_love_affair = Pregnancy_Events.get_love_affair_chance(mate_relation, highest_romantic_relation)
@@ -491,10 +486,8 @@ class Pregnancy_Events:
 
     @staticmethod
     def get_kits(kits_amount, cat=None, other_cat=None, clan=game.clan, adoptive_parents=None, *, selected_adoptive_parents=False):
-        """Create some amount of kits
-        No parents are specified, it will create a blood parents for all the
-        kits to be related to. They may be dead or alive, but will always be outside
-        the clan."""
+
+
         Pregnancy_Events.rebuild_strings()
         all_kitten = []
         if not adoptive_parents:
@@ -634,47 +627,8 @@ class Pregnancy_Events:
                     if parent:
                         kit_to_parent = constants.CONFIG['new_cat']['parent_buff']['kit_to_parent']
                         parent_to_kit = constants.CONFIG['new_cat']['parent_buff']['parent_to_kit']
-                        change_relationship_values(cats_from=[kit], cats_to=[parent], **kit_to_parent)
-                        change_relationship_values(cats_from=[parent], cats_to=[kit], **parent_to_kit)
-        all_relatives: list = all_kitten[0].get_relatives()
-        parents = all_kitten[0].get_parents()
-        all_relatives = [Cat.fetch_cat(c) for c in all_relatives if c not in list(parents) and c not in [k.ID for k in all_kitten]]
-        relative_group = local_group or adoption_group or CatGroup.PLAYER_CLAN_ID
-        all_relatives = [c for c in all_relatives if _ww_clan_member(c, relative_group)]
-        for kit in all_kitten:
-            for c in all_relatives:
-                ext_relative_modifier = constants.CONFIG['new_cat']['ext_relative_modifier']
-                rel_reflection = ext_relative_modifier * len(parents)
-                variation_range = math.ceil(20 / len(parents))
-                y = random.randrange(-variation_range, variation_range)
-                new_relationship = {'cats_to': [kit], 'cats_from': [c], 'like': 0, 'comfort': 0, 'respect': 0, 'trust': 0}
-                for parent_id in parents:
-                    try:
-                        relation_toward_parent: Relationship = c.relationships[parent_id]
-                    except KeyError:
-                        continue
-                    new_relationship['like'] += int(relation_toward_parent.like / rel_reflection) + y if relation_toward_parent.like else 5
-                    new_relationship['comfort'] += int(relation_toward_parent.comfort / rel_reflection) + y if relation_toward_parent.comfort else 0
-                    new_relationship['respect'] += int(relation_toward_parent.respect / rel_reflection) + y if relation_toward_parent.respect else 0
-                    new_relationship['trust'] += int(relation_toward_parent.trust / rel_reflection) + y if relation_toward_parent.trust else 0
-                rel_amounts = [new_relationship['like'], new_relationship['comfort'], new_relationship['respect'], new_relationship['trust']]
-                neg = False
-                pos = False
-                for digit in rel_amounts:
-                    if digit < 0:
-                        neg = True
-                    else:
-                        pos = True
-                    if neg and pos:
-                        break
-                if pos and neg:
-                    rel_type = 'neutral'
-                elif pos:
-                    rel_type = 'positive'
-                else:
-                    rel_type = 'negative'
-                new_relationship['log'] = i18n.t(f'relationships.{rel_type}_postscript', text=event_text_adjust(cat, choice(Pregnancy_Events.NEWBORN_REL_REACTIONS[f'{rel_type}_log']), main_cat=c, random_cat=kit, clan=game.clan))
-                change_relationship_values(**new_relationship)
+                        change_relationship_values(cats_from=[kit], cats_to=[parent], participants=(kit, parent), **kit_to_parent)
+                        change_relationship_values(cats_from=[parent], cats_to=[kit], participants=(kit, parent), **parent_to_kit)
         _ww_found_parentage.capture(all_kitten, _ww_found_family, Cat, game)
         return all_kitten
 
@@ -682,7 +636,7 @@ class Pregnancy_Events:
     def get_amount_of_kits(cat):
         if _ww_young.info(cat, game.clan) is not None or 6 <= cat.moons < 12:
             return random.choices([1, 2], weights=[7, 3], k=1)[0]
-        'Get the amount of kits which will be born.'
+
         min_kits = constants.CONFIG['pregnancy']['min_kits']
         min_kit = [min_kits] * constants.CONFIG['pregnancy']['one_kit_possibility'][cat.age.value]
         two_kits = [min_kits + 1] * constants.CONFIG['pregnancy']['two_kit_possibility'][cat.age.value]
@@ -695,13 +649,8 @@ class Pregnancy_Events:
 
     @staticmethod
     def get_love_affair_chance(mate_relation: Relationship, affair_relation: Relationship):
-        """Looks into the current values and calculate the chance of having kits with the affair cat.
-        The lower, the more likely they will have affairs. This function should only be called when mate
-        and affair_cat are not the same.
 
-        Returns:
-            integer (number)
-        """
+
         if not mate_relation.opposite_relationship:
             mate_relation.link_relationship()
         if not affair_relation.opposite_relationship:
@@ -736,10 +685,8 @@ class Pregnancy_Events:
 
     @staticmethod
     def get_unmated_coparenting_chance(relation: Relationship) -> int:
-        """
-        Calculates the chance of coparenting when neither the cat
-        nor highest romantic relation have mates.
-        """
+
+
         if not relation.opposite_relationship:
             relation.link_relationship()
         coparenting_chance = 15
@@ -756,7 +703,7 @@ class Pregnancy_Events:
 
     @staticmethod
     def _ww_native_balanced_kit_chance(first_parent: Cat, second_parent: Cat, affair, clan) -> int:
-        """Returns a chance based on different values."""
+
         inverse_chance = constants.CONFIG['pregnancy']['primary_chance_unmated']
         if len(first_parent.mate) > 0 and (not affair):
             inverse_chance = constants.CONFIG['pregnancy']['primary_chance_mated']

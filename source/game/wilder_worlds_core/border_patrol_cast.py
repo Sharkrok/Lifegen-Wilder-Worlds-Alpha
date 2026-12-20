@@ -380,10 +380,10 @@ def permits(patrol, outcome):
     if not authored(event):
         return True
     if event.patrol_id == BORDER_RECRUIT:
-        return (
-            outcome_role(outcome) != ADMIT_APPRENTICE
-            or event._ww_recruit_leader is not None
-        )
+        role = outcome_role(outcome)
+        if role in (ADMIT_APPRENTICE, "fallback"):
+            return (role == ADMIT_APPRENTICE) == (event._ww_recruit_leader is not None)
+        return True
     if event.patrol_id in FOUNDLING_ENCOUNTERS and outcome.antagonize:
         from . import border_foundlings
 

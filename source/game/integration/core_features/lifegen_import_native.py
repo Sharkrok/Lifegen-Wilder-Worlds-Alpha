@@ -1,11 +1,10 @@
-"""Convert and re-load only staged copies through separate native processes."""
 from datetime import datetime, timezone
 from pathlib import Path
 import json, os, shutil, subprocess, uuid
 from . import lifegen_import as transfer
 
 def rejection_message(report):
-    """Give the player bounded compatibility facts, without private tracebacks."""
+
 
     def label(value):
         return ''.join((char for char in str(value) if ord(char) >= 32))[:100]
@@ -59,7 +58,8 @@ def worker(executable, data, save_id, mode, *, source_kind='lifegen'):
     env.update(WW_CONTRIBUTOR_CHECK_ROOT=str(data), WW_CORE_IMPORT_WORKER_ID=save_id, WW_CORE_IMPORT_VALIDATE_MODE=mode, WW_CORE_IMPORT_SOURCE_KIND=source_kind)
     flags = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
     with (data / 'worker.log').open('w', encoding='utf-8') as log:
-        process = subprocess.Popen([str(executable), '--check'], env=env, stdout=log, stderr=subprocess.STDOUT, creationflags=flags)
+        from wilder_worlds_core.copy_worker import command
+        process = subprocess.Popen(command(executable, env), env=env, stdout=log, stderr=subprocess.STDOUT, creationflags=flags)
         try:
             process.wait(timeout=600)
         except subprocess.TimeoutExpired:
@@ -78,7 +78,7 @@ def validate(working, save_id, *, executable):
     working = transfer.direct(working)
     save_id = transfer.name(save_id)
     area = working.parent
-    run = area / ('native-validation-' + uuid.uuid4().hex)
+    run = area / 'v'
     run.mkdir()
     transaction = transfer.decode((area / 'transaction.json').read_bytes())
     source_id = transfer.name(transaction['source_id'])
@@ -90,16 +90,21 @@ def validate(working, save_id, *, executable):
         raise ValueError('The retained original changed before native validation.')
     from wilder_worlds_core.import_origin import previous_origins as _ww_previous_origins
     prior_origins = _ww_previous_origins(original / source_id, source_id)
-    convert = run / 'convert'
+    convert = run / 'c'
     convert.mkdir()
     shutil.copytree(original, convert / 'saves')
     native_saves = convert / 'saves'
     os.rename(native_saves / source_id, native_saves / save_id)
     source = transfer.decode((native_saves / (source_id + 'clan.json')).read_bytes())
+    from wilder_worlds_core.copy_identity import census
+    copied_census = source_kind == 'wilder-worlds-copy' and census(source, source_id, save_id)
     source['clanname'] = save_id
     source['displayname'] = source.get('displayname') or source_id
     transfer.write_json(native_saves / (save_id + 'clan.json'), source)
     (native_saves / (source_id + 'clan.json')).unlink()
+    from wilder_worlds_core.copy_identity import sidecars
+    copied_owners = (sidecars(native_saves / save_id, source_id, save_id, transfer.decode, transfer.write_json)
+                     if source_kind == 'wilder-worlds-copy' else [])
     from wilder_worlds_core.journal_import import remap as _ww_import_journal_identity
     journal_identity = _ww_import_journal_identity(native_saves / save_id, source_id, save_id)
     from wilder_worlds_core.journal_birth_import import normalize as _ww_import_journal_birth
@@ -110,7 +115,7 @@ def validate(working, save_id, *, executable):
     first = worker(executable, convert, save_id, 'convert', source_kind=source_kind)
     if not first.get('conversion_verified') or first.get('preservation_verified') is not True:
         raise ValueError('The native conversion did not verify preservation.')
-    reload = run / 'reload'
+    reload = run / 'r'
     reload.mkdir()
     shutil.copytree(convert / 'saves', reload / 'saves')
     shutil.copy2(convert / 'native-import-state.json', reload / 'native-import-state.json')
@@ -121,7 +126,7 @@ def validate(working, save_id, *, executable):
     validated_profile = require_matching_reports(first, second, source_kind=source_kind)
     if second.get('playable') is not True or second.get('preservation_verified') is not True or (not second.get('reload_verified')) or (first['state_sha256'] != second.get('state_sha256')):
         raise ValueError('The converted save did not survive native reload.')
-    preserved = area / ('before-native-conversion-' + uuid.uuid4().hex)
+    preserved = area / 'before'
     had_working = working.exists()
     if had_working:
         os.rename(working, preserved)
@@ -136,9 +141,11 @@ def validate(working, save_id, *, executable):
     transaction = transfer.decode((area / 'transaction.json').read_bytes())
     source_header = transfer.decode((area / 'original' / (transaction['source_id'] + 'clan.json')).read_bytes())
     origin = dict(schema=1, game='Wilder Worlds' if transaction.get('source_kind') == 'wilder-worlds-copy' else 'LifeGen', format='native save format 4', source_save_id=transaction['source_id'], source_clan_name=source_header.get('displayname') or transaction['source_id'], destination_save_id=save_id, imported_at=datetime.now(timezone.utc).isoformat(), source_inventory_sha256=transfer.digest(json.dumps(transaction['inventory'], sort_keys=True).encode()), source_kind=transaction.get('source_kind', 'lifegen'))
+    if copied_census:
+        origin['starting_households'] = dict(source_id=source_id, destination_id=save_id)
     if journal_birth is not None:
         origin['journal_birth_normalization'] = journal_birth
     if prior_origins:
         origin['previous_origins'] = prior_origins
     transfer.write_json(working / save_id / 'ww-import-origin.json', origin)
-    return dict(playable=True, preservation_verified=True, native_reload_verified=True, state_sha256=second['state_sha256'], destination_inventory=transfer.files(working, save_id), origin=origin, runtime_profile=validated_profile, runtime_source_snapshot=first['runtime_source_snapshot'], identity_normalizations=[journal_identity] if journal_identity is not None else [], journal_archives=archive_receipts, owned_identity_normalizations=first.get('owned_identity_normalizations', []), record_normalizations=[journal_birth] if journal_birth is not None else [])
+    return dict(playable=True, preservation_verified=True, native_reload_verified=True, state_sha256=second['state_sha256'], destination_inventory=transfer.files(working, save_id), origin=origin, runtime_profile=validated_profile, runtime_source_snapshot=first['runtime_source_snapshot'], identity_normalizations=copied_owners + ([journal_identity] if journal_identity is not None else []), journal_archives=archive_receipts, owned_identity_normalizations=first.get('owned_identity_normalizations', []), record_normalizations=[journal_birth] if journal_birth is not None else [])

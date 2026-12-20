@@ -60,7 +60,7 @@ def set_clan_setting(name: str, value):
     clan_settings[name] = value
 
 def switch_clan_setting(setting_name):
-    """Call this function to change a setting given in the parameter by one to the right on it's list"""
+
     list_index = setting_lists[setting_name].index(clan_settings[setting_name])
     list_index = (list_index + 1) % len(setting_lists[setting_name])
     clan_settings[setting_name] = setting_lists[setting_name][list_index]

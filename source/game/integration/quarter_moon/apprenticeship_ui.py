@@ -19,7 +19,7 @@ from .milestone_choices import stamp
 
 
 INVITATIONS = {
-    "medicine": "Your interests could suit medicine cat training. Would you like to learn how to care for the Clan?",
+    "medicine": "Here, smell these two leaves. They look almost the same, don’t they? I could teach you how to tell them apart. Would you like to be my apprentice?",
     "mediator": "You pay attention when cats disagree. Would you like to learn how to help them understand each other?",
     "nursery": "You take such care with the younger kits. Would you like to learn how to help in the nursery?",
 }
@@ -168,6 +168,12 @@ class ApprenticeshipWindow(GameWindow):
             )
             if other != role
         ]
+        if (
+            role != "medicine" and not self.notice and not choice["reason"]
+            and policy.aptitude(self.player, "medicine")
+            and not any(other == "medicine" for other, _ in alternatives)
+        ):
+            self.text((36, 346, 568, 58), "There’s no medicine cat free to train you right now.")
         for index, (other, teacher) in enumerate(alternatives):
             self.button(
                 (36 + index * 290, 465, 278, 34),

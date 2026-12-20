@@ -19,7 +19,7 @@ from scripts.events_module.text_adjust import process_text
 from scripts.ui.scale import ui_scale
 
 class LeaveClanWindow(GameWindow):
-    """This window allows the user to send the selected cat away from the Clan"""
+
 
     def __init__(self, cat: Cat):
         height = 370

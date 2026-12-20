@@ -11,9 +11,7 @@ from scripts.ui.scale import ui_scale_value, ui_scale, ui_scale_offset
 
 
 class GameWindow(UIWindow):
-    """
-    Basic window class, this sets blocking, creates an exit button, and handles the exit event
-    """
+
 
     def __init__(
         self,
@@ -112,6 +110,7 @@ class GameWindow(UIWindow):
         return any_hovered
 
     def kill(self):
+
         if getattr(self, "fade", None):
             self.fade.kill()
         if getattr(self, "box", None):

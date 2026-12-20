@@ -92,6 +92,8 @@ def player_spent(screen, game, slot, slots):
 
 def ready(screen, owner, game, kind, slots):
     party = screen.current_patrol
+    if not party or kind == "date" and len(party) < 2:
+        return False
     player = game.clan.your_cat
     available = pool(owner, game, kind, slots)
     if any(cat not in available for cat in party):

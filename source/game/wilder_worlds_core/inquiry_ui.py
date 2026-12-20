@@ -1,5 +1,3 @@
-"""Investigation pages in Clan stories. Browsing a lead never takes a turn."""
-
 from . import case_dialogue, claim_corrections, clan_cases, feature_ui as ui
 from .twoleg_food import tick
 
@@ -11,6 +9,7 @@ PROMPTS = {
     "listen": "Take your time. I’ll listen.",
     "compare": "Do you recognize this fur?",
     "check": "Was it you?",
+    "stand": "Will you speak up with me?",
 }
 PUBLIC = ("report", "cover", "confess", "frame")
 PER_PAGE = 4
@@ -47,6 +46,11 @@ def notes(victim, row, owner, game):
         lines.append(claim_corrections.description(row, owner))
     if row["clues"]:
         lines.append("What you found\n" + "\n".join(row["clues"]))
+    if row.get("support") and not row["closed"]:
+        killer, known = clan_cases.facts(victim, owner, row)
+        allies = list(clan_cases.supporters(victim, row, owner, game, killer, known))
+        if allies:
+            lines.append("Ready to speak with you\n" + ", ".join(str(cat.name) for cat in allies))
     field = [n for n in reversed(row["notes"]) if n not in row["clues"]]
     if field:
         lines.append("Recent leads\n" + "\n\n".join(field))
@@ -135,7 +139,8 @@ def draw(view, add, notice):
         text((35, 24, 580, 45), label, heading=True)
         cat = owner.all_cats[action[1]]
         add(ui.portrait(view.window, cat, 245, 94, 160))
-        if action[0] == "report" and (row.get("source") or {}).get("answer") == "promise":
+        source = row.get("source") or {}
+        if action[0] == "report" and source.get("answer") == "promise" and not source.get("released"):
             detail += " You promised to keep quiet."
         text((56, 272, 540, 106), f"{cat.name} · {victim.name}’s death\n{detail}")
         button((160, 400, 330, 40), ("commit", action), label, detail)
@@ -168,7 +173,7 @@ def draw(view, add, notice):
 
 
 def navigate(view, key):
-    """Only return an action to the caller after the player has made a choice."""
+
     page, kind = view.page, key[0]
     if kind == "back":
         if page == "confirm":

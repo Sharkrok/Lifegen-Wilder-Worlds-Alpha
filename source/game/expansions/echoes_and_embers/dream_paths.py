@@ -1,4 +1,3 @@
-"""Places the dreamer can recognize and the cats they actually saw there."""
 from random import Random
 
 from dialogue.voices import disposition, temperament
@@ -14,6 +13,7 @@ PLACES = {
     "clearing": "Beyond the fallen oak lies a ring of earth beaten hard and smooth. Two long furrows end in a spray of grit. You know those marks. Someone was dragged off their paws here. The whole clearing reeks of sweat and old blood.",
 }
 
+
 PATHS = {
     "pool": ("life_df_og6", "rushes"),
     "thorns": ("life_df_J2", "snag", "gap"),
@@ -21,6 +21,7 @@ PATHS = {
     "birches": ("life_df_J1", "bark"),
     "clearing": ("life_df_og4", "life_df_TBS2", "print"),
 }
+
 
 SOLO = {
     "life_df_og6": (
@@ -120,8 +121,25 @@ def examine(cat, state, owner, dark, rng):
     area = state["area"]
     text = PLACES[area]
     if area == "clearing":
-        if clearing(cat, state, owner, dark, rng):
-            state.update(page="lesson", text=text + "\n\nThump! “Again. I can still hear you coming.”\n“Then close your ears,” a second cat pants. Paws scuff the dirt behind the oak.")
+        pair = clearing(cat, state, owner, dark, rng)
+        if pair:
+            mentor, pupil = pair
+            memory = (cat.history.beginning or {}).get(profile_roles.SEEN, {}).get(pupil.ID)
+            familiar = (isinstance(memory, dict) and memory.get("mentor") == mentor.ID
+                        and type(memory.get("tick")) is int and memory["tick"] < state["tick"]
+                        and bool(memory.get("overheard")))
+            if familiar:
+                exchange = (f"“Drop your shoulder.” You know that voice. It’s {mentor.name}. "
+                            f"Then you hear {pupil.name} gasp, “I did. You moved!”")
+                bond = disposition(cat, pupil)
+                if bond in ("close", "devoted"):
+                    exchange += " For a heartbeat you almost call out. You’d hoped they wouldn’t come back."
+                elif bond in ("guarded", "hostile"):
+                    exchange += " You ease back a step. You know better than to let that cat catch your scent."
+            else:
+                exchange = ("Thump! “Again. I can still hear you coming.”\n"
+                            "“Then close your ears,” a second cat pants. Paws scuff the dirt behind the oak.")
+            state.update(page="lesson", text=text + "\n\n" + exchange)
             return
         text += " Even the dust has settled. You have the place to yourself."
     state.update(page="look", text=text)
@@ -136,14 +154,18 @@ def noise(cat):
     return 8
 
 
-def watch(cat, state, owner, dark, rng, join):
+def watch(cat, state, owner, dark, rng, join, game=None):
     pair = clearing(cat, state, owner, dark, rng)
     if not pair:
         state.update(page="outcome", text="You ease round the oak. Two sets of tracks lead away into the mist. You’re too late.")
         return
     mentor, pupil = pair
-    cat.history.beginning.setdefault(profile_roles.SEEN, {})[pupil.ID] = dict(
-        mentor=mentor.ID, tick=state["tick"], joined=join)
+    seen = cat.history.beginning.setdefault(profile_roles.SEEN, {})
+    last = seen.get(pupil.ID, {})
+    previous = last.get("overheard") if last.get("mentor") == mentor.ID else None
+    seen[pupil.ID] = dict(mentor=mentor.ID, tick=state["tick"], joined=join)
+    if previous:
+        seen[pupil.ID]["overheard"] = previous
     state.update(teacher=mentor.ID, pupil=pupil.ID)
     mood = disposition(pupil, cat)
     if join:
@@ -158,11 +180,17 @@ def watch(cat, state, owner, dark, rng, join):
                        if temperament(mentor) == "blunt" else "“Go on, then. See if you can get past my apprentice.”")
         state.update(page="spar", text=f"“Let me try.” You step into the ring. {pupil.name} freezes. {reaction}\n\n{mentor.name} flicks a tail between you. {instruction}")
         return
-    secret = rng.choice((
+    voices = (
         f"“You said we’d keep our claws in,” {pupil.name} pants.\n“Here, yes,” {mentor.name} says. “Tomorrow you’ll try it on the dawn patrol.”",
         f"“What if they ask about the scratches?” {pupil.name} whispers.\n{mentor.name} laughs. “You fell in a bramble patch. Just like last time.”",
         f"“I did what you asked,” {pupil.name} mutters. “I counted the guards.”\n“Good.” {mentor.name} leans closer. “Now tell me when they change.”",
-    ))
+    )
+    secret = rng.choice([line for line in voices if line != previous])
+    if game is not None:
+        from . import forest_news
+        story = forest_news.conversation(game, owner, pair)
+        if story:
+            secret = forest_news.share(game, story, pair)
     cat.history.beginning[profile_roles.SEEN][pupil.ID]["overheard"] = secret
     state.update(page="outcome", text="You peer through a split in the oak.\n\n" + secret)
     if rng.randrange(100) < noise(cat):

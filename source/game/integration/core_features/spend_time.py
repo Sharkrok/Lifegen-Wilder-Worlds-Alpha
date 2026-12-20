@@ -1,4 +1,3 @@
-
 from copy import deepcopy
 from dataclasses import dataclass, field, replace
 from random import Random
@@ -92,21 +91,21 @@ class Comfort:
         return replace(self, choice=choice)
 
     def outcome(self, saved):
-        one, two = self.invitation.actor, self.invitation.target
+        if self.choice == 'listen' and (not self.wants_to_talk or camp_visit.reserved(self.invitation)):
+            raise ValueError('They would rather have quiet company for now.')
+        text = camp_visit.comfort_words(self.invitation, self.choice)
         if self.choice == 'leave':
-            return False, 0, {}, f'{one.name} gives {two.name} space to rest.'
+            return False, 0, {}, text
         if self.choice == 'quiet':
             effects = {'trust': 4, 'comfort': 8}
-            text = f'{one.name} settles beside {two.name} and keeps them company while they rest.'
         elif self.choice == 'listen':
             effects = {'trust': 8, 'comfort': 4}
-            text = f'{two.name} talks about how they have been feeling. {one.name} stays and listens.'
         else:
             raise ValueError('Choose a way to offer support before recording the result.')
         work = camp_work.CampWork.load(saved, self.invitation.stamp, self.invitation.group)
         if work.fresh_bedding(self.invitation.stamp):
             effects['comfort'] += 4
-            text += ' The fresh moss makes the den more comfortable.'
+            text += ' The fresh moss gives softly beneath you.'
         return True, 0, effects, text
 
 
@@ -264,7 +263,8 @@ def begin_visit(game, invitation):
         raise ValueError(refusal)
     if not accepts(invitation, 'visit'):
         return None
-    return camp_visit.Visit.start(invitation, state(game))
+    from scripts.cat.cats import Cat
+    return camp_visit.Visit.start(invitation, state(game), game, Cat)
 
 
 def begin_comfort(game, invitation):
@@ -273,8 +273,7 @@ def begin_comfort(game, invitation):
         raise ValueError(refusal)
     if not accepts(invitation, 'comfort'):
         return None
-    relation = invitation.target.relationships[str(invitation.actor.ID)]
-    return Comfort(invitation, relation.trust >= 25)
+    return Comfort(invitation, not camp_visit.reserved(invitation))
 
 
 def begin_stones(game, invitation):
@@ -362,8 +361,14 @@ def commit(game, invitation, action, *, practice=None, visit=None, comfort=None,
             raise ValueError('That hunt belongs to another invitation.')
         if visit is not None and (action != 'visit' or visit.invitation is not invitation):
             raise ValueError('That visit belongs to another invitation.')
-        if visit is not None and 'patrol' in visit.topics and visit.patrol != camp_visit.patrol_recap(saved, invitation):
-            raise ValueError('The patrol account changed. Reopen Spend Time.')
+        story = None
+        if visit is not None and 'patrol' in visit.topics:
+            from scripts.cat.cats import Cat
+            from wilder_worlds_core.object_graph import Graph
+
+            story = camp_visit.patrol_recap(saved, invitation, game, Cat)
+            if story is None or visit.patrol != story:
+                raise ValueError('The patrol account changed. Reopen Spend Time.')
         if (visit is not None and 'remember' in visit.topics
                 and (visit.memory, visit.memory_route) != camp_visit.latest_memory(saved, invitation)):
             raise ValueError('The shared memory changed. Reopen Spend Time.')
@@ -384,7 +389,7 @@ def commit(game, invitation, action, *, practice=None, visit=None, comfort=None,
         work_receipt = pool_receipt = None
         if not accepted:
             completed, turns, effects = False, 0, {}
-            text = f'{two.name} declines the invitation. {one.name} respects the answer.'
+            text = camp_visit.refusal(invitation)
         elif action == 'gather' and gathering is None:
             raise ValueError('Start gathering materials before recording the trip.')
         elif action == 'gather' and material_route is None:
@@ -453,6 +458,17 @@ def commit(game, invitation, action, *, practice=None, visit=None, comfort=None,
             record['social_action']['pool'] = pool_receipt
         if walk is not None:
             record['social_action']['walk_route'] = walk.route
+
+
+        log_text = text
+        if action in ('visit', 'comfort') or not accepted:
+            record['social_action']['ww_visit_actor'] = actor
+            if not accepted:
+                log_text = f'{two.name} declined an invitation from {one.name}.'
+            elif not completed:
+                log_text = f'{one.name} and {two.name} parted early.'
+            else:
+                log_text = f'{one.name} and {two.name} spent time together in camp.'
         if action=='comfort' and not accepted:
             from .visit_sources import declined_comfort
             text=declined_comfort(game,saved,extra,record,one,two)
@@ -465,7 +481,14 @@ def commit(game, invitation, action, *, practice=None, visit=None, comfort=None,
         if pile is not None:
             stock = pile.active_pile
             fresh_before, total_before = stock['expires_in_4'], pile.total_amount
+        if story is not None:
+            histories = Graph()
+            for cat in (one, two):
+                histories.shallow(vars(cat.history))
+                histories.visit(cat.history.beginning)
         try:
+            if story is not None:
+                story.tell(invitation, game, Cat)
             if pile is not None:
                 pile.add_freshkill(1, apply_outsider_yield=False)
             if experience_gain:
@@ -473,9 +496,11 @@ def commit(game, invitation, action, *, practice=None, visit=None, comfort=None,
             for rel in relations:
                 for field, value in effects.items():
                     rewards.apply(game, rel, field, value)
-                rel.log = [*rel.log, text]
+                rel.log = [*rel.log, log_text]
             switch_set_value(Switch.saved_clan, False)
         except Exception:
+            if story is not None:
+                histories.restore()
             if pile is not None:
                 stock['expires_in_4'], pile.total_amount = fresh_before, total_before
             if experience_gain:

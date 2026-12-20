@@ -1,8 +1,10 @@
 from collections import Counter
+from wilder_worlds_core.social_residence import HOME_REACTION, MOVING_ON
 
 WITNESS = "interwoven_private_witness"
 COUPLE = "interwoven_private_couple"
 ACTOR = "interwoven_private_actor"
+HOUSEHOLD = "interwoven_private_mates"
 RESCUE_KINDS = frozenset(("enemy_rescue_secret_romance", "cross_clan_rescue_affection"))
 OUTSIDER_KINDS = frozenset(
     (
@@ -23,11 +25,55 @@ WITNESS_KINDS = frozenset(
 )
 
 
+def mate_ids(cat, game, owner, *, editable=False, former=False):
+    from wilder_worlds_core.relationship_knowledge import visible_mates
+
+    known = visible_mates(cat, game, owner, former=former)
+    return [
+        identifier for identifier in known
+        if (not editable or identifier in cat.mate)
+        and (other := owner.all_cats.get(identifier)) is not None
+        and not getattr(other, "faded", False)
+    ]
+
+
+def known_mates(cat, *, editable=False, former=False):
+    from scripts.cat.cats import Cat
+    from scripts.game_structure import game
+
+    return mate_ids(cat, game, Cat, editable=editable, former=former)
+
+
+def known_offspring(parent, partner=None):
+    from integration.core_features.family_visibility import display_blood_parents, display_edges
+    from scripts.cat.cats import Cat
+
+    children = list(parent.inheritance.kits)
+    if not children:
+        return []
+    hidden = display_edges(Cat.all_cats)
+    result = []
+    for identifier in children:
+        child = Cat.fetch_cat(identifier)
+        if not isinstance(child, Cat):
+            continue
+        parents = (*display_blood_parents(child, hidden), *child.adoptive_parents)
+        if parent.ID in parents and (partner is None or partner.ID in parents):
+            result.append(child)
+    return result
+
+
 def private_tag(kind, details):
+    if kind == "cross_clan_mate_reaction":
+        return HOME_REACTION
+    if kind == "private_mate_reaction":
+        return HOUSEHOLD
     if kind == "private_family_question":
         return ACTOR
     if kind == "weekly_private_meeting" and details.get("meeting_succeeded") is False:
         return ACTOR
+    if kind == "cross_clan_first_encounter":
+        return COUPLE
     if kind in OUTSIDER_KINDS:
         return COUPLE
     if kind in RESCUE_KINDS:
@@ -47,6 +93,10 @@ def private_tag(kind, details):
 
 
 def audience(tag, identifiers):
+    if tag == HOME_REACTION:
+        return identifiers[:2] if len(identifiers) == 3 else ()
+    if tag == HOUSEHOLD:
+        return identifiers if len(identifiers) == 3 else ()
     if tag == ACTOR:
         return identifiers[:1]
     if tag == WITNESS:
@@ -54,10 +104,23 @@ def audience(tag, identifiers):
     return identifiers if len(identifiers) == 2 else ()
 
 
+def _encounter(text):
+
+
+    if not isinstance(text, str) or "Clan and " not in text or text.count(" of ") < 2:
+        return False
+    from .courtship_scenes import ENCOUNTERS, wording
+
+    return any("Clan " + wording(scene) + end in text
+               for scene in ENCOUNTERS for end in (".", " in "))
+
+
 def _legacy_tag(text):
 
     if not isinstance(text, str):
         return None
+    if _encounter(text):
+        return COUPLE
     if " meeting secretly at the border. For now, only the witness knows;" in text or (
         " chooses to keep " in text and "'s meetings secret." in text
     ):
@@ -73,7 +136,22 @@ def _legacy_tag(text):
 
 
 def _visible(text, types, identifiers, viewer):
-    if ACTOR in types:
+    if MOVING_ON in types or (
+        "relation" in types and text == "m_c will always love r_c, but has decided to move on."
+    ):
+        from scripts.cat.cats import Cat
+        from scripts.game_structure import game
+        from .company_confidences import mate_known
+
+        if viewer is None or len(identifiers) != 2:
+            return False
+        first, second = (Cat.all_cats.get(key) for key in identifiers)
+        return first is not None and second is not None and mate_known(first, second, viewer, Cat, game)
+    if HOME_REACTION in types:
+        tag = HOME_REACTION
+    elif HOUSEHOLD in types:
+        tag = HOUSEHOLD
+    elif ACTOR in types:
         tag = ACTOR
     elif WITNESS in types:
         tag = WITNESS
@@ -135,6 +213,7 @@ def visible_relationship_log(relationship, viewer):
             "kind"
         ) not in RESCUE_KINDS | OUTSIDER_KINDS | {
             "cross_clan_secret_meeting",
+            "cross_clan_first_encounter",
             "weekly_private_meeting",
         }:
             continue
@@ -148,7 +227,7 @@ def visible_relationship_log(relationship, viewer):
             or not isinstance(details, dict)
             or (
                 row["kind"]
-                not in RESCUE_KINDS | OUTSIDER_KINDS | {"weekly_private_meeting"}
+                not in RESCUE_KINDS | OUTSIDER_KINDS | {"weekly_private_meeting", "cross_clan_first_encounter"}
                 and details.get("known_to_clans") is not False
             )
         ):
@@ -160,6 +239,24 @@ def visible_relationship_log(relationship, viewer):
         if row["kind"] in RESCUE_KINDS:
             actual = details.get("relationship_changes", {}).get(str(first.ID), {})
             private[courtship_log_line(text.rstrip(), actual)] += 1
+            continue
+        if row["kind"] == "cross_clan_first_encounter":
+            story = details.get("relationship_story")
+            if not isinstance(story, str):
+
+
+                from .courtship_scenes import ENCOUNTERS, wording
+                scene = details.get("scene")
+                if scene in ENCOUNTERS:
+                    words = wording(scene)
+                    _, sep, tail = text.partition("Clan " + words)
+                    if sep:
+                        ending = words + tail.rstrip().removesuffix(" An unexpected attraction lingers after they part.")
+                        story = next((line.split(ending)[0] + ending for line in relationship.log
+                                      if isinstance(line, str) and ending in line), None)
+            if isinstance(story, str):
+                actual = details.get("relationship_changes", {}).get(str(first.ID), {})
+                private[courtship_log_line(story, actual)] += 1
             continue
         if row["kind"] == "weekly_private_meeting":
             story = details.get("relationship_story")
