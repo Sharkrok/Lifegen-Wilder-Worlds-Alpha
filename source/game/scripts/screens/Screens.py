@@ -260,8 +260,6 @@ class Screens:
 
         for name, button in cls.menu_buttons.items():
             button.hide()
-        from wilder_worlds_core.hub_ui import restore_sound
-        restore_sound(cls.menu_buttons)
 
     @classmethod
     def show_menu_buttons(cls):
@@ -296,6 +294,8 @@ class Screens:
         else:
             cls.menu_buttons["unmute_button"].hide()
             cls.menu_buttons["mute_button"].show()
+        from wilder_worlds_core.hub_ui import show_sound
+        show_sound(cls.menu_buttons)
 
     def mute_button_pressed(self, event):
 

@@ -2655,6 +2655,10 @@ class MakeClanScreen(Screens):
             from integration.quarter_moon.production import ensure_active
             from integration.quarter_moon.production import save_native
             ensure_active(game)
+            from integration.core_features.journal import activate as open_journal
+            from wilder_worlds_core.relationship_options import initialize_population
+            journal = getattr(game.clan, '_ww_journal', None) or open_journal(game)
+            initialize_population(game.clan, Cat.all_cats, journal)
             save_native(game)
             save_clanlist(clan_name)
         known_clans = switch_get_value(Switch.clan_list) or []

@@ -1,7 +1,7 @@
 from copy import copy
 from html import escape
 
-from . import social_news
+from . import relationship_accounts, social_news
 
 
 ATTENDANCE = "ww_ceremony_attendees"
@@ -49,12 +49,21 @@ def witnessed(event, viewer):
     actor = str(viewer.ID)
     if "gathering" in event.types or "patrol" in event.types:
         return False
+    if "birth_death" in event.types:
+        from .afterlife_notices import is_rollcall
+        if is_rollcall(getattr(event, "text", None)):
+            return False
     if hasattr(event, "_ww_alert_viewer") and event._ww_alert_viewer != actor:
         return False
+    if "ww_private_thought" in fields:
+        roles = {**(getattr(event, "_ww_unresolved_cat_dict", None) or {}),
+                 **(getattr(event, "cat_dict", None) or {})}
+        thinker = roles.get("y_c")
+        private_misc = event.types == ["misc"] and str(getattr(thinker, "ID", thinker)) == actor
+        return (("interaction" in event.types or private_misc)
+                and fields["ww_private_thought"] == actor and actor in (event.cats_involved or ()))
     if "ww_forest_viewer" in fields:
         return fields["ww_forest_viewer"] == actor
-    if "ww_private_thought" in fields:
-        return fields["ww_private_thought"] == actor and actor in (event.cats_involved or ())
     if "ww_grief_witnesses" in fields:
         ids = fields["ww_grief_witnesses"]
         return valid_attendance(ids) and actor in ids and actor in event.cats_involved
@@ -91,6 +100,16 @@ def witnessed(event, viewer):
             return isinstance(row, dict) and any(row.get(k) == actor for k in parts)
     roles = {**(getattr(event, "_ww_unresolved_cat_dict", None) or {}),
              **(getattr(event, "cat_dict", None) or {})}
+    owner = relationship_accounts.decision_owner(event.types, getattr(event, "text", None), roles)
+    if owner is not None:
+        return actor == owner
+    if "interaction" in event.types and not getattr(event, "_ww_rescue_fresh", False):
+        from .relationship_occasions import earlier_thought
+
+        pair = {role: cat for role, cat in roles.items() if role != "y_c"}
+        owner = earlier_thought(event.text, pair)
+        if owner is not None:
+            return actor == owner
     if "birth_death" in event.types and hasattr(roles.get("m_c"), "ID"):
         present = previous_birth(event, roles["m_c"])
         if present is not None:
@@ -125,6 +144,12 @@ def for_viewer(event, viewer):
             del event._ww_short_remembrance
     if not witnessed(event, viewer):
         return None
+    if "relation" in event.types:
+        original = getattr(event, "text", None)
+        words = relationship_accounts.account(original)
+        if words != original:
+            event = copy(event)
+            event.text = words
     return event
 
 
@@ -189,31 +214,28 @@ def conversations(game, owner, start, now):
                 or not isinstance(fact, dict) or not isinstance(fact.get("origin"), dict)
                 or not isinstance(name, str) or not name
                 or not social_news.valid(fact, game, owner, historical=True)
-                or fact["tick"] > when or fact["uid"] in seen
-                or row.get("id") != f"{when}|{speaker}|{viewer.ID}|{fact['uid']}"
-                or not social_news.knows(viewer, fact["uid"])):
+                or fact["uid"] in seen):
             continue
-        book = social_news.book(viewer)
-        entry = (book or {}).get("known", {}).get("news:" + fact["uid"])
-        sources = entry.get("sources") if isinstance(entry, dict) else None
-        key = "conversation:" + speaker + ":" + fact["uid"]
-        source = sources.get(key) if isinstance(sources, dict) else None
-        chain = row.get("chain")
-        if (not isinstance(source, dict) or source.get("method") != social_news.METHOD
-                or source.get("speaker") != speaker or source.get("listener") != viewer.ID
-                or source.get("heard_tick") != when or source.get("fact") != fact
-                or not isinstance(chain, list) or chain != source.get("chain")
-                or not all(isinstance(cat, str) and cat for cat in chain)
-                or not chain or chain[-1] != speaker or chain[:-1] != fact.get("chain", [])
-                or viewer.ID in chain or len(set(chain)) != len(chain)):
+        source = social_news.heard_source(viewer, row)
+        if source is None:
             continue
         words = row.get("heard_words") or row.get("spoken")
         if not isinstance(words, str) or not words.strip():
             continue
+        text = f'{name} told you, “{words.strip()}”'
+        if fact.get("topic") == "before_council":
+            origin = fact["origin"]
+            if (origin.get("player") != viewer.ID or origin.get("voter") != speaker
+                    or not fact["private"] or row.get("pledged") is not True
+                    or source.get("pledged") is not True or words != fact["statement"]):
+                continue
+            text = f'You said, “{fact["source_text"]}”\n\n{name} replied, “{words.strip()}”'
+            row = dict(row, heard_words=text)
         seen.add(fact["uid"])
         yield dict(
-            text=f'{name} told you, “{words.strip()}”',
+            text=text,
             cats=[speaker, viewer.ID],
+            names=social_news.heard_cast(row, owner.all_cats),
             patrol=fact["kind"] == "patrol",
             source=fact["uid"],
         )

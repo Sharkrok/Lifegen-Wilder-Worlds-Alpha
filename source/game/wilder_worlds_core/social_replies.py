@@ -333,14 +333,14 @@ BREAKUPS = {
 }
 BREAKUP_STORIES = {
     "chill_breakup": "{one} and {two} decide to stop being mates. They sit together a little longer before saying goodbye.",
-    "lost_feelings": "It’s been a while since {one} and {two} felt like mates. Today they finally say it out loud.",
+    "lost_feelings": "{one} and {two} agree to stop being mates. That night they make separate nests.",
     "decided_to_be_friends": "{one} and {two} decide they’d rather be friends than mates.",
     "had_fight": "{one} and {two} have a blazing row. By the time they fall silent, they’re no longer mates.",
     "bad_breakup": "{one} and {two} are no longer mates. Neither can quite meet the other’s eyes.",
 }
 BORDER_STORIES = {
     "chill_breakup": "{one} and {two} touch noses at the border for the last time as mates.",
-    "lost_feelings": "Neither {one} nor {two} has been counting the days until their next meeting. At the border, they agree to stop meeting as mates.",
+    "lost_feelings": "{one} and {two} agree to stop meeting as mates. They part at the border without setting a day to come back.",
     "decided_to_be_friends": "{one} and {two} part at the border as friends. They won’t be meeting as mates again.",
     "had_fight": "The quarrel between {one} and {two} can be heard on both sides of the border. They leave for their own camps, no longer mates.",
     "bad_breakup": "{one} and {two} meet at the border to end their mateship. This time neither looks back.",
@@ -429,13 +429,9 @@ def context(cat, giver, item, preferences, clusters):
     relation = cat.relationships.get(giver.ID)
     if relation is None or relation.like > -30:
         facts.add("not_hostile")
-    if item in preferences.get("favourites", {}).get(
-        str(cat.personality.trait), ()
-    ) or any(
-        item in preferences.get(c, {}).get("like", ())
-        for c in clusters(str(cat.personality.trait))
-        if c
-    ):
+    from .accessory_talk import preference
+
+    if preference(str(cat.personality.trait), item, preferences, clusters) in ("like", "favourite"):
         facts.add("likes_item")
     return facts
 
@@ -516,6 +512,9 @@ def personal_gift(receiver, giver, reaction, facts):
 def install_gifts(owner, game, unique, preferences, clusters):
     if owner.__dict__.get("_ww_social_gifts", False):
         return
+    from .accessory_talk import resolve_preferences
+
+    resolve_preferences(preferences)
     native = owner.gift_acc
 
     @wraps(native)
@@ -591,9 +590,9 @@ def breakup(game, one, two, reason, native_text):
     group, words = parting_words(one, two, reason, border)
     options = [(f"breakup:{group}:{i}", line) for i, line in enumerate(words)]
     line = choose(one, two, "breakup", options, game)
-    if line is None:
-        return native_text
     story = (BORDER_STORIES if border else BREAKUP_STORIES)[reason]
     action = story.format(one=escape(str(one.name)), two=escape(str(two.name)))
+    if line is None:
+        return action
     verb = "snaps" if line.endswith("!") or group == "hostile" else "says"
     return f'{action}<br><br>{escape(str(one.name))} {verb}, “{escape(line)}”'

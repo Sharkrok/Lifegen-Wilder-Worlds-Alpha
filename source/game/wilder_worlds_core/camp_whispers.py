@@ -13,8 +13,13 @@ def together(other, player, owner, game):
     group = current_group(player, game.clan)
     if not group or current_group(other, game.clan) != group or news.book(other) is None:
         return False
-    if any(getattr(cat.status, "is_exiled", lambda _: False)(group) for cat in (player, other)):
+    if any(not getattr(cat, "in_camp", True) or getattr(cat.status, "is_exiled", lambda _: False)(group)
+           for cat in (player, other)):
         return False
+    presence = optional_callback(game, "native.camp.physical-presence")
+    if presence is not None:
+        here = presence()
+        return here(player) and here(other)
     away = optional_callback(game, "native.camp.away_on_journey")
     return not away or not (away(player) or away(other))
 
@@ -178,7 +183,7 @@ def open_topic(other, player, owner, game, ticket):
     choices = {}
     topics = ticket["options"]
     if "listen" in topics:
-        choices["listen"] = choice("I’ll keep it between us. What happened?", "listen")
+        choices["listen"] = choice("I promise. What happened?", "listen")
     if "confide" in topics:
         label = "Tell them you saw them." if topics["confide"]["involved"] else "Tell them who you saw."
         choices["confide"] = choice(label, "confide")
@@ -254,7 +259,7 @@ def share(other, player, owner, game, ticket, action):
             return ask_permission(other, player, topic, owner, game)
         if not news.record_heard(sender, recipient, owner, game, topic, pledged=topic["private"]):
             return None
-        news.remember_words(sender, recipient, game, topic, "intro", words)
+        news.remember_words(sender, recipient, game, topic, "intro", words, owner=owner)
         if action == "help":
             for cat in (player, people[-1]):
                 news.memory(cat, topic["id"])["support_permission"]["delivered"] = news.tick(game)

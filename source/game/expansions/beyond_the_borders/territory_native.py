@@ -237,12 +237,15 @@ class TerritoryHost:
                 ):
                     raise ValueError("Territory proposal changes unknown location data")
 
+
         if any(
             site.get("found_moon") is not None and site["found_moon"] > clock.moon
             for site in proposed["sites"].values()
         ):
             raise ValueError("Territory discovery is ahead of the saved world")
         proposed["revision"] = current["revision"] + 1
+
+
         packed = pickle.dumps(proposed, protocol=5)
         holders = self.holders()
         originals, updates = [], []
@@ -449,6 +452,13 @@ def register(core, *, owner, game):
             ),
             "medicine.herb.routes": lambda herb, info: gathering_locations(
                 routes, herb, info
+            ),
+            "native.family.border-site": lambda neighbor: next(
+                ({"id": site["id"], "name": site["name"]}
+                 for site in routes.read()["sites"].values()
+                 if site.get("category") == "border" and site.get("available")
+                 and site.get("kind") == ("clan" if neighbor else "outer")
+                 and site.get("neighbor") == neighbor), None
             ),
         },
     )

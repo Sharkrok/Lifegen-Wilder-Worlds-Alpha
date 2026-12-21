@@ -299,7 +299,7 @@ class AssessmentWindow:
             if bounds.width and bounds.height:
                 sprite = sprite.subsurface(bounds)
             width, height = portrait_size(
-                cat, self.game.clan, sprite.get_width(), sprite.get_height(), (size - 4) / 1.06
+                cat, sprite.get_width(), sprite.get_height(), (size - 4) / 1.06
             )
             rect = ui_scale(pygame.Rect(x + (size - width) // 2, 153 - height, width, height))
             image = pygame_gui.elements.UIImage(
@@ -378,7 +378,7 @@ class AssessmentWindow:
                 self.revision = row["revision"]
                 todo = group_remaining(row)
                 body += (
-                    "<br><br><b>The group is still out</b><br>Still waiting to hear from you: "
+                    "<br><br><b>Group outing still reserved</b><br>Not yet reviewed: "
                     + escape(", ".join(row["plan"]["names"][i] for i in todo))
                     + "."
                 )
@@ -386,7 +386,7 @@ class AssessmentWindow:
                     body += "<br><br>" + escape(self.value["interrupted"])
                 next_plan = self.value.get("cohort_next_plan")
                 if self.confirm:
-                    body += "<br><br>If you finish now, only the apprentices you’ve spoken to will get a result."
+                    body += "<br><br>End now and keep the completed reviews. Unreviewed attempts will not receive a result."
                     self.button(
                         (20, 420, 660, 38),
                         "End outing and keep reviews",
@@ -511,7 +511,7 @@ class AssessmentWindow:
             )
         else:
             body = "<b>Before your final assessment</b><br><br>" + escape(
-                self.value.get("reason") or "You don’t have an assessment this week."
+                self.value.get("reason") or "There is no current assessment assignment."
             )
         if self.notice:
             body += "<br><br>" + escape(self.notice)

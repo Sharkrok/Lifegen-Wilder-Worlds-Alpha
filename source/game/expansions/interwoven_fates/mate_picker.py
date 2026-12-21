@@ -51,6 +51,19 @@ def candidates(
     ]
 
 
+def leaving_screen(game, key):
+    picker = game.all_screens.get(key)
+    frame = getattr(picker, "list_frame_image", None)
+    if frame is None or not frame.alive():
+        return
+    if game.current_screen == key:
+        game.last_screen_forupdate = key
+        return
+    picker.exit_screen()
+    if game.last_screen_forupdate == key:
+        game.last_screen_forupdate = game.current_screen
+
+
 def install(owner):
     from functools import wraps
     import pygame

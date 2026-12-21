@@ -221,13 +221,16 @@ def _impression(age, types, cats, viewer, text, *, gathering=False, when=None):
 
 def event_view(event, game, seen, *, gathering=False):
     from copy import copy
+    from .personal_feed import ATTENDANCE
 
     viewer = game.clan.your_cat
     when = event_tick(event)
     age = age_at(viewer, game.clan, when)
-    if age < 6 and duplicate(event.types, getattr(event, "_ww_event_unknown_fields", {}), event.text):
+    fields = getattr(event, "_ww_event_unknown_fields", None) or {}
+    if age < 6 and duplicate(event.types, fields, event.text):
         return None
-    words = _impression(age, event.types, event.cats_involved, viewer, event.text,
+    audience = fields.get(ATTENDANCE, event.cats_involved)
+    words = _impression(age, event.types, audience, viewer, event.text,
                         gathering=gathering, when=when)
     if words is None:
         return event
@@ -398,14 +401,19 @@ def hub(rows, game, *, memories=False):
             if not memories:
                 result.append(row)
             continue
-        if not memories or age < 0:
+        warning = row["uid"].startswith("border-announcement|")
+        if age < 0 or (not memories and not warning):
             continue
         if row["tick"] in watched and not record and row["uid"].startswith(("departure|", "weekly|")):
             continue
         if record:
             view = glimpse(record, viewer, game.clan)
-        elif row["uid"].startswith("border-announcement|") and age >= 2:
-            view = ("A warning", "You hear a warning about the border. Even if a rabbit runs across it, you have to stop.", [])
+        elif warning:
+            voice, found, _ = row["text"].partition(" addresses the cats currently gathered in camp.")
+            words = ("You hear the word ‘border’ over and over again." if age < 2 else
+                     "Even if a rabbit runs across the border, you have to stop.")
+            view = ("A warning", f"{voice} calls the Clan together. {words}" if found else words,
+                    row["cats"][:1] if found else [])
         elif row["uid"].startswith("departure|") and age >= 2:
 
             view = ("Leaving camp", row["text"], row["cats"])
@@ -434,9 +442,14 @@ def journal(rows, game):
     viewer = game.clan.your_cat
     seen = set()
     from .social_news import journal_conversations
+    from .relationship_accounts import account
 
     for row in journal_conversations(rows, game):
         types = row.get("types", ())
+        if "relation" in types and row.get("category") == "Event":
+            words = account(row.get("text"))
+            if words != row.get("text"):
+                row = dict(row, text=words)
         action = row.get("social_action")
         if isinstance(action, dict) and "ww_visit_actor" in action:
             if viewer is None or str(viewer.ID) != action["ww_visit_actor"]:
@@ -467,7 +480,10 @@ def journal(rows, game):
                 continue
             if age < 6 and duplicate(types, row, words):
                 continue
-            impression = _impression(age, types, row.get("cats", ()), viewer, words,
+            audience = row.get("cats", ())
+            if "ceremony" in types or "misc" in types:
+                audience = row.get("ww_event_readers", audience)
+            impression = _impression(age, types, audience, viewer, words,
                                      gathering=gathering, when=when)
             if impression is not None:
                 if not impression or (when, impression) in seen:

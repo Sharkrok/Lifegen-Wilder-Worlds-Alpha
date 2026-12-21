@@ -8,19 +8,13 @@ from . import activities, activity_native, training
 
 
 PURPOSES = {
-    "Sparring": "Block your partner’s blow and wait for your chance to strike back. Keep your claws sheathed.",
-    "Footwork": "Try a quick turn, then sidestep without losing your balance.",
+    "Sparring": "Practise blocking and timing a controlled counter. Claws stay sheathed.",
+    "Footwork": "Practise balanced turns, sidesteps and recovering your stance.",
     "Ambush": "Find a hiding place and see how close you can creep before the others spot you.",
     "Brawling": "Wriggle out of a hold and keep your balance when your partner feints.",
     "Climbing": "Test the bark and step between two low branches. You can watch from the ground first.",
 }
-SKILLS = {
-    "Sparring": "Fighting",
-    "Footwork": "Running",
-    "Ambush": "Ambushing",
-    "Brawling": "Brawling",
-    "Climbing": "Climbing",
-}
+SKILLS = training.DRILL_SKILLS
 
 
 def begin(game, owner, identifier, revision, focus):
@@ -90,7 +84,7 @@ def overview(value):
             + " points."
         )
     lines.append(
-        "These are the points each apprentice could earn. How many they get depends on how they do."
+        "Rewards are estimates. Each apprentice earns points for their own attempt."
     )
     if value["reason"]:
         lines.append(escape(value["reason"]))
@@ -149,21 +143,21 @@ def body(value):
             lines.append(
                 "<b>Chance of completing this exercise</b>: "
                 + f"{preparation['success_chance'] * 100:.1f}%."
-                + "<br>Practice and a mentor you trust can help. Nerves or slippery ground can throw you off. Watching a demonstration counts as practice."
+                + "<br>Practice, guidance, trust, nerves and footing all affect this chance. A demonstration counts as practice."
             )
         if estimate["mentor_description"]:
             lines.append(
                 escape(str(mentor.name))
-                + "’s specialty: "
+                + "’s relevant specialty: "
                 + escape(estimate["mentor_description"])
-                + ". You may earn more experience with a mentor who knows this skill well."
+                + ". A matching specialty can increase the experience gained."
             )
         elif not estimate["mentor_has_specialty"]:
             lines.append(
                 escape(str(mentor.name))
-                + " doesn’t have a "
+                + " has no recorded "
                 + escape(skill_name.lower())
-                + " specialty. You can still earn the usual points."
+                + " specialty. The standard lesson reward still applies."
             )
         if pupil["separate"]:
             lines.append(

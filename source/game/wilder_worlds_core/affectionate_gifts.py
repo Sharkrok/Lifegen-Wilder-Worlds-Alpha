@@ -35,6 +35,8 @@ GIVER_RANKS = (
 
 def event_roles(key, event):
     cats = event["cats"]
+    if cats.get("r_c:0", {}).get("ww_affectionate_gift") == "honey":
+        return "honey", cats
     if key == "cool66" and event["event"] == SPECIAL_TEXT:
         return "special", dict(
             cats,
@@ -108,12 +110,14 @@ def eligible(cat, player, scene="special"):
     ):
         return False
     if scene == "honey":
+        from .kit_care import capable
         from .services import rank
 
         group = player.status.group_ID
         return (
-            group is not None and not player.faded and player.moons < 6
+            group is not None and not player.faded and 1 <= player.moons < 6
             and cat.moons >= 6 and not getattr(cat, "example", False)
+            and capable(cat)
             and not cat.status.is_lost(group) and not cat.status.is_exiled(group)
             and not cat.status.is_shunned(group)
             and (rank(cat) == "warrior" or close_ties(cat, player))
@@ -140,7 +144,13 @@ def is_peace_offering(giver, recipient):
 def apply(giver, recipient, scene="special"):
     giver_name, recipient_name = escape(str(giver.name)), escape(str(recipient.name))
     gains = ((3, 2), (5, 4))
-    if scene == "prey":
+    if scene == "honey":
+        from .relationship_options import remember_conversation
+
+        remember_conversation(giver, recipient, player=recipient)
+        text = f"{giver_name} brought {recipient_name} a taste of honey."
+        gains = ((2, 1), (3, 2))
+    elif scene == "prey":
         text = f"{giver_name} left a gift of prey in {recipient_name}’s nest."
     elif scene == "peace":
         text = f"{giver_name} offered {recipient_name} a small gift to make peace."

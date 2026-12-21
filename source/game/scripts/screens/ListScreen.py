@@ -432,14 +432,12 @@ class ListScreen(Screens):
     def get_ur_cats(self):
 
 
-        from wilder_worlds_core.starting_families import archival_ancestor
         self.current_group = 'unknown_residence'
         self.death_status = 'dead'
         self.full_cat_list = []
         for the_cat in Cat.all_cats_list:
-            if the_cat.ID not in (game.clan.instructor.ID, game.clan.demon.ID) and the_cat.status.group == CatGroup.UNKNOWN_RESIDENCE and (not the_cat.faded) and the_cat.status.is_near(self._ww_home_group) and (the_cat.moons >= 0):
-                if the_cat is game.clan.your_cat or not archival_ancestor(the_cat):
-                    self.full_cat_list.append(the_cat)
+            if the_cat.ID not in (game.clan.instructor.ID, game.clan.demon.ID) and the_cat.status.group == CatGroup.UNKNOWN_RESIDENCE and (not the_cat.faded) and (the_cat.moons >= 0):
+                self.full_cat_list.append(the_cat)
 
     def display_change_rebuild(self, state):
         self.screen_switches(roster_view=state.get('roster_view'))

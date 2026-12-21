@@ -149,6 +149,8 @@ def event_text(group, owner, game, clock):
 
 
 def after_turn(owner, game, before, clock, event_factory):
+    from .event_records import clan_announcement
+
     by_clan = {}
     for identifier, clan in sorted(before.items()):
         cat = owner.all_cats.get(identifier)
@@ -168,7 +170,7 @@ def after_turn(owner, game, before, clock, event_factory):
         else:
             group.append(cat)
     events = game.cur_events_list
-    for groups in by_clan.values():
+    for clan, groups in by_clan.items():
         for group in groups:
             if len(group) < 2:
                 continue
@@ -182,11 +184,5 @@ def after_turn(owner, game, before, clock, event_factory):
                 ),
                 len(events),
             )
-            events.insert(
-                index,
-                event_factory(
-                    event_text(group, owner, game, clock),
-                    ["ceremony"],
-                    cats_involved=participants,
-                ),
-            )
+            event = event_factory(event_text(group, owner, game, clock), ["ceremony"], cats_involved=participants)
+            events.insert(index, clan_announcement(event, game, clan))

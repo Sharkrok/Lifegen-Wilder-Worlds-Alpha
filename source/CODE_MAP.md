@@ -34,4 +34,4 @@ The Python files in `game/` match the files under `_internal/wilder-worlds/sourc
 
 [contributor_launcher.py](launcher/contributor_launcher.py) starts the packaged game. [core_source_snapshot.py](game/core_source_snapshot.py) checks the copy the launcher runs against the readable files. [check_build.py](game/check_build.py) is for an isolated save check. To play, use [main.py](game/main.py).
 
-[Files changed since v0.1.07](docs/CHANGED_FILES.md) lists the changes in 08.
+[Files changed since v0.1.08](docs/CHANGED_FILES.md) lists the changes in 09.

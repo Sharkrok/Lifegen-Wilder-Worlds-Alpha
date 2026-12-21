@@ -112,7 +112,7 @@ def render(screen, game):
         columns.append(rows)
 
     height = 496 + 36 * max(map(len, columns))
-    card = pygame.Surface((1080, height))
+    card = pygame.Surface((1080, height), pygame.SRCALPHA, 32)
     card.fill(forest)
     draw = pygame.draw
 
@@ -159,7 +159,9 @@ def png_data(screen, game):
     import pygame
 
     data = io.BytesIO()
-    pygame.image.save(render(screen, game), data, "card.png")
+    card = render(screen, game)
+    rgb = pygame.image.frombytes(pygame.image.tobytes(card, "RGB"), card.get_size(), "RGB")
+    pygame.image.save(rgb, data, "card.png")
     return data.getvalue()
 
 
@@ -224,7 +226,7 @@ def card_prompt(screen, game):
                 try:
                     subprocess.Popen([command, str(self.path.parent)])
                 except OSError:
-                    self.message.set_text("Your picture is in saved_images. To find it, click Open Data Directory in Settings.")
+                    self.message.set_text("Your card is in the saved_images folder inside the game’s data folder.")
                 return True
             if screen.the_cat is not cat or not profile_known(cat, game):
                 self.kill()
@@ -232,7 +234,7 @@ def card_prompt(screen, game):
             try:
                 self.path = save_copy(get_saved_images_dir(), cat.name, png_data(screen, game))
             except (OSError, ValueError, ImportError, pygame.error):
-                self.message.set_text("Couldn’t save the picture. Check that you have room on your drive and can save files in saved_images.")
+                self.message.set_text("Couldn’t save this card. Check that the game can write to saved_images and try again.")
             else:
                 self.message.set_text(f"Saved in saved_images<br>{escape(self.path.name)}")
                 self.action.set_text("Open folder")

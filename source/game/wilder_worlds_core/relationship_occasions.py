@@ -1,6 +1,7 @@
 from contextvars import ContextVar
 from copy import copy, deepcopy
-from functools import wraps
+from functools import lru_cache, wraps
+import re
 
 from . import ceremony_news, social_news as news
 from .hearing_jurisdiction import current_group
@@ -39,12 +40,267 @@ PRIVATE_LINES = (
 )
 
 
+IMPRESSIONS = (
+    "thought ", "realized ", "would spend ", "is hoping ", "is wondering ",
+    "wants, ", "might be reading ", "keeps shyly glancing ", "just noticed ",
+    "is nervous sitting ", "can't stop purring when ", "can't stand listening ",
+    "can't help but feel ", "can't stop gushing ", "isn't sure ",
+    "has a weird feeling ", "has been thinking ", "has noticed ", "doubts ",
+    "was convinced ", "is convinced ", "stops and thinks ", "reconsiders ",
+    "is still hurt ", "decides to be ", "makes plans in hopes ", "never wants ",
+    "doesn't want ", "doesn't believe ", "doesn't trust ", "doesn't understand ",
+    "doesn't get why ", "doesn't like ", "doesn't bother to ask ", "struggles to ",
+    "is disappointed when ", "is resentful ", "is irritated by ", "is sick of ",
+    "is annoyed ", "is upset that ", "is frustrated with ", "resents ", "seethes ",
+    "gets a little irritated ", "gets hit with waves of envy ", "tries not to get envious ",
+    "is impressed ", "is really impressed ", "isn't impressed ", "is grateful ",
+    "is proud ", "admires ", "appreciates ", "always enjoys ", "likes the way ",
+    "likes it when ", "is suddenly struck ", "hates the gift ", "is feeling proud ",
+    "feels a chill ", "feels a little safer ", "feels bad ", "feels betrayed ",
+    "feels extremely unsettled ", "feels the lack ", "feels most like ",
+    "feels safe ", "feels giddy ", "feels comfortable ", "is charmed to hear ",
+    "calms down when ", "always wants to play as ", "gets tired of hearing ",
+)
+
+OBSERVATIONS = (
+    "overhears ", "overheard ", "heard ", "notices ", "noticed ", "always notices ",
+    "sees r_c ", "sees a ", "sees the ", "saw r_c ", "caught r_c complaining ",
+    "catches r_c staring ", "catches r_c doing ", "finds out ", "learns about ",
+    "learns that ", "learns how much effort ", "looks at r_c and remembers ",
+)
+
+INDIRECT = (
+    "For a moment, m_c thought ", "A heavy feeling of guilt weighs on m_c ",
+    "Watching r_c ", "When m_c panics ", "An issue becomes benign when m_c ",
+    "r_c's laugh reminds m_c ", "r_c keeps pacing around the clearing late at night ",
+    "r_c insulted m_c's looks behind ", "r_c has been getting on m_c's nerves ",
+    "r_c has a talent that m_c wants ", "r_c is pulled away to do ",
+    "m_c is spreading a rumor ", "m_c is complaining that ",
+    "The intensity of m_c's resentment ", "Though m_c isn't sure ",
+    "Some things have been rough for r_c lately, but m_c admires ",
+    "There's something soothing about r_c ", "When r_c addresses the Clan, m_c notices ",
+    "After the Gathering, m_c notices ", "On the way home from the Gathering, m_c notices ",
+)
+
+
+ASIDES = {
+    "m_c finds the way r_c acts": "You used to be able to relax around r_c. Lately, you keep looking for an excuse to leave.",
+    "m_c is put off by r_c": "Is that supposed to be a smile? All you can see are r_c’s teeth.",
+    "m_c is discomforted by r_c": "You can’t make out what r_c’s muttering. You tuck your paws under you and try to stop listening.",
+    "m_c finds a bit of fluff": "A tuft of fur catches on your paw. It smells of r_c. You tuck it into your nest.",
+    "m_c knows r_c will always love": "Even if you got into the worst trouble in the whole world, you’re sure r_c would still love you.",
+    "m_c could recognize r_c just": "You know those pawsteps. You don’t even have to turn around to know it’s r_c.",
+    "m_c is reevaluating": "If you were in a tight spot, would you still call for r_c first?",
+    "m_c is grossed out by": "You wrinkle your nose at r_c. You wish you hadn’t seen that.",
+    "m_c is tired of interacting": "There’s r_c again. Is it too late to pretend you’re asleep?",
+    "m_c is tired of all the pranks": "You check your nest twice before lying down. You’ve fallen for enough of r_c’s tricks.",
+    "m_c can't stand being around": "Even the sound of r_c washing behind one ear is getting on your nerves.",
+    "m_c finds fault in everything": "You catch yourself picking holes in everything r_c does. Even the way r_c sits annoys you.",
+    "m_c is surprised by r_c being": "You hadn’t expected that little kindness from r_c. It stays with you all day.",
+    "m_c is inspired by r_c's confident": "Chin up, tail high. You try walking the way r_c does when there’s nothing to be afraid of.",
+    "m_c knows hanging out": "Whenever r_c gets that look, you know you’re in for some fun.",
+    "r_c does something endearing": "You catch yourself purring at the way r_c sneezes, then looks round to see who heard.",
+    "m_c is always happy to be around": "Funny how much better the day looks once you’ve spotted r_c.",
+    "m_c can't wait to be apprentices": "You picture racing out of camp with r_c on your very first patrol. How much longer do you have to wait?",
+    "m_c didn't realize how generous": "You watch r_c pass over a plump mouse and take the smallest piece of prey. Maybe you’ve been unfair.",
+    "The way r_c jumps to help": "You’re still deciding whether to help when r_c pitches in. You feel a little ashamed of what you thought of r_c.",
+    "m_c tried on an accessory": "You try on one of r_c’s old trinkets. How did r_c make it look so good?",
+    "m_c is frustrated after finishing": "You spit out the last scrap of stale moss. Wasn’t that supposed to be r_c’s job?",
+    "m_c can't stand hearing about": "You’ve heard enough about how much help r_c’s been. You’ve been on your paws since dawn, too.",
+    "m_c knows that r_c would be saved": "If the camp flooded and only one of you could be pulled out, you’re afraid it would be r_c.",
+    "m_c is motivated by": "You catch a glimpse of r_c’s broad grin. All right. One more try.",
+    "m_c is awed by": "Everywhere you look, you can see some small thing r_c has done for the Clan. How do those paws ever get a rest?",
+    "m_c is inspired by r_c's passion": "You wonder what it would be like to love your work as much as r_c seems to.",
+    "m_c wasn't going to help": "You nearly walk past a gap in the den wall. Would r_c leave it for someone else to fix? You turn back.",
+    "m_c watched r_c show": "You listen to the soft murmur of r_c’s voice in the medicine den. Even from here, it’s soothing.",
+    "m_c is surprised by how quickly r_c": "You hardly saw r_c’s paws move. One moment there was blood, the next a neat pad of cobwebs.",
+    "m_c finds comfort in the quiet": "You breathe in the scent of herbs. It’s so quiet in r_c’s den that you can hear a beetle rustling through the leaves.",
+    "m_c always looks at r_c with": "You stretch your legs out as far as they’ll go. Will you ever be as big as r_c?",
+    "m_c knows r_c will always do": "You don’t always like what r_c tells you to do. You’re sure it’s to keep you safe, though.",
+    "m_c is wowed by how well": "You go over what r_c did today. Could you do it, too?",
+    "m_c is amazed at how skilled": "You wish you could slow r_c’s movements down just enough to see how it’s done.",
+    "m_c is wowed by how bravely": "You wonder if you’d be as brave as r_c in a fight.",
+    "m_c is really surprised that r_c": "You used to think r_c had it easy. Now you’re beginning to wonder what else you missed.",
+    "m_c could spend hours listening": "You’ve lost the thread of the story. You just like hearing r_c’s voice.",
+    "m_c wouldn't be surprised if r_c": "How would you know if r_c made up a sign from StarClan? The thought leaves you cold.",
+    "m_c has faith in r_c": "You start to worry, then remember who you’re counting on. You trust r_c.",
+    "m_c knows r_c won't judge": "If you told r_c, you’re pretty sure you wouldn’t get laughed at.",
+    "m_c knows r_c will always have time": "Even on the busiest day, you can count on r_c to make a little time for you.",
+    "m_c knows that r_c will always bring": "You’re glad r_c went looking for herbs. You can’t remember the last time r_c came back with the wrong leaves.",
+    "m_c caught r_c complaining about ": "You hear r_c grumbling about you on the other side of the den. You stop with one paw over the threshold.",
+    "m_c heard r_c talking badly about ": "You’d know r_c’s voice anywhere. You wish you’d walked past before you heard the rest.",
+    "r_c insulted m_c's looks behind ": "You flatten your ears. Does r_c really think you can’t hear through a wall of brambles?",
+    "A Clanmate notices m_c mocking r_c behind ": "You’ve got r_c’s walk down to the last flick of the tail. You’d be mortified if r_c saw you doing it.",
+    "m_c is telling jokes about r_c": "You’ve thought of a good joke about r_c. Best keep that one to yourself.",
+    "m_c is watching r_c scornfully": "You watch r_c for a while, trying to find one thing you wouldn’t have done differently.",
+    "m_c is watching r_c perform ": "You watch r_c drop into a hunting crouch. Almost right. If only that tail would stay still!",
+    "m_c shivers after noticing r_c following ": "You slow down. So do the pawsteps behind you. When you glance back, there’s r_c again.",
+    "m_c hears r_c purring during a nap": "You can hear r_c purring in that nest all the way from here. It’s making you sleepy.",
+    "m_c hears r_c laugh at ": "You’re halfway through rolling your eyes when you hear r_c laugh. Was the joke really that funny?",
+    "m_c hears r_c crying over ": "You can just hear r_c crying. Maybe it hurt more than you thought.",
+    "m_c takes a bout of bad weather as ": "Thunder rattles the den. For some reason, the first cat you think of is r_c. You hope it’s no omen.",
+    "m_c's friend says nice things about r_c": "You try to be pleased for r_c. Just once, though, you’d like to be the one getting all that praise.",
+    "m_c always has something good to say about r_c": "You could go on about r_c until moonhigh. You’d better stop before you give yourself away.",
+    "m_c talks all the time about r_c": "You catch yourself looking for an excuse to bring up r_c again.",
+    "m_c dispels a bad rumor about r_c": "You’re tired of hearing that old story about r_c. Next time, you’ll speak up.",
+    "m_c won't stand for slander about r_c": "You can put up with a lot, but you draw the line at telling lies about r_c.",
+    "m_c calls out a Clanmate for spreading a rumor about r_c": "You go over what you’ll say if you hear that lie about r_c again. It sounds much braver in your head.",
+    "m_c is told about r_c's bravery ": "You try to imagine what you’d have done in r_c’s place. Would you have been that brave?",
+    "m_c is thankful for r_c's patience": "You’re glad r_c never makes you feel foolish for needing a little longer.",
+    "m_c will do anything to avoid being anywhere near r_c": "You spot r_c across the clearing and take the long way round.",
+}
+
+
+@lru_cache(maxsize=2048)
 def private_thinker(line):
-    if line.startswith(("r_c thinks ", "m_c is the first cat that r_c thinks of ")):
+    line = line.strip().replace("’", "'")
+    if line.startswith(("r_c thinks ", "m_c is the first cat that r_c thinks of ",
+                        "r_c doesn't want to apologize ", "r_c has a lot of faith in ",
+                        "r_c learns that m_c ", "r_c is gossiping about ",
+                        "r_c is spreading a rumor ", "r_c doesn't entertain a rumor ",
+                        "r_c doesn't believe m_c when ", "r_c believes in m_c's version ")):
         return "r_c"
-    if line.startswith(PRIVATE_LINES):
+    if (line.startswith(PRIVATE_LINES + INDIRECT + tuple(ASIDES) + ("m_c hears a nice story about r_c",))
+            or line.startswith("After r_c finished ") and line.endswith(" made a mess.")
+            or line.startswith("m_c's Clanmates notice that ") and line.endswith(" a lot about r_c.")):
+        return "m_c"
+    if not line.startswith("m_c "):
+        return None
+    action = line[4:]
+    if action.startswith(("noticed ", "saw ", "sees ", "notices ", "heard ")) and re.search(
+        r"\b(?:and|so|then) (?:asks?|asked|offers?|offered|helps?|helped|tells?|told|says?|said|speaks?|spoke|talks?|talked|joins?|joined)\b"
+        r"|\b(?:meow hello|before talking to)\b", action
+    ):
+        return None
+    if (action.startswith(IMPRESSIONS + OBSERVATIONS)
+            or action.startswith("catches ") and " staring at r_c" in action
+            or action.startswith("feels ") and " jaw drop " in action):
         return "m_c"
     return None
+
+
+def earlier_thought(text, roles, *, shared_log=False):
+
+    if not isinstance(text, str) or set(roles) != {"m_c", "r_c"}:
+        return None
+    from html import unescape
+    from .name_mentions import name_pattern
+
+    names = {}
+    for role, cat in roles.items():
+        name = str(getattr(cat, "name", "") or "")
+        if name:
+            names.setdefault(name, []).append(role)
+    line = unescape(text)
+    pattern = name_pattern(tuple(names))
+    if pattern:
+        line = pattern.sub(lambda match: names[match[0]][0], line)
+    thinker = private_thinker(line)
+    if not thinker and "r_c" in line:
+        swapped = {"r_c": "m_c", "m_c": "r_c"}
+        reverse = re.sub(r"\b[rm]_c\b", lambda match: swapped[match[0]], line)
+        thinker = swapped.get(private_thinker(reverse))
+    if thinker:
+        if any(len(group) > 1 for group in names.values()):
+            return ""
+        cat = roles[thinker]
+        return str(getattr(cat, "ID", cat))
+    if not line.startswith(("m_c ", "r_c ")):
+        _, _, rest = line.partition(" ")
+        if private_thinker("m_c " + rest) or private_thinker("r_c " + rest):
+            return ""
+    if not shared_log and re.search(r"\b[Yy]ou(?:r|rself)?\b", line) and not ("m_c" in line and "r_c" in line):
+        return ""
+    return None
+
+
+def inner_voice(line, observer, subject):
+    from dialogue.voices import disposition, temperament
+
+    line = line.replace("’", "'")
+    for opening, words in ASIDES.items():
+        if line.startswith(opening):
+            return words
+    if line.startswith("After r_c finished "):
+        return "There’s a scatter of feathers and tiny bones where r_c ate. You pick a feather out of your pelt."
+    if line.startswith("m_c's Clanmates notice that "):
+        return "How many times have you mentioned r_c today? You’re beginning to lose count."
+    stance = disposition(observer, subject)
+    close = stance in ("devoted", "close")
+    uneasy = stance in ("guarded", "hostile")
+    kit = getattr(observer, "moons", 12) < 6
+    mates = subject.ID in (getattr(observer, "mate", None) or ())
+    if line.startswith(("m_c hears a nice story about r_c", "m_c heard a story about something kind r_c did.")):
+        if kit:
+            return "You save the softest bit of moss for r_c. You want to do something nice in return."
+        if uneasy:
+            return "You’re still cross with r_c, but you have to admit it. That was kind."
+        return "It’s the little things you like about r_c. You find yourself purring just thinking about them."
+    if line.startswith("m_c is wondering what it would be like to grow old"):
+        if uneasy:
+            return "You try to imagine sharing a nest with r_c for the rest of your life. Would you still be arguing about the same things?"
+        if mates and min(getattr(observer, "moons", 0), getattr(subject, "moons", 0)) >= 120:
+            return "You used to wonder what it would be like to grow old with r_c. When did you both start picking the sunniest spot in camp?"
+        if mates:
+            return "You picture r_c beside you in the elders’ den, still stealing the softest bits of moss from your nest."
+        return "You try to picture yourself with a graying muzzle. Somehow, r_c is always there beside you."
+    if line.startswith(("m_c is developing a crush ", "m_c is hoping that r_c notices ")):
+        if mates:
+            return "All it takes is a glance from r_c and your ears still get hot."
+        if temperament(observer) == "quiet":
+            return "You pick a spot where r_c might see you. A moment later you move a little farther back."
+        return "You’ve washed the same ear three times. You’re really just waiting for r_c to look your way."
+    if line.startswith(("m_c wants, more than anything", "m_c wonders what r_c thinks about mates")):
+        if mates:
+            return "It’s been a while since you last told r_c how much you love waking up together."
+        return "“What would you say if…” You try the words under your breath. It’s easier when r_c can’t hear you."
+    if line.startswith("m_c is the first cat that r_c thinks of "):
+        return "Whenever something good happens, you find yourself looking for m_c first."
+    if line.startswith(("m_c heard a rumor that r_c likes ", "m_c noticed r_c flirting ", "m_c catches r_c staring ")):
+        return "You nearly ask r_c if there’s someone else. What if the answer is yes?"
+    if line.startswith("m_c overhears r_c tell another cat "):
+        return "You catch your name in r_c’s voice. “I think I like…” A gust of wind snatches the rest away. Did you hear that right?"
+    if line.startswith(("m_c had a terrible dream ", "m_c keeps having bad dreams ", "The bad dreams that m_c ")):
+        if kit:
+            return "You wake with your paws tangled in the moss. In your dream, you called and called for r_c, but no sound came out."
+        if uneasy:
+            return "In your dream, r_c followed you all the way back to camp. You wake up listening for pawsteps."
+        return "You wake just as r_c slips out of reach. For a few heartbeats you can still feel the river pulling at your paws."
+    if line.startswith(("m_c had a lovely dream ", "m_c had a good dream ", "m_c has had a lot of good dreams ")):
+        if kit:
+            return "In your dream you beat r_c in a race around camp. You’re still kicking your hind paws when you wake up."
+        if mates or close:
+            return "You dream of lying beside r_c in a patch of sun. When you wake, you keep your eyes shut a little longer."
+        return "You wake up purring. What was so funny in that dream? All you remember is r_c laughing with you."
+    if line.startswith("m_c overhears r_c humming "):
+        if kit:
+            return "You hear r_c humming outside the nursery. You try to hum along and lose your place halfway through."
+        return "Somewhere nearby, r_c is humming. By the time the tune stops, you’ve picked it up yourself."
+    if line.startswith(("m_c overhears r_c saying something nice ", "m_c overhears r_c saying something kind ")):
+        if uneasy:
+            return "You hear r_c say your name and brace yourself. A compliment? You prick your ears, but that’s all you catch."
+        return "“I’m glad we’ve got {PRONOUN/m_c/object}.” It takes you a moment to realize r_c means you."
+    if line.startswith("r_c thinks that m_c isn't so bad"):
+        return "You try to remember when m_c stopped getting on your nerves quite so much."
+    if line.startswith("r_c thinks m_c is lying "):
+        return "You keep going over m_c’s apology. You want to believe it, but something about it bothers you."
+    if line.startswith("r_c doesn't believe m_c when "):
+        return "You’ve heard m_c’s side of the story. There’s still one part you can’t quite believe."
+    if line.startswith("r_c believes in m_c's version "):
+        if close or mates:
+            return "You know the look m_c gets when there’s a lie coming. You didn’t see it once today."
+        return "You keep coming back to what m_c said. It makes more sense than anything else you’ve heard."
+    if line.startswith(("m_c suspects r_c lied ", "m_c doubts whether r_c ", "m_c heard an ugly rumor ")):
+        if close or mates:
+            return "You’ve always trusted r_c. So why are you going over every word of your last conversation?"
+        return "You go over what r_c said. There’s something you can’t quite make sense of."
+    if line.startswith("r_c learns that m_c told "):
+        return "You wish you’d made m_c promise to keep quiet. Maybe you should have kept that last bit to yourself."
+    if line.startswith(("r_c is gossiping about ", "r_c is spreading a rumor ")):
+        return "You catch yourself wondering who else knows about m_c. Asking around would only spread the story further."
+    if line.startswith(("m_c is spreading a rumor ", "m_c considers spreading a rumor ")):
+        return "You turn a story about r_c over in your mind. It would be so easy to let it slip."
+    return line
 
 
 def private_scene(game, relation, line):
@@ -59,7 +315,9 @@ def private_scene(game, relation, line):
     from scripts.event_class import Single_Event
 
     actors = {"m_c": relation.cat_from, "r_c": relation.cat_to}
-    event = Single_Event(relation.adjust_interaction_string(line), ["relation", "interaction"], cat_dict=actors)
+    other = "m_c" if role == "r_c" else "r_c"
+    words = inner_voice(line, actors[role], actors[other])
+    event = Single_Event(relation.adjust_interaction_string(words), ["relation", "interaction"], cat_dict=actors)
     event._ww_event_unknown_fields = {"ww_private_thought": str(actors[role].ID)}
     game.cur_events_list.append(event)
     return True

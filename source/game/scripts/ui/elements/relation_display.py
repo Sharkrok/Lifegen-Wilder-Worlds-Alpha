@@ -10,7 +10,7 @@ from scripts.ui.elements.relation_status_scale_bar import UIRelationStatusScaleB
 from scripts.ui.scale import ui_scale, ui_scale_value
 
 
-class UIRelationDisplay(pygame_gui.elements.UIAutoResizingContainer):
+class UIRelationDisplay(pygame_gui.core.UIContainer):
     def __init__(
         self,
         position: tuple,
@@ -21,7 +21,7 @@ class UIRelationDisplay(pygame_gui.elements.UIAutoResizingContainer):
         anchors=None,
         starting_height=1,
     ):
-        dimensions = (0, 0)
+        dimensions = (100, 30 * (len(RelType) - int(not romance)) + 2)
         self.rel_elements = {}
         bar_size = (96, 10)
 
@@ -41,13 +41,14 @@ class UIRelationDisplay(pygame_gui.elements.UIAutoResizingContainer):
             label = self.stat_label(rel_type, tier, num, prev_element)
             self.rel_elements[f"{rel_type}_text"] = label
             self.rel_elements[f"{rel_type}_bar"] = UIRelationStatusScaleBar(
-                ui_scale(pygame.Rect((0, 0), bar_size)),
+                ui_scale(pygame.Rect((2, 0), bar_size)),
                 tier,
                 anchors={"top_target": label},
                 scale_position=num,
                 container=self,
             )
             prev_element = self.rel_elements[f"{rel_type}_bar"]
+
 
         if romance:
             label = self.stat_label(
@@ -56,7 +57,7 @@ class UIRelationDisplay(pygame_gui.elements.UIAutoResizingContainer):
             )
             self.rel_elements["romance_text"] = label
             self.rel_elements[f"romance_bar"] = UIRelationStatusFillBar(
-                ui_scale(pygame.Rect((0, 0), bar_size)),
+                ui_scale(pygame.Rect((2, 0), bar_size)),
                 relationship.romance,
                 container=self,
                 anchors={"top_target": label},
@@ -65,7 +66,7 @@ class UIRelationDisplay(pygame_gui.elements.UIAutoResizingContainer):
         self.romance = romance
 
     def stat_label(self, rel_type, tier, value, previous):
-        rect = ui_scale(pygame.Rect((-2, 0), (100, 20)))
+        rect = ui_scale(pygame.Rect((0, 0), (100, 20)))
         label = pygame_gui.elements.UILabel(
             rect, "", object_id="#text_box_26_horizcenter", container=self,
             anchors={"top_target": previous} if previous is not None else None,

@@ -214,7 +214,7 @@ def lesson_view(report, actor):
     return None
 
 
-def on_patrol(report, viewer):
+def on_patrol(report, viewer, *, marker=None):
     raw = report["outcome"]
     actor = str(viewer.ID)
     if actor not in report["witnesses"]:
@@ -238,6 +238,11 @@ def on_patrol(report, viewer):
                 first = f"You’re so caught up in {leader['name']}’s tale about your ancestors that you nearly walk past the last scent mark."
     else:
         first = lesson_view(report, actor) or first
+    if space and marker == actor:
+        names = [cat["name"] for cat in report["participants"] if cat["id"] == actor]
+        body, gap, last = rest.rpartition("\n\n")
+        if len(names) == 1 and last == names[0] + " refreshes the border scent marks on the return journey.":
+            rest = body + gap + "On the way back, you stop to renew the scent marks."
     return first + space + rest
 
 
@@ -382,6 +387,10 @@ def spoken(fact, speaker, listener, owner=None):
         return account, "Did you see it happen?", fact["source_text"]
     chain = fact.get("chain", ())
     source = fact.get("source_text", "")
+    if not chain and fact.get("topic") == "patrol_warning":
+        return fact["statement"], "Did you see it yourself?", source
+    if not chain and fact.get("recovered"):
+        return account, "How did you find out?", source
     direct = fact.get("firsthand") and not chain
     bond = disposition(speaker, listener)
     close = bond in ("close", "devoted")
@@ -472,6 +481,16 @@ def spoken(fact, speaker, listener, owner=None):
 
 def for_kit(fact, speaker, listener, owner=None):
 
+    words, question, answer = _nursery_words(fact, speaker, listener, owner)
+    chain = fact.get("chain")
+    source = chain[-1] if chain else fact.get("origin", {}).get("reporter")
+    teller = getattr(owner, "all_cats", {}).get(source)
+    if teller is not None and teller is not speaker:
+        words = f"I heard it from {teller.name}. " + words
+    return words, question, answer
+
+
+def _nursery_words(fact, speaker, listener, owner):
     from dialogue.voices import disposition, temperament, upbringing
 
     bond = disposition(speaker, listener)
@@ -487,10 +506,12 @@ def for_kit(fact, speaker, listener, owner=None):
             "When you’re both ready. And no pouncing on sleeping kits. That goes for me, too." if close
             else "Give our new denmate a little time to settle in first."
         )
-    if fact.get("source_text", "").startswith("The death was reported"):
-        return ("They found a cat who’d died. That’s why it’s so quiet.",
+    if fact.get("recovered") or fact.get("source_text", "").startswith("The death was reported"):
+        victim = getattr(owner, "all_cats", {}).get(fact.get("recovered"))
+        name = str(victim.name) if victim is not None else "One of our Clanmates"
+        return (f"{name} died. That’s why it’s so quiet.",
                 "Can I sit with you?", "Of course. Come here." if not guarded else "There’s room beside me.")
-    party = "We" if direct else "The patrol"
+    party = ("I" if len(fact.get("witnesses", ())) == 1 else "We") if direct else "The patrol"
     if fact.get("topic") == "border_report":
         return ("A rabbit can hop over the border whenever it likes. We can’t.",
                 "Why can’t we follow it?",
@@ -501,15 +522,16 @@ def for_kit(fact, speaker, listener, owner=None):
     warning = fact.get("warning_animal")
     if warning:
         animal, state = warning
+        creature = ("an " if animal[0] in "aeiou" else "a ") + animal
         if state == "chased":
-            words = f"{party} chased a {animal} away."
+            words = f"{party} chased {creature} away."
         elif state == "gone":
-            words = f"There was a {animal} out there. It can’t hurt anyone now."
+            words = f"There was {creature} out there. It can’t hurt anyone now."
         else:
-            words = f"The patrol brought back a warning about a {animal}."
+            words = f"The patrol brought back a warning about {creature}."
         if animal in ("hawk", "owl", "eagle"):
-            words = words.replace("a eagle", "an eagle").replace("a owl", "an owl")
-            return (words, "Can it see me in here?", "The roof hides you. Stay under cover and call for a grown cat.")
+            return (words, "What if there’s another one?" if state == "gone" else "Can it see me in here?",
+                    "The roof hides you. Stay under cover and call for a grown cat.")
         return (words, "What if it comes here?" if state != "gone" else "What if there’s another one?",
                 "Stay in the nursery. I’ll come and find you." if close else "Call out and stay inside. Let the warriors look.")
     if fact.get("nursery_topic") == "food":

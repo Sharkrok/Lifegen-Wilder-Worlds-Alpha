@@ -764,7 +764,7 @@ class ElderStoryScreen(Screens):
                 anchors={"centerx": "centerx"}
             )
 
-            cat_faith = round(cat.faith)
+            cat_faith = round(cat.get_effective_faith())
 
             if cat_faith < 0:
                 cat_faith *= -1
@@ -816,7 +816,7 @@ class ElderStoryScreen(Screens):
                 anchors={"centerx": "centerx"}
             )
 
-            cat_faith = round(cat.faith)
+            cat_faith = round(cat.get_effective_faith())
 
             if cat_faith < 0:
                 cat_faith *= -1
@@ -861,18 +861,20 @@ class ElderStoryScreen(Screens):
                 df_colour = "#950000"
                 neut_colour = "#450E7B"
 
+            faith = cat.get_effective_faith()
+            faith_side = faith if faith else -change
             if cat.moons > 5:
                 if change < 0:
-                    if cat.faith > 0:
+                    if faith_side > 0:
                         faith_text = f"<font color = '{sc_colour}'>decreased</font>"
-                    elif cat.faith < 0:
+                    elif faith_side < 0:
                         faith_text = f"<font color = '{df_colour}'>increased</font>"
                     else:
                         faith_text = f"<font color = '{neut_colour}'>unchanged</font>"
                 elif change > 0:
-                    if cat.faith > 0:
+                    if faith_side > 0:
                         faith_text = f"<font color = '{sc_colour}'>increased</font>"
-                    elif cat.faith < 0:
+                    elif faith_side < 0:
                         faith_text = f"<font color = '{df_colour}'>decreased</font>"
                     else:
                         faith_text = f"<font color = '{neut_colour}'>unchanged</font>"

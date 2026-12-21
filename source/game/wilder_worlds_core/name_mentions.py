@@ -22,6 +22,12 @@ def name_pattern(names):
     )
 
 
+def named_in(text, labels):
+    pattern = name_pattern(frozenset(labels.values()))
+    found = set(pattern.findall(text)) if pattern and isinstance(text, str) else set()
+    return {key: label for key, label in labels.items() if label in found}
+
+
 def available(cat):
     return (
         cat is not None

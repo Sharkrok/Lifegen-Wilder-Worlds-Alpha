@@ -265,7 +265,7 @@ def known_objections(cat, leader, group, objections=()):
     return tuple(known.values())
 
 
-def vote(cat, leader, group, objections=(), *, proposer=None, presented=False):
+def vote(cat, leader, group, objections=(), *, proposer=None, presented=False, owner=None, game=None):
     if cat is leader:
         return Ballot(str(cat.ID), False, "The challenged leader opposes removal.")
     if cat.moons < 6:
@@ -293,6 +293,11 @@ def vote(cat, leader, group, objections=(), *, proposer=None, presented=False):
     score = (
         harm * (0.8 + fairness) - good * 0.5 - liking / 30 - trust / 35 - respect / 45
     )
+    if (not presented and owner is not None and game is not None
+            and any(row.source == "public_murder" for row in known)):
+        from .case_conversations import influence
+
+        score += influence(cat, leader, group, owner, game, challenge=True)
     if str(cat.personality.trait).lower() in (
         "bloodthirsty",
         "cold",
@@ -322,7 +327,7 @@ def tally(actor, owner, game, *, objections=None):
         else tuple(objections)
     )
     ballots = tuple(
-        vote(cat, leader, group, evidence, proposer=actor) for cat in members
+        vote(cat, leader, group, evidence, proposer=actor, owner=owner, game=game) for cat in members
     )
     medics = tuple(cat for cat in members if str(cat.status.rank) == "medicine cat")
     votes = {row.cat: row.supports for row in ballots}

@@ -23,7 +23,7 @@ TRINKETS = frozenset(("HEARTCHARMS", "VINE", "PINECONE"))
 RECEIPT = "ww_monthly_accessory_receipt"
 
 
-def pool(scene, recipient):
+def pool(scene, recipient, *, match_eyes=True):
     from scripts.cat.pelts import Pelt
     from scripts.game_structure.game.settings import game_setting_get
     from .accessory_milestones import FLOWERS
@@ -40,7 +40,7 @@ def pool(scene, recipient):
         if scene == "trinket"
         else FLOWERS
     )
-    if scene == "flower":
+    if scene == "flower" and match_eyes:
         eyes = str(recipient.pelt.eye_colour).lower()
         themes = (
             (
@@ -66,6 +66,7 @@ def pool(scene, recipient):
 
 def publish(pair, text, involved, game, owner, *, shown=None, signature=None):
     from .close_gifts import close_ties
+    from .accessory_talk import familiar, gift_pool, gift_reaction, gift_effect
 
     giver, recipient, scene = pair
     if scene not in SCENES:
@@ -83,7 +84,8 @@ def publish(pair, text, involved, game, owner, *, shown=None, signature=None):
         row.get("key") == key for row in history(recipient).get("brook_life_events", ())
     ):
         return False
-    choices = pool(scene, recipient)
+    player = game.clan.your_cat
+    choices = pool(scene, recipient, match_eyes=giver is player or not familiar(giver, recipient))
     if not choices:
         return False
     from scripts.game_structure.game.switches import (
@@ -102,12 +104,12 @@ def publish(pair, text, involved, game, owner, *, shown=None, signature=None):
             graph.object(value)
     stream, saved = random.getstate(), switch_get_value(Switch.saved_clan)
     try:
-        item = random.choice(
-            [item for item in choices if item not in recipient.pelt.inventory]
-            or choices
-        )
+        choices = [item for item in choices if item not in recipient.pelt.inventory] or choices
+        item = random.choice(gift_pool(giver, recipient, choices, player))
         added = item not in recipient.pelt.inventory
         gifts.apply(giver, recipient, scene)
+        reaction = gift_reaction(giver, recipient, item, player) if added else None
+        gift_effect(giver, recipient, reaction)
         if added:
             recipient.pelt.inventory.append(item)
         label = escape(str(i18n.t("cat.accessories." + item, count=1)))
@@ -127,6 +129,7 @@ def publish(pair, text, involved, game, owner, *, shown=None, signature=None):
                 giver=giver.ID,
                 recipient=recipient.ID,
                 accessory=item,
+                preference=reaction,
                 scene=scene,
                 added_to_inventory=added,
                 ww_tick=tick(game),

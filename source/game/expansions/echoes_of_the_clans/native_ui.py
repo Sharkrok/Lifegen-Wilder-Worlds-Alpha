@@ -1,5 +1,5 @@
 from wilder_worlds_core.clan_foundation import calendar_moon
-from html import escape
+from html import escape, unescape
 from .selection import tick
 from .state import current, news_summary, player_group, read
 
@@ -495,36 +495,76 @@ def response_text(report):
     return "<b>Your turn</b><br>What do you do while the leaders are speaking?"
 
 
-def public_reports(report):
+def speaker_name(row, cats):
+    from wilder_worlds_core.name_mentions import recorded_text
+
+    identifier = row["id"]
+    return recorded_text(row["name"], cats, [identifier], {identifier: row["name"]})
+
+
+def announcement_line(text, facts, cats):
+    from collections import Counter
+    from wilder_worlds_core.name_mentions import recorded_text
+    from .news import announcement_names
+
+    exact = [row for row in facts if row["text"] == text]
+    names = {}
+    for row in exact or facts:
+        names.update(announcement_names(row, cats))
+    counts = Counter(names.values())
+    unique = [key for key, name in names.items() if counts[name] == 1]
+    return recorded_text(text, cats, unique, names)
+
+
+def public_reports(report, cats=None):
+    from wilder_worlds_core.gathering_privacy import visible_facts
+    from wilder_worlds_core.name_mentions import bound
     from .state import NEWS_HEADING
 
 
     groups = {}
+    facts = {}
+    for fact in visible_facts(report):
+        facts.setdefault(fact.get("group"), []).append(fact)
     for key, attendees in report.get("attendance", {}).items():
+        label = escape(report["labels"][key])
+        fallback = label + (" delegates announce:" if attendees else " news:")
+        groups.setdefault(fallback, {})[key] = None
         for row in attendees:
             if row["role"] in ("leader", "deputy"):
                 name = escape(row["name"])
                 if row["role"] == "deputy":
                     name += " (deputy, speaking for the Clan)"
                 heading = name + " announces:"
-                label = escape(report["labels"][key])
-                groups.setdefault(heading, set()).add(label)
+                groups.setdefault(heading, {})[key] = row
     blocks = []
     for block in news_summary(report).removeprefix(NEWS_HEADING).split("<br><br>"):
         heading, _, body = block.partition("<br>")
-        labels = groups.get(heading, ())
-        if len(labels) == 1 and body:
-            person = heading.removesuffix(" announces:")
-            heading = f"<b>{next(iter(labels))}</b> - {person}"
-            block = heading + "<br>" + "<br>".join(
-                "- " + line for line in body.split("<br>") if line.strip()
-            )
+        candidates = groups.get(heading, {})
+        lines = [line for line in body.split("<br>") if line.strip()]
+        if len(candidates) > 1:
+            matches = {key: {escape(f["text"]) for f in facts.get(key, ())}.intersection(lines)
+                       for key in candidates}
+            candidates = {key: row for key, row in candidates.items()
+                          if all(matches[other] < matches[key] for other in candidates if other != key)}
+        if len(candidates) == 1 and lines:
+            key, row = next(iter(candidates.items()))
+            if row:
+                person = heading.removesuffix(" announces:")
+                if cats is not None:
+                    person = speaker_name(row, cats) + person[len(escape(row["name"])):]
+                heading = f"<b>{escape(report['labels'][key])}</b> - {person}"
+            if cats is not None:
+                lines = [announcement_line(unescape(line), facts.get(key, ()), cats) for line in lines]
+            block = heading + "<br>" + "<br>".join("- " + line for line in lines)
+        elif cats is not None and heading.endswith((" announces:", " delegates announce:", " news:")):
+            block = bound(block, {})
         if block.strip():
             blocks.append(block)
     return "<br><br>".join(blocks) or "No Clan had news to share."
 
 
-def clan_announcements(report, owner, group):
+def clan_announcements(report, owner, group, *, linked=False):
     from wilder_worlds_core.gathering_privacy import visible_facts
     from .news import announcements
 
@@ -541,11 +581,12 @@ def clan_announcements(report, owner, group):
         row["key"].removesuffix("|cause")
         for row in shared if row["kind"] == "death_cause"
     }
-    facts = [
-        row["text"] for row in visible_facts(report)
-        if row["group"] == group and row.get("key") not in explained
-    ]
-    return announcements(facts, owner, group) + [row["text"] for row in shared]
+    facts = [row for row in visible_facts(report) if row["group"] == group]
+    texts = [row["text"] for row in facts if row.get("key") not in explained]
+    lines = announcements(texts, owner, group) + [row["text"] for row in shared]
+    if linked:
+        return [announcement_line(line, facts, owner.all_cats) for line in lines]
+    return lines
 
 
 def news_workspace(game, scene):
@@ -605,7 +646,7 @@ def news_workspace(game, scene):
             control.set_tooltip("Use Share news first if you want to make an announcement.")
     if selected == "all":
         title = f"Clan news, moon {calendar_moon(game.clan, report['moon'])}"
-        text = public_reports(report)
+        text = public_reports(report, Cat.all_cats)
         if report.get("personal_observations"):
             text += "<br><br><b>What you notice</b><br>" + "<br><br>".join(
                 escape(row["text"])
@@ -632,16 +673,16 @@ def news_workspace(game, scene):
         )
     else:
         title = report["labels"][selected]
-        rows = clan_announcements(report, Cat, selected)
+        rows = clan_announcements(report, Cat, selected, linked=True)
         speaker = next(
             (
-                row["name"]
+                speaker_name(row, Cat.all_cats)
                 for row in report["attendance"].get(selected, ())
                 if row["role"] == "leader"
             ),
             next(
                 (
-                    row["name"] + " (deputy)"
+                    speaker_name(row, Cat.all_cats) + " (deputy)"
                     for row in report["attendance"].get(selected, ())
                     if row["role"] == "deputy"
                 ),
@@ -652,8 +693,8 @@ def news_workspace(game, scene):
 
         text = ""
         if rows and speaker:
-            text = "<b>" + escape(speaker) + " reports:</b><br><br>"
-        lines = [escape(row) for row in rows]
+            text = "<b>" + speaker + " reports:</b><br><br>"
+        lines = rows
         lines.extend(published_patrols(game, report, selected).values())
         text += "<br><br>".join(lines) or "No new public developments were reported."
     ui.text(right, (14, 8, 492, 54), "<b>" + escape(title) + "</b>")

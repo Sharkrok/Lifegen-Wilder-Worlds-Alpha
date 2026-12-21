@@ -6,6 +6,7 @@ from wilder_worlds_core import clan_wars
 from wilder_worlds_core.clan_relations import FOUNDING_GROUP, groups
 from wilder_worlds_core.foreign_leader_den import Target
 from wilder_worlds_core.hearing_jurisdiction import current_group
+from wilder_worlds_core.starting_families import family_tree_only
 
 from .guidance import skill_info, role_ideas
 
@@ -48,10 +49,10 @@ def residence_key(cat):
     return group or 'unassigned-' + str(cat.status.rank)
 
 
-def residence_groups(cats):
+def residence_groups(cats, player=None):
     groups = defaultdict(list)
     for cat in cats.values():
-        if cat.moons >= 0:
+        if cat.moons >= 0 and not family_tree_only(cat, player):
             groups[residence_key(cat)].append(cat)
     return {key: tuple(sorted(rows, key=lambda cat: (str(cat.name).casefold(), str(cat.ID))))
             for key, rows in groups.items()}

@@ -15,6 +15,21 @@ from integration.quarter_moon.clock import Calendar
 KEY = "brook_murder_trial"
 
 
+def unverified(row):
+    return (
+        any(row.get(key) for key in ("allegation", "alleged", "rumor", "rumour", "false_accusation"))
+        or row.get("confirmed") is False
+        or row.get("kind") in ("rumor", "rumour", "report", "claim", "accusation", "allegation")
+    )
+
+
+def confirmed_killing(row):
+    return (
+        row.get("success", True) is True and row.get("completed", True) is True
+        and not unverified(row) and not row.get("attempted") and row.get("kind") != "attempt"
+    )
+
+
 def public_crimes(cat, *, require_shunned=True, group=FOUNDING_GROUP):
     if cat is None or cat.dead:
         return []
@@ -28,6 +43,8 @@ def public_crimes(cat, *, require_shunned=True, group=FOUNDING_GROUP):
     for row in rows:
         if not isinstance(row, dict):
             raise ValueError("The saved public crime record needs review")
+        if not confirmed_killing(row):
+            continue
         reveal = row.get("revealed") or {}
         if not isinstance(reveal, dict):
             raise ValueError("The saved crime disclosure needs review")
@@ -208,6 +225,8 @@ def prepare(owner, game, identifier, *, expected_clan, expected_tick, event_fact
 
 
 def _prepare_retained(cat, owner, game, event_factory, *, announce=True):
+    from .case_conversations import influence
+
     row = _case(cat, game)
     if not row or row["stage"] == "heard":
         return False
@@ -256,6 +275,7 @@ def _prepare_retained(cat, owner, game, event_factory, *, announce=True):
             - max(0, loss) * 0.7
             - 10 * (len(crimes) - 1)
         )
+        score += influence(c, cat, group, owner, game, score=score)
         vote = (
             "restore"
             if score >= 45 and trust >= 35

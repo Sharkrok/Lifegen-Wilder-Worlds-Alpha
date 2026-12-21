@@ -352,8 +352,9 @@ class RelationshipScreen(Screens):
         )
 
         self._sort_keyboard_highlight = None
-        self.relationship_order_container = pygame_gui.core.UIContainer(
-            ui_scale(pygame.Rect((381, 90), (147, 170))), manager=MANAGER, starting_height=3,
+        self.relationship_order_container = pygame_gui.elements.UIAutoResizingContainer(
+            ui_scale(pygame.Rect((381, 90), (147, 34))), manager=MANAGER, starting_height=3,
+            resize_left=False, resize_right=False, resize_top=False,
         )
         self.relationship_order_menu = UIDropDown(
             pygame.Rect((0, 0), (147, 34)),

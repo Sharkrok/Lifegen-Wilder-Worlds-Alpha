@@ -70,7 +70,17 @@ def _event(game, cats, kind, text, details, *, clan_group=None, key=None, histor
         types = ["relation", "other_clans", "misc"]
         if tag:
             types.append(tag)
-        game.cur_events_list.append(Single_Event(text, types, ids))
+        event = Single_Event(text, types, ids)
+        if kind == "cross_clan_bond_revealed" and tag is None and details.get("known_to_clans"):
+            from wilder_worlds_core.event_records import camp_announcement
+            from wilder_worlds_core.hearing_jurisdiction import current_group
+
+            group = current_group(game.clan.your_cat, game.clan)
+            if group is not None and group in {
+                current_group(cat, game.clan) for cat in cats[:2]
+            }:
+                camp_announcement(event, game, group)
+        game.cur_events_list.append(event)
 
 
 def _credit_medicine_trial(incoming, medics, grade, text):

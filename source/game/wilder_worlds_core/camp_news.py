@@ -310,6 +310,8 @@ def spoken(fact, speaker, listener, owner, *, tone="neutral"):
     if fact.get("kind") == "patrol" and fact.get("account") and listener is not None:
         from . import patrol_accounts
 
+        if listener.moons < 6:
+            return patrol_accounts.for_kit(fact, speaker, listener, owner)[0]
         if fact.get("chain"):
             source = fact["chain"][-1]
             if (fact.get("quoted_report") or {}).get("speaker") == source:
@@ -318,8 +320,7 @@ def spoken(fact, speaker, listener, owner, *, tone="neutral"):
             if tone == "close":
                 return f"Come here. {teller} just told me what happened. " + fact["account"]
             return f"I heard this from {teller}. " + fact["account"]
-        tell = patrol_accounts.for_kit if listener.moons < 6 else patrol_accounts.spoken
-        return tell(fact, speaker, listener, owner)[0]
+        return patrol_accounts.spoken(fact, speaker, listener, owner)[0]
     if topic == "assessment_catch" and speaker is not None and listener is not None:
         return training_story(fact, speaker, listener, owner)
     if speaker is None or listener is None or topic not in ("nursery_birth", "congratulations"):
@@ -382,7 +383,7 @@ def finish(pair, event, relation, log_before, game, chat):
     if game.clan.your_cat not in (speaker, listener):
         if fact["kind"] == "patrol":
             words = spoken(fact, speaker, listener, type(speaker), tone="close")
-            news.remember_words(speaker, listener, game, fact, "intro", words)
+            news.remember_words(speaker, listener, game, fact, "intro", words, owner=type(speaker))
         game.cur_events_list.remove(event)
         relation.log[log_before:] = [
             "A conversation affected this relationship." for _ in relation.log[log_before:]
@@ -394,7 +395,7 @@ def finish(pair, event, relation, log_before, game, chat):
     if not fact["firsthand"] and fact["kind"] != "patrol":
         words = words.removeprefix("I heard ")
         words = words[:1].upper() + words[1:] + " " + fact["source_text"]
-    news.remember_words(speaker, listener, game, fact, "intro", words)
+    news.remember_words(speaker, listener, game, fact, "intro", words, owner=type(speaker))
     if speaker is game.clan.your_cat:
         line = f"You tell {listener.name}, “{words}”"
     else:

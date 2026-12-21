@@ -133,6 +133,8 @@ def starting_family(cat, other, known=None):
 
 
 def visible_relations(cat, relations, *, player=None):
+    from .relationship_accounts import shared_history
+
     personal = cat is player
     if not personal and (cat.dead or cat.moons >= 6 and not outsider_history(cat)):
         return relations
@@ -149,7 +151,7 @@ def visible_relations(cat, relations, *, player=None):
             return True
         if cat.moons > 0 or "ww_weekly_player_birth" not in history:
             reverse = other.relationships.get(cat.ID)
-            if relation.log or (reverse and reverse.log):
+            if shared_history(cat, other, relation, reverse):
                 return True
         return is_family_contact(cat, other, personal=personal)
 
@@ -176,6 +178,7 @@ def shared_patrols(player, journal):
 def initialize_contacts(player, registry, journal):
 
     from copy import deepcopy
+    from .relationship_accounts import shared_history
     from .services import history_beginning
 
     if (player is None or registry.get(player.ID) is not player or player.dead
@@ -198,8 +201,8 @@ def initialize_contacts(player, registry, journal):
         if forward is None and reverse is None:
             continue
         if (is_family_contact(player, other, personal=True)
-                or any(getattr(edge, "mate", False) or (not newborn and getattr(edge, "log", None))
-                       for edge in (forward, reverse))
+                or any(getattr(edge, "mate", False) for edge in (forward, reverse))
+                or (not newborn and shared_history(player, other, forward, reverse))
                 or player.ID in (getattr(other, "mate", None) or ())):
             continue
         for direction, edge in (("outgoing", forward), ("incoming", reverse)):
@@ -215,7 +218,7 @@ def initialize_contacts(player, registry, journal):
                 scores=scores, tiers=tiers, weekly=deepcopy(progress), log=log)
             pending.append(edge)
     for edge in pending:
-        retire(edge)
+        retire(edge, clear_log=newborn)
     if patrols:
         contacts = history.setdefault("ww_player_contacts", [])
         contacts.extend(sorted(patrols.difference(contacts)))
@@ -249,14 +252,14 @@ def recorded_meetings(journal, clan):
 
 
 def established(first, second, contacts, parents):
+    from .relationship_accounts import shared_history
+
     if second.ID in contacts[first.ID] or first.ID in contacts[second.ID]:
         return True
     if same_litter(first, second) and parents[first.ID].intersection(parents[second.ID]):
         return True
-    return any(
-        getattr(edge, "mate", False) or getattr(edge, "log", None)
-        for edge in (first.relationships.get(second.ID), second.relationships.get(first.ID))
-    )
+    edges = first.relationships.get(second.ID), second.relationships.get(first.ID)
+    return any(getattr(edge, "mate", False) for edge in edges) or shared_history(first, second, *edges)
 
 
 def have_met(first, second):
@@ -268,8 +271,9 @@ def have_met(first, second):
                        {cat.ID: public_parents(cat) for cat in pair})
 
 
-def retire(edge):
-    edge.log = []
+def retire(edge, *, clear_log=False):
+    if clear_log:
+        edge.log = []
     edge.no_longer_neutral = []
     edge._ww_weekly_social = None
     for field in SCORE_FIELDS:

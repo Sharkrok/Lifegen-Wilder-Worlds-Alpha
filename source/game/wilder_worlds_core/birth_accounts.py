@@ -1,4 +1,5 @@
-from copy import deepcopy
+from copy import copy, deepcopy
+from html import escape
 
 from . import conception_sources, social_news as news
 from .hearing_jurisdiction import current_group
@@ -114,6 +115,20 @@ def capture(mother, owner, game, start):
             continue
         for cat in people:
             history_beginning(cat).setdefault(KEY, {}).setdefault(uid, deepcopy(source))
+        viewer = game.clan.your_cat
+        if (viewer not in witnesses and viewer not in kits and viewer.moons >= 2
+                and current_group(viewer, game.clan) == group and present(viewer, owner, game)):
+            from .event_records import stamp
+
+            notice = copy(event)
+            names = joined_names([escape(source["names"][i]) for i in members])
+            naming = "The kit is named" if len(members) == 1 else "The kits have been named"
+            notice.text = f"You notice {escape(str(mother.name))} has a new litter in the nursery. {naming} {names}."
+            notice.types = ["birth_death", "observed_change"]
+            notice.cats_involved = [viewer.ID, mother.ID, *members]
+            notice.cat_dict = {"y_c": viewer}
+            notice._ww_event_unknown_fields = {}
+            game.cur_events_list.append(stamp(notice, game, [group]))
 
 
 def verified(source, uid, owner, game):

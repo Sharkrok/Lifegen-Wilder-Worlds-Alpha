@@ -48,6 +48,13 @@ def record(event, displayed, owner, game):
     from .gift_participants import account_details
 
     details.update(account_details(event))
+    from .accessory_talk import gift_reaction, gift_effect
+
+    giver = gift_giver(event)
+    if giver is not None and added:
+        reaction = gift_reaction(giver, cat, item, game.clan.your_cat)
+        gift_effect(giver, cat, reaction)
+        details.update(giver=giver.ID, recipient=cat.ID, preference=reaction)
     if collar is not None:
         details["collar_reprimand"] = collar
     from .clan_relations import groups
@@ -69,6 +76,13 @@ def record(event, displayed, owner, game):
     displayed.text = displayed.text.rstrip() + "\n\n" + text
 
 
+def gift_giver(event):
+    from .close_gifts import SHORT_SCENES
+    from .gift_participants import DONOR
+
+    return getattr(event, DONOR, None) or (event.random_cat if event.event_id in SHORT_SCENES else None)
+
+
 def install(owner, game, cats):
     if owner.__dict__.get("_ww_short_accessories", False):
         return
@@ -77,7 +91,21 @@ def install(owner, game, cats):
     @wraps(native_accessory)
     def accessory(self):
         before = self.main_cat.pelt.accessory
-        result = native_accessory(self)
+        original = self.new_accessory
+        giver = gift_giver(self)
+        from .accessory_talk import familiar, gift_pool
+
+        try:
+            if giver is not None and giver is not game.clan.your_cat and familiar(giver, self.main_cat):
+                from scripts.cat.pelts import Pelt
+                from scripts.game_structure.game.settings import game_setting_get
+
+                categories = Pelt.lifegen_acc_categories if game_setting_get("lifegen_sprite_changes") else Pelt.clangen_acc_categories
+                candidates = [item for entry in original for item in categories.get(entry, (entry,))]
+                self.new_accessory = gift_pool(giver, self.main_cat, candidates, game.clan.your_cat)
+            result = native_accessory(self)
+        finally:
+            self.new_accessory = original
         if result is not False and self.main_cat.pelt.accessory != before:
             item = self.main_cat.pelt.accessory[-1]
             added = item not in self.main_cat.pelt.inventory

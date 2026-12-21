@@ -14,6 +14,45 @@ ORIGIN = "ww_event_origin"
 VIEWPOINT = "ww_alert_viewer"
 
 
+def at_meeting(game, group):
+    from .hearing_jurisdiction import current_group
+
+    world = getattr(game, "clan", None)
+    viewer = getattr(world, "your_cat", None)
+    if group is not None and viewer is not None and current_group(viewer, world) == str(group):
+        return viewer
+    return None
+
+
+def clan_announcement(event, game, group):
+    from .personal_feed import ATTENDANCE
+
+    viewer = at_meeting(game, group)
+    if viewer is not None and hasattr(event, "cats_involved"):
+        fields = dict(getattr(event, "_ww_event_unknown_fields", None) or {})
+        people = fields.get(ATTENDANCE, event.cats_involved) or ()
+        fields[ATTENDANCE] = list(dict.fromkeys(i for i in (*people, viewer.ID) if isinstance(i, str) and i))
+        event._ww_event_unknown_fields = fields
+    return event
+
+
+def camp_announcement(event, game, group):
+    from .services import optional_callback
+
+    viewer = at_meeting(game, group)
+    away = optional_callback(game, "native.camp.away_on_journey")
+    presence = optional_callback(game, "native.camp.physical-presence")
+    if viewer is not None and (
+        viewer.ID in event.cats_involved
+        or getattr(viewer, "moons", 0) >= 2
+        and getattr(viewer, "in_camp", False)
+        and not (away and away(viewer))
+        and (presence is None or presence()(viewer))
+    ):
+        clan_announcement(event, game, group)
+    return stamp(event, game, [str(group)])
+
+
 def valid_viewpoint(raw):
     viewer = raw.get(VIEWPOINT)
     return (
@@ -51,6 +90,9 @@ def clan_notice(event, game, group=None):
         from .hearing_jurisdiction import current_group
 
         group = current_group(game.clan.your_cat, game.clan)
+    kinds = getattr(event, "types", None) or ()
+    if "ceremony" in kinds or ("other_clans" in kinds and not getattr(event, "cats_involved", ())):
+        clan_announcement(event, game, group)
     return stamp(event, game, [str(group)] if group is not None else [])
 
 
@@ -164,11 +206,15 @@ def _participants(raw):
 
 def _kit_care_event(raw):
     care = raw.get("ww_dependent_kit_care")
-    if (not isinstance(care, dict) or set(care) != {"tick", "carer", "kits", "kind"}
+    if (not isinstance(care, dict) or set(care) not in ({"tick", "carer", "kits", "kind"},
+                                                       {"tick", "carer", "kits", "kind", "mother", "reason"})
             or type(care["tick"]) is not int or care["tick"] < 0
             or not isinstance(care["kits"], list) or not care["kits"]
             or raw.get("types") != ["misc", "relation"] or not _participants(raw)):
         return False
+    if "mother" in care:
+        return (care["kind"] == "family" and care["reason"] in ("prey", "patrol")
+                and raw["cats_involved"] == [care["carer"], *care["kits"], care["mother"]])
     if care["kind"] in ("family", "nursery"):
         return raw["cats_involved"] == [care["carer"], *care["kits"]]
     return (care["kind"] in ("housefolk", "unavailable")
@@ -264,6 +310,31 @@ def _camp_exchange(raw):
     return keys
 
 
+def _outdoor_fields(raw):
+    from .outdoor_incidents import SCENES
+
+    accepted = set()
+    for field in ("ww_outdoor_incident", "ww_outdoor_companion_incident"):
+        row = raw.get(field)
+        if not isinstance(row, dict) or not _participants(raw):
+            continue
+        required = {"episode", "source", "source_hash", "actor", "companion", "reported_tick", "outing"}
+        if not required <= row.keys() or row.keys() - required - {
+            "ground_conditions", "argument_opponent", "war_opponent", "lesson", "survived"
+        }:
+            continue
+        if not all(isinstance(row[key], str) and row[key] for key in ("episode", "source", "source_hash", "actor")):
+            continue
+        if ((row["source"], row["source_hash"]) not in SCENES
+                or row["actor"] not in raw["cats_involved"]
+                or row["companion"] is not None and row["companion"] not in raw["cats_involved"]
+                or type(row["reported_tick"]) is not int or row["reported_tick"] < 0
+                or not isinstance(row["outing"], dict)):
+            continue
+        accepted.add(field)
+    return accepted
+
+
 def review_for_game(game):
 
     runtime = getattr(game, "_wilder_worlds_runtime", None)
@@ -276,6 +347,23 @@ def review_for_game(game):
 
     def review(raw):
         accepted = _camp_exchange(raw)
+        if "ww_outdoor_incident" in raw or "ww_outdoor_companion_incident" in raw:
+            accepted.update(_outdoor_fields(raw))
+        if "ww_private_thought" in raw and _participants(raw):
+            roles = raw.get("cat_dict")
+            ids = raw["cats_involved"]
+            if isinstance(roles, dict) and isinstance(raw.get("text"), str) and raw["text"].strip():
+                relation = (set(roles) == {"m_c", "r_c"} and len(ids) == 2
+                            and roles["m_c"] != roles["r_c"] and all(key in ids for key in roles.values())
+                            and raw["ww_private_thought"] in ids
+                            and raw.get("types") == ["relation", "interaction"])
+                reflection = (raw.get("types") == ["misc"] and 1 <= len(ids) <= 3
+                              and raw["ww_private_thought"] == roles.get("y_c")
+                              and all(isinstance(uid, str) for uid in roles.values())
+                              and set(roles.values()) == set(ids)
+                              and set(roles) == {"y_c", *(f"r_c:{i}" for i in range(len(ids) - 1))})
+                if relation or reflection:
+                    accepted.add("ww_private_thought")
         if (isinstance(raw.get("ww_forest_viewer"), str) and raw["ww_forest_viewer"].strip()
                 and isinstance(raw.get("text"), str) and raw["text"]):
             accepted.add("ww_forest_viewer")
@@ -296,6 +384,13 @@ def review_for_game(game):
             accepted.add("ww_newborn_rescue")
         if _kit_care_event(raw):
             accepted.add("ww_dependent_kit_care")
+        friendly = raw.get("ww_friendly_patrol_report")
+        if (isinstance(friendly, str) and raw.get("types") == ["relation", "alert"]
+                and _participants(raw)):
+            parts = friendly.split("|")
+            if (len(parts) == 3 and parts[0] == "friendly_patrol_report"
+                    and parts[1].isdecimal() and parts[2] == raw["cats_involved"][0]):
+                accepted.add("ww_friendly_patrol_report")
         if runtime is not None:
             if "echoes-of-the-clans" in runtime.selected and _pregnancy_event(raw):
                 accepted.add("ww_public_pregnancy")

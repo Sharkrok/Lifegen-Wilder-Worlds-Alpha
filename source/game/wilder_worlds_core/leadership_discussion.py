@@ -172,6 +172,11 @@ def record(
             reactions=reactions,
             discussed={},
         )
+        from .event_records import at_meeting
+
+        player = at_meeting(game, group)
+        if player is not None and player.ID not in row["audience"]:
+            row["audience"].append(player.ID)
         if leader.history.beginning is None:
             leader.history.beginning = {}
         leader.history.beginning.setdefault(KEY, []).append(row)

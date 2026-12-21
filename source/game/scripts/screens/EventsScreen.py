@@ -622,7 +622,7 @@ class EventsScreen(Screens):
             display_element_container.background_colour = alternate_color if i % 2 else default_color
             display_element_container.rebuild()
             display_element_event = pygame_gui.elements.UITextBox(event_object.text, ui_scale(pygame.Rect((0, 0), (509, -1))), object_id=get_text_box_theme('#text_box_30_horizleft'), starting_height=1, container=display_element_container, manager=MANAGER, text_kwargs=getattr(event_object, 'cat_dict'), anchors={'left': 'left', 'right': 'right'})
-            _ww_name_cards.set_context(display_element_event, (Cat.all_cats[i] for i in event_object.cats_involved if i in Cat.all_cats), whole=False)
+            _ww_name_cards.set_context(display_element_event, (Cat.all_cats[i] for i in event_object.cats_involved if i in Cat.all_cats), whole=False, heard=getattr(event_object, '_ww_heard_names', None))
             self.event_display_boxes.append(display_element_event)
             if event_object.cats_involved:
                 involved_cat_button = IDImageButton(catbutton_rect, Icon.CAT_HEAD, get_button_dict(ButtonStyles.ICON, (34, 34)), ids=event_object.cats_involved, layer_starting_height=3, object_id='@buttonstyles_icon', parent_element=display_element_container, container=display_element_container, manager=MANAGER, anchors={'right': 'right', 'top_target': display_element_event})

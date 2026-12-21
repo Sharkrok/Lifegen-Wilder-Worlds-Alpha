@@ -163,19 +163,21 @@ def collect(owner, game, current, old, moon, announced):
         ]
         carers = joined_names([current[identifier]["name"] for identifier in carer_ids])
         kind = record["kind"]
+        adults = carer_ids
         if kind == "birth":
-            public = []
+            adults = []
             if not any(
                 {"brook_cross_parentage", "brook_secret_birth"}
                 & history(owner.fetch_cat(identifier)).keys()
                 for identifier in siblings
             ):
-                public = [
-                    current[identifier]["name"]
+                adults = [
+                    identifier
                     for identifier in record["parents"]
                     if identifier in current and current[identifier]["group"] == group
                 ]
-            if public:
+            if adults:
+                public = [current[identifier]["name"] for identifier in adults]
                 text = f"{joined_names(public)} welcomed {names} to the nursery."
             else:
                 text = names + (
@@ -220,4 +222,7 @@ def collect(owner, game, current, old, moon, announced):
                 family_origin=family_origin,
                 kit_count=len(siblings),
             )
-        yield group, litter, siblings, text
+            if not carers or carers not in text:
+                adults = []
+        announced = {i: current[i]["name"] for i in siblings + adults}
+        yield group, litter, siblings, text, announced

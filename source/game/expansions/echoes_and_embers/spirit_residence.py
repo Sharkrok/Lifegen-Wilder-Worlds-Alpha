@@ -1,6 +1,5 @@
 LABELS = {
     "faded": "Faded",
-    "tribe_endless_hunting": "Tribe of Endless Hunting",
     "ancestors": "The Ancestors",
 }
 DARK_LABEL = "Place of No Stars"

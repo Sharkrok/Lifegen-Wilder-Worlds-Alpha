@@ -73,13 +73,14 @@ def valid(row):
 
 def audience(subject, event, owner, game, absence):
     from .player_ceremonies import available
+    from .event_records import at_meeting
 
 
     listed = getattr(event, "cats_involved", ())
     if (
         not isinstance(listed, (list, tuple))
         or subject.ID not in listed
-        or not available(subject, subject, owner, game)
+        or subject.dead
     ):
         return []
     people = dict.fromkeys(i for i in listed if isinstance(i, str) and i)
@@ -87,10 +88,14 @@ def audience(subject, event, owner, game, absence):
         people[absence["doctor"]] = None
         for item in absence["absentees"]:
             people.pop(item["cat"], None)
-    return [
+    attendees = [
         identifier for identifier in people
-        if available(owner.all_cats.get(identifier), subject, owner, game)
+        if identifier == subject.ID or available(owner.all_cats.get(identifier), subject, owner, game)
     ]
+    viewer = at_meeting(game, current_group(subject, game.clan))
+    if viewer is not None and viewer.ID not in attendees:
+        attendees.append(viewer.ID)
+    return attendees
 
 
 def witnesses(row):

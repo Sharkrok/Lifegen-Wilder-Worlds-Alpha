@@ -93,7 +93,7 @@ def center_menu(menu):
 
 
 def arrange_menu(menu):
-    from scripts.ui.scale import ui_scale_blit, ui_scale_value
+    from scripts.ui.scale import ui_scale_blit
 
     center_menu(menu)
     def place(key, x, y):
@@ -109,11 +109,29 @@ def arrange_menu(menu):
     place("back_to_camp", left, top)
     if settings.text != "Settings":
         settings.set_text("Settings")
+    place_sound(menu)
+
+
+def place_sound(menu):
+    from scripts.ui.scale import ui_scale_blit, ui_scale_value
+
+    left = menu["allegiances"].rect.right - menu["clan_settings"].rect.width
+    bottom = ui_scale_blit((0, 675))[1]
     for key in ("mute_button", "unmute_button"):
         button = menu[key]
         if not hasattr(button, "_ww_standalone"):
             button._ww_standalone = button.rect.topleft
-        place(key, settings.rect.left - ui_scale_value(8) - sound.width, bottom - sound.height)
+        _place(button, left - ui_scale_value(8) - button.rect.width, bottom - button.rect.height)
+
+
+def show_sound(menu):
+    from scripts.game_structure import game
+    from scripts.screens.enums import GameScreen
+
+    if menu["clan_settings"].visible or game.current_screen in (GameScreen.CAMP, GameScreen.MED_DEN):
+        place_sound(menu)
+    else:
+        restore_sound(menu)
 
 
 def restore_sound(menu):

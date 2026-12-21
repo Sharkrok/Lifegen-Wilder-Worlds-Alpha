@@ -1,5 +1,5 @@
 from types import SimpleNamespace
-from .hearings import KEY, read
+from .hearings import KEY, read, confirmed_killing
 from .hearing_decisions import ACTIONS, review_heard
 from .hearing_evidence import KEY as TESTIMONY, POLICY, _entries, evidence
 from .hearing_jurisdiction import case_group, disclosure_groups
@@ -43,6 +43,8 @@ def public_records(cat, current, *, group=None, include_private=False):
     result = []
     for row in rows:
         need(isinstance(row, dict), "murder_row")
+        if not confirmed_killing(row):
+            continue
         reveal = row.get("revealed") or {}
         need(isinstance(reveal, dict), "disclosure")
         groups = disclosure_groups(reveal)

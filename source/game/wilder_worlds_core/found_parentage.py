@@ -350,6 +350,8 @@ def visible(cat, viewer):
 
 
 def confidences(speaker, player, owner, game):
+    from .family_confidences import parent_words
+
     if not news.confides(speaker, player):
         return []
     value = (news.history(speaker) or {}).get(BOOK, [])
@@ -373,6 +375,9 @@ def confidences(speaker, player, owner, game):
             continue
         young = joined_names([str(owner.all_cats[i].name) for i in row["members"]])
         other = owner.all_cats[next(i for i in row["parents"] if i != speaker.ID)]
+        disclosure = parent_words(speaker, player, other, row["members"], owner)
+        if not disclosure or learned(player, row):
+            continue
         origin = dict(
             kind="found_parentage",
             world=row["world"],
@@ -388,13 +393,9 @@ def confidences(speaker, player, owner, game):
             private=True,
             tick=news.tick(game),
             actors=list(row["names"]),
-            title=young + "’s parentage",
-            statement="I am a biological parent of "
-            + young
-            + ". "
-            + ("You are" if other is player else str(other.name) + " is")
-            + " the other biological parent.",
-            source_text="I am telling you about my own biological family.",
+            title="Your other parent" if player.ID in row["members"] else young + "’s parentage",
+            statement=disclosure[0],
+            source_text=disclosure[1],
             chain=[],
             firsthand=True,
             topic="found_parentage",

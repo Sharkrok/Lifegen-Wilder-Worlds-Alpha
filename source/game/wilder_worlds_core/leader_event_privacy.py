@@ -27,6 +27,17 @@ def text(value):
 def annotate(source, event, owner, game):
 
     cat = source.main_cat
+    if getattr(source, "event_id", None) in {
+        "gen_misc_any_leader2", "gen_misc_murderreveal_leader", "gen_misc_murderreveal_any13",
+        "gen_misc_hiddenmurderreveal_medcat1",
+    }:
+        from .event_records import clan_announcement
+        from .hearing_jurisdiction import official
+
+        speaker = source.random_cat if source.event_id == "gen_misc_hiddenmurderreveal_medcat1" else cat
+        group = current_group(speaker, game.clan)
+        if group and any(official(owner, game.clan, group, role) is speaker for role in ("leader", "deputy")):
+            clan_announcement(event, game, group)
     if (
         cat is None
         or owner.all_cats.get(str(cat.ID)) is not cat
@@ -137,6 +148,7 @@ def counter_suffix(rendered):
 
 
 def public_news(event):
+
     extra = getattr(event, "_ww_event_unknown_fields", None) or {}
     if FIELD in extra or PRIVATE in extra:
         return False
@@ -164,6 +176,10 @@ def visible_journal(row, game):
 
     from types import SimpleNamespace
     from scripts.cat.cats import Cat
+    from .journal_readers import can_read
+
+    if not can_read(row, game.clan.your_cat):
+        return False
 
     subject = Cat.all_cats.get(str(row.get("roles", {}).get("m_c")))
     event = SimpleNamespace(
@@ -177,6 +193,7 @@ def visible_journal(row, game):
 
 
 def archive(events, rows, clan=None):
+    from .journal_readers import remember
     from .nursery_patrols import duplicate, young
     sources = [e for e in events if isinstance(text(e.text), str)]
     if len(sources) != len(rows):
@@ -189,3 +206,5 @@ def archive(events, rows, clan=None):
         for field in (FIELD, PRIVATE, "ww_faith_viewer", "ww_outing_kind"):
             if field in extra:
                 row[field] = deepcopy(extra[field])
+        if row.get("category") == "Event" and clan is not None:
+            remember(event, row, clan)

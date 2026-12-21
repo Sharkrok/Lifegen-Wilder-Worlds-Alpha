@@ -360,12 +360,17 @@ def _publish(owner, game, factory, tick, changed, notices):
         fields = getattr(event, "_ww_event_unknown_fields", None)
         row = fields.get(KEY) if isinstance(fields, dict) and set(fields) == {KEY} else None
         if (not isinstance(row, dict) or row.get("tick") != tick
-                or set(row) != {"tick", "kind", "carer", "kits"}
+                or set(row) not in ({"tick", "kind", "carer", "kits"},
+                                    {"tick", "kind", "carer", "kits", "mother", "reason"})
                 or row["kind"] not in ("nursery", "family", "housefolk", "unavailable")
                 or not isinstance(row["kits"], list)
                 or not all(isinstance(uid, str) and uid in owner.all_cats for uid in row["kits"])
                 or not changed.intersection(row["kits"])
-                or row["carer"] is not None and (not isinstance(row["carer"], str) or row["carer"] not in owner.all_cats)):
+                or row["carer"] is not None and (not isinstance(row["carer"], str) or row["carer"] not in owner.all_cats)
+                or "mother" in row and (not isinstance(row["mother"], str) or row["mother"] not in owner.all_cats
+                                        or row["kind"] != "family" or row["carer"] is None
+                                        or row["mother"] in (row["carer"], *row["kits"])
+                                        or row["reason"] not in ("prey", "patrol"))):
             keep.append(event)
             continue
         for uid in row["kits"]:
@@ -373,7 +378,9 @@ def _publish(owner, game, factory, tick, changed, notices):
                 kit = owner.all_cats[uid]
                 carer = owner.all_cats.get(row["carer"])
                 key = row["kind"], row["carer"], None, None
-                if carer is not None and carer.gender == "male" and row["kind"] == "family":
+                if "mother" in row:
+                    key = "family", row["carer"], row["mother"], row["reason"]
+                elif carer is not None and carer.gender == "male" and row["kind"] == "family":
                     relief = _relief(kit, owner.all_cats.get(read(kit)[-1]["carer"]), owner, game, tick)
                     if not relief or relief[0] is not carer:
                         continue
@@ -381,14 +388,19 @@ def _publish(owner, game, factory, tick, changed, notices):
                 notices.setdefault(key, []).append(kit)
     events = []
     for key, kits in notices.items():
-        kind, identifier, _, _ = key
-        _, text = _words(owner, key, kits, game.clan.your_cat, game=game)
+        kind, identifier, mother, reason = key
+        player = game.clan.your_cat
+        record, text = _words(owner, key, kits, player, game=game)
         ids = [kit.ID for kit in kits]
         involved = [identifier, *ids] if identifier is not None else ids.copy()
+        care = dict(tick=tick, carer=identifier, kits=ids, kind=kind)
+        if mother is not None:
+            involved.append(mother)
+            care.update(mother=mother, reason=reason)
         event = factory(text, ["misc", "relation"], involved)
-        event._ww_event_unknown_fields = {
-            KEY: dict(tick=tick, carer=identifier, kits=ids, kind=kind)
-        }
+        if player is not None and text != record and player.ID in involved:
+            event.cat_dict = {"y_c": player}
+        event._ww_event_unknown_fields = {KEY: care}
         events.append(event)
     game.cur_events_list[:] = keep + events
     return events

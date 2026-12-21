@@ -348,8 +348,6 @@ def accessory_plan(worn, item, slots, scars):
     if position == "paws" and "NOPAW" in scars:
         return None, "This cat can’t wear a paw accessory."
     keep = tuple(value for value in worn if not position or slots.get(value) != position)
-    if len(keep) >= 3:
-        return None, "Take something off first. A cat can wear up to three accessories."
     if keep != tuple(worn):
         return keep + (item,), f"Swap the {position} accessory. You’ll keep both items."
     return keep + (item,), "Wear this accessory."

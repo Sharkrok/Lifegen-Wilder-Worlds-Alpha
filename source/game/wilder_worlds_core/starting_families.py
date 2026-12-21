@@ -122,13 +122,21 @@ def ancestry(cat, owner):
 
 def archival_ancestor(cat):
     history = getattr(cat, "history", None)
-    record = (getattr(history, "beginning", None) or {}).get(ROOT)
+    beginning = getattr(history, "beginning", None)
+    record = beginning.get(ROOT) if isinstance(beginning, dict) else None
     return (
         isinstance(record, dict)
         and record.get("boundary") == "ancestral_generation_before_starting_roster"
         and type(record.get("dead_before_start")) is int
         and record["dead_before_start"] > 0
     )
+
+
+def family_tree_only(cat, player):
+    if cat is player or str(cat.status.group_ID) != "3" or not archival_ancestor(cat):
+        return False
+    history = getattr(cat.status, "group_history", ())
+    return not any(str(entry["group"]) in ("2", "3", "4") for entry in history[:-1])
 
 
 def age_at_start(cat):

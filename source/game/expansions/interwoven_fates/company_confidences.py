@@ -147,6 +147,10 @@ def mate_known(first, second, viewer, owner, game):
     if pair is not None:
         if pair["revealed"] or confronted(pair, first, second, viewer, game):
             return True
+        from .meeting_questions import admission
+
+        if admission(pair, viewer, owner, game):
+            return True
         if pair["stage"] in ("secret_meetings", "secret_mates", "ended"):
             return confided_mates(viewer, first, second, owner, game)
     home, away = living_group(first), living_group(second)

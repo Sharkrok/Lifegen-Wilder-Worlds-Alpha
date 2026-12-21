@@ -6,7 +6,7 @@ from . import (
     cross_clan_witnesses as rules,
 )
 from .joining_trials import _draw
-from .joining_native import _credit_exchange, _relation, _event
+from .joining_native import _credit_exchange, _event
 from .transfer_transaction import moving
 
 
@@ -49,7 +49,7 @@ def _resolve(pair, witness, first, second, expose, owner, game, *, publish=True)
         updated = disclosure.apply(updated, first, second, owner, game)
         text = f"“I saw {first.name} and {second.name} together,” {witness.name} tells the Clan."
     elif witness is game.clan.your_cat:
-        text = f"You tell no one what you saw between {first.name} and {second.name}."
+        text = f"You decide against telling the Clan what you saw between {first.name} and {second.name}."
     else:
         text = f"{witness.name} says nothing about seeing {first.name} and {second.name} together."
         if knowledge["relative_ids"]:
@@ -172,7 +172,9 @@ def record_discovery(
     relatives = [
         cat.ID for cat in (first, second) if rules.close_relative(witness, cat)
     ]
-    keep = rules.keep_chance(witness, first, second, relatives, _relation)
+    keep = rules.keep_chance(
+        witness, first, second, relatives, lambda cat, other: getattr(cat, "relationships", {}).get(other.ID)
+    )
     knowledge = dict(
         moon=game.clan.age,
         witness_id=witness.ID,
@@ -293,6 +295,6 @@ def resolve(
             "By the time you finish speaking, the whole clearing has gone quiet. "
             "Word reaches the other Clan, too."
             if expose else
-            f"You tell no one about {cats[0].name} and {cats[1].name}."
+            f"You decide against telling the Clan about {cats[0].name} and {cats[1].name}."
         )
         return dict(status=status, pair=saved, message=message)

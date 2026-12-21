@@ -164,6 +164,13 @@ def facts(speaker, owner, game):
                 firsthand=True,
                 topic=topic,
             )
+            if topic == "litter":
+                from .news import announcement_names
+
+                names = announcement_names(item, owner.all_cats)
+                fact["litter_size"] = len(identifiers)
+                fact["actors"].extend(i for i in names if i in owner.all_cats and i not in fact["actors"])
+                fact["account_names"] = {announcer["id"]: announcer["name"], **names}
             if "death" in source:
                 fact["death"] = dict(source["death"])
                 if cause := announced_cause(report, item, announcer):

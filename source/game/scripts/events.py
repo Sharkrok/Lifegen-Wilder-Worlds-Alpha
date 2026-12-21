@@ -814,7 +814,7 @@ def generate_birth_event(*, _ww_prepare_only=False):
     for c in [parent1, parent2] + adoptive_parents_cats:
         for s in siblings + [game.clan.your_cat]:
             from wilder_worlds_core.affectionate_gifts import public_parents
-            if s and c and c.status.alive_in_your_cat_group and c.ID in public_parents(s):
+            if s and c and c.status.alive_in_your_cat_group and (c.ID in public_parents(s)):
                 y = random.randrange(0, 20)
                 start_relation = Relationship(c, s, False, True)
                 start_relation.like += 30 + y
@@ -1027,8 +1027,13 @@ def generate_lifegen_events(attempts=None, *, rare=None, affair=None, shown=None
         if not events_for_type:
             continue
         chosen_event = random.choice(events_for_type)
-        if chosen_event[3] is not None and (not _ww_close_gift_ties(*chosen_event[3][:2])):
-            continue
+        if chosen_event[3] is not None:
+            giver, recipient, gift_kind = chosen_event[3]
+            if gift_kind == 'honey':
+                if not _ww_honey_eligible(giver, recipient, gift_kind):
+                    continue
+            elif not _ww_close_gift_ties(giver, recipient):
+                continue
         if _ww_mate_discovery.owned(chosen_event[11]):
             _ww_mate_discovery.publish(chosen_event[11], game, Cat, Single_Event, shown, chosen_event[6])
             continue
@@ -1184,66 +1189,15 @@ def check_retire():
         switch_set_value(Switch.retire, False)
 
 def generate_death_event():
-    global lifegen_ceremonies
-
-    def death_pool(key):
-        return lifegen_ceremonies.get(key, []) + lifegen_ceremonies['death']
-    rank = game.clan.your_cat.status.rank
-    if rank == CatRank.KITTEN:
-        ceremony_txt = random.choice(lifegen_ceremonies.get('death_kit') or lifegen_ceremonies['death'])
-        game.cur_events_list.insert(1, _ww_clan_notice(Single_Event(ceremony_txt, game.clan.your_cat.ID), game, game.clan.your_cat.status.group_ID))
-    elif rank == CatRank.MEDICINE_APPRENTICE:
-        ceremony_txt = random.choice(death_pool('death_medapp'))
-        game.cur_events_list.insert(1, _ww_clan_notice(Single_Event(ceremony_txt, game.clan.your_cat.ID), game, game.clan.your_cat.status.group_ID))
-    elif rank == CatRank.APPRENTICE:
-        ceremony_txt = random.choice(death_pool('death_app'))
-        game.cur_events_list.insert(1, _ww_clan_notice(Single_Event(ceremony_txt, game.clan.your_cat.ID), game, game.clan.your_cat.status.group_ID))
-    elif rank == CatRank.MEDIATOR_APPRENTICE:
-        ceremony_txt = random.choice(death_pool('death_mediapp'))
-        game.cur_events_list.insert(1, _ww_clan_notice(Single_Event(ceremony_txt, game.clan.your_cat.ID), game, game.clan.your_cat.status.group_ID))
-    elif rank == CatRank.QUEENS_APPRENTICE:
-        ceremony_txt = random.choice(death_pool('death_queenapp'))
-        game.cur_events_list.insert(1, _ww_clan_notice(Single_Event(ceremony_txt, game.clan.your_cat.ID), game, game.clan.your_cat.status.group_ID))
-    elif rank == CatRank.WARRIOR:
-        ceremony_txt = random.choice(death_pool('death_warrior'))
-        game.cur_events_list.insert(1, _ww_clan_notice(Single_Event(ceremony_txt, game.clan.your_cat.ID), game, game.clan.your_cat.status.group_ID))
-    elif rank == CatRank.MEDICINE_CAT:
-        ceremony_txt = random.choice(death_pool('death_medcat'))
-        game.cur_events_list.insert(1, _ww_clan_notice(Single_Event(ceremony_txt, game.clan.your_cat.ID), game, game.clan.your_cat.status.group_ID))
-    elif rank == CatRank.MEDIATOR:
-        ceremony_txt = random.choice(death_pool('death_mediator'))
-        game.cur_events_list.insert(1, _ww_clan_notice(Single_Event(ceremony_txt, game.clan.your_cat.ID), game, game.clan.your_cat.status.group_ID))
-    elif rank == CatRank.QUEEN:
-        ceremony_txt = random.choice(death_pool('death_queen'))
-        game.cur_events_list.insert(1, _ww_clan_notice(Single_Event(ceremony_txt, game.clan.your_cat.ID), game, game.clan.your_cat.status.group_ID))
-    elif rank == CatRank.ELDER:
-        ceremony_txt = random.choice(death_pool('death_elder'))
-        game.cur_events_list.insert(1, Single_Event(ceremony_txt, 'alert', game.clan.your_cat.ID))
-    elif rank == CatRank.LEADER:
-        ceremony_txt = random.choice(death_pool('death_leader'))
-        game.cur_events_list.insert(1, _ww_clan_notice(Single_Event(ceremony_txt, game.clan.your_cat.ID), game, game.clan.your_cat.status.group_ID))
-    elif rank == CatRank.DEPUTY:
-        ceremony_txt = random.choice(death_pool('death_deputy'))
-        game.cur_events_list.insert(1, _ww_clan_notice(Single_Event(ceremony_txt, game.clan.your_cat.ID), game, game.clan.your_cat.status.group_ID))
-    elif rank == CatRank.ROGUE:
-        ceremony_txt = random.choice(death_pool('death_rogue'))
-        game.cur_events_list.insert(1, _ww_clan_notice(Single_Event(ceremony_txt, game.clan.your_cat.ID), game, game.clan.your_cat.status.group_ID))
-    elif rank == CatRank.KITTYPET:
-        ceremony_txt = random.choice(death_pool('death_kittypet'))
-        game.cur_events_list.insert(1, _ww_clan_notice(Single_Event(ceremony_txt, game.clan.your_cat.ID), game, game.clan.your_cat.status.group_ID))
-    elif rank == CatRank.LONER:
-        ceremony_txt = random.choice(death_pool('death_loner'))
-        game.cur_events_list.insert(1, _ww_clan_notice(Single_Event(ceremony_txt, game.clan.your_cat.ID), game, game.clan.your_cat.status.group_ID))
-    else:
-        ceremony_txt = random.choice(lifegen_ceremonies['death'])
-        game.cur_events_list.insert(1, _ww_clan_notice(Single_Event(ceremony_txt, game.clan.your_cat.ID), game, game.clan.your_cat.status.group_ID))
+    from wilder_worlds_core.spirit_crossing import arrive
+    return arrive(game, Single_Event)
 
 def mediator_events(cat):
 
     if get_clan_setting('become_mediator'):
         _ = constants.CONFIG['roles']['become_mediator_chances']
         if _ww_specialist_permitted(cat, CatRank.MEDIATOR, game) and (cat.status.rank in _ and (not int(random.random() * _[cat.status.rank]))):
-            game.cur_events_list.append(Single_Event(event_text_adjust(Cat, i18n.t('hardcoded.event_mediator_app'), main_cat=cat), 'ceremony', cat.ID))
+            game.cur_events_list.append(_ww_clan_notice(Single_Event(event_text_adjust(Cat, i18n.t('hardcoded.event_mediator_app'), main_cat=cat), 'ceremony', cat.ID), game, cat.status.group_ID))
             cat.rank_change(CatRank.MEDIATOR)
 
 def get_moon_freshkill():
@@ -1364,7 +1318,6 @@ def handle_focus():
     _ww_clan_focus_effects.process(game, Cat, _ww_scoped_clan_focus)
 
 def handle_lost_cats_return(predetermined_cat_IDs: list=None):
-
     cat_IDs = []
     if predetermined_cat_IDs:
         cat_IDs = predetermined_cat_IDs
@@ -1400,7 +1353,6 @@ def handle_lost_cats_return(predetermined_cat_IDs: list=None):
                 ceremony(x, CatRank.APPRENTICE)
 
 def handle_fading(cat):
-
     if get_clan_setting('fading') and (not cat.prevent_fading) and (cat.ID != game.clan.instructor.ID) and (not cat.faded):
         age_to_fade = constants.CONFIG['fading']['age_to_fade']
         opacity_at_fade = constants.CONFIG['fading']['opacity_at_fade']
@@ -1656,7 +1608,7 @@ def perform_ceremonies(cat):
                 text += ' ' + i18n.t('hardcoded.lifegen_ceremony_moonplace', oldname=_ww_previous_name, newname=cat.name, moonplace=_ww_moonpool_name)
             text += ' ' + i18n.t('hardcoded.ceremony_closer')
             text = event_text_adjust(Cat, text, main_cat=cat)
-            game.cur_events_list.append(Single_Event(text, 'ceremony', game.clan.deputy.ID))
+            game.cur_events_list.append(_ww_clan_notice(Single_Event(text, 'ceremony', game.clan.deputy.ID), game, cat.status.group_ID))
             ceremony_accessory = True
             gain_accessories(cat)
             game.clan.deputy = None
@@ -1840,7 +1792,6 @@ def _is_suitable_medcat_app(cat) -> bool:
     return success
 
 def load_ceremonies():
-
     global CEREMONY_TXT, ceremony_id_by_tag, ceremony_lang
     if ceremony_lang == i18n.config.get('locale'):
         return
@@ -2027,9 +1978,6 @@ def gain_accessories(cat):
         return
     if get_clan_setting('all accessories'):
         return
-    if cat.pelt.accessory and len(cat.pelt.accessory) == 3:
-        ceremony_accessory = False
-        return
     acc_chances = constants.CONFIG['accessory_generation']
     chance = acc_chances['base_acc_chance']
     if cat.status.rank.is_any_medicine_rank():
@@ -2077,7 +2025,6 @@ def handle_outside_EX(cat):
         cat.experience += max(exp * role_modifier, 1)
 
 def handle_apprentice_EX(cat):
-
     if cat.status.rank.is_any_apprentice_rank() and (not cat.status.is_shunned()):
         if cat.not_working() and int(random.random() * 3):
             return
@@ -2133,7 +2080,6 @@ def invite_new_cats(cat):
         create_short_event(event_type='new_cat', main_cat=cat)
 
 def other_interactions(cat):
-
     if constants.CONFIG['event_generation']['debug_type_override'] == 'misc':
         create_short_event(event_type='misc', main_cat=cat)
         return
@@ -2554,7 +2500,7 @@ def _ww_native_check_deputy():
         text = event_text_adjust(Cat, text, main_cat=random_cat, clan=game.clan)
         random_cat.rank_change(CatRank.DEPUTY)
         game.clan.deputy = random_cat
-        game.cur_events_list.append(Single_Event(text, 'ceremony', involved_cats))
+        game.cur_events_list.append(_ww_clan_notice(Single_Event(text, 'ceremony', involved_cats), game, '1'))
 load_ceremonies()
 load_war_resources()
 
@@ -2632,6 +2578,7 @@ generate_lifegen_events = _ww_aid_events(generate_lifegen_events)
 from expansions.echoes_and_embers.vengeance_aid_presence import native_away as _ww_aid_away
 from wilder_worlds_core import moonpool as _ww_moonpool
 from wilder_worlds_core.close_gifts import close_ties as _ww_close_gift_ties
+from wilder_worlds_core.affectionate_gifts import eligible as _ww_honey_eligible
 from wilder_worlds_core.afterlife_notices import rollcall as _ww_afterlife_rollcall
 from wilder_worlds_core import disaster_health as _ww_disaster_health
 from scripts.cat.constants import ILLNESSES as _ww_disaster_illnesses, INJURIES as _ww_disaster_injuries

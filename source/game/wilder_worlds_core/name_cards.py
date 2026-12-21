@@ -14,6 +14,11 @@ def environment():
 
 def roster_menu_open():
     game, _ = environment()
+    navigation = sys.modules.get("scripts.screens.Screens")
+    menu = getattr(getattr(navigation, "Screens", None), "menu_buttons", {})
+    territory = menu.get("dens")
+    if getattr(territory, "visible", False) and getattr(territory, "is_open", False):
+        return True
     if getattr(game, "current_screen", None) != "list_screen":
         return False
     screens = sys.modules.get("scripts.screens.all_screens")
@@ -42,6 +47,12 @@ def bindings(widget, cats):
         game, _ = environment()
         if getattr(widget, "_ww_name_context_world", None) != id(game.clan):
             return {}
+        heard = getattr(widget, "_ww_heard_names", None)
+        if heard is not None:
+            return mentions.recorded_catalog(
+                [{"id": key, "name": name} for key, name in heard.items()],
+                cats, involved=list(heard),
+            )
         selected = mentions.catalog({i: cats[i] for i in value if i in cats})
         if getattr(widget, "_ww_name_whole", False):
             return selected
@@ -51,7 +62,7 @@ def bindings(widget, cats):
     return mentions.catalog(cats)
 
 
-def set_context(widget, people, *, whole=True):
+def set_context(widget, people, *, whole=True, heard=None):
 
     game, cats = environment()
     value = (
@@ -63,10 +74,12 @@ def set_context(widget, people, *, whole=True):
     if (
         getattr(widget, "_ww_name_context", None) == value
         and getattr(widget, "_ww_name_whole", None) == whole
+        and getattr(widget, "_ww_heard_names", None) == heard
         and getattr(widget, "_ww_name_context_world", None) == stamp
     ):
         return
     widget._ww_name_context = value
+    widget._ww_heard_names = heard
     widget._ww_name_whole = whole
     widget._ww_name_context_world = stamp
     if hasattr(widget, "html_text"):
@@ -187,9 +200,20 @@ def details(cat, game):
     return "<b>" + escape(str(cat.name)) + "</b><br>" + "<br>".join(map(escape, lines))
 
 
+def known_dead_parent(cat, player):
+    if not cat.dead or cat.ID not in (getattr(player, "parent1", None), getattr(player, "parent2", None)):
+        return False
+    from .parentage_visibility import display_blood
+    from .starting_families import archival_ancestor, read
+
+    family = read(player)
+    return ((archival_ancestor(cat) or family is not None and cat.ID in family["dead_at_start"])
+            and cat.ID in display_blood(player, player))
+
+
 def profile_known(cat, game):
     player = game.clan.your_cat
-    if cat is player or not cat.dead:
+    if cat is player or not cat.dead or known_dead_parent(cat, player):
         return True
     if str(player.status.group_ID) == str(cat.status.get_last_living_group()):
         return True
@@ -241,6 +265,7 @@ def place(bounds, size, anchor, gap):
     import pygame
 
     x, y = anchor
+
     clearance = gap * 2
     if y + clearance + size[1] <= bounds.bottom:
         top = y + clearance
@@ -402,6 +427,7 @@ class Controller:
                         hits.append((widget, chunk.href))
         if not hits:
             return None
+
         if len(hits) > 1:
             stack = self.manager.get_sprite_group().sprites()
             hits.sort(key=lambda pair: stack.index(pair[0]))
@@ -464,6 +490,7 @@ class Controller:
             hit = self.hit(point)
             if hit:
                 widget, href = hit
+
                 if not isinstance(widget, pygame_gui.elements.UIButton):
                     now = pygame.time.get_ticks()
                     previous = self.last_click

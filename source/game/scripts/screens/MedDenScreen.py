@@ -127,8 +127,8 @@ class MedDenScreen(Screens):
 
     def screen_switches(self):
         super().screen_switches()
-        self.show_mute_buttons()
         self.hide_menu_buttons()
+        self.show_mute_buttons()
         self.back_button = UISurfaceImageButton(ui_scale(pygame.Rect((25, 25), (105, 30))), 'buttons.back', get_button_dict(ButtonStyles.SQUOVAL, (105, 30)), object_id='@buttonstyles_squoval', manager=MANAGER)
         self.next_med = UISurfaceImageButton(ui_scale(pygame.Rect((645, 278), (34, 34))), Icon.ARROW_RIGHT, get_button_dict(ButtonStyles.ICON, (34, 34)), object_id='@buttonstyles_icon', manager=MANAGER, starting_height=2)
         self.last_med = UISurfaceImageButton(ui_scale(pygame.Rect((600, 278), (34, 34))), Icon.ARROW_LEFT, get_button_dict(ButtonStyles.ICON, (34, 34)), object_id='@buttonstyles_icon', manager=MANAGER, starting_height=2)

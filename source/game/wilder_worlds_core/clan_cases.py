@@ -69,6 +69,7 @@ def facts(victim, owner, row=None):
 
     from .death_disclosure import matching
     from .hearing_jurisdiction import disclosure_groups
+    from .hearings import confirmed_killing
 
     deaths = getattr(victim.history, "died_by", None) or []
     death = deaths[-1] if deaths else {}
@@ -101,9 +102,7 @@ def facts(victim, owner, row=None):
     pair = matching(killer.history, victim, killer.ID)
     if len(pair) != 2 or pair[1] is not entry:
         return None, {}
-    if any(r.get("success", True) is not True or r.get("completed", True) is not True
-           or r.get("alleged") or r.get("allegation")
-           or r.get("kind") in ("attempt", "rumor", "report", "allegation") for r in pair):
+    if not all(confirmed_killing(r) for r in pair):
         return None, {}
 
     def read(record):

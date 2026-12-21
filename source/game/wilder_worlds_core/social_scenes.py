@@ -7,6 +7,7 @@ from .hearing_jurisdiction import current_group
 
 KEY = "ww_recent_camp_scenes"
 
+
 CHORES = (
     "m_c wakes r_c1, r_c2, r_c3, and r_c4 for stretches. Nobody else thinks they need to start before dawn.",
     "r_c1, r_c2, r_c3, and r_c4 finally get the last thorn out of the bedding. m_c finds another one.",
@@ -18,6 +19,7 @@ CHORES = (
     "r_c1, r_c2, r_c3, and r_c4 spend ages trying to creep past m_c. Even the slightest rustle means starting over.",
 )
 
+
 COMPANY = (
     "m_c, r_c1, r_c2, r_c3, and r_c4 stretch out together and trade stories until their jaws ache from yawning.",
     "r_c1 starts a story and m_c, r_c2, r_c3, and r_c4 take turns making up the ending.",
@@ -27,6 +29,7 @@ COMPANY = (
     "m_c, r_c1, r_c2, and r_c3 try to keep straight faces while r_c4 tells a terrible joke. Nobody manages it.",
     "r_c4 digs a little hollow for a pebble game. m_c, r_c1, r_c2, and r_c3 stay for one more round, then another.",
 )
+
 
 SCENES = {
     "morning_stretches": CHORES,
@@ -70,6 +73,8 @@ def _fits(condition, weather):
 
 
 def _recent(book, group, tick):
+
+
     history = book.extra.setdefault(KEY, {})
     if not isinstance(history, dict):
         return None
@@ -118,6 +123,47 @@ GATHERING_LINES = {
 }
 
 
+PAIR_SCENES = {
+    "comfort_de_med6": ("everyone's mind", "“You could have told me that in private,” m_c mutters. r_c shrugs."),
+    "comfort_de_high2": ("The Clan feels", "m_c breaks the silence with a question. r_c gives a curt answer and turns away."),
+    "comfort_inc_med2": ("The Clan hears", "“Shh!” m_c nudges r_c. One look at each other and they’re both howling with laughter again."),
+    "comfort_inc_med3": ("share patrols", "“Want to patrol together again?” m_c asks. “Only if you promise to tell me the end of that story,” r_c purrs."),
+    "comfortable_kit_inc_med3": ("secret hiding", "m_c wriggles in beside r_c under the roots. “Move your tail! It’ll give us away!”"),
+    "platonic_de_high3": ("friendly apprentice", "m_c beats r_c to the edge of the clearing. “You tripped me!” r_c spits. “That doesn’t count!”"),
+    "platonic_de_high5": ("The Clan watches", "m_c cuts r_c off halfway through a sentence. “Are you ever going to let me finish?” r_c snaps."),
+    "dislike_inc_med2": ("always sit", "r_c sits down beside m_c. Without a word, m_c gets up and crosses the clearing."),
+    "dislike_inc_med4": ("claws unsheath", "“Put those away,” r_c warns. m_c digs both sets of claws deeper into the ground."),
+    "dislike_inc_high1": ("The Clan is very", "“You can say it to my face,” r_c growls. So m_c does."),
+    "dislike_inc_high2": ("The Clan can't", "m_c calls r_c a waste of prey. “Then you’d better stop eating what I catch,” r_c shoots back."),
+    "like_incfromneg_med2": ("The Clan is surprised", "m_c and r_c keep talking long after they’ve picked the last scraps of meat off the bones."),
+    "like_inc_high2": ("The whole Clan", "m_c lifts a tail to let r_c settle in close. Soon both cats are purring."),
+    "like_incfromneg_high2": ("The Clan has noticed", "r_c grins at m_c across the clearing. This time, m_c grins back."),
+    "respect_de_med1": ("The Clan likes", "“That’s exactly what I said!” m_c protests. r_c carries on explaining the idea anyway."),
+    "respect_existingjealousy_de_med": ("The Clan notices", "m_c and r_c reach the camp entrance at the same time. They squeeze past each other in silence."),
+    "rom_inc_medium4": ("Rumor around", "“You and me, mates?” m_c laughs. “Why, would that be so terrible?” r_c asks."),
+}
+
+
+def _pair_scene(key, line):
+    if "m_c" not in line or "r_c" not in line:
+        return line
+    if key == "dislike_effect_other1":
+        if line.startswith("The Clan worries"):
+            return "“Would you even help me if I were in trouble?” m_c asks. r_c looks away."
+        if line.startswith("The Clan is starting"):
+            return "r_c shoulders past m_c. Both cats whip round, ears flat and tails lashing."
+    if key == "like_inc_high5":
+        if line.startswith("Clanmates are envious"):
+            return "m_c leaves a space in the sun just big enough for r_c, who curls up there with a happy sigh."
+        if line.startswith("The Clan notices"):
+            return "m_c and r_c tilt their heads the very same way. “Stop copying me!” they say together."
+    if key in PAIR_SCENES:
+        cue, words = PAIR_SCENES[key]
+        if cue in line.replace("’", "'"):
+            return words
+    return line
+
+
 def _camp_line(game, actor, other, line):
     if line == "r_c tells m_c that {PRONOUN/r_c/subject} was worried about {PRONOUN/m_c/object}.":
         return "“I was worried about you,” r_c admits to m_c."
@@ -147,7 +193,7 @@ def scene_line(game, actor, interaction, choose, *, other=None):
     def render(line):
         if interaction.get_injuries:
             return line
-        return _camp_line(game, actor, other, line)
+        return _camp_line(game, actor, other, _pair_scene(interaction.id, line))
 
     if not getattr(game, "_ww_weekly_turn_processing", False):
         return render(choose(lines))
@@ -155,6 +201,7 @@ def scene_line(game, actor, interaction, choose, *, other=None):
     book = getattr(game.clan, "_ww_journal", None)
     if group is None or not isinstance(getattr(book, "extra", None), dict):
         return render(choose(lines))
+
 
     first = choose(range(len(lines)))
     tick = weekly_weather.tick(game)
@@ -168,6 +215,8 @@ def scene_line(game, actor, interaction, choose, *, other=None):
                 "m_c, r_c1, and r_c2 took a sunbath and had a little small talk.",
             )
         if stock:
+
+
             if len(choices) > len(lines):
                 first += tick % len(choices)
             lines = choices
@@ -193,6 +242,7 @@ def scene_line(game, actor, interaction, choose, *, other=None):
             break
         if best is None or when < best[0]:
             best = (when, key, line)
+
 
     if best is None:
         return render(lines[first % len(lines)])

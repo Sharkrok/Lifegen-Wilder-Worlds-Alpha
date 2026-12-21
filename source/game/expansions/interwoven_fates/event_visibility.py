@@ -200,10 +200,12 @@ def courtship_log_line(story, changes):
 
 
 def visible_relationship_log(relationship, viewer):
+    from wilder_worlds_core.relationship_accounts import visible_relationship_log as personal_log
+
     first, second = relationship.cat_from, relationship.cat_to
     participants = {str(first.ID), str(second.ID)}
     if viewer is not None and str(viewer.ID) in participants:
-        return list(relationship.log)
+        return personal_log(relationship, viewer)
 
     private = Counter()
     beginning = first.history.beginning or {}
@@ -275,4 +277,4 @@ def visible_relationship_log(relationship, viewer):
             private[line] -= 1
         else:
             visible.append(line)
-    return visible
+    return personal_log(relationship, viewer, visible)

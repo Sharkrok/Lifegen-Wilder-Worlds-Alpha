@@ -1,19 +1,19 @@
-LIFEGEN WILDER WORLDS | ALPHA v0.1.08
+LIFEGEN WILDER WORLDS | ALPHA v0.1.09
 Created by Sharkrok dba Kelpclaw Studios
 
 WHERE TO DOWNLOAD
 https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/releases
-Open v0.1.08 and scroll down to Assets. Click the word Assets if the list
+Open v0.1.09 and scroll down to Assets. Click the word Assets if the list
 is closed. Look for the exact filenames below. You can skip both files
 that GitHub calls "Source code".
 
-UPDATING FROM v0.1.07
+UPDATING FROM v0.1.08 OR EARLIER
 Save your Clan and close the game. Back up your saves. Extract this version
 into a new folder and open the new copy. Keep your old folder until you've
 checked that your Clan loads. The source version uses separate saves.
 
 PLAY ON WINDOWS
-Download Lifegen-Wilder-Worlds-0.1.08-Alpha-Windows-x64.zip
+Download Lifegen-Wilder-Worlds-0.1.09-Alpha-Windows-x64.zip
 
 1. Press Ctrl+J in your browser. Find the Windows ZIP and choose Show in
    folder. You can also open Downloads in File Explorer.
@@ -29,7 +29,7 @@ go back to Assets and pick the Windows-x64 ZIP. You can play the Windows
 download without installing Python, Visual Studio or LifeGen.
 
 PLAY ON MAC
-Download Lifegen-Wilder-Worlds-v0.1.08-Source.zip
+Download Lifegen-Wilder-Worlds-v0.1.09-Source.zip
 Install Python 3.12 from https://www.python.org/downloads/macos/
 
 1. Double-click the ZIP in Finder. Open the extracted folder until you see
@@ -50,7 +50,7 @@ python3.12 --version shows Python 3.12. Send the first error above
 "metadata-generation-failed" with your Mac version if you're still stuck.
 
 RUN FROM SOURCE ON WINDOWS
-Extract Lifegen-Wilder-Worlds-v0.1.08-Source.zip. Open the folder with
+Extract Lifegen-Wilder-Worlds-v0.1.09-Source.zip. Open the folder with
 requirements.txt. Read README.md there. If PowerShell can't find
 requirements.txt, type powershell in that folder's address bar, press Enter
 and run Test-Path .\requirements.txt. It should say True before you start.

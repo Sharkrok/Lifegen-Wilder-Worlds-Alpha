@@ -11,6 +11,19 @@ def react_to_bond(pair, first, second, owner, game, *, witness=None):
     if pair["stage"] != "secret_mates" or not (pair["revealed"] or witness is not None):
         return
     reactions = pair.setdefault("mate_reactions", {})
+    if pair["revealed"] and "cats" in pair:
+        from .meeting_questions import admission
+
+        for partner in (first, second):
+            for identifier in partner.mate:
+                mate = owner.all_cats.get(identifier)
+                if mate is None or mate is first or mate is second:
+                    continue
+                row = admission(pair, mate, owner, game)
+                if row and row["speaker"] == partner.ID and row.get("reply") in ("stay", "space"):
+                    reactions.setdefault(f"{partner.ID}|{identifier}", dict(
+                        moon=row["tick"] // 4, reaction="welcome" if row["reply"] == "stay" else "argument"
+                    ))
     for cats, text, details in home_mate_reactions(
         first, second, owner.all_cats, game, reactions, witness=witness
     ):

@@ -188,13 +188,17 @@ def response(cat, you, game, pools):
             options = personal
         else:
             options.extend(personal)
-    if (coverage == 0 and "target_kit" not in verified
+    if (coverage == 0
             and not verified.intersection(STATES | {"player_" + key for key in STATES})):
         from .remembered_talk import follow_up
 
-        memory = follow_up(cat, you, game, stance, recent)
+        memory = None if "target_kit" in verified else follow_up(cat, you, game, stance, recent)
         if memory:
             options = [({"all": ()}, memory)]
+        elif stance in ("friendly", "close", "devoted", "respectful") and "omen_shared_knowledge" not in verified:
+            from .accessory_talk import hints
+
+            options.extend(({"all": ("accessory_preference",)}, hint) for hint in hints(cat, recent))
     unused = [row for row in options if row[1][0] not in recent]
     if unused:
         options = unused
@@ -346,6 +350,11 @@ def install(owner, game):
         from dialogue.talk_responses import POOLS, PROTECTED_KEYS
 
         if isinstance(block, dict):
+            from .accessory_talk import revise as accessory_scene
+
+            revised = accessory_scene(key, block, self.cat)
+            if revised is not None:
+                return key, revised
             from .expecting_talk import scene as expecting_scene
 
             revised = expecting_scene(key, block, self.cat, self.you, game)
@@ -528,7 +537,7 @@ def camp_scene(key, speaker, listener, block):
         ]
     if key == "brooding_nice_tokit01":
         return ["[You push a little flower toward t_c.]", "For me?",
-                "Here. Tuck it behind my ear. How do I look?" if warm else "Oh. Thank you, y_c.",
+                "You thought of me? Thank you, y_c." if warm else "Oh. Thank you, y_c.",
                 "[t_c takes care not to crush a single petal.]"]
     if key == "brooding_kitten6":
         if cold:

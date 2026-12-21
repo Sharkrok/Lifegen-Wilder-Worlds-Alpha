@@ -11,7 +11,7 @@ from scripts.ui.elements.save_button import UISaveButton
 from scripts.ui.elements.surface_image_button import UISurfaceImageButton
 from scripts.ui.elements.text_box_tweaked import UITextBoxTweaked
 from scripts.ui.generate_button import get_button_dict, ButtonStyles
-from . import hearings, hearing_evidence, claim_corrections, hearing_jurisdiction, hearing_view, native_hearings
+from . import hearings, hearing_evidence, claim_corrections, case_conversations, hearing_jurisdiction, hearing_view, native_hearings
 
 def _button(container, rect, label, *, style=ButtonStyles.SQUOVAL, tooltip=None, keyboard=False):
     images = get_button_dict(style, rect[2:])
@@ -79,7 +79,7 @@ def capture_display(screen, game):
         bar = getattr(widget, 'scroll_bar', None)
         if bar is not None:
             scroll[index] = (widget.html_text, bar.start_percentage)
-    return dict(clan=window.clan, actor=window.actor, tick=window.tick, group=window.group, identifier=window.identifier, mode=window.mode, page=window.page, pages_by_view=window.pages_by_view.copy(), source=deepcopy(window.source), confirmation=window.confirmation, notice=window.notice, scroll=scroll, on_close=window._on_close, focus=window.controls.get(window.keyboard_control))
+    return dict(clan=window.clan, actor=window.actor, tick=window.tick, group=window.group, identifier=window.identifier, mode=window.mode, page=window.page, pages_by_view=window.pages_by_view.copy(), source=deepcopy(window.source), request=getattr(window, 'request', None), reply=getattr(window, 'reply', ''), confirmation=window.confirmation, notice=window.notice, scroll=scroll, on_close=window._on_close, focus=window.controls.get(window.keyboard_control))
 
 def restore_display(screen, game, state):
     if state is None or state['clan'] is not game.clan or state['actor'] is not game.clan.your_cat or (state['tick'] != hearings._tick(game)) or (state['group'] != hearing_jurisdiction.current_group(state['actor'], game.clan)):
@@ -101,10 +101,12 @@ class HearingWindow(GameWindow):
         self.identifier = identifier
         self.mode = 'case' if identifier else 'list'
         self.page = 0
-        self.pages_by_view = {'list': 0, 'sources': 0}
+        self.pages_by_view = {'list': 0, 'sources': 0, 'listeners': 0}
         self.widgets = []
         self.controls = {}
         self.source = None
+        self.request = None
+        self.reply = ''
         self.confirmation = None
         self.notice = ''
         self.keyboard_control = None
@@ -114,6 +116,8 @@ class HearingWindow(GameWindow):
             self.page = display_state['page']
             self.pages_by_view = display_state['pages_by_view']
             self.source = display_state['source']
+            self.request = display_state.get('request')
+            self.reply = display_state.get('reply', '')
             self.confirmation = display_state['confirmation']
             self.notice = display_state['notice']
         super().__init__(ui_scale(pygame.Rect(55, 65, 690, 565)))
@@ -127,9 +131,12 @@ class HearingWindow(GameWindow):
             if game_setting_get('keybinds'):
                 self.restore_control(display_state.get('focus'))
 
-    def text(self, rect, text, *, style='#text_box_30_horizleft', bold=False):
+    def text(self, rect, text, *, style='#text_box_30_horizleft', bold=False, people=None):
         html = escape(str(text)).replace('\n', '<br>')
         widget = UITextBoxTweaked(f'<b>{html}</b>' if bold else html, ui_scale(pygame.Rect(rect)), object_id=style, manager=MANAGER, container=self)
+        if people is not None:
+            from .name_cards import set_context
+            set_context(widget, people)
         self.widgets.append(widget)
         return widget
 
@@ -200,10 +207,36 @@ class HearingWindow(GameWindow):
             labels = {'prepare': 'Hold council review', 'testimony': 'Your testimony', **hearing_view.LABELS}
             for index, action in enumerate(actions):
                 self.button((25 + index % 2 * 325, 320 + index // 2 * 42, 315, 30), labels[action], 'action', action)
+            index = len(actions)
+            if next(case_conversations.listeners(cat, Cat, self.game, in_hearings=True), None):
+                self.button((25 + index % 2 * 325, 320 + index // 2 * 42, 315, 30), 'Talk before the vote', 'listeners')
+                index += 1
             if next(claim_corrections.hearing_rows(cat, Cat, self.game), None):
-                x = 350 if len(actions) % 2 else 187
-                y = 320 + len(actions) // 2 * 42
+                x = 350 if index % 2 else 187
+                y = 320 + index // 2 * 42
                 self.button((x, y, 315, 30), 'Your earlier claims', 'claims')
+        elif self.mode == 'listeners':
+            rows = list(case_conversations.listeners(cat, Cat, self.game, in_hearings=True))
+            self.text((25, 57, 630, 70), 'Who do you want to speak to? This stays between you. You can talk to one cat this week.' if rows else 'There’s no one here you can ask right now.')
+            for index, (ticket, name, text) in enumerate(self.page_rows(rows, 5)):
+                label = shorten_text_to_fit(name, 218, 16, font_type='clangen')
+                self.button((25, 134 + index * 55, 244, 32), label, 'approach', ticket, tooltip=escape(name) if label != name else None)
+                self.text((276, 128 + index * 55, 388, 54), text, people=case_conversations.participants(ticket, Cat))
+            self.button((455, 415, 202, 32), 'Back to case', 'case', self.identifier)
+        elif self.mode == 'request':
+            people = case_conversations.participants(self.request, Cat)
+            self.text((25, 55, 635, 82), case_conversations.prompt(self.request, Cat), people=people)
+            for index, (stance, label, words) in enumerate(case_conversations.options(self.request, Cat)):
+                self.button((25, 153 + index * 70, 193, 32), label, 'speak', stance)
+                self.text((225, 135 + index * 70, 440, 69), f'“{words}”', people=people)
+            self.button((205, 420, 280, 30), 'Choose another cat', 'listeners')
+        elif self.mode == 'answer':
+            from .feature_ui import portrait
+            people = case_conversations.participants(self.request, Cat)
+            for companion, x in zip(people[:2], (153, 377)):
+                self.widgets.append(portrait(self, companion, x, 52, 137))
+            self.text((36, 205, 612, 185), self.reply, people=people)
+            self.button((190, 405, 310, 32), 'Back to case', 'case', self.identifier)
         elif self.mode == 'claims':
             rows = list(claim_corrections.hearing_rows(cat, Cat, self.game))
             if not rows:
@@ -298,6 +331,24 @@ class HearingWindow(GameWindow):
                 self.pages_by_view['sources'] = 0
             self.identifier = arg
             self.mode = 'case'
+            self.request = None
+            self.notice = ''
+        elif action in ('listeners', 'approach', 'speak'):
+            cat = Cat.all_cats.get(self.identifier)
+            if action == 'listeners' and self.mode in ('case', 'request'):
+                if self.mode == 'case':
+                    self.pages_by_view['listeners'] = 0
+                self.mode = 'listeners'
+                self.request = None
+            elif action == 'approach' and self.mode == 'listeners' and any((key == arg for key, _, _ in case_conversations.listeners(cat, Cat, self.game, in_hearings=True))):
+                self.request = arg
+                self.mode = 'request'
+            elif action == 'speak' and self.mode == 'request':
+                self.reply = case_conversations.speak(cat, self.request, arg, Cat, self.game, in_hearings=True)
+                self.mode = 'answer'
+                self.changed()
+            else:
+                raise ValueError('Choose a Clanmate who’s still here.')
             self.notice = ''
         elif action in ('claims', 'correct'):
             from . import clan_cases
@@ -400,7 +451,7 @@ class HearingWindow(GameWindow):
                     return True
             elif event.key in (pygame.K_PAGEUP, pygame.K_PAGEDOWN):
                 direction = -1 if event.key == pygame.K_PAGEUP else 1
-                if self.mode in ('list', 'sources', 'leadership', 'possession_list') or self.mode == 'claims':
+                if self.mode in ('list', 'sources', 'leadership', 'possession_list') or self.mode in ('claims', 'listeners'):
                     control = ('page', direction)
                 else:
                     bar = next((widget.scroll_bar for widget in self.widgets if getattr(widget, 'scroll_bar', None) is not None), None)

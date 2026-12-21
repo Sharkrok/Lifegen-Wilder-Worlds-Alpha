@@ -339,7 +339,42 @@ def checkpoint(outcome, patrol, game, owner):
     return graph
 
 
-def award(patrol, targets, source, game, owner):
+def gift_donors(outcome, patrol, recipient, owner, game, reward=None):
+    from .automatic_patrol_gifts import specification, participants
+    from .gift_participants import patrol_pair, patrol_scene
+
+    spec = specification(outcome, patrol)
+    if spec is not None:
+        pairs = participants(spec, patrol, getattr(patrol, "chosen_lifegen_cats", ()), owner) or ()
+        return [giver for giver, receiver in pairs if receiver is recipient]
+    scene = patrol_scene(outcome, patrol)
+    if scene in ("medicine", "shell") or reward in ("flower_kept", "shell_accepted"):
+        pair = patrol_pair("medicine" if scene == "medicine" or reward == "flower_kept" else "shell", patrol, owner, game)
+        return [pair[0]] if pair is not None and pair[1] is recipient else []
+    event = patrol.patrol_event
+    if (event.patrol_id == "date_flower" and event.success_outcomes[0] is outcome
+            and recipient is patrol.random_cat and patrol.patrol_leader is not recipient):
+        return [patrol.patrol_leader]
+    return []
+
+
+def gift_options(donors, cat, possible, game):
+    from .accessory_talk import familiar, gift_pool
+
+    player = game.clan.your_cat
+    giver = next((giver for giver in donors if giver is not player and familiar(giver, cat)), None)
+    return gift_pool(giver, cat, possible, player) if giver is not None else possible
+
+
+def gift_outcome(donors, cat, item, game):
+    from .accessory_talk import gift_reaction, gift_effect
+
+    for giver in donors:
+        if giver is not game.clan.your_cat:
+            gift_effect(giver, cat, gift_reaction(giver, cat, item, game.clan.your_cat))
+
+
+def award(patrol, targets, source, game, owner, outcome=None):
     import i18n
 
     origin = groups(game.clan).get(
@@ -347,12 +382,15 @@ def award(patrol, targets, source, game, owner):
     )
     notices = []
     for block, cat, possible in targets:
+        donors = gift_donors(outcome, patrol, cat, owner, game, block['ww_reward']) if outcome is not None else []
+        possible = [item for item in possible if item not in cat.pelt.inventory] or possible
         item = random.choice(
-            [item for item in possible if item not in cat.pelt.inventory] or possible
+            gift_options(donors, cat, possible, game)
         )
         added = item not in cat.pelt.inventory
         if added:
             cat.pelt.inventory.append(item)
+            gift_outcome(donors, cat, item, game)
         name, label = (
             escape(str(cat.name)),
             escape(str(i18n.t("cat.accessories." + item, count=1))),
@@ -377,6 +415,7 @@ def award(patrol, targets, source, game, owner):
                 patrol=patrol.patrol_event.patrol_id,
                 recipient=cat.ID,
                 accessory=item,
+                givers=[giver.ID for giver in donors],
                 added_to_inventory=added,
                 ww_tick=tick(game),
                 session=patrol._ww_item_session,
@@ -391,6 +430,26 @@ def install_outcome(owner, game, cats):
     if owner.__dict__.get("_ww_inventory_rewards", False):
         return
     native, native_accessories = owner.execute_outcome, owner._handle_accessories
+    native_item = getattr(owner, "_PatrolOutcome__handle_accs", None)
+
+    if native_item is not None:
+        @wraps(native_item)
+        def item_award(self, cat, possible):
+            patrol = getattr(self, "_ww_gift_patrol", None)
+            donors = gift_donors(self, patrol, cat, cats, game) if patrol is not None else []
+            if donors:
+                from scripts.cat.pelts import Pelt
+                from scripts.game_structure.game.settings import game_setting_get
+
+                categories = Pelt.lifegen_acc_categories if game_setting_get("lifegen_sprite_changes") else Pelt.clangen_acc_categories
+                possible = [item for entry in possible for item in categories.get(entry, (entry,))]
+                possible = gift_options(donors, cat, possible, game)
+            item = native_item(self, cat, possible)
+            if item:
+                gift_outcome(donors, cat, item, game)
+            return item
+
+        owner._PatrolOutcome__handle_accs = item_award
 
     @wraps(native_accessories)
     def accessories(self, *args, **kwargs):
@@ -398,10 +457,12 @@ def install_outcome(owner, game, cats):
         self.accessory = [
             block for block in original if not block.get("ww_inventory_only")
         ]
+        self._ww_gift_patrol = args[0] if args else kwargs.get("patrol")
         try:
             return native_accessories(self, *args, **kwargs)
         finally:
             self.accessory = original
+            self._ww_gift_patrol = None
 
     @wraps(native)
     def execute(self, patrol, chosen_lifegen_cats=None):
@@ -454,7 +515,7 @@ def install_outcome(owner, game, cats):
         try:
             result = native(self, patrol, chosen_lifegen_cats or [])
             text, feedback, relations, art = result
-            notice = award(patrol, targets, text, game, cats)
+            notice = award(patrol, targets, text, game, cats, self)
             result = (text.rstrip() + "\n\n" + notice, feedback, relations, art)
             patrol._ww_item_result = (session, patrol.patrol_event, self, result)
             switch_set_value(Switch.saved_clan, False)

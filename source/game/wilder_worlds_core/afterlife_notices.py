@@ -50,6 +50,11 @@ def install_cats(owner, game):
         was_dead = cat.dead
         result = native(cat, body, grief_allowed)
         world = getattr(game, "clan", None)
+        if (not was_dead and cat.dead and getattr(world, "your_cat", None) is cat
+                and owner.all_cats.get(str(cat.ID)) is cat):
+            from scripts.event_class import Single_Event
+            from .spirit_crossing import arrive
+            arrive(game, Single_Event)
         if (
             was_dead
             or not cat.dead
@@ -111,6 +116,8 @@ def bind_clan(text, cats):
 
 
 def _weekly_notice(text, match, cats, claim):
+
+
     if not text.endswith(" final resting place.") or "circle of mourners" not in text:
         return None
     single = len(cats) == 1
@@ -127,6 +134,14 @@ def _weekly_notice(text, match, cats, claim):
         clan = "The Clan"
     loss = "a Clanmate" if single else "their Clanmates"
     return f"{names} {claim}. {clan} mourns the loss of {loss}."
+
+
+def is_rollcall(text):
+    return isinstance(text, str) and (
+        bool(ROLLCALL.match(text))
+        or text.endswith((" mourns the loss of a Clanmate.", " mourns the loss of their Clanmates."))
+        and any(part in text for part in (" joined StarClan.", " joined the Dark Forest.", " passed on."))
+    )
 
 
 def rollcall(text, cats):

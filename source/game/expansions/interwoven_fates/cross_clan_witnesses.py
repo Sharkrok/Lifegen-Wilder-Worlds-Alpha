@@ -72,7 +72,7 @@ def keep_chance(witness, first, second, relative_ids, relation):
     keep = (
         0.75
         if any(
-            relation(witness, cat).like >= 60 and relation(witness, cat).trust >= 50
+            (bond := relation(witness, cat)) is not None and bond.like >= 60 and bond.trust >= 50
             for cat in (first, second)
         )
         else 0.35

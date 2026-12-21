@@ -1,4 +1,5 @@
 import re
+from itertools import combinations
 
 COMPLETE_COPY_POLICY = "complete-same-game-v1"
 COMPLETE_COPY_SELECTION = (
@@ -35,6 +36,14 @@ COPY_EDITIONS = {
     COMPLETE_COPY_POLICY: (COMPLETE_COPY_SELECTION, COMPLETE_COPY_PROVIDERS),
     "non-genetic-same-game-v1": (NON_GENETIC_SELECTION, NON_GENETIC_PROVIDERS),
 }
+for size in range(1, len(COMPLETE_COPY_SELECTION)):
+    for selection in combinations(COMPLETE_COPY_SELECTION, size):
+        if selection == NON_GENETIC_SELECTION:
+            continue
+        providers = frozenset(
+            key for key in COMPLETE_COPY_PROVIDERS if key.split(".", 1)[0] in selection
+        )
+        COPY_EDITIONS["same-game-v1:" + ",".join(selection)] = (selection, providers)
 
 ECHOES_CAPABILITIES = frozenset(
     "echoes-of-the-clans." + name

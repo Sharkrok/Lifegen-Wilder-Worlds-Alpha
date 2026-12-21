@@ -213,6 +213,7 @@ def finish(row, owner, game, text):
     if (row["kind"] != "training" or row.get("response") == "decline"
             or row.get("status") == "completed" or row["focus"] not in DRILLS):
         return text
+    from .mentor_outings import PUBLIC_EXERCISES
     for lesson in row.get("lessons", ()):
         pupil = owner.all_cats[lesson["cat"]]
         mentor = owner.all_cats[row["mentors"][pupil.ID]]
@@ -225,6 +226,7 @@ def finish(row, owner, game, text):
                 or type(record.get("exercise_success")) is not bool):
             continue
         skill = DRILLS[row["focus"]][index][0]
+        skill = PUBLIC_EXERCISES.get(skill, skill)
         promise = planned(pupil, mentor, row, game)
         if promise and index == exercise(promise):
             data[KEY] = dict(promise, completed=row["id"], completed_week=row["tick"])
@@ -239,5 +241,5 @@ def finish(row, owner, game, text):
                     and prior["answer"] == "later"):
                 data[KEY] = dict(prior, completed=row["id"], completed_week=row["tick"])
         elif not row.get("response"):
-            text += f"<br>{escape(str(pupil.name))} needs more practice learning how to {skill}."
+            text += f"<br>{escape(str(pupil.name))} could use another lesson on how to {skill}."
     return text

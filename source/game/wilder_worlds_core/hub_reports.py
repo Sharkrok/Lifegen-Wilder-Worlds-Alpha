@@ -56,11 +56,41 @@ def recipients(group, owner, game):
         ]
 
 
+def observe_injured_return(public, metadata, game, owner, *, when=None):
+    viewer = game.clan.your_cat
+    if not public.get("returned_injuries"):
+        return
+    previous = metadata.get("injured_return")
+    if previous:
+        if isinstance(previous, dict) and previous.get("viewer") == viewer.ID and when is not None:
+            previous["tick"] = when
+        return
+    away = optional_callback(game, "native.camp.away_on_journey")
+    presence = optional_callback(game, "native.camp.physical-presence")
+    if (current_group(viewer, game.clan) != public["group"]
+            or viewer.ID in {cat["id"] for cat in public["participants"]}
+            or getattr(viewer, "moons", 0) < 2 or not viewer.in_camp
+            or away and away(viewer) or presence is not None and not presence()(viewer)):
+        return
+    injuries = public["returned_injuries"]
+    if when is not None:
+        injuries = {
+            i: [name for name in names if name in getattr(cat, "injuries", {})]
+            for i, names in injuries.items() if (cat := owner.all_cats.get(i)) is not None
+            and member(cat, public["group"]) and cat.in_camp
+        }
+        injuries = {i: names for i, names in injuries.items() if names}
+    if injuries:
+        metadata["injured_return"] = dict(viewer=viewer.ID, tick=tick(game) if when is None else when,
+                                          cats=list(injuries), injuries=deepcopy(injuries))
+
+
 def attach(game, patrol, record, participants, *, owner=None):
 
     if owner is None:
         from scripts.cat.cats import Cat as owner
     from .patrol_evidence import review
+    from .coastal_patrols import body_report
 
     public = record["patrol"].get("public_report")
     observers = [str(cat.ID) for cat in participants]
@@ -73,9 +103,13 @@ def attach(game, patrol, record, participants, *, owner=None):
         metadata["activity"] = binding.get("id")
     if public is not None:
         review(public)
+        observe_injured_return(public, metadata, game, owner)
         if can_share(public):
+            present = recipients(public["group"], owner, game)
+            if body_report(public):
+                metadata["saw_recovery"] = list(present)
             metadata["observers"] = list(
-                dict.fromkeys(observers + recipients(public["group"], owner, game))
+                dict.fromkeys(observers + present)
             )
     nursery_patrols.remember(metadata, metadata["observers"], owner)
     record["patrol"][VISIBILITY] = metadata
@@ -99,6 +133,12 @@ def receive_returned(game, owner):
         ):
             continue
         review(public)
+        metadata = patrol.get(VISIBILITY)
+        if isinstance(metadata, dict):
+            before = deepcopy(metadata.get("injured_return"))
+            observe_injured_return(public, metadata, game, owner, when=now)
+            if before != metadata.get("injured_return"):
+                state.dirty = True
         if not can_share(public):
             continue
         group = public["group"]
@@ -229,9 +269,12 @@ def reports(game, *, memories=False):
         public = public if isinstance(public, dict) else {}
         text = row["text"]
         if public and isinstance(public.get("outcome"), str) and public["outcome"].strip():
+            from .border_marks import valid_visit
             from .patrol_accounts import on_patrol
 
-            text = on_patrol(public, viewer)
+            visit = valid_visit(row)
+            marker = visit["marker"] if visit and visit["patrol_id"] == public.get("patrol_id") else None
+            text = on_patrol(public, viewer, marker=marker)
         elif patrol.get("path") and "\n\n" in text:
             text = text.split("\n\n", 1)[1].split("\n\nRelationships changed.", 1)[0]
         cats = list(row.get("cats", ()))
@@ -248,6 +291,8 @@ def reports(game, *, memories=False):
             text = report_text(public)
             if body_report(public):
                 cats = [public["coastal_body_recovery"]["victim"]]
+        if not text.strip():
+            continue
         rows.append(
             dict(
                 uid=uid,
@@ -271,6 +316,8 @@ def reports(game, *, memories=False):
     scheduled = callback() if callback else ()
     linked = {row["activity"] for row in rows if row["activity"]}
     for report in scheduled:
+        if not isinstance(report.get("text"), str) or not report["text"].strip():
+            continue
         if (str(viewer.ID) not in report["cats"]
                 and not report["uid"].startswith("departure|")):
             continue
@@ -371,9 +418,11 @@ def local_feed(screen, game, owner, events):
             event = copy(event)
             event.types = [kind for kind in event.types if kind != "interaction"]
             account = heard.get(chat["source"])
-            if account and account["patrol"] and account["cats"] == [chat["speaker"], viewer.ID]:
-                event._ww_heard_patrol = True
-                event._ww_patrol_read_key = "heard:" + str(chat["source"])
+            if account and account["cats"] == [chat["speaker"], viewer.ID]:
+                event._ww_heard_names = account["names"]
+                if account["patrol"]:
+                    event._ww_heard_patrol = True
+                    event._ww_patrol_read_key = "heard:" + str(chat["source"])
         local.append(event)
     for row in heard.values():
         if row["source"] in delivered:
@@ -381,10 +430,12 @@ def local_feed(screen, game, owner, events):
         from scripts.event_class import Single_Event
 
         item = Single_Event(escape(row["text"], quote=False), ["relation"], row["cats"])
+        item._ww_heard_names = row["names"]
         item._ww_heard_patrol = row["patrol"]
         if row["patrol"]:
             item._ww_patrol_read_key = "heard:" + str(row["source"])
         local.append(item)
+    local.extend(injured_returns(game, start, now))
     screen.gathering_events = gatherings
     screen._ww_gathering_keys = frozenset(keys)
     alert = screen.alert.get("gatherings")
@@ -394,6 +445,76 @@ def local_feed(screen, game, owner, events):
         else:
             alert.hide()
     return local
+
+
+def injured_returns(game, start, now):
+    from .patrol_evidence import review
+    from .litter_news import joined_names
+
+    state = getattr(game.clan, "_ww_journal", None)
+    if state is None or state.error or getattr(state, "save_error", ""):
+        return []
+    viewer = game.clan.your_cat
+    results = []
+    for record in state.records.values():
+        patrol = record.get("patrol")
+        if not isinstance(patrol, dict):
+            continue
+        metadata = patrol.get(VISIBILITY)
+        if not isinstance(metadata, dict):
+            continue
+        seen = metadata.get("injured_return")
+        public = patrol.get("public_report")
+        if (not isinstance(seen, dict) or seen.get("viewer") != viewer.ID
+                or type(seen.get("tick")) is not int or not start <= seen["tick"] <= now
+                or not isinstance(public, dict) or not public.get("returned_injuries")):
+            continue
+        try:
+            review(public)
+        except ValueError:
+            continue
+        from scripts.event_class import Single_Event
+
+        injured = seen.get("cats")
+        if (not personal_feed.valid_attendance(injured) or not injured
+                or not set(injured) <= set(public["returned_injured"])):
+            continue
+        injuries = seen.get("injuries", public["returned_injuries"])
+        if (not isinstance(injuries, dict) or not set(injured) <= injuries.keys()
+                or any(not personal_feed.valid_attendance(injuries[i]) or not injuries[i]
+                       or not set(injuries[i]) <= set(public["returned_injuries"][i]) for i in injured)):
+            continue
+        descriptions = []
+        for cat in public["participants"]:
+            if cat["id"] in injured:
+                wounds = joined_names([injury_words(name) for name in injuries[cat["id"]]])
+                descriptions.append(f"{escape(cat['name'])} returns from patrol with {wounds}.")
+        description = " ".join(descriptions)
+        item = Single_Event(description, ["health"], [viewer.ID, *injured])
+        item._ww_event_origin = dict(tick=seen["tick"], groups=[public["group"]])
+        results.append(item)
+    return results
+
+
+def injury_words(name):
+    labels = {
+        "claw-wound": "a claw wound", "bite-wound": "a bite wound", "cat bite": "a cat bite",
+        "beak bite": "a beak wound", "snake bite": "a snake bite", "rat bite": "a rat bite",
+        "tick bites": "tick bites", "blood loss": "blood loss", "broken jaw": "a broken jaw",
+        "broken bone": "a broken bone", "mangled leg": "a mangled leg",
+        "dislocated joint": "a dislocated joint", "joint pain": "painful joints",
+        "sprain": "a sprain", "mangled tail": "a mangled tail", "bruises": "bruises",
+        "cracked pads": "cracked pads", "sore": "sore muscles", "scrapes": "scrapes",
+        "small cut": "a small cut", "torn pelt": "a torn pelt", "torn ear": "a torn ear",
+        "frostbite": "frostbite", "water in their lungs": "water in their lungs",
+        "burn": "a burn", "severe burn": "a severe burn", "shock": "signs of shock",
+        "lingering shock": "lingering shock", "shivering": "shivering",
+        "dehydrated": "signs of dehydration", "head damage": "a head injury",
+        "damaged eyes": "injured eyes", "quilled by a porcupine": "porcupine quills in their fur",
+        "broken back": "a broken back", "poisoned": "signs of poisoning", "bee sting": "a bee sting",
+        "headache": "a headache", "severe headache": "a severe headache", "sore throat": "a sore throat",
+    }
+    return escape(labels.get(name, name.replace("-", " ")))
 
 
 READ_PATROLS = "ww_read_patrol_reports"
@@ -443,6 +564,9 @@ def categorize(screen, game, owner):
         first_tick = run.start
     handled = {row["activity"] for row in rows if row.get("activity")}
     for row in rows:
+        body = native_text(row["text"]).strip()
+        if not body:
+            continue
         heading = (
             date(row["tick"], row.get("precision", "week")) + " · " + str(row["title"])
         )
@@ -453,7 +577,7 @@ def categorize(screen, game, owner):
             "<b>"
             + escape(heading)
             + "</b><br><br>"
-            + escape(native_text(row["text"])).replace("\n", "<br>")
+            + escape(body).replace("\n", "<br>")
         )
         entry = cache.get(row["uid"])
         if entry is None or entry.text != text:

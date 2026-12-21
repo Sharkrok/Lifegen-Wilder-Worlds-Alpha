@@ -63,6 +63,34 @@ def knows(cat, uid):
     return value is not None and "news:" + uid in value["known"]
 
 
+def heard_source(listener, row):
+    speaker = row.get("speaker")
+    when = row.get("tick")
+    fact = row.get("fact")
+    if (not isinstance(speaker, str) or not speaker or row.get("listener") != listener.ID
+            or type(when) is not int or not isinstance(fact, dict)
+            or not isinstance(fact.get("uid"), str) or type(fact.get("tick")) is not int
+            or not 0 <= fact["tick"] <= when):
+        return None
+    uid = fact["uid"]
+    if row.get("id") != f"{when}|{speaker}|{listener.ID}|{uid}":
+        return None
+    entry = (book(listener) or {}).get("known", {}).get("news:" + uid)
+    sources = entry.get("sources") if isinstance(entry, dict) else None
+    key = "conversation:" + speaker + ":" + uid
+    source = sources.get(key) if isinstance(sources, dict) else None
+    chain = row.get("chain")
+    if (not isinstance(source, dict) or source.get("method") != METHOD
+            or source.get("speaker") != speaker or source.get("listener") != listener.ID
+            or source.get("heard_tick") != when or source.get("fact") != fact
+            or not isinstance(chain, list) or chain != source.get("chain")
+            or not all(isinstance(cat, str) and cat for cat in chain)
+            or not chain or chain[-1] != speaker or chain[:-1] != fact.get("chain", [])
+            or listener.ID in chain or len(set(chain)) != len(chain)):
+        return None
+    return source
+
+
 IN_PERSON = ContextVar("ww_personal_news_encounter", default=None)
 
 
@@ -166,9 +194,57 @@ def valid(fact, game, owner, *, historical=False):
     return fact["private"] == (fact["kind"] == "confidence")
 
 
+def _patrol_warning(speaker, owner, public, source):
+    from .wildlife_sightings import ANIMALS, WARNINGS
+
+    notices = public.get("predator_reports")
+    saved = (history(speaker) or {}).get(WARNINGS)
+    if not isinstance(notices, list) or not isinstance(saved, list):
+        return None
+    for notice in notices:
+        if not isinstance(notice, dict) or notice.get("recipient") != speaker.ID:
+            continue
+        reporter, animal = notice.get("reporter"), notice.get("animal")
+        resolved = notice.get("resolved")
+        if (reporter not in public["witnesses"] or reporter == speaker.ID
+                or not isinstance(animal, str) or animal not in ANIMALS
+                or type(resolved) is not bool):
+            continue
+        witness = owner.all_cats.get(reporter)
+        if witness is None or getattr(witness, "faded", False):
+            continue
+        if not any(
+            isinstance(row, dict) and row.get("schema") == 1
+            and row.get("source") == "returned_patrol"
+            and row.get("source_id") == source["record"]
+            and row.get("group") == source["group"] and row.get("tick") == source["tick"]
+            and row.get("reporter") == reporter and row.get("recipient") == speaker.ID
+            and row.get("animal") == animal and row.get("resolved") is resolved
+            for row in saved
+        ):
+            continue
+        origin = dict(source, warning=animal, reporter=reporter, recipient=speaker.ID)
+        creature = ("an " if animal[0] in "aeiou" else "a ") + animal
+        message = f"there was {creature} out there"
+        if resolved:
+            message += ". It’s dead now"
+        return dict(
+            schema=1, uid=seal(origin), origin=origin, world=source["world"],
+            kind="patrol", topic="patrol_warning", private=False, tick=source["tick"],
+            actors=[reporter, speaker.ID], title="A warning from the patrol",
+            statement=f"{witness.name} told me {message}.",
+            source_text=f"No, {witness.name} came to me when the patrol got back.",
+            account=f"{witness.name} told {speaker.name} {message}.",
+            warning_animal=[animal, "gone" if resolved else "nearby"],
+            chain=[], firsthand=False, witnesses=[reporter], outing=[],
+        )
+    return None
+
+
 def report_facts(speaker, owner, game):
     from . import hub_reports, patrol_evidence, nursery_patrols
     from .coastal_patrols import body_report
+    from .name_mentions import named_in
 
     state = getattr(game.clan, "_ww_journal", None)
     if (
@@ -199,6 +275,10 @@ def report_facts(speaker, owner, game):
         if not 0 <= now - when <= MAX_NEWS_AGE:
             continue
         party = [cat["id"] for cat in public["participants"]]
+        recorded = row.get("cats")
+        if (not isinstance(recorded, (list, tuple)) or not all(isinstance(cat, str) for cat in recorded)
+                or not set(party).issubset(recorded)):
+            continue
         source = dict(
             kind="patrol",
             record=uid,
@@ -208,21 +288,31 @@ def report_facts(speaker, owner, game):
             world=str(game.clan.name),
         )
         body = body_report(public)
-        actors = party if body else list(dict.fromkeys([*party, *row.get("cats", ())]))
+        firsthand = speaker.ID in public["witnesses"]
+        if body:
+            present = row["patrol"].get(hub_reports.VISIBILITY, {}).get("saw_recovery")
+            if not isinstance(present, list) or speaker.ID not in present or speaker.ID in party:
+                continue
+        elif not firsthand:
+            if public.get("predator_reports"):
+                warning = _patrol_warning(speaker, owner, public, source)
+                if warning and valid(warning, game, owner) and not knows(speaker, warning["uid"]):
+                    result.append(warning)
+            continue
+        actors = party if body else list(dict.fromkeys([*party, *recorded]))
         from .patrol_accounts import text as report_text
 
         account = report_text(public)
-        firsthand = speaker.ID in public["witnesses"]
-        statement = (
-            "I was on the patrol. " if firsthand else "I heard about it when the patrol got back. "
-        ) + account
-        source_text = (
-            "I was on that patrol in " + public["territory"] + "."
-            if firsthand
-            else "The patrol told us when they got back. I didn't see it myself."
-        )
-        if body:
-            source_text = "The death was reported when the body was recovered. No witness identified the killers."
+        labels = {cat["id"]: cat["name"] for cat in public["participants"]}
+        snapshots = row.get("actors")
+        if isinstance(snapshots, dict):
+            for identifier in actors:
+                snapshot = snapshots.get(identifier)
+                if isinstance(snapshot, dict) and isinstance(snapshot.get("name"), str) and snapshot["name"]:
+                    labels.setdefault(identifier, snapshot["name"])
+        statement = account if body else "I was on the patrol. " + account
+        source_text = ("I was there when they brought the body back. Nobody saw what happened."
+                       if body else "I was on that patrol in " + public["territory"] + ".")
         fact = dict(
             schema=1,
             uid=seal(source),
@@ -237,12 +327,15 @@ def report_facts(speaker, owner, game):
             source_text=source_text,
             chain=[],
             firsthand=firsthand,
-            witnesses=party,
+            witnesses=list(public["witnesses"]),
             outing=list(public.get("patrol_types", ())),
             nursery_topic=nursery_patrols.subject(public),
             warning_animal=nursery_patrols.danger(public),
             account=account,
+            account_names=named_in(account, labels),
         )
+        if body:
+            fact["recovered"] = party[0]
         if not firsthand and knows(speaker, fact["uid"]):
             continue
         if valid(fact, game, owner):
@@ -295,6 +388,19 @@ def _retell_assessment(item, source, speaker, owner, game):
         origin, speaker=speaker.ID, firsthand=False, saw_prey=False, chain=list(chain),
         statement=origin["relay"], source_text=source_text,
     )
+
+
+def quoted_names(original, told, heard, words):
+    from .name_mentions import named_in
+
+    labels = dict(original.get("account_names", {}))
+    sent, received = told.get("heard_names"), heard.get("heard_names")
+    if isinstance(sent, dict) and isinstance(received, dict):
+        for identifier in original["actors"]:
+            label = sent.get(identifier)
+            if isinstance(label, str) and label and label == received.get(identifier):
+                labels[identifier] = label
+    return named_in(words, labels)
 
 
 def received(speaker, owner, game, *, only_topics=None):
@@ -419,15 +525,19 @@ def received(speaker, owner, game, *, only_topics=None):
                         continue
                     item["quoted_report"] = quote
                     name = owner.all_cats[quote["speaker"]].name
-                    account = f'{name} said, “{quote["words"]}”'
-                    item["actors"] = list(chain)
+                    account = f'{name} said, ‘{quote["words"]}’'
+                    names = quoted_names(original, told, heard, quote["words"])
+                    item["account_names"] = names
+                    item["actors"] = list(dict.fromkeys([*chain, *names]))
                     item["witnesses"] = []
                     item.pop("warning_animal", None)
                     item.pop("nursery_topic", None)
                 else:
                     item["witnesses"] = original["witnesses"]
+                    item["account_names"] = original.get("account_names", {})
                 item["account"] = account
-                item["statement"] = f"{teller} told me what happened. " + account
+                item["statement"] = (account if quote and quote["speaker"] == speaker_id
+                                     else f"{teller} told me what happened. " + account)
                 item["source_text"] = (
                     f"{teller} was on that patrol."
                     if len(chain) == 1 and original["firsthand"]
@@ -494,6 +604,8 @@ def confidences(speaker, player, owner, game):
     from .starting_family_knowledge import facts as starting_family_facts
 
     result.extend(starting_family_facts(speaker, player, owner, game, private=True))
+    if min(speaker.moons, player.moons) < 6:
+        return result
     from .border_hunts import confidences as border_confidences
 
     result.extend(border_confidences(speaker, player, owner, game))
@@ -752,14 +864,14 @@ def heard(speaker, player, owner, game, fact, *, pledged=False):
     return record_heard(speaker, player, owner, game, current, pledged=pledged)
 
 
-def record_heard(speaker, player, owner, game, current, *, pledged=False):
+def record_heard(speaker, player, owner, game, current, *, pledged=False, nursery_dialogue=None):
     identity = conversation_id(speaker, player, game, current)
     if memory(player, identity) is not None or knows(player, current["uid"]):
         return False
     if current.get("kind") == "patrol" and (current.get("account") or current.get("warning")) and getattr(player, "moons", 12) < 6:
         from .patrol_accounts import for_kit
 
-        words, prompt, answer = for_kit(current, speaker, player, owner)
+        words, prompt, answer = nursery_dialogue or for_kit(current, speaker, player, owner)
         current = dict(current, statement=words, account=words, nursery_story=True,
                        title="A story in the nursery", source_text=f"“{prompt}” “{answer}”")
     from .death_words import account
@@ -892,7 +1004,19 @@ def reply(speaker, player, game, fact, scene, *, context=None):
     return True
 
 
-def remember_words(speaker, listener, game, fact, scene, words, prompt=None, *, cast=None):
+def account_labels(fact, people):
+    labels = {cat.ID: str(cat.name) for cat in people
+              if getattr(cat, "ID", None) and getattr(cat, "name", None)}
+    saved = fact.get("account_names")
+    if isinstance(saved, dict):
+        recorded = {i: label for i, label in saved.items()
+                    if i in fact.get("actors", ()) and isinstance(label, str) and label}
+        labels = {i: recorded.get(i, name) for i, name in labels.items()
+                  if i in recorded or name not in recorded.values()}
+    return labels
+
+
+def remember_words(speaker, listener, game, fact, scene, words, prompt=None, *, cast=None, owner=None):
 
     if not isinstance(words, str) or not words or not isinstance(scene, str):
         return
@@ -902,6 +1026,13 @@ def remember_words(speaker, listener, game, fact, scene, words, prompt=None, *, 
     rows = [memory(cat, identity) for cat in (speaker, listener)]
     if any(row is None for row in rows):
         return
+    if owner is not None:
+        cast = {key: owner.all_cats[key] for key in (*fact["actors"], *fact.get("chain", ()))
+                if key in owner.all_cats} | (cast or {})
+    from .name_mentions import named_in
+
+    labels = account_labels(fact, (cast or {}).values())
+    mentioned = named_in(words + "\n" + (prompt or ""), labels)
     for row in rows:
         if scene == "intro":
             row.setdefault("heard_words", words)
@@ -909,10 +1040,29 @@ def remember_words(speaker, listener, game, fact, scene, words, prompt=None, *, 
             scene in row.get("questions", ()) or row.get("reply") == scene
         ):
             row.setdefault("heard_replies", {}).setdefault(scene, [prompt, words])
-        for cat in (cast or {}).values():
-            name = str(getattr(cat, "name", ""))
-            if name and getattr(cat, "ID", None) and (name in words or name in (prompt or "")):
-                row.setdefault("heard_names", {})[cat.ID] = name
+        for key, label in mentioned.items():
+            row.setdefault("heard_names", {}).setdefault(key, label)
+
+
+def heard_cast(row, cats):
+
+    from .name_mentions import named_in
+
+    fact = row["fact"]
+    saved = row.get("heard_names")
+    if not isinstance(saved, dict):
+        saved = {}
+    names = {}
+    for key in (*fact.get("actors", ()), *row.get("chain", ())):
+        if not isinstance(key, str):
+            continue
+        name = saved.get(key, str(getattr(cats.get(key), "name", "")))
+        if isinstance(name, str) and name:
+            names[key] = name
+    words = row.get("heard_words") or row.get("spoken")
+    return named_in(words, names) | {
+        row["speaker"]: row["speaker_name"]
+    }
 
 
 def _recalled_replies(row):
@@ -1034,6 +1184,14 @@ def render(cat, moon, *, important_only=False):
             if identifier in cats
         }
         names = catalog(people)
+        if isinstance(row.get("heard_names"), dict):
+            from .name_mentions import recorded_catalog
+
+            labels = row["heard_names"]
+            known = set(people) | {key for key in row.get("chain", ()) if isinstance(key, str)}
+            recorded = [{"id": key, "name": label} for key, label in labels.items()
+                        if key in known and isinstance(label, str) and label]
+            names.update(recorded_catalog(recorded, cats, involved=list(known)))
         source = cats.get(row.get("speaker"))
         source_names = {str(speaker): (source.ID,)} if available(source) else {}
         speaker_text, _ = decorate(escape(str(speaker)), source_names)

@@ -256,7 +256,7 @@ def work_limit(actor, plans, period):
     if any(row["period"] == period for row in required):
         return "You already used that time for your assigned work."
     if not required and (rank(actor) == "apprentice" or rank(actor).endswith(" apprentice")):
-        return "Wait for your mentor to give you this week’s duties before planning another outing."
+        return "Your mentor must assign this week’s duties before you arrange an extra outing."
     return ""
 
 
@@ -279,7 +279,7 @@ def error(owner, game, people, kind, period, *, consent=True, personal=False):
         or not getattr(actor, "in_camp", True)
         or getattr(game, "_ww_weekly_turn_processing", False)
     ):
-        return "You need to be back in camp and free to plan an outing."
+        return "Only your available Clan character can arrange an outing."
     if not people or len({cat.ID for cat in people}) != len(people):
         return "Choose a patrol group."
     if any(
@@ -289,7 +289,7 @@ def error(owner, game, people, kind, period, *, consent=True, personal=False):
         or cat.not_working()
         for cat in people
     ):
-        return "Pick available cats from your current Clan. They need to be in camp and well enough to go."
+        return "Choose available cats from your current Clan."
     if period not in PERIODS:
         return "Choose a free time for this outing."
     if actor in people and too_young(actor):
@@ -303,7 +303,7 @@ def error(owner, game, people, kind, period, *, consent=True, personal=False):
                 else "Your mentor must lead your training."
             )
         if provider(game, "weekly-activities") is not None:
-            return "Choose the lesson for your apprentices under This week in Clan activities."
+            return "Choose the lesson for your apprentice group in This week, then begin its training session."
         return ""
     if dispatch(owner, game, people, personal=personal):
         if independent or actor in people:
@@ -313,9 +313,9 @@ def error(owner, game, people, kind, period, *, consent=True, personal=False):
         return ""
     if actor not in people:
         if personal:
-            return "You must attend this outing. Add yourself to the patrol first."
-        return "Only the leader or deputy can send a patrol out without going along. " + (
-            "Join your group under This week or add yourself to this patrol."
+            return "Your character must attend a personal outing."
+        return "Only the Clan’s leader or deputy can dispatch other cats. " + (
+            "Join an assigned group in This week, or arrange an outing that you attend."
             if provider(game, "weekly-activities") is not None
             else "Arrange an outing that you attend."
         )
@@ -329,7 +329,7 @@ def error(owner, game, people, kind, period, *, consent=True, personal=False):
         and str(getattr(cat, "mentor", "")) != actor.ID
         for cat in people
     ):
-        return "That apprentice has to stay with their mentor’s assigned group. Try asking an adult."
+        return "Another apprentice needs their mentor’s assigned group. Invite an available adult instead."
     if consent:
         answers = replies(game, people, kind, period, personal=personal)
         if any(row is None for row in answers):

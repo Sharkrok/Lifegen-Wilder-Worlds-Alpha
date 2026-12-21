@@ -379,6 +379,7 @@ def birth_intro(kits, mother, other, owner, game):
     context = getattr(game, "_ww_cross_birth_context", None)
     if (context and context.get("mother") is mother and context.get("father") is other
             and mother.status.group_ID != other.status.group_ID and not mother.status.is_outsider):
+
         if mother is game.clan.your_cat:
             if all(not kit.dead for kit in kits):
                 if len(kits) == 1:
@@ -531,6 +532,8 @@ def visible(cat, viewer):
 
 
 def confidences(speaker, player, owner, game):
+    from .family_confidences import parent_words
+
     if not news.confides(speaker, player):
         return []
     from .litter_news import joined_names
@@ -564,6 +567,9 @@ def confidences(speaker, player, owner, game):
         other = owner.all_cats[
             source["other"] if speaker.ID == source["mother"] else source["mother"]
         ]
+        disclosure = parent_words(speaker, player, other, birth["members"], owner)
+        if not disclosure or known_birth(player, birth):
+            continue
         origin = dict(
             kind="birth_parentage",
             world=source["world"],
@@ -579,12 +585,9 @@ def confidences(speaker, player, owner, game):
             private=True,
             tick=news.tick(game),
             actors=list(dict.fromkeys([*parents, *birth["members"]])),
-            title=young + "’s parentage",
-            statement=("You are" if other is player else str(other.name) + " is")
-            + " the other biological parent of "
-            + young
-            + ". I have not made that public.",
-            source_text="I am one of their biological parents, and I am telling you directly.",
+            title="Your other parent" if player.ID in birth["members"] else young + "’s parentage",
+            statement=disclosure[0],
+            source_text=disclosure[1],
             chain=[],
             firsthand=True,
             topic="birth_parentage",

@@ -93,9 +93,12 @@ class FoodWitnessWindow(GameWindow):
                 report=element is self.report,
             )
             self.kill()
-            self.screen.update_display_events_lists()
-            self.screen.handle_tab_switch(self.screen.current_display)
-            self.screen.save_button.reset_save()
+            if hasattr(self.screen, "update_display_events_lists"):
+                self.screen.update_display_events_lists()
+                self.screen.handle_tab_switch(self.screen.current_display)
+                self.screen.save_button.reset_save()
+            elif self.outcome and hasattr(self.backend, "refresh"):
+                self.backend.refresh(self.screen, self.game, force=True)
             return True
         return super().process_event(event)
 

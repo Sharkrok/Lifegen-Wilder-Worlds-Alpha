@@ -99,6 +99,7 @@ def record_patrol(function):
         self._ww_patrol_record = None
         self._ww_patrol_rescue_pairs = None
         self._ww_public_patrol_outcome = None
+        self._ww_patrol_intro_cast = (self.patrol_event, tuple(getattr(self.patrol_event, 'chosen_lifegen_cats', ()) or ()))
         self._ww_public_patrol_context = _ww_patrol_evidence.context(game, self, participants)
         result = function(self, path)
         result = _ww_border_marks.completed(self, game, _ww_border_marks_owner, path, result)

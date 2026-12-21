@@ -78,6 +78,7 @@ def present(cat, group, game):
     from .services import optional_callback
 
     away = optional_callback(game, "native.camp.away_on_journey")
+    presence = optional_callback(game, "native.camp.physical-presence")
     return (
         member(cat, group)
         and cat.in_camp
@@ -85,6 +86,7 @@ def present(cat, group, game):
         and not cat.not_working()
         and not cat.status.is_lost(group)
         and (away is None or not away(cat))
+        and (presence is None or presence()(cat))
     )
 
 
@@ -109,6 +111,8 @@ def reception_line(observer, parent, kind, leader, earlier):
     name, who = escape(str(observer.name)), escape(str(parent.name))
     bond = observer.relationships.get(parent.ID)
     close = bond is not None and min(bond.like, bond.trust) >= 30
+
+
     if kind == "welcoming":
         if "welcoming" in earlier:
             if earlier.count(kind) == 2:
@@ -175,6 +179,9 @@ def publish(event, parent, owner, game, clan, *, rng):
         else {}
     )
     if public_partner(parent, owner.all_cats, clan, pairs):
+        event.text = announcement(event, parent, game)
+        from .event_records import camp_announcement
+        camp_announcement(event, game, group)
         return
     mood = reaction(roster, len(pairs))
     candidates = [
@@ -203,6 +210,7 @@ def publish(event, parent, owner, game, clan, *, rng):
             graph.object(rel)
     state = rng.getstate()
     try:
+        event.text = announcement(event, parent, game)
         if close:
             selected.append(rng.choice(close))
         remaining = [
@@ -261,10 +269,20 @@ def publish(event, parent, owner, game, clan, *, rng):
         event.cats_involved = list(
             dict.fromkeys([*event.cats_involved, *(cat.ID for cat in selected)])
         )
+        from .event_records import camp_announcement
+        camp_announcement(event, game, group)
     except BaseException:
         graph.restore()
         rng.setstate(state)
         raise
+
+
+def announcement(event, parent, game):
+    from html import escape
+
+    if parent is not game.clan.your_cat:
+        return f"{escape(str(parent.name))} tells the Clan they're expecting kits."
+    return event.text
 
 
 def install(pregnancy, owner, game):

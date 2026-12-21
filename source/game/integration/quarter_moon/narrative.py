@@ -358,3 +358,7 @@ def advance(game, events, actors, before, following):
 
         events._ww_flush_weekly_grief()
     advance_player_flavor(game, events, before.moon, following.week or WEEKS_PER_MOON)
+    from scripts.cat.cats import Cat
+    from wilder_worlds_core.path_reflection import player_thought
+
+    player_thought(game, Cat)

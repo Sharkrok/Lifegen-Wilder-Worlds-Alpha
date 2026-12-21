@@ -101,9 +101,9 @@ def build(world, state, site, herb_info, *, weather=None, warnings=()):
         )
     weather_text = "No current weather observation is recorded for this residence."
     if weather is not None:
-        from wilder_worlds_core.weekly_weather import TEXT
+        from wilder_worlds_core.hub_reports import LABELS
 
-        weather_text = TEXT[weather["kind"]]
+        weather_text = " · ".join(LABELS[weather["kind"]])
         if weather["kind"] == "rain":
             terrain.append("Rain has left exposed ground slippery.")
         elif weather["kind"] in ("snow", "freeze"):

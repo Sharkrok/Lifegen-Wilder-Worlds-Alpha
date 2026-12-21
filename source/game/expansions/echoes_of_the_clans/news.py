@@ -154,11 +154,13 @@ def _facts(owner, game, state, moon, text_adjust):
     facts = []
     seen = state.setdefault('announced_facts', [])
 
-    def add(group, text, key, ids=()):
+    def add(group, text, key, ids=(), *, announced_names=None):
         if key.startswith(('ill|', 'recovered|')):
             return
         if key not in seen:
             facts.append({'group': group, 'text': text, 'key': key, 'ids': list(ids), 'moon': moon})
+            if announced_names:
+                facts[-1]['announced_names'] = announced_names
             seen.append(key)
     for ident, prior in old.items():
         cat = owner.fetch_cat(ident)
@@ -204,8 +206,8 @@ def _facts(owner, game, state, moon, text_adjust):
                 add(now['group'], now['name'] + ' is being treated for ' + illness + '.', 'ill|' + ident + '|' + illness + '|' + str(moon), [ident])
             for illness in set(prior['illnesses']) - set(now['illnesses']):
                 add(now['group'], now['name'] + ' has recovered from ' + illness + '.', 'recovered|' + ident + '|' + illness + '|' + str(moon), [ident])
-    for group, litter, kittens, text in collect_litters(owner, game, current, old, moon, seen):
-        add(group, text, 'litter|' + group + '|' + litter, kittens)
+    for group, litter, kittens, text, announced in collect_litters(owner, game, current, old, moon, seen):
+        add(group, text, 'litter|' + group + '|' + litter, kittens, announced_names=announced)
         seen.extend(('birth|' + kitten for kitten in kittens if 'birth|' + kitten not in seen))
     for e in game.cur_events_list:
         if not public_event(e):
@@ -299,6 +301,34 @@ def appointments(owner, game, state, moon, native, rng):
         if len({f['ids'][0] for f in changes}) >= 4 and len({f['key'].split('|')[2] for f in changes}) >= 3 and (rng.randrange(10) == 0):
             facts.append({'group': group, 'text': rng.choice(['Much has changed within our Clan this moon, and we are finding our footing together.', 'Our Clan has been through many changes this moon; we face the coming days together.']), 'key': 'changes|' + group + '|' + str(moon), 'ids': [], 'moon': moon})
     return facts
+
+def announcement_names(row, cats):
+    from wilder_worlds_core.name_mentions import named_in
+    from .litter_announcements import history
+    saved = row.get('announced_names')
+    if isinstance(saved, dict):
+        labels = {key: name for key, name in saved.items() if isinstance(key, str) and isinstance(name, str) and name}
+    else:
+        labels = {}
+        for identifier in row.get('ids', ()):
+            cat = cats.get(identifier)
+            if cat is None:
+                continue
+            labels[identifier] = str(cat.name)
+            if not row.get('key', '').startswith('litter|'):
+                continue
+            litter = history(cat).get('ww_litter_news')
+            if not isinstance(litter, dict):
+                continue
+            field = 'parents' if litter.get('kind') == 'birth' else 'carers'
+            adults = litter.get(field)
+            if not isinstance(adults, list):
+                continue
+            for adult in adults:
+                parent = cats.get(adult) if isinstance(adult, str) else None
+                if str(getattr(getattr(parent, 'status', None), 'group_ID', '')) == row['group']:
+                    labels[adult] = str(parent.name)
+    return named_in(row['text'], labels)
 
 def announcements(news, owner, group):
     import re

@@ -371,7 +371,7 @@ PUBLIC_EXERCISES = {
     "keep your balance": "keep a balanced stance",
     "recover your stance": "recover a stable stance",
     "choose your cover": "choose suitable cover",
-    "watch your shadow": "keep a shadow from revealing an approach",
+    "watch your shadow": "keep their shadow from giving them away",
     "stay on your paws": "stay upright through a feint",
 }
 
@@ -507,6 +507,32 @@ def adapted_drill(signal, role, mentor, pupil, label):
                 "Give the signal", "Guide the first move")
     return (opening, f"{pupil.name} finishes on the first try.", f"{pupil.name} stops halfway and starts again.",
             f"{mentor.name} and {pupil.name} try the first movement side by side.", "Join in", "Let them go first")
+
+
+def completed_drill(mentor, pupil, focus, exercise, succeeded):
+    from dialogue.voices import disposition, temperament
+
+    label = DRILLS[focus][exercise][0]
+    task, success, retry = PRACTICE_STEPS[label]
+    result = (success if succeeded else retry).replace("yourself", "themself").replace("your ", "their ")
+    signal = lesson_signal(mentor, pupil)
+    if signal:
+        opening = signal_scene(signal, "observer", mentor, pupil, task)
+        feedback = (f"{mentor.name} gives the next signal." if succeeded else
+                    f"{mentor.name} goes over the movement again beside {pupil.name}.")
+    else:
+        opening = f"{mentor.name} asks {pupil.name} to {task}."
+        bond, tone = disposition(mentor, pupil), temperament(mentor)
+        if bond in ("hostile", "guarded") or tone == "blunt":
+            words = "Better. Keep that up." if succeeded else "Slow down. Watch my paws."
+        elif bond in ("close", "devoted"):
+            words = "That's it! I knew you could do it." if succeeded else "Easy. We'll go through it together."
+        elif tone == "wry":
+            words = "Look at you getting the hang of it!" if succeeded else "Even I had to learn that one. Let's try slowly."
+        else:
+            words = "Good. Remember that movement." if succeeded else "Watch once more, then we'll try again."
+        feedback = f"{mentor.name} says, “{words}”"
+    return f"{opening} {pupil.name} tries it. They {result}. {feedback}"
 
 
 def records(patrol, row, owner, game, season, biome, camp):

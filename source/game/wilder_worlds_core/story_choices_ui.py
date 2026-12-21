@@ -1,4 +1,4 @@
-from . import feature_ui as ui, clan_cases, clan_stories, inquiry_ui
+from . import feature_ui as ui, clan_cases, clan_stories, inquiry_ui, case_conversations
 from .twoleg_food import tick
 from .services import optional_callback
 
@@ -21,6 +21,7 @@ class Stories:
         self.page = "home"
         self.offset = 0
         self.victim = None
+        self.request = None
         self.draw()
 
     def close(self):
@@ -42,6 +43,8 @@ class Stories:
             from .clan_customs import active, recent, summary
             if active(game) or recent(game):
                 yield ("page", "customs"), "Clan code", summary(game)
+            if next(case_conversations.listeners(self.cat, owner, game), None):
+                yield ("page", "council"), "Before the hearing", "Ask a Clanmate to hear you out before the council votes."
             if next(clan_stories.social_choices(self.cat, owner, game), None):
                 yield ("page", "talk"), "Talk in camp", "Listen to a memory or change someone’s mind about this cat."
             if next(clan_stories.dream_choices(self.cat, owner, game), None):
@@ -51,6 +54,12 @@ class Stories:
             yield ("page", "guide"), "Murder guide", "How attempts, discovery and investigations work."
         elif self.page == "talk":
             yield from clan_stories.social_choices(self.cat, owner, game)
+        elif self.page == "council":
+            for ticket, name, context in case_conversations.listeners(self.cat, owner, game):
+                yield ("approach", ticket), name, context
+        elif self.page == "request":
+            for stance, label, words in case_conversations.options(self.request, owner):
+                yield ("speak", stance), label, f"“{words}”"
         elif self.page == "legacy" and lessons:
             yield from lessons().choices(self.cat, owner, game)
         elif self.page == "waking" and waking:
@@ -82,6 +91,7 @@ class Stories:
         subject = self.cat
         title = {"home": "Clan stories", "review": "Clan code", "customs": "Clan code", "talk": "Talk in camp", "cases": "Recent deaths",
                  "guide": "Murder guide", "dream": "Dark Forest",
+                 "council": "Before the hearing", "request": "A word in private", "reply": "A word in private",
                  "waking": "After the dream", "legacy": "Pass on a lesson",
                  "taught": "A lesson passed down"}[self.page]
         if self.page != "waking":
@@ -107,8 +117,18 @@ class Stories:
             add(ui.text(self.window, (38, 75, 572, 393), ui.safe("\n\n".join(rules))))
         elif self.page == "guide":
             add(ui.text(self.window, (38, 75, 572, 450), ui.safe(clan_cases.GUIDE)))
+        elif self.page == "reply":
+            people = case_conversations.participants(self.request, self.owner)
+            for cat, x in zip(people[:2], (133, 357)):
+                add(ui.portrait(self.window, cat, x, 69, 158))
+            answer = add(ui.text(self.window, (48, 268, 554, 235), ui.safe(self.result)))
+            set_context(answer, people)
         else:
             lines = [] if self.page == "waking" else [str(subject.name)]
+            if self.page == "request":
+                lines = [case_conversations.prompt(self.request, self.owner)]
+            elif self.page == "council":
+                lines = [f"Who do you want to talk to about {subject.name}’s hearing?"]
             if self.page == "legacy" and not notice:
                 lines.append("Which lesson do you want them to remember? You can choose one for each apprentice.")
             if self.page == "waking" and not notice:
@@ -148,8 +168,13 @@ class Stories:
                 if other:
                     add(ui.portrait(self.window, other, 524, 35))
                 rect = (128, 30, 394 if other else 475, 130)
-            add(ui.text(self.window, rect, ui.safe("\n".join(lines))))
+            intro = add(ui.text(self.window, rect, ui.safe("\n".join(lines))))
+            if self.page == "request":
+                set_context(intro, case_conversations.participants(self.request, self.owner))
+            elif self.page == "council":
+                set_context(intro, (subject,))
             panel = add(ui.panel(self.window, (22, 175, 606, 347)))
+
             self.offset = min(self.offset, max(0, (len(choices)-1)//8 * 8))
             if len(choices) > 8:
                 for x, label, step in ((35, "Previous", -8), (470, "Next", 8)):
@@ -162,7 +187,12 @@ class Stories:
                 button = ui.button(self.list, (6, n*85+10, 207, 35), ui.fitted(label, 185), tooltip=label)
                 set_context(button, False)
                 self.actions[button] = key
-                set_context(ui.text(self.list, (226, n*85, 328, 81), ui.safe(words)), False)
+                caption = ui.text(self.list, (226, n*85, 328, 81), ui.safe(words))
+                if self.page in ("council", "request"):
+                    ticket = key[1] if self.page == "council" else self.request
+                    set_context(caption, case_conversations.participants(ticket, self.owner))
+                else:
+                    set_context(caption, False)
         self.back = add(ui.button(self.window, (220, 541, 213, 35), "Back to records" if self.page == "home" else "Back"))
         self.actions[self.back] = ("back",)
         ui.focus(self.actions, ("back",))
@@ -210,13 +240,20 @@ class Stories:
                 self.draw(notice)
                 return True
             self.offset = 0
-            if key[0] == "back":
+            if key[0] == "approach":
+                self.request = key[1]
+                self.page = "request"
+            elif key[0] == "speak" and self.page == "request":
+                self.result = case_conversations.speak(self.cat, self.request, key[1], self.owner, game)
+                self.page = "reply"
+                switch_set_value(Switch.saved_clan, False)
+            elif key[0] == "back":
                 if self.page == "home":
                     from .profile_tools_ui import ProfileTools
                     self.close()
                     self.screen._ww_profile_tools = ProfileTools(self.screen, game, "records")
                     return True
-                self.page = {"review": "customs"}.get(self.page, "home")
+                self.page = {"review": "customs", "request": "council"}.get(self.page, "home")
             elif key[0] == "review":
                 self.page, self.review_index = "review", key[1]
             elif key[0] == "answer":

@@ -71,8 +71,8 @@ class DeathScreen(GameWindow):
                 game.last_screen_forupdate = switch_get_value(Switch.cur_screen)
                 switch_set_value(Switch.cur_screen, GameScreen.EVENTS)
                 game.switch_screens = True
-                revival_json = load_lang_resource('events/lifegen_events/revival.json')
-                game.cur_events_list.append(_ww_clan_notice(Single_Event(choice(revival_json), 'alert'), game, game.clan.your_cat.status.group_ID))
+                from wilder_worlds_core.spirit_crossing import return_to_life
+                return_to_life(game, Single_Event)
                 self.begin_anew_button.kill()
                 self.pick_path_message.kill()
                 self.switch_cats_button.kill()

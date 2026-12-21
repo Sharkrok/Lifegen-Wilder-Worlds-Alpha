@@ -1,6 +1,7 @@
 import random
 
 from .clan_relations import FOUNDING_GROUP, groups
+from .event_records import clan_announcement
 from .hearing_jurisdiction import current_group, member, official
 from .leadership_journey import eligible, savepoint, tick
 from .services import optional_callback, rank
@@ -150,7 +151,7 @@ def appoint(owner, game, group, *, rng=random):
                 key=f"deputy-appointment|{group}|{chosen.ID}|{tick(game)}",
             )
             if current_group(game.clan.your_cat, game.clan) == group:
-                game.cur_events_list.append(announcement)
+                game.cur_events_list.append(clan_announcement(announcement, game, group))
         finally:
             if had_choice:
                 game._ww_deputy_choice = previous_choice
@@ -244,7 +245,7 @@ def manual_appoint(owner, game, chosen):
             selection={"family": context},
             announcement=announcement,
         )
-        game.cur_events_list.append(announcement)
+        game.cur_events_list.append(clan_announcement(announcement, game, group))
         brook_record_life(
             [leader, chosen],
             game.clan.age,

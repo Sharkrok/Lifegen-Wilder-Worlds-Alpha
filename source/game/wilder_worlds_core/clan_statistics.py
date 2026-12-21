@@ -3,6 +3,7 @@ from pathlib import Path
 
 from .clan_relations import FOUNDING_GROUP, groups
 from .hearing_jurisdiction import current_group
+from .starting_families import family_tree_only
 
 
 AFTERLIVES = frozenset(("2", "3", "4"))
@@ -10,6 +11,8 @@ AFTERLIVES = frozenset(("2", "3", "4"))
 
 def affiliation(status):
     history = status.get("group_history", ()) if isinstance(status, dict) else status.group_history
+
+
     for entry in reversed(history):
         group = str(entry["group"]) if entry["group"] is not None else None
         if group not in AFTERLIVES:
@@ -27,7 +30,8 @@ def cats(owner, game):
     group = home(game)
     return tuple(cat for cat in owner.all_cats_list
                  if not cat.example and (cat.dead or cat.faded or cat.moons >= 0)
-                 and affiliation(cat.status) == group)
+                 and affiliation(cat.status) == group
+                 and not family_tree_only(cat, game.clan.your_cat))
 
 
 def faded_count(game, owner, saved_ids):

@@ -208,7 +208,8 @@ def reaction_kind(mate, partner, new_partner):
         (new_partner, mate, "mates_to_each_other"),
     )
     allowed = all(
-        RomanticEvents.relationship_fulfill_condition(_relation(a, b), config[key])
+        (opinion := a.relationships.get(b.ID)) is not None
+        and RomanticEvents.relationship_fulfill_condition(opinion, config[key])
         for a, b, key in conditions
     )
     trait = str(mate.personality.trait).lower()
@@ -247,7 +248,7 @@ def _breakup(mate, partner, text):
     }
 
 
-def _react(mate, partner, new_partner, kind, *, private=False, promised=True, alternate=False):
+def _react(mate, partner, new_partner, kind, *, private=False, promised=True, alternate=False, together=False):
     if kind == "breakup":
         accusation = (
             f"“You called {new_partner.name} your mate while you were still sharing my nest,”"
@@ -262,9 +263,7 @@ def _react(mate, partner, new_partner, kind, *, private=False, promised=True, al
             )
         account = "The argument ended in a breakup." if private else text
         local = _breakup(mate, partner, account)
-        foreign = _credit_exchange(
-            mate, new_partner, account, {"trust": -6, "like": -4}, {"comfort": -4}
-        )
+        outside = ({"trust": -6, "like": -4}, {"comfort": -4})
     elif kind == "welcome":
         text = (
             f'“I can see why you love {new_partner.name},” {mate.name} says at last. '
@@ -281,9 +280,7 @@ def _react(mate, partner, new_partner, kind, *, private=False, promised=True, al
         local = _credit_exchange(
             mate, partner, account, {"trust": -6}, {"comfort": -2}
         )
-        foreign = _credit_exchange(
-            mate, new_partner, account, {"trust": -2}, {"comfort": -2}
-        )
+        outside = ({"trust": -2}, {"comfort": -2})
     else:
         text = (
             f'“How many nights did I wait up for you while you were with {new_partner.name}?” '
@@ -307,9 +304,8 @@ def _react(mate, partner, new_partner, kind, *, private=False, promised=True, al
         local = _credit_exchange(
             mate, partner, account, {"trust": -15, "comfort": -8}, {"comfort": -3}
         )
-        foreign = _credit_exchange(
-            mate, new_partner, account, {"trust": -5}, {"comfort": -3}
-        )
+        outside = ({"trust": -5}, {"comfort": -3})
+    foreign = _credit_exchange(mate, new_partner, account, *outside) if together else {}
     return text, {"existing_partners": local, "cross_clan": foreign}
 
 
@@ -336,6 +332,7 @@ def home_mate_reactions(
             kind = reaction_kind(mate, partner, other)
             text, changes = _react(
                 mate, partner, other, kind, private=promised or witness is not None, promised=promised,
+                together=mate is witness,
                 alternate=any(row["reaction"] == kind for row in reactions.values()),
             )
             reactions[key] = dict(moon=game.clan.age, reaction=kind)
@@ -372,7 +369,7 @@ HOME_REACTION = "ww_home_mate_reaction"
 def household_news(cats, text, details, game):
     from scripts.event_class import Single_Event
     from .clan_relations import groups
-    from .event_records import clan_notice
+    from .event_records import camp_announcement, clan_notice
     from .life_events import brook_record_life
 
     mate, partner, other = cats
@@ -397,7 +394,28 @@ def household_news(cats, text, details, game):
             text = f"{partner.name} tries to sit beside {mate.name}. Without a word, {mate.name} gets up and moves away."
         else:
             text = f"{mate.name} lifts the edge of the nest to let {partner.name} curl up beside them."
-    game.cur_events_list.append(clan_notice(Single_Event(text, tags, ids), game, home))
+    event = Single_Event(text, tags, ids)
+    if viewer is not mate and viewer is not partner:
+        camp_announcement(event, game, home)
+    else:
+        clan_notice(event, game, home)
+    game.cur_events_list.append(event)
+
+
+def mate_notice(event, first, second, game, group, *, reported=False):
+    if (event is None or "relation" not in event.types
+            or any("private" in kind for kind in event.types)
+            or not {first.ID, second.ID} <= set(event.cats_involved)):
+        return
+    from html import escape
+    from .event_records import camp_announcement
+
+    viewer = game.clan.your_cat
+    if viewer is not first and viewer is not second:
+        names = f"{escape(str(first.name))} and {escape(str(second.name))}"
+        event.text = (f"Word reaches camp that {names} have become mates."
+                      if reported else f"{names} tell the Clan they've become mates.")
+    camp_announcement(event, game, group)
 
 
 def public_mates(first, second, owner, game):
@@ -405,10 +423,18 @@ def public_mates(first, second, owner, game):
     if second.ID not in first.mate or first.ID not in second.mate:
         return
     home, away = current_group(first, game.clan), current_group(second, game.clan)
-    if home is None or away is None or home == away:
+    if home is None or away is None:
+        return
+    events = getattr(game, "cur_events_list", ())
+    event = events[-1] if events else None
+    if home == away:
+        mate_notice(event, first, second, game, home)
         return
     announce = border_service(game, "public-mates")
     if announce and announce(first, second, owner, game):
+        group = current_group(game.clan.your_cat, game.clan)
+        if group in (home, away):
+            mate_notice(event, first, second, game, group, reported=True)
         return
     for cats, text, details in home_mate_reactions(first, second, owner.all_cats, game, {}):
         household_news(cats, text, details, game)

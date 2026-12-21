@@ -166,6 +166,7 @@ def install(events):
             .startswith("events/lifegen_events/moon_events/living/")
         ):
             from .wildlife_sightings import encounter, warning
+            from . import patrol_story
 
             game, Cat = events.game, events.Cat
             actor = game.clan.your_cat
@@ -177,6 +178,9 @@ def install(events):
                     for animal in encounter(row.get("event", ""))
                 )
             }
+            if (rows.get("general13", {}).get("event") == patrol_story.ORIGINAL
+                    and patrol_story.hunting_report(actor, Cat, game) is None):
+                rows.pop("general13")
         return rows
 
     events.load_lang_resource = load

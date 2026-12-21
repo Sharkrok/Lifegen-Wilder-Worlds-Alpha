@@ -565,12 +565,12 @@ class JoiningWindow(QPRWindow):
         from scripts.game_structure import game
 
         if action == "private_visit":
-            from scripts.screens import all_screens
             from scripts.screens.enums import GameScreen
 
+            origin = game.all_screens[game.current_screen]
             game._ww_private_visit_target = self.subject.ID
             self.close()
-            all_screens.get_screen(GameScreen.PROFILE).change_screen(GameScreen.CAMP)
+            origin.change_screen(GameScreen.CAMP)
             return True
         if action == "close":
             self.close()

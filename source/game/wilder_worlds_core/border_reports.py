@@ -144,7 +144,7 @@ def _reaction(listener, source, group, owner, game, text):
     target = None
     amount = 0
     lawful = getattr(listener.personality, "lawfulness", 8)
-    if listener.ID not in hunts.witnesses(row):
+    if listener.moons >= 2 and listener.ID not in hunts.witnesses(row):
         if row["kind"] in ("fatal_attack", "bitten") and group == row["group"]:
             target = owner.all_cats.get(row["contact"])
             amount = -4 if row["kind"] == "fatal_attack" else -3
@@ -567,9 +567,8 @@ def response_audience(row, kind, owner, game):
         return [
             cat
             for cat in owner.all_cats.values()
-            if present(cat, owner, game)
-            and cat.moons >= 2
-            and current_group(cat, game.clan) == group
+            if current_group(cat, game.clan) == group
+            and (cat is game.clan.your_cat or cat.moons >= 2 and present(cat, owner, game))
         ]
     people = [
         owner.all_cats[i]
@@ -859,6 +858,7 @@ def _pending_reports(owner, game):
 
 def receive_returned(owner, game):
     from .read_queries import scope
+
 
     with scope(game):
         pending = _pending_reports(owner, game)

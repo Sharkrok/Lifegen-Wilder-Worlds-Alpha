@@ -5,6 +5,7 @@ import random
 from .clan_relations import groups
 from .hearing_jurisdiction import current_group
 from .life_events import brook_record_life
+from .litter_news import joined_names
 from .object_graph import Graph
 from .sneaking import history, present
 from .twoleg_food import tick
@@ -45,27 +46,38 @@ def audience(actor, owner, game):
     )
 
 
-def text(actor, listeners, player):
-    names = [escape(str(cat.name)) for cat in listeners]
-    listed = (
-        names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
-    )
-    gather = "gathers" if len(names) == 1 else "gather"
-    from dialogue.voices import temperament
+def hunting_report(actor, owner, game):
+    from .clan_stories import fit_to_talk
+    from .social_news import report_facts
 
+    if not fit_to_talk(actor):
+        return None
+    now = tick(game)
+    reports = []
+    for fact in report_facts(actor, owner, game):
+        if (not fact.get("firsthand") or actor.ID not in fact.get("witnesses", ())
+                or fact["origin"]["group"] != current_group(actor, game.clan)
+                or "hunting" not in fact.get("outing", ())
+                or not 0 <= now - fact["tick"] <= 1
+                or fact.get("nursery_topic") in ("loss", "warning", "newcomer")):
+            continue
+        record = game.clan._ww_journal.records[fact["origin"]["record"]]
+        if record["patrol"]["path"] == "proceed":
+            reports.append(fact)
+    return max(reports, key=lambda fact: fact["tick"], default=None)
+
+
+def text(actor, listeners, player, dialogue):
+    names = [escape(str(cat.name)) for cat in listeners]
+    listed = joined_names(names)
     name = "you" if actor is player else escape(str(actor.name))
-    start = "As you return" if actor is player else f"As {name} returns"
     first = names[0]
-    answer = {
-        "quiet": "Come closer. If I can hear your paws, so can a mouse.",
-        "blunt": "Tail down. Now try to sneak up on me.",
-        "wry": "I’ll be the mouse. Just remember I’m a very prickly one.",
-    }.get(temperament(actor), "Show me how you’d creep up on a mouse. I’ll tell you when I hear you.")
+    words, question, answer = map(escape, dialogue)
+    speaker = "You tell" if actor is player else f"{name} tells"
+    reply = "You reply" if actor is player else f"{name} replies"
     return (
-        f"{start} to the clearing, {listed} {gather} around {name}. "
-        f"“How do you catch a mouse?” {first} asks. "
-        + ("You drop into a crouch." if actor is player else f"{name} drops into a crouch.")
-        + f" “{answer}”"
+        f"In the clearing, {listed} {'asks' if len(names) == 1 else 'ask'} {name} about the hunting patrol. "
+        f"{speaker} them, “{words}” {first} asks, “{question}” {reply}, “{answer}”"
     )
 
 
@@ -91,10 +103,17 @@ def publish(value, game, owner, factory, shown=None, signature=None, *, rng=rand
     actor, primary = (owner.all_cats.get(value[key]) for key in ("actor", "primary"))
     if not present(actor, owner, game):
         return False
-    eligible = audience(actor, owner, game)
+    from . import social_news as news
+    from .patrol_accounts import for_kit
+
+    fact = hunting_report(actor, owner, game)
+    if fact is None:
+        return False
+    eligible = [cat for cat in audience(actor, owner, game)
+                if not news.already_present(fact, cat, owner, game)]
     if primary not in eligible:
         return False
-    uid = f"friendly_patrol_report|{tick(game)}|{actor.ID}"
+    uid = f"friendly_patrol_report|{fact['tick']}|{actor.ID}"
     if any(
         row.get("key") == uid for row in history(actor).get("brook_life_events", ())
     ):
@@ -111,9 +130,13 @@ def publish(value, game, owner, factory, shown=None, signature=None, *, rng=rand
             graph.object(cat.history)
             for relation in cat.relationships.values():
                 graph.object(relation)
-        rendered = text(actor, listeners, game.clan.your_cat)
+        dialogue = for_kit(fact, actor, primary, owner)
+        rendered = text(actor, listeners, game.clan.your_cat, dialogue)
+        shared = text(actor, listeners, None, dialogue)
         changes = []
         for listener in listeners:
+            if not news.record_heard(actor, listener, owner, game, fact, nursery_dialogue=dialogue):
+                raise ValueError("The kit could not hear the patrol story.")
             for first, second in ((actor, listener), (listener, actor)):
                 relation = first.create_one_relationship(second)
                 relation.link_relationship()
@@ -122,12 +145,13 @@ def publish(value, game, owner, factory, shown=None, signature=None, *, rng=rand
                     before = getattr(relation, field)
                     setattr(relation, field, before + amount)
                     actual[field] = getattr(relation, field) - before
-                relation.log.append(rendered)
+                relation.log.append(shared)
                 changes.append(dict(actor=first.ID, target=second.ID, values=actual))
         details = dict(
             ww_tick=tick(game),
             speaker=actor.ID,
             listener_ids=[cat.ID for cat in listeners],
+            patrol=fact["origin"]["record"],
             changes=changes,
         )
         brook_record_life(
@@ -135,7 +159,7 @@ def publish(value, game, owner, factory, shown=None, signature=None, *, rng=rand
             game.clan.age,
             groups(game.clan)[current_group(actor, game.clan)].name,
             "Friendly patrol storytelling",
-            rendered,
+            shared,
             details,
             key=uid,
         )

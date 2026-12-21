@@ -832,11 +832,14 @@ def train(
     ):
         before = _effects(people)
         lessons = []
-        from .mentor_outings import learners
+        accounts = []
+        from .mentor_outings import learners, completed_drill
         from .lesson_outcomes import prepare
+        from .training import DRILL_SKILLS, lesson_reward
         from wilder_worlds_core.ground_conditions import snapshot
+        from wilder_worlds_core.litter_news import joined_names
 
-        ground = snapshot(game, row["group"], game.clan.your_cat)
+        ground = snapshot(game, row["group"], mentor)
         for cat in learners(row, owner):
             pupil_mentor = owner.all_cats[row["mentors"][cat.ID]]
             from .practice_requests import planned, exercise
@@ -866,7 +869,6 @@ def train(
                 if slot is not None:
                     skill = factory(focus, 0, interest_only=True)
                     setattr(cat.skills, slot, skill)
-            from .training import lesson_reward
             from .assessments import experience_target
 
             progress = lesson_reward(
@@ -883,12 +885,14 @@ def train(
                 exercise_success=succeeded,
                 lesson_preparation=deepcopy(preparation),
             )
+            account = completed_drill(pupil_mentor, cat, row["focus"], drill, succeeded)
+            accounts.append(escape(account))
             for first, second in ((pupil_mentor, cat), (cat, pupil_mentor)):
                 change(
                     first,
                     second,
                     (("like", 2), ("trust", 2)),
-                    f"{pupil_mentor.name} and {cat.name} practised {row['focus'].lower()} together.",
+                    account,
                 )
             record = dict((cat.history.beginning or {}).get("training_hollow", {}))
             record.update(
@@ -913,17 +917,24 @@ def train(
             lessons.append(
                 dict(cat=cat.ID, **progress, assessment_goal=record["assessment_goal"])
             )
-        names = ", ".join(escape(str(cat.name)) for cat in people if cat is not mentor)
-        when = " at dawn" if row["period"] == "dawn" else ""
+        names = joined_names([escape(str(cat.name)) for cat in people if cat is not mentor])
+        when = {"dawn": "At dawn", "daytime": "During the day", "dusk": "At dusk", "night": "After dark"}[row["period"]]
         text = (
-            f"{escape(str(mentor.name))} leads {names} through {escape(row['focus'].lower())} "
-            f"at the training hollow{when}."
+            f"{when}, {escape(str(mentor.name))} leads {names} to the training hollow."
         )
+        if ground["snow"]:
+            text += " Snow crunches beneath their paws."
+        elif ground["frozen"]:
+            text += " The ground is hard with frost."
+        elif ground["wet"]:
+            text += " The earth is damp and slippery."
+        text += "<br><br>" + "<br><br>".join(accounts)
+        skill_name = DRILL_SKILLS[row["focus"]].lower()
         for lesson in lessons:
             cat = owner.all_cats[lesson["cat"]]
             text += (
                 f"<br>{escape(str(cat.name))}: +{lesson['experience_gain']} experience, "
-                f"+{lesson['gain']} {escape(row['focus'].lower())} skill points."
+                f"+{lesson['gain']} {escape(skill_name)} skill points."
             )
             if lesson["assessment_goal"] is not None:
                 text += f" Assessment experience goal: {cat.experience}/{lesson['assessment_goal']}."

@@ -80,6 +80,9 @@ def update_game():
     import sys
     settle(sys.modules[__name__])
     if current_screen != switch_get_value(Switch.cur_screen):
+        from scripts.game_structure import game
+        from expansions.interwoven_fates.mate_picker import leaving_screen
+        leaving_screen(game, GameScreen.CHOOSE_MATE)
         current_screen = switch_get_value(Switch.cur_screen)
         switch_screens = True
     clicked = False

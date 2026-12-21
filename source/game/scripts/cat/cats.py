@@ -77,6 +77,8 @@ class Cat:
     def __init__(self, prefix=None, gender=None, status_dict: StatusDict=None, backstory='clanborn', parent1=None, parent2=None, adoptive_parents=None, suffix=None, specsuffix_hidden=False, ID=None, moons=None, example=False, faded=False, skill_dict=None, pelt: Pelt=None, loading_cat=False, *, disable_random=None, **kwargs):
 
 
+        from integration.clean_bootstrap import pre_new_cat
+        pre_new_cat(game, parent1, parent2, loading_cat=loading_cat)
         self._history = History(cat=self) if ID is None and (not faded) else None
         Cat.disable_random = bool(disable_random)
         if faded:
@@ -219,6 +221,8 @@ class Cat:
         self.all_cats[self.ID] = self
         if self.ID is not None and self.ID != '0':
             Cat.insert_cat(self)
+        from integration.clean_bootstrap import new_cat
+        new_cat(self, game, loading_cat=loading_cat, pelt_provided=pelt is not None)
         if not loading_cat and (not example) and (not faded) and (not disable_random) and (pelt is None):
             from wilder_worlds_core.kittypet_collars import pet as _ww_is_pet, prepare as _ww_collar_prepare
             if _ww_is_pet(self):
@@ -324,11 +328,8 @@ class Cat:
                 print(f'WARNING: Tried to kill {self.name} ID: {self.ID} but this cat is already dead!')
                 return
             game.updated_afterlife_cats.add(self)
-            from wilder_worlds_core.afterlife_deeds import condemned
-            if condemned(self):
-                self.history.wrong_placement = False
-                self.history.add_afterlife_acceptance(CatGroup.DARK_FOREST)
-                self.status.send_to_afterlife(CatGroup.DARK_FOREST_ID)
+            from wilder_worlds_core.afterlife_deeds import apply_deed_verdict
+            if apply_deed_verdict(self, CatGroup.DARK_FOREST_ID):
                 return
             cat_default_afterlife_id = self.status.get_default_afterlife_id()
             if cat_default_afterlife_id == CatGroup.UNKNOWN_RESIDENCE_ID:
@@ -2027,12 +2028,12 @@ class Cat:
                 else:
                     faith_change = -0.75
             elif chosen_story == 'neutral':
-                if cat.faith > 1:
+                if cat.get_effective_faith() > 0:
                     if fail:
                         faith_change = 0.75
                     else:
                         faith_change = -0.75
-                elif cat.faith < 1:
+                elif cat.get_effective_faith() < 0:
                     if fail:
                         faith_change = -0.75
                     else:
@@ -2041,13 +2042,12 @@ class Cat:
                     faith_change = choice([0.75, -0.75])
                 else:
                     faith_change = 0
-            faith_before = cat.faith
-            _ww_week_reward_apply(game, cat, 'faith', faith_change)
-            if cat.faith > 9:
-                cat.faith = 9
-            if cat.faith < -9:
-                cat.faith = -9
-            cat_effects.update({cat: cat.faith - faith_before})
+            faith_before = cat.get_effective_faith()
+            if not cat.no_faith:
+                cat.faith = faith_before
+                _ww_week_reward_apply(game, cat, 'faith', faith_change)
+                cat.faith = cat.get_effective_faith()
+            cat_effects.update({cat: cat.get_effective_faith() - faith_before})
         resident, neighbors, officials = _ww_elder_story_context(game.clan, Cat)
         stories = possible_stories[chosen_story]
         filtered_stories = []
@@ -2103,9 +2103,9 @@ class Cat:
                     if cluster1 not in story['elder']['cluster'] and (cluster2 and cluster2 not in story['elder']['cluster']):
                         continue
                 if 'min_max_faith' in story['elder']:
-                    if elder.faith < story['elder']['min_max_faith'][0]:
+                    if elder.get_effective_faith() < story['elder']['min_max_faith'][0]:
                         continue
-                    if elder.faith > story['elder']['min_max_faith'][1]:
+                    if elder.get_effective_faith() > story['elder']['min_max_faith'][1]:
                         continue
                 if 'status' in story['elder']:
                     if elder.status not in story['elder']['status']:
@@ -2119,9 +2119,9 @@ class Cat:
                     if cluster1 not in story['random_cat']['cluster'] and (cluster2 and cluster2 not in story['random_cat']['cluster']):
                         continue
                 if 'min_max_faith' in story['random_cat']:
-                    if random_cat.faith < story['random_cat']['min_max_faith'][0]:
+                    if random_cat.get_effective_faith() < story['random_cat']['min_max_faith'][0]:
                         continue
-                    if random_cat.faith > story['random_cat']['min_max_faith'][1]:
+                    if random_cat.get_effective_faith() > story['random_cat']['min_max_faith'][1]:
                         continue
                 if 'status' in story['random_cat']:
                     if random_cat.status not in story['random_cat']['status']:

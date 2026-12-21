@@ -117,6 +117,7 @@ def context(game, patrol, participants):
         for cat in participants
         if getattr(cat.status, "rank", None) is not None and rank(cat) == "leader"
     }
+    injuries = {str(cat.ID): set(getattr(cat, "injuries", {})) for cat in participants}
     return dict(
         world=world,
         player=player,
@@ -133,6 +134,7 @@ def context(game, patrol, participants):
         neighbor=neighbor,
         intro_contract=signature(event.intro_text),
         _leader_counts=leaders,
+        _injuries=injuries,
         **site_record,
     )
 
@@ -140,6 +142,7 @@ def context(game, patrol, participants):
 def harvest(game, patrol, before, outcome, participants):
     from .hunting_log import RECEIPT
     from .residence_resources import clan_store_key
+
 
     store = clan_store_key(before["group"])
     result = {}
@@ -230,7 +233,7 @@ def attach(game, patrol, record, participants, narrative, consequences, *, owner
     value = {
         key: deepcopy(item)
         for key, item in before.items()
-        if key not in ("world", "player", "_leader_counts", "_gathered")
+        if key not in ("world", "player", "_leader_counts", "_gathered", "_injuries")
     }
     value.update(
         schema=1,
@@ -247,9 +250,23 @@ def attach(game, patrol, record, participants, narrative, consequences, *, owner
     if border_accounts.private(value):
         value["public"] = False
 
+
     fallen = [str(cat.ID) for cat in participants if cat.dead]
     if fallen and {"training", "border", "herb_gathering"}.intersection(value.get("patrol_types", ())):
         value["fallen"] = fallen
+    before_injuries = before.get("_injuries", {})
+    returned_injuries = {}
+    for cat in participants:
+        identifier = str(cat.ID)
+        if identifier not in witnesses or identifier not in before_injuries:
+            continue
+        acquired = set(getattr(cat, "injuries", {})) - before_injuries[identifier]
+        acquired -= {"guilt", "pregnant", "recovering from birth", "phantom pain"}
+        if acquired:
+            returned_injuries[identifier] = sorted(acquired)
+    if returned_injuries:
+        value["returned_injured"] = list(returned_injuries)
+        value["returned_injuries"] = returned_injuries
     leaders = before.get("_leader_counts", {})
     if any(
         not cat.dead
@@ -435,6 +452,18 @@ def review(value):
             and all(isinstance(i, str) and i in ids and i not in witnesses for i in fallen)
             and len(set(fallen)) == len(fallen)
         )
+    if "returned_injured" in value:
+        injured = value["returned_injured"]
+        require(isinstance(injured, list) and bool(injured)
+                and all(isinstance(i, str) and i in witnesses for i in injured)
+                and len(set(injured)) == len(injured))
+    if "returned_injuries" in value:
+        injuries = value["returned_injuries"]
+        require(isinstance(injuries, dict) and bool(injuries)
+                and injuries.keys() == set(value.get("returned_injured", ()))
+                and all(isinstance(names, list) and bool(names)
+                        and all(isinstance(name, str) and name for name in names)
+                        and len(names) == len(set(names)) for names in injuries.values()))
     require(isinstance(value.get("effects"), dict))
     if "gathered" in value["effects"]:
         require(value["public"] and value["path"] == "proceed" and "public_outcome" not in value)

@@ -1054,7 +1054,17 @@ def install_screen(screen_class):
     @wraps(original_complete)
     def complete(screen):
         if not show_interruption(screen):
-            return original_complete(screen)
+            result = original_complete(screen)
+            from wilder_worlds_core import parent_encounters
+            from scripts.cat.cats import Cat
+
+            patrol = screen.patrol_obj
+            if not getattr(patrol, "_ww_parent_encounter_checked", False):
+                patrol._ww_parent_encounter_checked = True
+                row = parent_encounters.patrol_encounter(game, Cat, patrol)
+                if row:
+                    parent_encounters.refresh(screen, game, force=True)
+            return result
 
     original_exit = screen_class.exit_screen
 

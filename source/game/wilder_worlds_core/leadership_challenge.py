@@ -224,7 +224,7 @@ def _support(row, owner, game):
     members = votes.roster(owner, row["group"])
     evidence = votes.recorded_objections(leader, row["group"], game)
     ballots = [
-        votes.vote(cat, leader, row["group"], evidence, proposer=actor)
+        votes.vote(cat, leader, row["group"], evidence, proposer=actor, owner=owner, game=game)
         for cat in members
     ]
     row["tally"].update(

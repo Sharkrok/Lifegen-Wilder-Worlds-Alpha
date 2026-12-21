@@ -5,6 +5,13 @@ from copy import deepcopy
 
 
 WARRIOR_MENTOR_RANKS = frozenset(("warrior", "deputy", "leader"))
+DRILL_SKILLS = {
+    "Sparring": "Fighting",
+    "Footwork": "Running",
+    "Ambush": "Ambushing",
+    "Brawling": "Brawling",
+    "Climbing": "Climbing",
+}
 
 from wilder_worlds_core.lesson_progress import (
     LESSONS,

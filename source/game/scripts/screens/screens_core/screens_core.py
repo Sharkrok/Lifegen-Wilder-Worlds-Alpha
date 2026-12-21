@@ -61,7 +61,7 @@ def rebuild_core(*, should_rebuild_bgs=True):
 
     version_number = pygame_gui.elements.UILabel(
         ui_scale(pygame.Rect((0, 0), (-1, -1))),
-        'WW Alpha v0.1.08',
+        'WW Alpha v0.1.09',
         object_id="#dev_watermark",
         anchors={"bottom": "bottom", "right": "right"},
     )
@@ -143,7 +143,7 @@ def rebuild_top_menu_buttons():
         visible=False,
         manager=MANAGER,
         object_id="@buttonstyles_menu_middle",
-        starting_height=6,
+        starting_height=12,
         anchors={"left": "left", "left_target": menu_buttons["cats"]},
         disable_selection=False,
         open_on_hover=True,

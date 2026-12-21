@@ -140,7 +140,7 @@ def depart(screen, game, row, *, close):
         if (not cached or cached.get("patrol_stage") != "patrol_events"
                 or binding.get("id") != row["id"] or binding.get("revision") != row["revision"]):
             raise activities.ActivityError(
-                "Can’t find that outing. Try opening your last save."
+                "The earlier outing is unavailable. Reload the last completed save."
             )
         context = cached.get("_ww_patrol_context")
         if context:
@@ -190,7 +190,7 @@ def description(row, owner, *, past=False):
     name = (
         str(leader.name)
         if leader
-        else row.get("names", {}).get(row["leader"], "The cat who led the outing")
+        else row.get("names", {}).get(row["leader"], "The recorded group leader")
     )
     names = ", ".join(
         str(owner.all_cats[i].name)
@@ -250,7 +250,7 @@ def description(row, owner, *, past=False):
             + "."
         )
     if row["kind"] == "rest":
-        return name + " is resting or busy with another duty."
+        return name + " is resting or attending to existing duties."
     if row["kind"] == "camp":
         return name + (
             " is supervising " + names + " in camp."
@@ -771,7 +771,7 @@ class WeeklyActivities:
         if not self.rows:
             self.text(
                 (12, 58, 218, 210),
-                "There’s nothing here yet."
+                "No activities were recorded."
                 if self.past
                 else "No one can meet you then. You can get to know cats from other Clans at Gatherings."
                 if self.meetings
@@ -780,7 +780,7 @@ class WeeklyActivities:
             )
         row = next((row for row in self.rows if row["id"] == self.selected), None)
         self.revision = row["revision"] if row else None
-        detail = "Choose an activity to see who’s going and what you can do."
+        detail = "Select an activity to see its leader, participants and next step."
         error = ""
         assigned = approved = active = continuing = camp_duty = False
         if row is not None:
@@ -815,12 +815,12 @@ class WeeklyActivities:
                     str(recipient.name) if recipient else row["names"][row["recipient"]]
                 )
                 detail = "<b>Private audience with</b><br>" + escape(recipient_name)
-                detail += "<br><br>The trip and the talk took all night. Only the two of you know what you asked."
+                detail += "<br><br>Night was used for this conversation and the journey. Only the two participants heard this request."
             elif row.get("refuge_move"):
                 detail = "<b>Arrival</b><br>" + escape(row["destination"]["name"])
-                detail += "<br><br>You traveled through the night. When you arrived, the leader welcomed you into the Clan."
+                detail += "<br><br>You spent Night travelling here and being received by the leader. Your Clan membership changed on arrival."
             elif row.get("refuge_task"):
-                detail = "<b>Who helped</b><br>" + escape(
+                detail = "<b>Task participants</b><br>" + escape(
                     ", ".join(str(cat.name) for cat in people)
                 )
                 detail += "<br><br><b>Destination</b><br>" + escape(
@@ -834,7 +834,7 @@ class WeeklyActivities:
                     + (
                         "Assigned cat"
                         if row["kind"] in ("camp", "rest") and len(people) == 1
-                        else "Who’s leading"
+                        else "Session leader"
                     )
                     + "</b><br>"
                     + escape(name)
@@ -919,9 +919,9 @@ class WeeklyActivities:
             )
             if not error and existing is not None and existing["status"] == "planned":
                 detail += (
-                    "<br><br>If they agree, this will replace your "
+                    "<br><br>Approval will replace your "
                     + time_slots.LABELS[row["period"]]
-                    + " plan. If they say no, you’ll keep your old plans."
+                    + " plan. The earlier plan stays in place if permission is refused."
                 )
             active = (
                 not self.past
@@ -947,7 +947,7 @@ class WeeklyActivities:
             detail += "<br><br><b>Training review request</b><br>" + escape(
                 progress_orders.describe(row)
             )
-            detail += "<br>Take back your request before choosing another cat to lead."
+            detail += "<br>Withdraw this request before changing temporary supervision."
         self.details = self.text((14, 78, 374, 240), detail, container=right)
         can_go = (
             continuing or camp_duty or active and not error and (approved or assigned)
@@ -959,7 +959,7 @@ class WeeklyActivities:
                 if row.get(progress_orders.KEY)
                 else "Request training progress review",
                 ("progress_order",), container=right,
-                tooltip="The cat leading the outing will tell you how each apprentice did. This won’t be their final assessment.",
+                tooltip="Keep the group and time as planned. Their lesson leader will watch each apprentice and report back before graduation.",
             )
         elif can_go:
             label = (
@@ -1186,7 +1186,7 @@ class WeeklyActivities:
                     progress_orders.request(
                         self.owner, self.game, self.selected, self.revision
                     )
-                    self.notice = "You’ve asked how the apprentices are doing. If you’re staying in camp, check back after you skip the week."
+                    self.notice = "The supervisor has a training review request for this group. NPC-only reviews resolve at the week skip and are reported after the group returns."
                 activity_native.dirty()
                 self.draw(focus=("select", self.selected))
                 return True
@@ -1238,7 +1238,7 @@ class WeeklyActivities:
                 self.notice = (
                     "Saved."
                     if switch_get_value(Switch.saved_clan)
-                    else "Your Clan didn’t save. Check the message before you leave."
+                    else "The save did not complete. Check the save message before continuing."
                 )
                 self.draw(focus=action)
                 return True

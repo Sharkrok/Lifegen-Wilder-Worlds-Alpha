@@ -216,7 +216,7 @@ class ClanRecordsWindow(RecordsWindow):
         self.entry = '_ww_stats_button' if stats else '_ww_clan_button'
         self.owner, self.clan, self.player = owner, game.clan, game.clan.your_cat
         self.group, self.residence = player_clan.current(self.clan)
-        self.resident_groups = residence_groups(Cat.all_cats)
+        self.resident_groups = residence_groups(Cat.all_cats, self.player)
         self.labels = residence_labels(self.clan)
         self.areas = sorted(self.resident_groups,
                             key=lambda key: (key != self.group, self.area_name(key).casefold()))
