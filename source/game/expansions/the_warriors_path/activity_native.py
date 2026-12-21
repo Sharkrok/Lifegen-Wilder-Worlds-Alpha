@@ -1,9 +1,11 @@
 from contextlib import contextmanager
 from contextvars import ContextVar
+from collections import Counter
 from copy import deepcopy
 from functools import wraps
 from html import escape
 import random
+import logging
 
 from wilder_worlds_core.clan_relations import groups
 from wilder_worlds_core.hearing_jurisdiction import current_group
@@ -1164,6 +1166,81 @@ def _setup_transaction(patrol, owner, game, *, people=None):
             raise
 
 
+class OutingInterrupted(activities.ActivityError):
+    pass
+
+
+def _departure_markers(game):
+    from scripts.game_structure.game.switches import Switch, switch_get_value
+
+    return (game.patrolled, getattr(game, "dated_cats", []),
+            switch_get_value(Switch.patrolled))
+
+
+def _release_departure(patrol, game):
+    from scripts.game_structure.game.switches import Switch, switch_set_value
+
+    current = _departure_markers(game)
+    for markers, added in zip(current, patrol._ww_departure_additions):
+        for marker in added.elements():
+            if marker in markers:
+                markers.remove(marker)
+    switch_set_value(Switch.patrolled, current[-1])
+
+
+@contextmanager
+def _outing_outcome(patrol, row, owner, game, *, personal=False):
+    from scripts.game_structure.game.switches import Switch, switch_get_value, switch_set_value
+
+    graph = Graph()
+    graph.object(patrol)
+    event = patrol.patrol_event
+    graph.object(event)
+    for field in ("success_outcomes", "fail_outcomes", "antag_success_outcomes", "antag_fail_outcomes"):
+        for outcome in getattr(event, field, ()) or ():
+            graph.object(outcome)
+    graph.visit(type(patrol).used_patrols)
+    herbs = getattr(game.clan, "herb_supply", None)
+    for value in (herbs, getattr(game.clan, "freshkill_pile", None),
+                  *game.clan.all_other_clans):
+        graph.object(value)
+    for store in getattr(herbs, "_storage_groups", {}).values():
+        for entries in store.values():
+            for entry in entries:
+                graph.object(entry)
+    slots = list(switch_get_value(Switch.patrolled))
+
+    failure = None
+    try:
+        with savepoint(owner, game, random, graph=graph):
+            try:
+                yield
+            except Exception as error:
+                failure = error
+                raise
+    except Exception as error:
+        if error is not failure:
+            raise
+        switch_set_value(Switch.patrolled, slots)
+        _release_departure(patrol, game)
+        message = "This outing could not be completed. You can return to camp and save your progress."
+        if personal:
+            activities.current(game)["personal_outings"].remove(row)
+        else:
+            row.update(status="cancelled", reason="The outing was interrupted.")
+            game._ww_active_activity_patrols.pop(row["id"], None)
+        activities.journal(game).dirty = True
+        dirty()
+        raise OutingInterrupted(message) from error
+
+
+def _checked_outcome(result):
+    if (not isinstance(result, (tuple, list)) or len(result) != 4
+            or not all(isinstance(text, str) for text in result[:2])):
+        raise activities.ActivityError("The patrol returned an incomplete result.")
+    return result
+
+
 def prepare_destination(patrol, row, people, game):
 
     if row.get("report_order") is not None:
@@ -1478,6 +1555,7 @@ def install_patrol(cls, owner, game):
     @wraps(original_setup)
     def setup(patrol, people, kind):
         row = _bound(patrol, owner, game)
+        departure = [Counter(markers) for markers in _departure_markers(game)]
         if row is None:
             from scripts.game_structure.game.switches import Switch, switch_get_value
 
@@ -1526,6 +1604,10 @@ def install_patrol(cls, owner, game):
                     game,
                 )
                 patrol._ww_personal_time_before = before
+                patrol._ww_departure_additions = [
+                    Counter(markers) - earlier
+                    for markers, earlier in zip(_departure_markers(game), departure)
+                ]
                 return text
         start_allowed(row, game, owner=owner)
         conflict = (
@@ -1557,6 +1639,10 @@ def install_patrol(cls, owner, game):
                     row["id"]: patrol,
                 }
                 activities.journal(game).dirty = True
+                patrol._ww_departure_additions = [
+                    Counter(markers) - earlier
+                    for markers, earlier in zip(_departure_markers(game), departure)
+                ]
                 return text
             finally:
                 EXECUTING.reset(token)
@@ -1588,8 +1674,11 @@ def install_patrol(cls, owner, game):
                 receipt = dict(response=response, state="executing")
                 patrol._ww_personal_execution = receipt
                 try:
-                    result = original_proceed(patrol, response)
+                    with _outing_outcome(patrol, row, owner, game, personal=True):
+                        result = _checked_outcome(original_proceed(patrol, response))
                     receipt.update(state="native_done", result=result)
+                except OutingInterrupted:
+                    raise
                 except BaseException:
                     receipt["state"] = "failed"
                     row["error"] = (
@@ -1647,11 +1736,14 @@ def install_patrol(cls, owner, game):
             patrol._ww_activity_execution = receipt
             token = EXECUTING.set(row)
             try:
-                result = original_proceed(patrol, response)
-                from .mentor_outings import reward
+                with _outing_outcome(patrol, row, owner, game):
+                    result = _checked_outcome(original_proceed(patrol, response))
+                    from .mentor_outings import reward
 
-                result = reward(patrol, row, owner, game, result, response, rng=random)
+                    result = _checked_outcome(reward(patrol, row, owner, game, result, response, rng=random))
                 receipt.update(state="native_done", result=result)
+            except OutingInterrupted:
+                raise
             except BaseException:
                 receipt["state"] = "failed"
                 row["error"] = (
@@ -1721,6 +1813,16 @@ def category():
         yield
     finally:
         switch_set_value(Switch.patrol_category, old)
+
+
+def _finish_patrol(patrol, response):
+    receipt = getattr(patrol, "_ww_activity_execution", None)
+    if receipt is not None and receipt["state"] == "native_done":
+        response = receipt["response"]
+    try:
+        patrol.proceed_patrol(response)
+    except OutingInterrupted:
+        logging.exception("Weekly patrol outcome interrupted")
 
 
 @weekly_patrols()
@@ -1812,7 +1914,7 @@ def finish_week():
                     )
                 else:
                     with category():
-                        patrol.proceed_patrol("decline")
+                        _finish_patrol(patrol, "decline")
                 continue
             from .training_checks import FOCUS
 
@@ -1898,7 +2000,7 @@ def finish_week():
                     )
                     try:
                         patrol.setup_patrol(list(people), kind)
-                    except RuntimeError as error:
+                    except (RuntimeError, activities.ActivityError) as error:
                         row = activities.plan(game, row["id"])
                         row.update(
                             status="cancelled",
@@ -1908,7 +2010,7 @@ def finish_week():
                     else:
                         from wilder_worlds_core.coastal_patrols import automatic_choice
 
-                        patrol.proceed_patrol(automatic_choice(patrol))
+                        _finish_patrol(patrol, automatic_choice(patrol))
         identifiers = {row["id"] for row in activities.current(game)["plans"]}
         game._ww_completed_week_activity_events = [
             event
@@ -2321,6 +2423,22 @@ def install_screen(cls, owner, game):
         return
     original_open, original_update = cls.open_choose_cats_screen, cls.update_button
     original_handle, original_exit = cls.handle_event, cls.exit_screen
+
+    if hasattr(cls, "run_patrol_proceed"):
+        original_proceed = cls.run_patrol_proceed
+
+        @wraps(original_proceed)
+        def proceed_screen(screen, user_input):
+            try:
+                return original_proceed(screen, user_input)
+            except OutingInterrupted as error:
+                logging.exception("Patrol outcome interrupted")
+                screen.display_text = str(error)
+                screen.results_text = ""
+                screen.rel_results = None
+                screen.outcome_art = None
+
+        cls.run_patrol_proceed = proceed_screen
 
     @wraps(original_open)
     def open_screen(screen):

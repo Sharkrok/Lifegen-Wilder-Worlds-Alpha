@@ -61,7 +61,7 @@ def rebuild_core(*, should_rebuild_bgs=True):
 
     version_number = pygame_gui.elements.UILabel(
         ui_scale(pygame.Rect((0, 0), (-1, -1))),
-        'WW Alpha v0.1.09',
+        'WW Alpha v0.1.09 HF1',
         object_id="#dev_watermark",
         anchors={"bottom": "bottom", "right": "right"},
     )
@@ -87,11 +87,10 @@ def rebuild_top_menu_buttons():
     else:
         mode = None
 
-    for button in menu_buttons.values():
-        button.kill()
-
-
-    menu_buttons = dict()
+    for name, button in list(menu_buttons.items()):
+        if name not in ("mute_button", "unmute_button"):
+            button.kill()
+            del menu_buttons[name]
 
     if mode != "classic":
         x_pos = 214
@@ -347,10 +346,6 @@ def run_moon_animation(indicator):
 
 
 def rebuild_mute(location: str):
-    if "mute_button" in menu_buttons:
-        menu_buttons["mute_button"].kill()
-        menu_buttons["unmute_button"].kill()
-
     mute_pos = ui_scale(pygame.Rect((0, 0), (34, 34)))
 
     if location in ("bottomright", "default"):
@@ -367,6 +362,11 @@ def rebuild_mute(location: str):
         anchors = {"top": "top", "left": "left"}
     else:
         return
+
+    for key in ("mute_button", "unmute_button"):
+        button = menu_buttons.pop(key, None)
+        if button is not None:
+            button.kill()
 
     menu_buttons["mute_button"] = UISurfaceImageButton(
         mute_pos,

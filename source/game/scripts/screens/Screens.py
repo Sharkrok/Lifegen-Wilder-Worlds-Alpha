@@ -225,9 +225,9 @@ class Screens:
         ):
             game.audio.check(should_fade_out=True)
 
+        Screens.menu_buttons = scripts.screens.screens_core.screens_core.menu_buttons
         Screens.hide_mute_buttons()
         Screens.hide_menu_buttons()
-        Screens.menu_buttons = scripts.screens.screens_core.screens_core.menu_buttons
         Screens.game_frame = scripts.screens.screens_core.screens_core.game_frame
         try:
             player = game.clan.your_cat
@@ -281,13 +281,18 @@ class Screens:
     def hide_mute_buttons(cls):
 
 
-        Screens.menu_buttons["mute_button"].hide()
-        Screens.menu_buttons["unmute_button"].hide()
+        for key in ("mute_button", "unmute_button"):
+            button = cls.menu_buttons.get(key)
+            if button is not None:
+                button.hide()
 
     @classmethod
     def show_mute_buttons(cls):
 
 
+        core = scripts.screens.screens_core.screens_core
+        from wilder_worlds_core.hub_ui import ensure_sound
+        cls.menu_buttons = ensure_sound(core.menu_buttons)
         if game.audio.muted or game.audio.disabled or game_setting_get("audio_mute"):
             cls.menu_buttons["unmute_button"].show()
             cls.menu_buttons["mute_button"].hide()
@@ -302,13 +307,13 @@ class Screens:
 
         if game.audio.disabled:
             return False
-        if event.ui_element == Screens.menu_buttons["mute_button"]:
+        if event.ui_element == Screens.menu_buttons.get("mute_button"):
             game.audio.mute()
             game_setting_set("audio_mute", True)
             game_settings_save(self)
             Screens.show_mute_buttons()
             return True
-        elif event.ui_element == Screens.menu_buttons["unmute_button"]:
+        elif event.ui_element == Screens.menu_buttons.get("unmute_button"):
             game.audio.unmute()
             game_setting_set("audio_mute", False)
             game_settings_save(self)

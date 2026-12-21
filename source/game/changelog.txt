@@ -1,43 +1,14 @@
-Lifegen Wilder Worlds | Alpha v0.1.09
+Lifegen Wilder Worlds | Alpha v0.1.09 Hotfix 1
 
-Events and Clan news
-- Clan ceremonies and announcements made by your Clan's leader or deputy now appear in Events as public news. Your MC is assumed to be present for these.
-- Restored news of public mateships, pregnancies, litters and Clanmates returning injured from patrols. Injury reports identify the actual injury when it is apparent, and explain what the MC was told if they did not see the incident.
-- Improved how events distinguish what your MC witnessed, what another cat told them and the things they still don't know. Private thoughts and secrets are kept out of unrelated cats' news.
-- Revised the wording of overheard conversations, patrol reports and family announcements, and improved how cats answer questions about what happened.
-- Cats can pass along news they heard from someone else, with the source of the story taken into account. The journal respects who was present and who learned the news later.
-- Improved cat links where several cats share the same name, including announcements of litters at Gatherings.
+Crash fixes
+- Fixed a crash when opening the game or changing screens if the audio buttons went missing. If a Clan fails to load, the game can now display the original error.
+- Fixed another crash that could occur when the weekly timeskip automatically sent other cats on patrol.
+- Fixed a crash when a patrol returned an incomplete result.
 
-Family and Clan life
-- Expanded encounters with previously unknown parents. Parents who are still mates can be encountered together, and clues include where the cats were seen or scented.
-- Added opportunities to search the outside border for a missing parent, ask how you were separated, spend time together and invite a parent to join your Clan.
-- Added more reasons parents and kits became separated, depending on their circumstances.
-- Added more of the MC's own thoughts about family, growing up without their biological parents, missing their parents and watching other families. Reworked wording where the reason for a feeling was unclear.
-- Expanded conversations about family secrets, and improved how revealed parents and family members appear in cat lists and profiles.
-- Expanded discussions about Clan cases and decisions, including opportunities to ask cats about their involvement or what they know.
-- Added conversations about leadership decisions and deputy appointments, including cats' individual opinions of the chosen cat and the decision.
+Patrols and saving
+- If an active patrol is interrupted, its unfinished effects are undone so you can return to camp and save your progress. The reserved patrol time is freed up.
+- Fixed interrupted patrol reports trying to submit a different choice when advancing the week. Retrying a report keeps the original outcome and prevents duplicate rewards.
 
-Relationships
-- Improved relationship history to distinguish a shared experience from something one cat thought privately.
-- Fixed the Choose Mate screen staying visible after leaving Bond and trials, including when changing to other screens.
-- Improved conversations about private cross-Clan meetings and when it is appropriate to ask about them.
-
-Training, patrols and territory
-- Fixed the crash when opening apprentice or warrior assessments caused by the size of the displayed portraits. This also affected timeskips that opened an assessment.
-- Fixed the crash when opening territory locations and routes, including the Moonpool, caused by the weather display.
-- Improved training and patrol reports, including what a group leader can tell the MC about a lesson they didn't attend.
-- Fixed issues with names and links in patrol reports and the information an MC can learn from a returning patrol.
-- Improved patrol and training controls, including access to the actual assigned group and relevant follow-up conversations.
-
-Profiles, records and interface
-- Fixed issues with cats appearing under Unknown residence but missing from the corresponding cat list. Improved the handling of cats from other Clans and deceased cats whose residence is known.
-- Removed Tribe of Endless Hunting from the residence grouping for now.
-- Fixed the faith displayed in Elder Stories differing from the MC's actual faith.
-- Improved what appears when the MC enters or leaves the afterlife and how cats are assigned to their proper afterlife residence.
-- Fixed the audio button moving and clipping when the medicine den was opened.
-- Fixed the Training hollow control overlapping the Clan cat list and improved the relationship display.
-- Improved the Mac cat-card export to address the missing sprite and text issue reported when saving a card.
-
-Thank you for all the screenshots, suggestions and bug reports!!
+Thank you for the bug reports!!
 
 https://discord.gg/26ccZuJUK
