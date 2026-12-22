@@ -479,7 +479,7 @@ def apply(event, block, game):
 
 
 def transfer(supply, groups, before, after):
-
+    """Commit both stocks together, keeping each herb's age and collection date."""
     if len(groups) != 2 or groups[0] == groups[1] or len(after) != 2:
         raise ValueError("The herb handoff needs two separate Clans.")
     if [stock(supply, group) for group in groups] != before:

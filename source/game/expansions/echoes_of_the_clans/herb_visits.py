@@ -1,3 +1,5 @@
+"""The two cats who exchanged herbs can catch up at their next Gathering."""
+
 from wilder_worlds_core import clan_wars, foreign_herb_aid as aid
 from wilder_worlds_core.hearing_jurisdiction import current_group
 from wilder_worlds_core.services import history_beginning, rank
@@ -39,7 +41,8 @@ def _recent(cat, week):
 def _present(owner, game, first, second):
     from .attendance import available
 
-
+    # A planned herb outing reserves a cat for work, but it doesn't mean
+    # they've left the Gathering. An actual departure still takes priority.
     runtime = getattr(game, "_wilder_worlds_runtime", None)
     key = "the-warriors-path.active-outside"
     outside = None

@@ -66,10 +66,10 @@
             "Is grooming, grooming, grooming away...",
             "Purrs whenever the sun hits {PRONOUN/m_c/object} just right",
             "Sprawls out in a warm patch of sunlight",
-			"Notices a cloud is shaped like a star",
-			"Notices a cloud is shaped like a mouse",
-			"Notices a cloud is shaped like a bird",
-			"Startles at a clap of thunder",
+            "Notices a cloud is shaped like a star",
+            "Notices a cloud is shaped like a mouse",
+            "Notices a cloud is shaped like a bird",
+            "Startles at a clap of thunder",
             "Meows"
         ]
     },
@@ -106,7 +106,7 @@
             "Is proud of r_c's growth",
             "Watches r_c pretend to hunt a mouse",
             "Catches r_c climb a bit too high"
-        ] ,
+        ],
         "main_age_constraint": [
             "-kitten"
         ],
@@ -142,7 +142,8 @@
             "Purrs as a cool breeze hits {PRONOUN/m_c/object}"
         ],
         "season": [
-            "Newleaf", "Greenleaf"
+            "Newleaf",
+            "Greenleaf"
         ]
     },
     {
@@ -230,7 +231,7 @@
     },
     {
         "id": "ambitious_gen",
-        "thoughts":[
+        "thoughts": [
             "Is feeling proud of {PRONOUN/m_c/self}",
             "Wants to drive off a fox all by {PRONOUN/m_c/self}",
             "Imagines taking on a badger single-pawed",
@@ -242,7 +243,7 @@
     },
     {
         "id": "arrogant_gen",
-        "thoughts":[
+        "thoughts": [
             "Is sure that {PRONOUN/m_c/subject}{VERB/m_c/'re/'s} more skilled than anyone else",
             "Is confidently spreading misinformation on something {PRONOUN/m_c/subject} {VERB/m_c/know/knows} little about",
             "Is confidently spreading misinformation on something {PRONOUN/m_c/subject} {VERB/m_c/know/knows} nothing about",
@@ -257,8 +258,7 @@
     },
     {
         "id": "bloodthirsty_gen",
-        "thoughts":[
-
+        "thoughts": [
             "Is acting suspicious",
             "Has been washing {PRONOUN/m_c/poss} paws a lot lately",
             "Growls to {PRONOUN/m_c/self}",
@@ -279,7 +279,7 @@
     },
     {
         "id": "bold_gen",
-        "thoughts":[
+        "thoughts": [
             "Prances around with {PRONOUN/m_c/poss} tail up high, ready for anything",
             "Is not afraid of anything"
         ],
@@ -305,7 +305,7 @@
     },
     {
         "id": "calm_gen",
-        "thoughts":[
+        "thoughts": [
             "Is taking a moment to appreciate some peace and quiet",
             "Is meditating upon a sun-warmed rock",
             "Is out on a peaceful stroll",
@@ -339,7 +339,7 @@
     },
     {
         "id": "careful_gen",
-        "thoughts":[
+        "thoughts": [
             "Slowly and methodically grooms {PRONOUN/m_c/self}",
             "Feels at peace",
             "Watches where {PRONOUN/m_c/subject} {VERB/m_c/put/puts} {PRONOUN/m_c/poss} paws",
@@ -371,7 +371,7 @@
     },
     {
         "id": "charismatic_gen",
-        "thoughts":[
+        "thoughts": [
             "Always manages to turn the mood into a lighter one",
             "Is laughing with friends",
             "Plans to go on a stroll with some cat today",
@@ -394,7 +394,7 @@
     },
     {
         "id": "childish_gen",
-        "thoughts":[
+        "thoughts": [
             "Is playing with {PRONOUN/m_c/poss} food",
             "Is crunching leaves with {PRONOUN/m_c/poss} paws",
             "Is distracted by a shiny Twoleg trinket {PRONOUN/m_c/subject} found",
@@ -412,8 +412,7 @@
     },
     {
         "id": "silly_to_living_kit",
-        "thoughts":[
-
+        "thoughts": [
             "Is pretending to not see r_c sneaking up on {PRONOUN/m_c/object}",
             "Excitedly asks r_c if {PRONOUN/r_c/subject} {VERB/r_c/know/knows} any good games",
             "Tells r_c jokes all day"
@@ -431,7 +430,7 @@
     },
     {
         "id": "cold_gen",
-        "thoughts":[
+        "thoughts": [
             "Is hissing in frustration",
             "Is grunting rudely at passersby",
             "Believes weakness should be punished, not nurtured",
@@ -447,7 +446,7 @@
     },
     {
         "id": "compassionate_gen",
-        "thoughts":[
+        "thoughts": [
             "Is delighted by the slow passage of time",
             "Feels entirely unlike {PRONOUN/m_c/self} when {PRONOUN/m_c/subject}{VERB/m_c/'re/'s} bothered by something small",
             "Feels {PRONOUN/m_c/poss} kindness might be taken advantage of",
@@ -479,7 +478,7 @@
     },
     {
         "id": "competitive_gen",
-        "thoughts":[
+        "thoughts": [
             "Puffs out {PRONOUN/m_c/poss} chest, feeling secure with the space {PRONOUN/m_c/subject} {VERB/m_c/take/takes} up",
             "Is practicing doing things around camp as fast as possible, just in case",
             "Wants to wrestle just for fun"
@@ -490,7 +489,7 @@
     },
     {
         "id": "confident_gen",
-        "thoughts":[
+        "thoughts": [
             "Is puffing {PRONOUN/m_c/poss} chest out",
             "Thinks that {PRONOUN/m_c/subject} {VERB/m_c/are/is} the funniest cat around",
             "Is strutting around confidently",
@@ -506,7 +505,7 @@
     },
     {
         "id": "cunning_gen",
-        "thoughts":[
+        "thoughts": [
             "Knows exactly how to get {PRONOUN/m_c/self} out of a mess {PRONOUN/m_c/subject} orchestrated",
             "Grooms {PRONOUN/m_c/poss} pelt to <i>just</i> this side of perfection",
             "Schemes intensely",
@@ -518,8 +517,7 @@
     },
     {
         "id": "daring_gen",
-        "thoughts":[
-
+        "thoughts": [
             "Took a nap on a high tree branch",
             "Took a nap on the edge of a high rock",
             "Suffered a bellyache after being dared to swallow a beetle",
@@ -540,8 +538,7 @@
     },
     {
         "id": "faithful_gen",
-        "thoughts":[
-
+        "thoughts": [
             "Is certain of {PRONOUN/m_c/poss} purpose",
             "Doesn't question {PRONOUN/m_c/poss} own judgment",
             "Stares up at the stars wonderingly",
@@ -571,8 +568,7 @@
     },
     {
         "id": "fierce_gen",
-        "thoughts":[
-
+        "thoughts": [
             "Isn't scared of anything today!",
             "Can't stop flexing {PRONOUN/m_c/poss} claws",
             "Woke up with a flame in {PRONOUN/m_c/poss} belly this morning!",
@@ -593,7 +589,7 @@
     },
     {
         "id": "flamboyant_gen",
-        "thoughts":[
+        "thoughts": [
             "Is catching the attention of every cat around {PRONOUN/m_c/object}",
             "Works to show off {PRONOUN/m_c/poss} talents in every movement {PRONOUN/m_c/subject} {VERB/m_c/make/makes}",
             "Spent a long time grooming {PRONOUN/m_c/self} to catch as much attention as possible",
@@ -613,7 +609,7 @@
     },
     {
         "id": "gloomy_gen",
-        "thoughts":[
+        "thoughts": [
             "Is feeling down...",
             "Wants to be alone...",
             "Apologized for something {PRONOUN/m_c/subject} didn't even need to apologize for",
@@ -630,7 +626,7 @@
     },
     {
         "id": "grumpy_gen",
-        "thoughts":[
+        "thoughts": [
             "Is grumbling about something or other to {PRONOUN/m_c/self}",
             "Is extra irritable today",
             "Snickers when {PRONOUN/m_c/subject} {VERB/m_c/see/sees} a cat trip",
@@ -651,8 +647,7 @@
     },
     {
         "id": "insecure_gen",
-        "thoughts":[
-
+        "thoughts": [
             "Is wondering if {PRONOUN/m_c/subject} {VERB/m_c/are/is} good enough...",
             "Is thinking about where {PRONOUN/m_c/subject} {VERB/m_c/belong/belongs}",
             "Wonders if other cats laugh with {PRONOUN/m_c/object} or at {PRONOUN/m_c/object}...",
@@ -674,7 +669,7 @@
     },
     {
         "id": "lonesome_gen",
-        "thoughts":[
+        "thoughts": [
             "Is sitting alone",
             "Wants to be alone...",
             "Wonders if {PRONOUN/m_c/subject}{VERB/m_c/'re/'s} alone in {PRONOUN/m_c/poss} thoughts and beliefs",
@@ -704,7 +699,7 @@
     },
     {
         "id": "loving_gen",
-        "thoughts":[
+        "thoughts": [
             "Is feeling content with the little things in life",
             "Is purring with friends",
             "Is purring loudly",
@@ -726,7 +721,7 @@
     },
     {
         "id": "loyal_gen",
-        "thoughts":[
+        "thoughts": [
             "Is determined to protect {PRONOUN/m_c/poss} loved ones",
             "Is determined to protect {PRONOUN/m_c/poss} loved ones, now more-so than ever",
             "Defends {PRONOUN/m_c/poss} friend against a rumor",
@@ -742,7 +737,7 @@
     },
     {
         "id": "nervous_gen",
-        "thoughts":[
+        "thoughts": [
             "Feels like there are ants pricking {PRONOUN/m_c/poss} pelt...",
             "Wonders if other cats laugh with {PRONOUN/m_c/object} or at {PRONOUN/m_c/object}...",
             "Had a nightmare about being on {PRONOUN/m_c/poss} own",
@@ -765,7 +760,7 @@
     },
     {
         "id": "playful_gen",
-        "thoughts":[
+        "thoughts": [
             "Pounced on a stray leaf with satisfaction",
             "Seems to be playing with {PRONOUN/m_c/poss} food",
             "Is play-fighting with friends",
@@ -789,7 +784,7 @@
     },
     {
         "id": "rebellious_gen",
-        "thoughts":[
+        "thoughts": [
             "Is doubting why things are done the way they are",
             "Has simply decided not to do what {PRONOUN/m_c/subject} {VERB/m_c/were/was} told",
             "Thinks rules are made to be broken",
@@ -801,7 +796,7 @@
     },
     {
         "id": "responsible_gen",
-        "thoughts":[
+        "thoughts": [
             "Plans to wake up early tomorrow",
             "Was the first to rise this morning",
             "Isn't sure {PRONOUN/m_c/subject} should be idling around at the moment",
@@ -818,7 +813,7 @@
     },
     {
         "id": "righteous_gen",
-        "thoughts":[
+        "thoughts": [
             "Is reevaluating {PRONOUN/m_c/poss} morals",
             "Silently judges r_c from afar"
         ],
@@ -831,7 +826,7 @@
     },
     {
         "id": "shameless_gen",
-        "thoughts":[
+        "thoughts": [
             "Is snoring at a ridiculous volume",
             "Is laughing at a dog stuck behind a Twoleg fence",
             "Is eating and chewing very loudly",
@@ -855,7 +850,7 @@
     },
     {
         "id": "sincere_gen",
-        "thoughts":[
+        "thoughts": [
             "Doesn't understand why other cats lie",
             "Is spending a lot of {PRONOUN/m_c/poss} time thinking of ways to support any cat, no matter what they're going through",
             "Pays r_c a personal compliment",
@@ -876,7 +871,7 @@
     },
     {
         "id": "strange_gen",
-        "thoughts":[
+        "thoughts": [
             "Doesn't understand why cats stare at {PRONOUN/m_c/object} the way they do",
             "Won a staring contest against a cat who was not participating",
             "Is chasing a butterfly",
@@ -907,21 +902,22 @@
     },
     {
         "id": "strange_not_kittypet",
-        "thoughts":[
+        "thoughts": [
             "Wants to change {PRONOUN/m_c/poss} name to be like a kittypet"
         ],
         "main_status_constraint": [
             "-kittypet"
         ],
-        "main_trait_constraint": ["strange"],
-
+        "main_trait_constraint": [
+            "strange"
+        ],
         "main_status_history": [
             "-kittypet"
         ]
     },
     {
         "id": "sneaky_gen",
-        "thoughts":[
+        "thoughts": [
             "Taunted a dog stuck behind a Twoleg fence",
             "Is acting suspicious",
             "Is licking {PRONOUN/m_c/poss} chops after an unknown tasty treat",
@@ -942,7 +938,7 @@
     },
     {
         "id": "strict_gen",
-        "thoughts":[
+        "thoughts": [
             "Is lashing {PRONOUN/m_c/poss} tail furiously",
             "Will not allow {PRONOUN/m_c/self} to rest",
             "Has been tough on {PRONOUN/m_c/self} recently"
@@ -953,7 +949,7 @@
     },
     {
         "id": "thoughtful_gen",
-        "thoughts":[
+        "thoughts": [
             "Prepared the perfect gift for a friend",
             "Looks out for r_c",
             "Wonders how r_c is doing",
@@ -968,7 +964,7 @@
     },
     {
         "id": "troublesome_gen",
-        "thoughts":[
+        "thoughts": [
             "Won't stop pulling pranks",
             "Is causing problems",
             "Taunted a dog stuck behind a Twoleg fence",
@@ -991,7 +987,7 @@
     },
     {
         "id": "vengeful_gen",
-        "thoughts":[
+        "thoughts": [
             "Seems to be plotting something",
             "Is definitely plotting something",
             "Swears that {PRONOUN/m_c/subject} will get {PRONOUN/m_c/poss} revenge... but for what?",
@@ -1010,7 +1006,7 @@
     },
     {
         "id": "vengeful_to_disliked",
-        "thoughts":[
+        "thoughts": [
             "Won't let r_c get away with it",
             "Whispers the names of cats who have wronged {PRONOUN/m_c/object} before {PRONOUN/m_c/subject} {VERB/m_c/sleep/sleeps}",
             "Is laughing because a cat {PRONOUN/m_c/subject} {VERB/m_c/don't/doesn't} like got hurt"
@@ -1027,7 +1023,7 @@
     },
     {
         "id": "wise_gen",
-        "thoughts":[
+        "thoughts": [
             "Is grooming {PRONOUN/m_c/self} thoughtfully",
             "Solves a problem by thinking back to another time the exact same thing happened",
             "Feels completely at peace",
@@ -1042,6 +1038,449 @@
         ],
         "main_trait_constraint": [
             "wise"
+        ],
+        "random_living_status": [
+            "living"
+        ]
+    },
+    {
+        "id": "ww_personality_adventurous",
+        "thoughts": [
+            "Wonders where the little trail beyond the usual patrol route leads",
+            "Wants to find a place the Clan hasn't explored yet",
+            "Keeps imagining a better way across the territory"
+        ],
+        "main_trait_constraint": [
+            "adventurous"
+        ]
+    },
+    {
+        "id": "ww_personality_ambitious",
+        "thoughts": [
+            "Is trying to think of a useful job no one has started",
+            "Wonders whether the deputy noticed the last patrol",
+            "Is quietly practising a speech for a someday ceremony"
+        ],
+        "main_trait_constraint": [
+            "ambitious"
+        ]
+    },
+    {
+        "id": "ww_personality_careful",
+        "thoughts": [
+            "Checks the knots in the den wall for a second time",
+            "Is counting the cats that have come back from patrol",
+            "Wonders whether the recent rain has made the usual path unsafe"
+        ],
+        "main_trait_constraint": [
+            "careful"
+        ]
+    },
+    {
+        "id": "ww_personality_calm",
+        "thoughts": [
+            "Is enjoying the quiet between patrols",
+            "Finds the sound of Clanmates talking reassuring",
+            "Is content to spend a moment in the sun"
+        ],
+        "main_trait_constraint": [
+            "calm"
+        ]
+    },
+    {
+        "id": "ww_personality_bloodthirsty",
+        "thoughts": [
+            "Is irritated that the recent patrol ended without a fight",
+            "Has been thinking about how to make a threat convincing",
+            "Wants to prove a rival wrong in front of their denmates"
+        ],
+        "main_trait_constraint": [
+            "bloodthirsty"
+        ]
+    },
+    {
+        "id": "ww_personality_charismatic",
+        "thoughts": [
+            "Is hoping someone will stop to hear a good story",
+            "Thinks a shared joke might cheer up the clearing",
+            "Is trying to persuade someone to share a nest-building job"
+        ],
+        "main_trait_constraint": [
+            "charismatic"
+        ]
+    },
+    {
+        "id": "ww_personality_loyal",
+        "thoughts": [
+            "Wants to make sure the last patrol has a warm place to rest",
+            "Is proud of the cats who worked together today",
+            "Worries about a duty left unfinished"
+        ],
+        "main_trait_constraint": [
+            "loyal"
+        ]
+    },
+    {
+        "id": "ww_personality_responsible",
+        "thoughts": [
+            "Is planning the next job before the current one is finished",
+            "Wonders who will help the youngest apprentices",
+            "Is making sure the den has enough dry bedding"
+        ],
+        "main_trait_constraint": [
+            "responsible"
+        ]
+    },
+    {
+        "id": "ww_personality_shy",
+        "thoughts": [
+            "Is rehearsing what to say before approaching a Clanmate",
+            "Wishes the clearing were a little less crowded",
+            "Hopes someone will come and sit without expecting conversation"
+        ],
+        "main_trait_constraint": [
+            "shy"
+        ]
+    },
+    {
+        "id": "ww_personality_troublesome",
+        "thoughts": [
+            "Is searching for a suitably harmless way to stir up the clearing",
+            "Looks entirely too innocent for a cat with that much moss on their paws"
+        ],
+        "main_trait_constraint": [
+            "troublesome"
+        ]
+    },
+    {
+        "id": "ww_personality_thoughtful",
+        "thoughts": [
+            "Wonders if a Clanmate would appreciate a visit later",
+            "Is trying to remember what made someone smile yesterday"
+        ],
+        "main_trait_constraint": [
+            "thoughtful"
+        ]
+    },
+    {
+        "id": "ww_personality_vengeful",
+        "thoughts": [
+            "Remembers a slight that everyone else seems to have forgotten",
+            "Is watching a rival with narrowed eyes"
+        ],
+        "main_trait_constraint": [
+            "vengeful"
+        ]
+    },
+    {
+        "id": "ww_personality_lonesome",
+        "thoughts": [
+            "Is hoping someone will save a place beside them without being asked",
+            "Wishes the others would notice when they go quiet"
+        ],
+        "main_trait_constraint": [
+            "lonesome"
+        ]
+    },
+    {
+        "id": "ww_personality_fierce",
+        "thoughts": [
+            "Wants to practise defending a narrow entrance",
+            "Is alert to every sound beyond the camp walls"
+        ],
+        "main_trait_constraint": [
+            "fierce"
+        ]
+    },
+    {
+        "id": "ww_personality_cold",
+        "thoughts": [
+            "Would prefer to finish the day without explaining themselves",
+            "Is wondering why a Clanmate has taken a small remark so personally"
+        ],
+        "main_trait_constraint": [
+            "cold"
+        ]
+    },
+    {
+        "id": "ww_personality_childish",
+        "thoughts": [
+            "Would rather be playing than sorting old bedding",
+            "Has spotted a particularly good stick and is considering a game"
+        ],
+        "main_trait_constraint": [
+            "childish"
+        ]
+    },
+    {
+        "id": "ww_personality_playful",
+        "thoughts": [
+            "Is trying to make a tired Clanmate laugh",
+            "Wonders who might be up for a race"
+        ],
+        "main_trait_constraint": [
+            "playful"
+        ]
+    },
+    {
+        "id": "ww_personality_bold",
+        "thoughts": [
+            "Wants to volunteer for the next difficult task",
+            "Is wondering which cat will accept a friendly challenge"
+        ],
+        "main_trait_constraint": [
+            "bold"
+        ]
+    },
+    {
+        "id": "ww_personality_daring",
+        "thoughts": [
+            "Is looking for a new way to practise a tricky move",
+            "Thinks the usual route has become rather predictable"
+        ],
+        "main_trait_constraint": [
+            "daring"
+        ]
+    },
+    {
+        "id": "ww_personality_nervous",
+        "thoughts": [
+            "Is worried about having forgotten an assignment",
+            "Keeps glancing toward the camp entrance"
+        ],
+        "main_trait_constraint": [
+            "nervous"
+        ]
+    },
+    {
+        "id": "ww_personality_righteous",
+        "thoughts": [
+            "Is deciding whether an earlier disagreement should be brought to the deputy",
+            "Wants to make sure a younger cat is treated fairly"
+        ],
+        "main_trait_constraint": [
+            "righteous"
+        ]
+    },
+    {
+        "id": "ww_personality_insecure",
+        "thoughts": [
+            "Is wondering whether their Clanmates think they did enough today",
+            "Keeps replaying a careless comment"
+        ],
+        "main_trait_constraint": [
+            "insecure"
+        ]
+    },
+    {
+        "id": "ww_personality_strict",
+        "thoughts": [
+            "Is checking whether the apprentices have finished their duties",
+            "Disapproves of the state of the bedding pile"
+        ],
+        "main_trait_constraint": [
+            "strict"
+        ]
+    },
+    {
+        "id": "ww_personality_compassionate",
+        "thoughts": [
+            "Is thinking about a patient who might need some company",
+            "Wants to make time to check on a grieving Clanmate"
+        ],
+        "main_trait_constraint": [
+            "compassionate"
+        ]
+    },
+    {
+        "id": "ww_personality_confident",
+        "thoughts": [
+            "Feels ready to take on a difficult assignment",
+            "Is rather pleased with how the morning went"
+        ],
+        "main_trait_constraint": [
+            "confident"
+        ]
+    },
+    {
+        "id": "ww_personality_faithful",
+        "thoughts": [
+            "Remembers the night sky from the last Gathering",
+            "Is reflecting on what the ancestors would make of today's choices"
+        ],
+        "main_trait_constraint": [
+            "faithful"
+        ]
+    },
+    {
+        "id": "ww_personality_loving",
+        "thoughts": [
+            "Is hoping to make someone close feel appreciated today",
+            "Remembers how comforting a familiar purr can be"
+        ],
+        "main_trait_constraint": [
+            "loving"
+        ]
+    },
+    {
+        "id": "ww_personality_shameless",
+        "thoughts": [
+            "Is unbothered by the latest scolding",
+            "Is practising a particularly convincing innocent expression"
+        ],
+        "main_trait_constraint": [
+            "shameless"
+        ]
+    },
+    {
+        "id": "ww_personality_sneaky",
+        "thoughts": [
+            "Is pleased to have crossed the clearing without being noticed",
+            "Is looking for a quiet route past the busiest den"
+        ],
+        "main_trait_constraint": [
+            "sneaky"
+        ]
+    },
+    {
+        "id": "ww_personality_strange",
+        "thoughts": [
+            "Is fascinated by the way an old feather moves in the wind",
+            "Is listening to the night sounds long after the others stopped"
+        ],
+        "main_trait_constraint": [
+            "strange"
+        ]
+    },
+    {
+        "id": "ww_personality_wise",
+        "thoughts": [
+            "Is considering how a past mistake might help a younger cat",
+            "Knows a disagreement sometimes needs time before advice"
+        ],
+        "main_trait_constraint": [
+            "wise"
+        ]
+    },
+    {
+        "id": "ww_personality_arrogant",
+        "thoughts": [
+            "Thinks the patrol would have gone better with them leading it",
+            "Is feeling rather impressed by a recent success"
+        ],
+        "main_trait_constraint": [
+            "arrogant"
+        ]
+    },
+    {
+        "id": "ww_personality_competitive",
+        "thoughts": [
+            "Is trying to beat a personal record",
+            "Wonders whether a denmate would accept a rematch"
+        ],
+        "main_trait_constraint": [
+            "competitive"
+        ]
+    },
+    {
+        "id": "ww_personality_grumpy",
+        "thoughts": [
+            "Wishes the clearing were quieter",
+            "Is annoyed by the wet moss that has made its way into the den"
+        ],
+        "main_trait_constraint": [
+            "grumpy"
+        ]
+    },
+    {
+        "id": "ww_personality_cunning",
+        "thoughts": [
+            "Is thinking of a clever shortcut for the next patrol",
+            "Is weighing what to say before asking for a favour"
+        ],
+        "main_trait_constraint": [
+            "cunning"
+        ]
+    },
+    {
+        "id": "ww_personality_oblivious",
+        "thoughts": [
+            "Is humming contentedly while an argument goes on nearby",
+            "Forgot where a bundle was left and is looking in the wrong den"
+        ],
+        "main_trait_constraint": [
+            "oblivious"
+        ]
+    },
+    {
+        "id": "ww_personality_gloomy",
+        "thoughts": [
+            "Is finding the familiar camp sounds a little distant today",
+            "Wants to sit somewhere out of the way until dusk"
+        ],
+        "main_trait_constraint": [
+            "gloomy"
+        ]
+    },
+    {
+        "id": "ww_personality_sincere",
+        "thoughts": [
+            "Is considering how to put a difficult feeling into words",
+            "Wants to thank someone properly for a small kindness"
+        ],
+        "main_trait_constraint": [
+            "sincere"
+        ]
+    },
+    {
+        "id": "ww_personality_flamboyant",
+        "thoughts": [
+            "Has found the perfect place to make an entrance",
+            "Is hoping someone will notice a particularly fine grooming job"
+        ],
+        "main_trait_constraint": [
+            "flamboyant"
+        ]
+    },
+    {
+        "id": "ww_personality_rebellious",
+        "thoughts": [
+            "Is questioning why the same cat always gets to choose the route",
+            "Wants to approach the next assignment in their own way"
+        ],
+        "main_trait_constraint": [
+            "rebellious"
+        ]
+    },
+    {
+        "id": "ww_personality_reserved",
+        "thoughts": [
+            "Is enjoying a quiet spot at the edge of camp",
+            "Would like to listen to a conversation before joining in"
+        ],
+        "main_trait_constraint": [
+            "reserved"
+        ]
+    },
+    {
+        "id": "ww_personality_disciplined",
+        "thoughts": [
+            "Is working through a familiar exercise until every movement feels right",
+            "Is planning how to finish the next duty efficiently"
+        ],
+        "main_trait_constraint": [
+            "disciplined"
+        ]
+    },
+    {
+        "id": "ww_friendship_thoughts",
+        "thoughts": [
+            "Is glad to have had a chance to talk with r_c",
+            "Wonders if r_c would like to share a meal later",
+            "Remembers a conversation with r_c and smiles"
+        ],
+        "relationship_constraint": [
+            "likes"
         ],
         "random_living_status": [
             "living"

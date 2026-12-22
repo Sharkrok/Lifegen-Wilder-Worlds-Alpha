@@ -2,8 +2,10 @@ from collections import Counter
 from html import escape
 from .clan_relations import groups
 from .hearing_jurisdiction import member
+from .outsider_regions import REGIONS, location, same_region
 
 PREFIX = "clan_roster:"
+REGION_PREFIX = "outsider_region:"
 
 
 def name(clan):
@@ -40,19 +42,31 @@ def attach_groups(screen, game):
     screen._ww_clan_roster_choices = {
         label: group for label, group in menu(game.clan).items() if group != home
     }
+    actor = game.clan.your_cat
+    place = location(actor)
+    screen._ww_outside_region_choices = (
+        {region + " cats": region for region in REGIONS[str(actor.status.group)]}
+        if place else {}
+    )
     original = tuple(screen.living_group_names)
     screen.living_group_names = (
         *original,
+        *screen._ww_outside_region_choices,
         *(label for label in screen._ww_clan_roster_choices if label not in original),
     )
 
 
 def choice(screen, value, native):
+    region = getattr(screen, "_ww_outside_region_choices", {}).get(value)
+    if region is not None:
+        return REGION_PREFIX + region
     value = getattr(screen, "_ww_clan_roster_choices", {}).get(value)
     return PREFIX + value if value is not None else native
 
 
 def dropdown_text(screen, key, native):
+    if isinstance(key, str) and key.startswith(REGION_PREFIX):
+        return key[len(REGION_PREFIX):] + " cats"
     if key == PREFIX + str(screen._ww_home_group):
         return "general.your_clan"
     return next(
@@ -70,12 +84,14 @@ def members(owner, world, selected):
         return []
     rows = []
     for cat in owner.all_cats_list:
+        residence = getattr(cat.status, 'group', None)
+        clan_resident = str(cat.status.group_ID) == selected and residence is not None and residence.is_any_clan_group()
         if (
             cat.dead
             or cat.faded
             or cat.example
             or cat.moons < 0
-            or not member(cat, selected)
+            or not (member(cat, selected) or clan_resident)
         ):
             continue
         if any(
@@ -88,6 +104,17 @@ def members(owner, world, selected):
 
 
 def select(screen, key, game, owner):
+    if isinstance(key, str) and key.startswith(REGION_PREFIX):
+        region = key[len(REGION_PREFIX):]
+        actor = game.clan.your_cat
+        place = location(actor)
+        if not place or region not in REGIONS[str(actor.status.group)]:
+            return False
+        screen.current_group = key
+        screen.death_status = "living"
+        screen.full_cat_list = [cat for cat in owner.all_cats_list
+                                if regional_member(actor, cat, region)]
+        return True
     selected = group(key, game.clan)
     if selected is None:
         return False
@@ -104,7 +131,21 @@ def restore(screen, key, game, owner):
 
 
 def refresh(screen, game, owner):
-    select(screen, screen.current_group, game, owner)
+    if not select(screen, screen.current_group, game, owner) and screen.current_group == "your_group":
+        actor = game.clan.your_cat
+        if location(actor):
+            screen.full_cat_list = [cat for cat in screen.full_cat_list if same_region(actor, cat)]
+
+
+def regional_member(actor, cat, region):
+    place = location(cat)
+    if not place or place[0] != region or cat.moons < 0 or getattr(cat, "example", False):
+        return False
+    if same_region(actor, cat):
+        return cat.in_camp
+    relationship = actor.relationships.get(cat.ID)
+    return bool(relationship and getattr(relationship, "log", ()) or cat.ID in actor.get_parents()
+                or cat.ID in actor.mate)
 
 
 def sync_controls(screen):
@@ -135,7 +176,8 @@ def sync_controls(screen):
 
 
 def switch_view(screen, game, owner):
-    if group(screen.current_group, game.clan) is not None:
+    if (group(screen.current_group, game.clan) is not None
+            or isinstance(screen.current_group, str) and screen.current_group.startswith(REGION_PREFIX)):
         screen._ww_clan_roster_return = screen.current_group
         return False
     previous = getattr(screen, "_ww_clan_roster_return", None)
@@ -149,6 +191,11 @@ def switch_view(screen, game, owner):
 
 
 def heading(screen, game):
+    if isinstance(screen.current_group, str) and screen.current_group.startswith(REGION_PREFIX):
+        screen.temper_message.hide()
+        screen.set_bg(None)
+        screen.update_heading_text(screen.current_group[len(REGION_PREFIX):])
+        return True
     selected = group(screen.current_group, game.clan)
     if selected is None:
         return False

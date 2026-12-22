@@ -22,8 +22,11 @@ from scripts.clan_package.get_clan_cats import find_alive_cats_with_rank
 logger = logging.getLogger(__name__)
 from wilder_worlds_core.grief_transition import capture as _ww_capture_grief_transition, preserve as _ww_preserve_grief_transition
 
+# ---------------------------------------------------------------------------- #
+#                             Condition Event Class                            #
+# ---------------------------------------------------------------------------- #
 class Condition_Events:
-
+    """All events with a connection to conditions."""
     resource_directory = 'resources/dicts/conditions/'
     current_loaded_lang = None
     with open(f'{resource_directory}illnesses.json', 'r', encoding='utf-8') as read_file:
@@ -32,8 +35,14 @@ class Condition_Events:
         INJURIES = ujson.loads(read_file.read())
     with open('resources/dicts/conditions/permanent_conditions.json', 'r', encoding='utf-8') as read_file:
         PERMANENT = ujson.loads(read_file.read())
+    # ---------------------------------------------------------------------------- #
+    #                                    CHANCE                                    #
+    # ---------------------------------------------------------------------------- #
     with open('resources/dicts/conditions/illnesses_seasons.json', 'r', encoding='utf-8') as read_file:
         ILLNESSES_SEASON_LIST = ujson.loads(read_file.read())
+    # ---------------------------------------------------------------------------- #
+    #                                   STRINGS                                    #
+    # ---------------------------------------------------------------------------- #
     PERM_CONDITION_RISK_STRINGS: Dict[str, Dict[str, List[str]]] = {}
     ILLNESS_RISK_STRINGS: Dict[str, Dict[str, List[str]]] = {}
     INJURY_RISK_STRINGS: Dict[str, Dict[str, List[str]]] = {}
@@ -56,29 +65,48 @@ class Condition_Events:
 
     @staticmethod
     def handle_nutrient(cat: Cat, nutrition_info: dict) -> None:
-        from expansions.beneath_silverpelt.native_protection import attempt_serial, protected_since, corrected_text
+        """
+        Handles gaining conditions or death for cats with low nutrient.
+        This function should only be called if the game is in 'expanded' or 'cruel season' mode.
 
+        Starvation and malnutrtion must be handled separately from other illnesses due to their distinct death triggers.
+
+            Parameters
+            ----------
+            cat : Cat
+                the cat which has to be checked and updated
+            nutrition_info : dict
+                dictionary of all nutrition information (can be found in the freshkill pile)
+        """
+        from expansions.beneath_silverpelt.native_protection import attempt_serial, protected_since, corrected_text
+        "\n        Handles gaining conditions or death for cats with low nutrient.\n        This function should only be called if the game is in 'expanded' or 'cruel season' mode.\n\n        Starvation and malnutrtion must be handled separately from other illnesses due to their distinct death triggers.\n\n            Parameters\n            ----------\n            cat : Cat\n                the cat which has to be checked and updated\n            nutrition_info : dict\n                dictionary of all nutrition information (can be found in the freshkill pile)\n        "
         if not FRESHKILL_ACTIVE:
             return
         if cat.ID not in nutrition_info.keys():
             logger.error('Could not find cat with ID %s (%s) in the nutrition information.', cat.ID, str(cat.name))
             return
+        # get all events for a certain rank of a cat
         cat_nutrition = nutrition_info[cat.ID]
         event = None
         illness = None
         heal = False
         Condition_Events.rebuild_strings()
+        # handle death first, if percentage is 0 or lower, the cat will die
         if cat_nutrition.percentage <= 0:
             text = ''
             if cat.status.is_leader:
                 _ww_leader_counter(cat, game).remaining -= 1
+                # kill and retrieve leader life text
                 text = _ww_leader_notice(cat, game, get_leader_life_notice)
             possible_string_list = Condition_Events.ILLNESS_DEATH_STRINGS['starving']
             event = random.choice(possible_string_list) + ' ' + text
+            # first event in string lists is always appropriate for history formatting
             history_event = possible_string_list[0]
             event = event_text_adjust(Cat, event.strip(), main_cat=cat)
             cat.history.add_death(condition='starving', death_text=history_event.strip())
             cat.die()
+            # if the cat is the leader and isn't full dead
+            # make them malnourished and refill nutrition slightly
             if cat.status.is_leader and _ww_leader_counter(cat, game).remaining > 0:
                 mal_score = nutrition_info[cat.ID].max_score / 100 * (MAL_PERCENTAGE + 1)
                 nutrition_info[cat.ID].current_score = round(mal_score, 2)
@@ -86,10 +114,12 @@ class Condition_Events:
             types = ['birth_death']
             game.cur_events_list.append(Single_Event(corrected_text(event, [cat]), types, cat_dict={'m_c': cat}))
             return
+        # heal cat if percentage is high enough and cat is ill
         if cat_nutrition.percentage > MAL_PERCENTAGE and cat.is_ill() and ('malnourished' in cat.illnesses):
             illness = 'malnourished'
             event = random.choice(Condition_Events.ILLNESS_HEALED_STRINGS['malnourished'])
             heal = True
+        # heal cat if percentage is high enough and cat is ill
         elif cat_nutrition.percentage > STARV_PERCENTAGE and cat.is_ill() and ('starving' in cat.illnesses):
             if cat_nutrition.percentage < MAL_PERCENTAGE:
                 if 'malnourished' not in cat.illnesses:
@@ -100,12 +130,14 @@ class Condition_Events:
                 illness = 'starving'
                 heal = True
         elif MAL_PERCENTAGE >= cat_nutrition.percentage > STARV_PERCENTAGE:
+            # because of the smaller 'nutrition buffer', kitten and elder should get the starving condition.
             if cat.status.rank in (CatRank.KITTEN, CatRank.ELDER):
                 illness = 'starving'
             else:
                 illness = 'malnourished'
         elif cat_nutrition.percentage <= STARV_PERCENTAGE:
             illness = 'starving'
+        # handle the gaining/healing illness
         if heal:
             event = random.choice(Condition_Events.ILLNESS_HEALED_STRINGS[illness])
             cat.illnesses.pop(illness)
@@ -119,8 +151,11 @@ class Condition_Events:
 
     @staticmethod
     def handle_illnesses(cat, season=None):
-
-
+        """
+        This function handles the illnesses overall by randomly making cat ill (or not).
+        It will return a bool to indicate if the cat is dead.
+        """
+        # return immediately if they're already dead
         triggered = False
         if cat.dead:
             if cat.dead:
@@ -131,33 +166,46 @@ class Condition_Events:
         if cat.is_ill():
             event_string, cat_dict = Condition_Events.handle_already_ill(cat)
         else:
+            # ---------------------------------------------------------------------------- #
+            #                              make cats sick                                  #
+            # ---------------------------------------------------------------------------- #
             random_number = int(random.random() * game.get_config_value('condition_related', f'{game.clan.game_mode}_illness_chance'))
             if not cat.dead and (not cat.is_ill()) and (random_number <= 10) and (not event_string):
+                # CLAN FOCUS!
                 if _ww_clan_focus.for_cat(game, cat):
                     stopping_chance = constants.CONFIG['focus']['rest_and_recover']['illness_prevent']
                     if not int(random.random() * stopping_chance):
                         return triggered
                 season_dict = Condition_Events.ILLNESSES_SEASON_LIST[season]
                 possible_illnesses = []
+                # pick up possible illnesses from the season dict
                 for illness_name in season_dict:
                     possible_illnesses += [illness_name] * season_dict[illness_name]
+                # pick a random illness from those possible
                 random_index = int(random.random() * len(possible_illnesses))
                 chosen_illness = possible_illnesses[random_index]
+                # if a non-kitten got kittencough, switch it to whitecough instead
                 if chosen_illness == 'kittencough' and (not cat.status.rank.is_baby()):
                     chosen_illness = 'whitecough'
+                # create event text
                 try:
                     event_string = _ww_clinical.heat_notice(cat, chosen_illness, random.choice(Condition_Events.ILLNESS_GOT_STRINGS[chosen_illness]), game)
                 except KeyError:
+                    # try to translate the illness
                     chosen_illness = i18n.t(f'conditions.illnesses.{chosen_illness}')
                     event_string = i18n.t('defaults.illness_get_event', illness=chosen_illness)
+                    # just in case we couldn't translate it
                     event_string.replace('conditions.illnesses.', '')
+                # make em sick
                 cat.get_ill(chosen_illness)
                 event_string = event_text_adjust(Cat, text=event_string, main_cat=cat)
+        # if an event happened, then add event to cur_event_list and save death if it happened.
         if event_string:
             types = ['health']
             if cat.dead:
                 types.append('birth_death')
             game.cur_events_list.append(Single_Event(event_string, types, cat_dict=cat_dict))
+        # just double-checking that trigger is only returned True if the cat is dead
         if cat.dead:
             triggered = True
         else:
@@ -166,8 +214,10 @@ class Condition_Events:
 
     @staticmethod
     def handle_injuries(cat, random_cat=None):
-
-
+        """
+        This function handles injuries overall by randomly injuring cat (or not).
+        Returns: boolean - if an event was triggered
+        """
         triggered = False
         random_number = int(random.random() * game.get_config_value('condition_related', f'{game.clan.game_mode}_injury_chance', war_subject=cat))
         if cat.dead:
@@ -175,6 +225,7 @@ class Condition_Events:
             return triggered
         if constants.CONFIG['event_generation']['debug_type_override'] == 'injury' and random_cat:
             create_short_event(event_type='health', main_cat=cat, random_cat=random_cat)
+        # handle if the current cat is already injured
         if cat.is_injured():
             for injury in cat.injuries:
                 if injury == 'pregnant' and cat.ID not in game.clan.pregnancy_data:
@@ -185,17 +236,21 @@ class Condition_Events:
                     return triggered
             triggered = Condition_Events.handle_already_injured(cat)
         else:
+            # EVENTS
             if not triggered and cat.personality.trait in ('adventurous', 'bold', 'daring', 'confident', 'ambitious', 'bloodthirsty', 'fierce', 'strict', 'troublesome', 'vengeful', 'impulsive') and (random_number <= 15):
                 triggered = True
             elif not triggered and random_number <= 5:
                 triggered = True
             if triggered:
+                # CLAN FOCUS!
                 if _ww_clan_focus.for_cat(game, cat):
                     stopping_chance = constants.CONFIG['focus']['rest_and_recover']['injury_prevent']
                     if not int(random.random() * stopping_chance):
                         return False
                 create_short_event(event_type='health', main_cat=cat, random_cat=random_cat)
+        # just double-checking that trigger is only returned True if the cat is dead
         if cat.status.rank != CatRank.LEADER:
+            # only checks for non-leaders, as leaders will not be dead if they are just losing a life
             if cat.dead:
                 triggered = True
             else:
@@ -204,8 +259,11 @@ class Condition_Events:
 
     @staticmethod
     def handle_permanent_conditions(cat, condition=None, injury_name=None, scar=None, born_with=False):
-
-
+        """
+        this function handles overall the permanent conditions of a cat.
+        returns boolean if event was triggered
+        """
+        # dict of possible physical conditions that can be acquired from relevant scars
         scar_to_condition = {'THREE': ['one bad eye', 'failing eyesight'], 'FOUR': ['weak leg'], 'LEFTEAR': ['partial hearing loss'], 'RIGHTEAR': ['partial hearing loss'], 'NOLEFTEAR': ['partial hearing loss'], 'NORIGHTEAR': ['partial hearing loss'], 'NOEAR': ['partial hearing loss', 'deaf'], 'NOPAW': ['lost a leg'], 'NOTAIL': ['lost their tail'], 'HALFTAIL': ['lost their tail'], 'BRIGHTHEART': ['one bad eye'], 'LEFTBLIND': ['one bad eye', 'failing eyesight'], 'RIGHTBLIND': ['one bad eye', 'failing eyesight'], 'BOTHBLIND': ['failing eyesight', 'blind'], 'MANLEG': ['weak leg', 'twisted leg'], 'RATBITE': ['weak leg'], 'LEGBITE': ['weak leg'], 'TOETRAP': ['weak leg'], 'HINDLEG': ['weak leg'], 'THROAT': ['damaged throat']}
         scarless_conditions = ('weak leg', 'paralyzed', 'raspy lungs', 'wasting disease', 'blind', 'failing eyesight', 'one bad eye', 'partial hearing loss', 'deaf', 'constant joint pain', 'constantly dizzy', 'recurring shock', 'lasting grief', 'persistent headaches', 'selective mutism', 'absent', 'crooked jaw')
         got_condition = False
@@ -238,6 +296,9 @@ class Condition_Events:
         if got_condition is True:
             return perm_condition
 
+    # ---------------------------------------------------------------------------- #
+    #                               helper functions                               #
+    # ---------------------------------------------------------------------------- #
     @staticmethod
     def handle_already_ill(cat):
         from expansions.beneath_silverpelt.native_protection import attempt_serial, protected_since, corrected_text
@@ -247,39 +308,53 @@ class Condition_Events:
         illness_progression = {'running nose': 'whitecough', 'kittencough': 'whitecough', 'whitecough': 'greencough', 'greencough': 'yellowcough', 'yellowcough': 'redcough', 'an infected wound': 'a festering wound', 'heat exhaustion': 'heat stroke', 'stomachache': 'diarrhea', 'grief stricken': 'lasting grief'}
         cat_dict = {'m_c': cat}
         Condition_Events.rebuild_strings()
+        # ---------------------------------------------------------------------------- #
+        #                         handle currently sick cats                           #
+        # ---------------------------------------------------------------------------- #
+        # making a copy, so we can iterate through copy and modify the real dict at the same time
         illnesses = deepcopy(cat.illnesses)
         for illness in illnesses:
             if illness in switch_get_value(Switch.skip_conditions):
                 continue
             _ww_guard_before = attempt_serial(cat)
+            # moon skip to try and kill or heal cat
             skipped = cat.moon_skip_illness(illness)
             if protected_since(cat, _ww_guard_before):
                 event_list.append(corrected_text('', [cat]).strip())
                 break
+            # if event trigger was true, events should be skipped for this illness
             if skipped is True:
                 continue
+            # death event text and break bc any other illnesses no longer matter
             if cat.dead or (cat.status.is_leader and starting_life_count != _ww_leader_counter(cat, game).remaining):
                 try:
                     possible_string_list = Condition_Events.ILLNESS_DEATH_STRINGS[illness]
                     event = random.choice(possible_string_list)
+                    # first event in string lists is always appropriate for history formatting
                     history_event = possible_string_list[0]
                 except KeyError:
                     logging.warning('%s does not have an illness death string, placeholder used.', illness)
                     event = i18n.t('defaults.illness_death_event')
                     history_event = i18n.t('defaults.illness_death_history')
                 event = event_text_adjust(Cat, event, main_cat=cat)
+                # add life loss message
                 if cat.status.is_leader:
                     event = event + ' ' + _ww_leader_notice(cat, game, get_leader_life_notice)
+                # add death to history
                 cat.history.add_death(condition=illness, death_text=history_event.strip())
+                # clear event list to get rid of any healed or risk event texts from other illnesses
                 event_list.clear()
                 event_list.append(event)
                 game.herb_events_list.append(event)
                 break
+            # if the leader died, then break before handling other illnesses cus they'll be fully healed or dead-dead
             if cat.status.is_leader and starting_life_count != _ww_leader_counter(cat, game).remaining:
                 break
+            # heal the cat
             elif cat.healed_condition is True:
                 cat.history.remove_possible_history(illness)
                 switch_append_list_value(Switch.skip_conditions, illness)
+                # gather potential event strings for healed illness
                 try:
                     possible_string_list = Condition_Events.ILLNESS_HEALED_STRINGS[illness]
                 except:
@@ -291,6 +366,7 @@ class Condition_Events:
                     cat.illnesses.pop(illness)
                 except:
                     print('ERROR: removing illness')
+                # make sure complications get reset if infection or fester were healed
                 if illness in ('an infected wound', 'a festering wound'):
                     for injury in cat.injuries:
                         keys = cat.injuries[injury].keys()
@@ -301,8 +377,10 @@ class Condition_Events:
                         if 'complication' in keys:
                             cat.permanent_condition[condition]['complication'] = None
                 cat.healed_condition = False
+                # move to next illness, the cat can't get a risk from an illness that has healed
                 continue
             Condition_Events.give_risks(cat, event_list, cat_dict, illness, illness_progression, illnesses, cat.illnesses)
+        # joining event list into one event string
         event_string = None
         if len(event_list) > 0:
             event_string = ' '.join(event_list)
@@ -322,14 +400,19 @@ class Condition_Events:
 
     @staticmethod
     def handle_already_injured(cat):
+        """
+        This function handles, when the cat is already injured
+        Returns: True if an event was triggered, False if nothing happened
+        """
         from wilder_worlds_core import recovery_notices
         from expansions.beneath_silverpelt.native_protection import attempt_serial, protected_since, corrected_text
-
+        '\n        This function handles, when the cat is already injured\n        Returns: True if an event was triggered, False if nothing happened\n        '
         Condition_Events.rebuild_strings()
         triggered = False
         event_list = []
         injury_progression = {'poisoned': 'redcough', 'shock': 'lingering shock'}
         cat_dict = {'m_c': cat}
+        # need to hold this number so that we can check if the leader has died
         starting_life_count = _ww_leader_counter(cat, game).remaining
         injuries = deepcopy(cat.injuries)
         for injury in injuries:
@@ -348,15 +431,19 @@ class Condition_Events:
                 try:
                     possible_string_list = Condition_Events.INJURY_DEATH_STRINGS[injury]
                     event = random.choice(possible_string_list)
+                    # first string in the list is always appropriate for history text
                     history_text = possible_string_list[0]
                 except KeyError:
                     logging.warning('%s does not have an injury death string, placeholder used.', injury)
                     event = i18n.t('defaults.injury_death_event')
                     history_text = i18n.t('defaults.injury_death_history')
                 event = event_text_adjust(Cat, event, main_cat=cat)
+                # add life loss message
                 if cat.status.is_leader:
                     event = event + ' ' + _ww_leader_notice(cat, game, get_leader_life_notice)
+                # add death to history
                 cat.history.add_death(condition=injury, death_text=history_text.strip())
+                # clear event list first to make sure any heal or risk events from other injuries are not shown
                 event_list.clear()
                 event_list.append(event)
                 game.herb_events_list.append(event)
@@ -364,12 +451,15 @@ class Condition_Events:
             elif cat.healed_condition:
                 switch_append_list_value(Switch.skip_conditions, injury)
                 triggered = True
+                # Try to give a scar, and get the event text to be displayed
                 event, scar_given = Scar_Events.handle_scars(cat, injury)
+                # If a scar was not given, we need to grab a separate healed event
                 if not scar_given:
                     try:
                         event = Condition_Events.get_valid_string_from_list(Condition_Events.INJURY_HEALED_STRINGS[injury], cat)
                     except KeyError:
                         logger.warning("%s couldn't be found in the healed strings dict! placeholder used.", injury)
+                        # try to translate the string
                         new_injury = i18n.t(f'conditions.injuries.{injury}')
                         new_injury.replace('conditions.injuries.', '')
                         event = i18n.t('defaults.injury_healed_event', injury=new_injury)
@@ -380,26 +470,33 @@ class Condition_Events:
                 cat.history.remove_possible_history(injury)
                 cat.injuries.pop(injury)
                 cat.healed_condition = False
+                # try to give a permanent condition based on healed injury and new scar if any
                 condition_got = Condition_Events.handle_permanent_conditions(cat, injury_name=injury, scar=scar_given)
                 if condition_got is not None:
+                    # gather potential event strings for gotten condition
                     try:
                         possible_string_list = recovery_notices.permanent_text(Condition_Events.PERMANENT_CONDITION_GOT_STRINGS, injury, condition_got, i18n.config.get('locale'))
                     except KeyError:
                         logger.warning('No string found for %s causing %s. Placeholder used.', injury, condition_got)
+                        # try to translate the injury & condition
                         translated_injury = i18n.t(f'conditions.injuries.{injury}')
                         translated_injury.replace('conditions.injuries.', '')
                         translated_condition = i18n.t(f'conditions.permanent_conditions.{condition_got}')
                         translated_condition.replace('conditions.permanent_conditions.', '')
                         possible_string_list = [i18n.t('defaults.permanent_condition_from_injury_event', injury=translated_injury, condition=translated_condition)]
                         del translated_condition, translated_injury
+                    # choose event string and ensure Clan's med cat number aligns with event text
                     med_list = _ww_patient_medics(Cat, game, cat, [CatRank.MEDICINE_CAT, CatRank.MEDICINE_APPRENTICE], working=True)
+                    # If the cat is a med cat, don't consider them as one for the event.
                     if cat in med_list:
                         med_list.remove(cat)
+                    # Choose med cat, if you can
                     if med_list:
                         med_cat = random.choice(med_list)
                     else:
                         med_cat = None
                     accepted_events = []
+                    # Ensure that the Clan's med cat number aligns with event text
                     if not med_cat:
                         for string_event in possible_string_list:
                             if 'r_c' not in string_event:
@@ -414,7 +511,7 @@ class Condition_Events:
                     event = accepted_events[random_index]
                     if 'r_c' in event:
                         cat_dict['r_c'] = med_cat
-                    event = event_text_adjust(Cat, event, main_cat=cat, random_cat=med_cat)
+                    event = event_text_adjust(Cat, event, main_cat=cat, random_cat=med_cat)  # adjust the text
                 if event is not None:
                     event_list.append(event)
                 continue
@@ -432,8 +529,12 @@ class Condition_Events:
 
     @staticmethod
     def handle_already_disabled(cat):
+        """
+        this function handles what happens if the cat already has a permanent condition.
+        Returns: boolean (if something happened) and the event_string
+        """
         from expansions.beneath_silverpelt.native_protection import attempt_serial, protected_since, corrected_text
-
+        '\n        this function handles what happens if the cat already has a permanent condition.\n        Returns: boolean (if something happened) and the event_string\n        '
         triggered = False
         event_types = ['health']
         event_list = []
@@ -442,6 +543,7 @@ class Condition_Events:
         cat_dict = {'m_c': cat}
         conditions = deepcopy(cat.permanent_condition)
         for condition in conditions:
+            # checking if the cat has a congenital condition to reveal and handling duration and death
             prev_lives = _ww_leader_counter(cat, game).remaining
             _ww_guard_before = attempt_serial(cat)
             state = cat.moon_skip_permanent_condition(condition)
@@ -449,6 +551,7 @@ class Condition_Events:
                 event_list.append(corrected_text('', [cat]).strip())
                 triggered = True
                 break
+            # if cat is dead, break
             if cat.dead or _ww_leader_counter(cat, game).remaining < prev_lives:
                 triggered = True
                 event_types.append('birth_death')
@@ -457,18 +560,25 @@ class Condition_Events:
                 if cat.status.is_leader and _ww_leader_counter(cat, game).remaining >= 1:
                     event = i18n.t('defaults.complications_death_event_leader', condition=translated_condition)
                 event_list.append(event)
+                # add to death history
                 cat.history.add_death(death_text=i18n.t('defaults.complications_death_history', condition=translated_condition))
                 game.herb_events_list.append(event)
                 break
+            # skipping for whatever reason
             if state == 'skip':
                 continue
+            # revealing perm condition
             if state == 'reveal':
+                # gather potential event strings for gotten risk
                 possible_string_list = Condition_Events.CONGENITAL_CONDITION_GOT_STRINGS[condition]
+                # choose event string and ensure Clan's med cat number aligns with event text
                 random_index = int(random.random() * len(possible_string_list))
                 med_list = _ww_patient_medics(Cat, game, cat, [CatRank.MEDICINE_CAT, CatRank.MEDICINE_APPRENTICE], working=True, sort=True)
                 med_cat = None
                 has_parents = False
                 if cat.parent1 is not None and cat.parent2 is not None:
+                    # Check if the parent is in Cat.all_cats. If not, they are faded are dead.
+                    # If they have a med parent, this will be flicked to True in the next couple lines.
                     med_parent = False
                     if cat.parent1 in Cat.all_cats:
                         parent1_dead = Cat.all_cats[cat.parent1].dead
@@ -495,11 +605,12 @@ class Condition_Events:
                         random_index = 1
                         med_cat = None
                 event = possible_string_list[random_index]
-                event = event_text_adjust(Cat, event, main_cat=cat, random_cat=med_cat)
+                event = event_text_adjust(Cat, event, main_cat=cat, random_cat=med_cat)  # adjust the text
                 event_list.append(event)
                 if med_cat:
                     cat_dict['r_c'] = med_cat
                 continue
+            # give risks
             Condition_Events.give_risks(cat, event_list, cat_dict, condition, condition_progression, conditions, cat.permanent_condition)
         Condition_Events.determine_retirement(cat, triggered)
         if len(event_list) > 0:
@@ -516,7 +627,9 @@ class Condition_Events:
                 if cat.permanent_condition[condition]['severity'] not in ('major', 'severe'):
                     continue
                 if cat.permanent_condition[condition]['severity'] == 'severe':
-                    retire_chances = {CatAge.NEWBORN: 0, CatAge.KITTEN: 0, CatAge.ADOLESCENT: 50, CatAge.YOUNG_ADULT: 10, CatAge.ADULT: 5, CatAge.SENIOR_ADULT: 5, CatAge.SENIOR: 5}
+                    # Higher chances for "severe". These are meant to be nearly 100% without
+                    # being 100%
+                    retire_chances = {CatAge.NEWBORN: 0, CatAge.KITTEN: 0, CatAge.ADOLESCENT: 50, CatAge.YOUNG_ADULT: 10, CatAge.ADULT: 5, CatAge.SENIOR_ADULT: 5, CatAge.SENIOR: 5}  # This is high so instances where a cat retires the same moon they become an apprentice is rare
                 else:
                     retire_chances = {CatAge.NEWBORN: 0, CatAge.KITTEN: 0, CatAge.ADOLESCENT: 100, CatAge.YOUNG_ADULT: 80, CatAge.ADULT: 70, CatAge.SENIOR_ADULT: 50, CatAge.SENIOR: 10}
                 chance = int(retire_chances.get(cat.age))
@@ -536,6 +649,7 @@ class Condition_Events:
                     if cat.age == CatAge.ADOLESCENT:
                         event += i18n.t('hardcoded.condition_retire_adolescent_ceremony', clan=game.clan.displayname, newname=cat.name.prefix + cat.name.suffix)
                     cat.retire_cat()
+                    # Don't add this to the condition event list: instead make it its own event, a ceremony.
                     game.cur_events_list.append(Single_Event(event_text_adjust(Cat, event, main_cat=cat), 'ceremony', retire_involved, cat_dict=cat_dict))
                     if cat.ID == game.clan.your_cat.ID:
                         if 'retire' not in switch_get_value(Switch.windows_dict):
@@ -559,36 +673,47 @@ class Condition_Events:
                     continue
                 if risk['name'] == 'an infected wound' and 'a festering wound' in cat.illnesses:
                     continue
+                # adjust chance of risk gain if Clan has enough meds
                 chance = risk['chance']
                 if medicine_cats_can_cover_clan(Cat.all_cats.values(), get_amount_cat_for_one_medic(game.clan)):
-                    chance += 10
+                    chance += 10  # lower risk if enough meds
                 if not _ww_patient_medics(Cat, game, cat, [CatRank.MEDICINE_CAT], working=True) and chance != 0:
-                    chance = int(chance * 0.75)
-                    if chance <= 0:
+                    chance = int(chance * 0.75)  # higher risk if no meds and risk chance wasn't 0
+                    if chance <= 0:  # ensure that chance is never 0
                         chance = 1
+                # if we hit the chance, then give the risk if the cat does not already have the risk
                 if chance != 0 and _ww_week_risk_hit(cat, condition, chance) and (risk['name'] not in dictionary):
+                    # check if the new risk is a previous stage of a current illness
                     if risk['name'] in progression:
                         if progression[risk['name']] in dictionary:
+                            # if it is, then break instead of giving the risk
                             break
                     new_condition_name = risk['name']
+                    # lower risk of getting it again if not a perm condition
                     for _risk in dictionary[condition]['risks']:
                         if _risk['name'] == new_condition_name:
                             if new_condition_name in ['an infected wound', 'a festering wound']:
+                                # if it's infection or festering, we're removing the chance completely
+                                # this is both to prevent annoying infection loops
+                                # and bc the illness/injury difference causes problems
                                 _risk['chance'] = 0
                             else:
                                 _risk['chance'] = risk['chance'] + 20
                     med_cat = None
                     removed_condition = False
                     try:
+                        # gather potential event strings for gotten condition
                         if dictionary == cat.illnesses:
                             possible_string_list = Condition_Events.ILLNESS_RISK_STRINGS[condition][new_condition_name]
                         elif dictionary == cat.injuries:
                             possible_string_list = Condition_Events.INJURY_RISK_STRINGS[condition][new_condition_name]
                         else:
                             possible_string_list = Condition_Events.PERM_CONDITION_RISK_STRINGS[condition][new_condition_name]
+                        # if it is a progressive condition, then remove the old condition and keep the new one
                         if condition in progression and new_condition_name == progression.get(condition):
                             removed_condition = True
                             dictionary.pop(condition)
+                        # choose event string and ensure Clan's med cat number aligns with event text
                         random_index = int(random.random() * len(possible_string_list))
                         med_list = _ww_patient_medics(Cat, game, cat, [CatRank.MEDICINE_CAT, CatRank.MEDICINE_APPRENTICE], working=True, sort=True)
                         if len(med_list) == 0:
@@ -609,9 +734,11 @@ class Condition_Events:
                     if condition == _ww_water_injury and new_condition_name == 'whitecough' and ('unable to fight off' in event):
                         event = 'm_c has developed whitecough while recovering from the water {PRONOUN/m_c/subject} inhaled.'
                     event = _ww_cold_recovery.risk_text(cat, condition, new_condition_name, event, game)
-                    event = event_text_adjust(Cat, event, main_cat=cat, random_cat=med_cat)
+                    event = event_text_adjust(Cat, event, main_cat=cat, random_cat=med_cat)  # adjust the text
                     event_list.append(event)
+                    # we add the condition to this game switch, this is so we can ensure it's skipped over for this moon
                     switch_append_list_value(Switch.skip_conditions, new_condition_name)
+                    # here we give the new condition
                     if new_condition_name in Condition_Events.INJURIES:
                         _ww_cold_existed = new_condition_name in cat.injuries
                         cat.get_injured(new_condition_name, event_triggered=event_triggered)
@@ -639,6 +766,7 @@ class Condition_Events:
                         cat.get_permanent_condition(new_condition_name, event_triggered=event_triggered)
                         _ww_preserve_grief_transition(cat, new_condition_name, _ww_grief_transition, game)
                         break
+                    # break out of risk giving loop cus we don't want to give multiple risks for one condition
                     break
 Condition_Events.rebuild_strings()
 from integration.quarter_moon.resources import install_condition as _ww_week_install_nutrition

@@ -5,7 +5,7 @@ from wilder_worlds_core import neighbor_population as _ww_neighbor_population
 from wilder_worlds_core import neighbor_life as _ww_neighbor_life
 from expansions.the_warriors_path import native_duty as _ww_tick_duty
 from wilder_worlds_core.leadership import can_succeed as _ww_can_succeed
-
+'Weekly native dispatcher with distinct diagnostic and release activation.'
 from functools import wraps
 from .clock import Calendar
 from . import persistence, native_health, cooldowns, pregnancy, resources, milestones, narrative, warning_text, new_life
@@ -222,8 +222,16 @@ def one_week(game, events, monthly):
         _ww_leader_trip.finish(game, events, Cat)
         from wilder_worlds_core.deputy_appointments import after_turn as _ww_deputy_appointments
         _ww_deputy_appointments(game, events, Cat)
+        from wilder_worlds_core.outsider_factions import advance as _ww_outsider_factions
+        _ww_outsider_factions(Cat, game)
+        from wilder_worlds_core.outsider_regions import advance as _ww_outsider_regions
+        _ww_outsider_regions(Cat, game)
+        from wilder_worlds_core.outsider_reputation import advance as _ww_outsider_reputation
+        _ww_outsider_reputation(Cat, game)
         from wilder_worlds_core.childhood import offer as _ww_nursery_offer
         _ww_nursery_offer(Cat, game)
+        from wilder_worlds_core.camp_social_invites import offer as _ww_social_offer
+        _ww_social_offer(Cat, game)
         warning_text.repair(game)
         _ww_neighbor_life.after_week(game, Cat)
         _ww_tick_duty.expire()

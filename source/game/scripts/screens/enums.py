@@ -3,11 +3,13 @@ from enum import StrEnum
 
 class GameScreen(StrEnum):
     START = "start_screen"
+    # screens access through start screen
     MAKE_CLAN = "make_clan_screen"
     SWITCH_CLAN = "switch_clan_screen"
     SETTINGS = "settings_screen"
     EVENT_EDIT = "event_edit_screen"
 
+    # screens accessed through top menu
     CAMP = "camp_screen"
     LIST = "list_screen"
     EVENTS = "events_screen"
@@ -15,12 +17,14 @@ class GameScreen(StrEnum):
     ALLEGIANCES = "allegiances_screen"
     CLAN_SETTINGS = "clan_settings_screen"
 
+    # den/work screens
     LEADER_DEN = "leader_den_screen"
     MED_DEN = "med_den_screen"
     WARRIOR_DEN = "warrior_den_screen"
     MEDIATION = "mediation_screen"
 
     PROFILE = "profile_screen"
+    # screens accessed through profile
     CEREMONY = "ceremony_screen"
     SPRITE_INSPECT = "sprite_inspect_screen"
     RELATIONSHIP = "relationship_screen"
@@ -31,6 +35,7 @@ class GameScreen(StrEnum):
     CHOOSE_MENTOR = "choose_mentor_screen"
     CHOOSE_ADOPTIVE_PARENT = "choose_adoptive_parent_screen"
 
+    # LifeGen Screens
     ACHIEVEMENTS = "achievements_screen"
     AFFAIR = "affair_screen"
     CHOOSE_REBORN = "choose_reborn_screen"

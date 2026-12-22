@@ -55,7 +55,7 @@ def lesson_plan(value):
 
 
 def overview(value):
-
+    """Show the exercise and estimated rewards before the detailed skill account."""
     skill_name = SKILLS[value["focus"]].lower()
     lines = [escape(lesson_plan(value))]
     for pupil in value["pupils"]:
@@ -92,8 +92,8 @@ def overview(value):
 
 
 def feedback(value):
-
-
+    # Both pages use the same preview. Switching pages must not book the lesson
+    # or change which mentor, pupils or rewards the player is considering.
     return Feedback(overview(value), body(value))
 
 

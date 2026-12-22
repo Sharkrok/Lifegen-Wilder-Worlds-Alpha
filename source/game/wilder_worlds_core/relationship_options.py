@@ -76,13 +76,15 @@ def remember_patrol(player, party):
         remember_conversation(first, second, player=player)
 
 
-def contact_ids(cat, *, personal):
+def contact_ids(cat, *, personal, family_identity=True):
     from .affectionate_gifts import public_parents
 
     history = cat.history.beginning or {}
     parents = public_parents(cat)
-    known = parents.union(history.get("ww_kit_contacts", ()))
-    if personal:
+    known = set(history.get("ww_kit_contacts", ()))
+    if family_identity:
+        known.update(parents)
+    if personal and family_identity:
         from .parentage_visibility import display_blood
 
         known.update(display_blood(cat, cat))
@@ -94,12 +96,13 @@ def contact_ids(cat, *, personal):
     for talk in history.get("ww_social_conversations", {}).get("talks", ()):
         if isinstance(talk, dict) and talk.get("listener") == cat.ID:
             known.add(talk.get("speaker"))
-    for key in ("ww_initial_family", "ww_found_parentage", "ww_litter_news"):
-        family = history.get(key) or {}
-        members = family.get("members", ())
-        if cat.ID in members:
-            known.update(members)
-            known.update(family.get("adopters", ()))
+    if family_identity:
+        for key in ("ww_initial_family", "ww_found_parentage", "ww_litter_news"):
+            family = history.get(key) or {}
+            members = family.get("members", ())
+            if cat.ID in members:
+                known.update(members)
+                known.update(family.get("adopters", ()))
     for week in history.get("ww_dependent_kit_care", {}).get("weeks", ()):
         known.add(week.get("carer"))
     for moment in history.get("ww_childhood_moments", {}).get("moments", ()):
@@ -129,7 +132,12 @@ def starting_family(cat, other, known=None):
     if known is None:
         known = public_parents(cat)
     siblings = bool(known and same_litter(cat, other) and known.intersection(public_parents(other)))
-    return other.ID in known, siblings
+    other_home = other.status.group_ID
+    last_home = getattr(other.status, 'get_last_living_group', None)
+    if other.dead and last_home and getattr(other, 'dead_for', cat.moons) < cat.moons:
+        other_home = last_home()
+    same_home = cat.status.group_ID is not None and cat.status.group_ID == other_home
+    return other.ID in known and same_home, siblings
 
 
 def visible_relations(cat, relations, *, player=None):
@@ -176,7 +184,7 @@ def shared_patrols(player, journal):
 
 
 def initialize_contacts(player, registry, journal):
-
+    """Retire unearned starting rolls once, before decisions can read them."""
     from copy import deepcopy
     from .relationship_accounts import shared_history
     from .services import history_beginning
@@ -280,8 +288,98 @@ def retire(edge, *, clear_log=False):
         setattr(edge, "_" + field, 0)
 
 
-def initialize_population(clan, registry, journal):
+def arrival_start(cat):
+    history = getattr(cat.status, "group_history", ()) or ()
+    group = str(cat.status.group_ID)
+    if not history or str(history[-1].get("group")) != group:
+        return None
+    index = len(history) - 1
+    while index and str(history[index - 1].get("group")) == group:
+        index -= 1
+    return [group, index + 1]
 
+
+def arrival_established(first, second, contacts, parents):
+    from .relationship_accounts import shared_history
+
+    if second.ID in contacts[first.ID] or first.ID in contacts[second.ID]:
+        return True
+    edges = first.relationships.get(second.ID), second.relationships.get(first.ID)
+    if any(getattr(edge, "mate", False) for edge in edges) or shared_history(first, second, *edges):
+        return True
+    family = (second.ID in parents[first.ID] or first.ID in parents[second.ID]
+              or bool(parents[first.ID].intersection(parents[second.ID])))
+    if family:
+        first_arrival, second_arrival = arrival_start(first), arrival_start(second)
+        first_history = getattr(first.status, "group_history", ()) or ()
+        second_history = getattr(second.status, "group_history", ()) or ()
+        first_previous = first_history[:first_arrival[1] - 1] if first_arrival else ()
+        second_previous = second_history[:second_arrival[1] - 1] if second_arrival else ()
+        # Relatives who arrived together from the same previous home can
+        # already have a bond. Revealing a biological parent alone cannot.
+        if first_previous and second_previous and first_previous[-1].get("group"):
+            first_months = sum(entry.get("moons_as", 0) for entry in first_history[first_arrival[1] - 1:])
+            second_months = sum(entry.get("moons_as", 0) for entry in second_history[second_arrival[1] - 1:])
+            return (first_previous[-1].get("group") == second_previous[-1].get("group")
+                    and first_months == second_months)
+    return False
+
+
+def retire_unmet_arrival(cat, registry, player):
+    from copy import deepcopy
+    from .affectionate_gifts import public_parents
+    from .services import history_beginning
+
+    own_contacts = contact_ids(cat, personal=cat is player, family_identity=False)
+    own_parents = public_parents(cat)
+    for other in registry.values():
+        if other is cat or other.dead or other.status.group_ID != cat.status.group_ID:
+            continue
+        contacts = {cat.ID: own_contacts, other.ID: contact_ids(other, personal=other is player, family_identity=False)}
+        parents = {cat.ID: own_parents, other.ID: public_parents(other)}
+        if arrival_established(cat, other, contacts, parents):
+            continue
+        for source, target in ((cat, other), (other, cat)):
+            edge = source.relationships.get(target.ID)
+            if edge is None:
+                continue
+            scores = [getattr(edge, field, 0) for field in SCORE_FIELDS]
+            tiers = list(getattr(edge, 'no_longer_neutral', ()))
+            progress = getattr(edge, '_ww_weekly_social', None)
+            if any(scores) or tiers or progress:
+                prior = history_beginning(source).setdefault('ww_arrival_contact_baseline', {})
+                prior.setdefault(target.ID, [scores, tiers, deepcopy(progress)])
+                retire(edge)
+    history_beginning(cat)['ww_arrival_contacts_reviewed'] = arrival_start(cat) or [str(cat.status.group_ID), 0]
+
+
+def review_saved_arrivals(clan, registry, player, journal):
+    from .hearing_jurisdiction import registered
+
+    arrivals = {}
+    for cat in registry.values():
+        if cat.dead or getattr(cat, 'faded', False):
+            continue
+        arrival = arrival_start(cat)
+        if not arrival or arrival[1] == 1 or not registered(clan, arrival[0]):
+            continue
+        reviewed = (cat.history.beginning or {}).get('ww_arrival_contacts_reviewed')
+        history = getattr(cat.status, 'group_history', ()) or ()
+        if (isinstance(reviewed, list) and len(reviewed) == 2 and reviewed[0] == arrival[0]
+                and type(reviewed[1]) is int and arrival[1] <= reviewed[1] <= len(history)):
+            continue
+        arrivals[cat.ID] = cat
+    if not arrivals:
+        return
+    for first, second in recorded_meetings(journal, clan):
+        if first in registry and second in registry and (first in arrivals or second in arrivals):
+            remember_conversation(registry[first], registry[second], player=player)
+    for cat in arrivals.values():
+        retire_unmet_arrival(cat, registry, player)
+
+
+def initialize_population(clan, registry, journal):
+    """Upgrade the live relationships once, after the cats and event records are loaded."""
     from copy import deepcopy
     from .affectionate_gifts import public_parents
     from .services import history_beginning
@@ -290,8 +388,12 @@ def initialize_population(clan, registry, journal):
         return
     player = getattr(clan, "your_cat", None)
     cats = {cat.ID: cat for cat in registry.values() if not getattr(cat, "faded", False)}
-    if any(NPC_START in (cat.history.beginning or {}) for cat in cats.values()):
+    review_saved_arrivals(clan, cats, player, journal)
+    unreviewed = {key for key, cat in cats.items() if NPC_START not in (cat.history.beginning or {})}
+    if not unreviewed:
         return
+    first_player_review = (player is not None and player.ID in unreviewed
+                           and CONTACT_START not in (player.history.beginning or {}))
     contacts = {key: contact_ids(cat, personal=cat is player) for key, cat in cats.items()}
     parents = {key: public_parents(cat) for key, cat in cats.items()}
     encounters = set()
@@ -303,11 +405,14 @@ def initialize_population(clan, registry, journal):
     pending = []
     saved = {key: {} for key in cats}
     for key, first in cats.items():
-        if first is player:
-            continue
-        for other, edge in first.relationships.items():
+        edges = first.relationships.items() if key in unreviewed else (
+            (other, first.relationships[other]) for other in unreviewed if other in first.relationships
+        )
+        for other, edge in edges:
             second = cats.get(other)
-            if second is None or second is player or second is first:
+            if second is None or second is first:
+                continue
+            if first_player_review and (first is player or second is player):
                 continue
             if established(first, second, contacts, parents):
                 continue
@@ -319,9 +424,13 @@ def initialize_population(clan, registry, journal):
                 pending.append(edge)
     for a, b in sorted(encounters):
         remember_conversation(cats[a], cats[b], player=player)
-    initialize_contacts(player, registry, journal)
+    if first_player_review:
+        initialize_contacts(player, registry, journal)
     for edge in pending:
         retire(edge)
     for key, cat in cats.items():
-        history = history_beginning(cat)
-        history[NPC_START] = dict(prior=saved[key])
+        if key in unreviewed or saved[key]:
+            history = history_beginning(cat)
+            prior = history.setdefault(NPC_START, dict(prior={}))['prior']
+            for other, values in saved[key].items():
+                prior.setdefault(other, values)

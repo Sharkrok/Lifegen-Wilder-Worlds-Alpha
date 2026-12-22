@@ -1,3 +1,4 @@
+"""Rebind mutable records only inside an isolated same-game copy."""
 from types import SimpleNamespace
 
 from . import event_receipts, starting_families, social_news
@@ -17,7 +18,7 @@ def census(header, old, new):
 
 
 def graduation(value, old, new):
-
+    """Keep the receipt graph and its lookup tables in sync after a rename."""
     if (not isinstance(value, dict) or type(value.get("schema")) is not int
             or value["schema"] != 1 or value.get("clan") != old
             or not isinstance(value.get("receipts"), dict)):
@@ -49,7 +50,7 @@ def graduation(value, old, new):
     value.update(clan=new, receipts=receipts)
 
 def sidecars(folder, old, new, decode, write_json):
-
+    """Rebind current state in the isolated copy. Past stories keep their names."""
     import hashlib
 
     changes = []

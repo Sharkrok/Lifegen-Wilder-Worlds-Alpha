@@ -103,6 +103,14 @@
         "catmint": {
             "one": "catmint pile",
             "many": "catmint piles"
+        },
+        "honey": {
+            "one": "piece of honeycomb",
+            "many": "pieces of honeycomb"
+        },
+        "yew_berries": {
+            "one": "yew berry",
+            "many": "yew berries"
         }
     }
 }

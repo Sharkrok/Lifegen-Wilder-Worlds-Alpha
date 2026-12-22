@@ -1,10 +1,11 @@
+"""Convert and re-load only staged copies through separate native processes."""
 from datetime import datetime, timezone
 from pathlib import Path
 import json, os, shutil, subprocess, uuid
 from . import lifegen_import as transfer
 
 def rejection_message(report):
-
+    """Give the player bounded compatibility facts, without private tracebacks."""
 
     def label(value):
         return ''.join((char for char in str(value) if ord(char) >= 32))[:100]

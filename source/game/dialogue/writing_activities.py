@@ -1,3 +1,4 @@
+"""Retained reviewed dialogue for actual shared camp tasks."""
 CANDIDATES = {'WW_B008_SHARED_ACTIVITIES_01': {'guard': 'draft_gust',
                                   'route': 'camp_activity',
                                   'speaker': 'actor',

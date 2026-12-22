@@ -142,5 +142,12 @@
         "season": [
             "Leaf-bare"
         ]
+    },
+    {
+        "id": "ww_daily_loner",
+        "thoughts": [
+            "Is deciding whether to return to a den or keep travelling",
+            "Wonders which cats have passed through the area recently"
+        ]
     }
 ]

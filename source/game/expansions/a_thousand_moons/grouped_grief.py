@@ -40,7 +40,7 @@ def render(template, cause, recipient, body, kind, owner, adjust):
 
 
 def delivery(original, text, source):
-
+    # A conversation names a particular messenger. Keep that account intact.
     if source not in ("private_message", "Gathering") or not isinstance(original, ReactionText):
         return text
     tagged = ReactionText(text)

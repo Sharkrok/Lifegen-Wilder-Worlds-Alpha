@@ -1,3 +1,4 @@
+"""Read supported completed cases for dialogue; never repair or write histories."""
 from .murders import cases,identifier
 
 
@@ -35,7 +36,7 @@ def _supported(case,registry,histories,inventory,current):
             or str(getattr(victim,'ID',None))!=case.victim):return False
     deaths=_death_rows(victim,case.moon)
     claims=[row for row in inventory if row.victim==case.victim and row.moon==case.moon]
-
+    # A single death cannot establish two competing perpetrators or occurrences.
     if not deaths or len(claims)>len(deaths):return False
     all_k=[row for row in _records(histories.get(case.killer),'is_murderer') if identifier(row.get('victim'))==case.victim]
     all_v=_records(histories.get(case.victim),'is_victim')
@@ -50,13 +51,18 @@ def _supported(case,registry,histories,inventory,current):
     if not all(_record_valid(row,case.killer,case.victim) for row in records):return False
     explicit=sum(identifier(row.get('involved'))==case.killer for row in deaths)
     unspecified=sum(row.get('involved') is None for row in deaths)
-
+    # A legacy single mirror needs an independently recorded killer-linked death.
     return explicit>=n or paired and explicit+unspecified>=n
 
 
 def supported_cases(killer,clan,registry):
+    """Require death support and coherent mirrors before dialogue asserts killing.
 
-
+    A matching pair plus a dated native death can support old records lacking an
+    involved-cat ID. A lone legacy mirror requires that independent ID. Missing
+    victim/death data and conflicting identities, dates or occurrences refuse;
+    a currently revived victim can still have a supported historical death.
+    """
     if (killer is None or clan is None or type(getattr(clan,'age',None)) is not int
             or clan.age<0 or registry.get(str(getattr(killer,'ID',None))) is not killer):return ()
     from wilder_worlds_core.faded_dialogue import evidence_registry
@@ -71,7 +77,7 @@ def supported_cases(killer,clan,registry):
 
 
 def install(module):
-
+    """Use the supported historical pair in both native relationship branches."""
     if getattr(module,'_ww_supported_murder_pairs',False):return
     from contextvars import ContextVar
     from functools import wraps

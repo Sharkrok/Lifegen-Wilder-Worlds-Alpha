@@ -19,6 +19,7 @@ from scripts.ui.scale import ui_scale
 
 
 class PronounCreationWindow(GameWindow):
+    # This window allows the user to create a pronoun set
     PronounCat = namedtuple("PronounCat", ["name", "pronouns"])
 
     def __init__(self, cat, *, draft=None):
@@ -54,6 +55,7 @@ class PronounCreationWindow(GameWindow):
             manager=MANAGER,
         )
 
+        # Create a sub-container for the Demo frame and sample text
         demo_container_rect = ui_scale(pygame.Rect((0, 0), (275, 540)))
         self.demo_container = pygame_gui.core.UIContainer(
             relative_rect=demo_container_rect,
@@ -62,6 +64,7 @@ class PronounCreationWindow(GameWindow):
             anchors={"left": "left", "left_target": self.elements["core_container"]},
         )
 
+        # # Add the Demo frame to the sub-container
         self.elements["demo_frame"] = pygame_gui.elements.UIImage(
             ui_scale(pygame.Rect((0, 4), (208, 288))),
             get_box(BoxStyles.FRAME, (208, 288), sides=(False, True, True, True)),
@@ -69,6 +72,7 @@ class PronounCreationWindow(GameWindow):
             container=self.demo_container,
             anchors={"center": "center"},
         )
+        # Title of Demo Box
         self.elements["demo_title"] = UISurfaceImageButton(
             ui_scale(pygame.Rect((0, -14), (208, 30))),
             "windows.create_pronouns_demo_title",
@@ -84,6 +88,7 @@ class PronounCreationWindow(GameWindow):
         )
         self.elements["demo_title"].disable()
 
+        # Add UITextBox for the sample text to the sub-container
         self.sample_text_box = pygame_gui.elements.UITextBox(
             "screens.change_gender.demo",
             ui_scale(pygame.Rect((0, 4), (195, 268))),
@@ -94,6 +99,7 @@ class PronounCreationWindow(GameWindow):
             text_kwargs={"m_c": self.the_cat},
         )
 
+        # Title
         self.elements["title"] = UISurfaceImageButton(
             ui_scale(pygame.Rect((0, 15), (225, 40))),
             "windows.pronoun_creation",

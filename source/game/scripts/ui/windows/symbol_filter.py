@@ -113,14 +113,17 @@ class SymbolFilterWindow(GameWindow):
             if event.ui_element in self.checkbox.values():
                 for tag, element in self.checkbox.items():
                     if element == event.ui_element:
+                        # handle checked checkboxes becoming unchecked
                         if element.checked:
                             element.uncheck()
+                            # add tag to disallowed list
                             if tag not in switch_get_value(
                                 Switch.disallowed_symbol_tags
                             ):
                                 switch_append_list_value(
                                     Switch.disallowed_symbol_tags, tag
                                 )
+                            # if tag had subtags, also add those subtags
                             if tag in self.possible_tags:
                                 for s_tag in self.possible_tags[tag]:
                                     self.checkbox[s_tag].uncheck()
@@ -132,12 +135,15 @@ class SymbolFilterWindow(GameWindow):
                                             Switch.disallowed_symbol_tags, s_tag
                                         )
 
+                        # handle unchecked checkboxes becoming checked
                         elif not element.checked:
                             element.check()
+                            # remove tag from disallowed list
                             if tag in switch_get_value(Switch.disallowed_symbol_tags):
                                 switch_remove_list_value(
                                     Switch.disallowed_symbol_tags, tag
                                 )
+                            # if tag had subtags, also add those subtags
                             if tag in self.possible_tags:
                                 for s_tag in self.possible_tags[tag]:
                                     self.checkbox[s_tag].check()

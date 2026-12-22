@@ -40,7 +40,34 @@
             "SCAR",
             "BUSTER",
             "HAWKBLAZE",
-            "CAKE"
+            "CAKE",
+            "ANY_REDUCED",
+            "BROKEN_REDUCED",
+            "RINGTAIL_REDUCED",
+            "PANTSTWO_REDUCED",
+            "GOATEE_REDUCED",
+            "PRINCE_REDUCED",
+            "FAROFA_REDUCED"
+        ],
+        [
+            "APPALOOSA_REDUCED",
+            "PAINTED_REDUCED",
+            "SCAR_REDUCED",
+            "BUSTER_REDUCED",
+            "HAWKBLAZE_REDUCED",
+            "CAKE_REDUCED",
+            "WOOD_WINGS",
+            "INKSPILL",
+            "ANGEL",
+            "SKELETON",
+            "WOODFRECKLES",
+            "OVERCOAT",
+            "DUTCH_RABBIT",
+            "OWLFLIGHT"
+        ],
+        [
+            "BROKEN-APPALOOSA",
+            "SPLATTER"
         ]
     ]
 }

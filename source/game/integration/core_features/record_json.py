@@ -1,3 +1,4 @@
+"""Bounded JSON storage for neutral native records."""
 import json
 from .notes_transfer import decode,identifier,clan_name,LIMIT
 

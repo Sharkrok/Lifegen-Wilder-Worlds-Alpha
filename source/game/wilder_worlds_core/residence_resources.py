@@ -16,12 +16,16 @@ _FEEDING = ContextVar("ww_feeding_roster", default=None)
 
 
 def feeding_cats(owner):
+    # One feeding call may serve just one Clan. Reuse that call's roster instead
+    # of counting every cat in the world for each individual meal.
     roster = _FEEDING.get()
     return owner.all_cats.values() if roster is None else roster
 
 
 @contextmanager
 def feeding_roster(cats):
+    # Reset the previous roster even after a failed meal. Otherwise the next
+    # Clan could calculate its food demand using this Clan's population.
     token = _FEEDING.set(tuple(cats))
     try:
         yield
@@ -246,6 +250,8 @@ def visible_herb_log(game):
 
 @lru_cache(maxsize=128)
 def resource_pair(identifier):
+    # The key is immutable. Stock and grant records still need checking
+    # on every read, even when the same Clan just ate from this pile.
     prefix = JOURNEY_PREFIX if identifier.startswith(JOURNEY_PREFIX) else PREFIX
     if not identifier.startswith(prefix):
         raise ValueError("Future residence resource schema needs review.")
@@ -323,6 +329,7 @@ def check_prey(rows):
 
 
 def reviewed(rows, *, herbs=False):
+    # Prey buckets contain only numbers. Herb stores also have lists of ages.
     return {
         identifier: deepcopy(value) if herbs else dict(value)
         for identifier, value in _checked_stores(rows, herbs)

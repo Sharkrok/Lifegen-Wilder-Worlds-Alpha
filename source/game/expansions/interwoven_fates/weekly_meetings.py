@@ -10,6 +10,75 @@ from . import courtship, cross_clan_records as records
 from .courtship_controller import available as eligible, _apply, _opinions
 
 KEY = "ww_weekly_meeting"
+BORDER_INVITATION = "ww_border_visit_invitation"
+
+
+def next_visit(pair):
+    receipt = pair.get(KEY) or {}
+    plans = [plan for plan in (receipt.get("next_visit"), pair.get(BORDER_INVITATION))
+             if isinstance(plan, dict) and type(plan.get("due")) is int
+             and plan["due"] >= 0 and plan.get("period") in ("dusk", "night")]
+    return max(plans, key=lambda plan: plan["due"], default=None)
+
+
+def invite_from_border(first, second, game, *, site=None, rng=None):
+    from dialogue.voices import temperament
+
+    pair = bond(first, second, game)
+    if pair is None:
+        return None
+    now = tick(game)
+    previous = next_visit(pair)
+    if previous and previous["due"] >= now - 1:
+        return None
+    edges = [cat.relationships.get(other.ID) for cat, other in ((first, second), (second, first))]
+    romantic = pair["ww_meeting_kind"] != "friend"
+    if not romantic and not all(edge and edge.like >= 25 and edge.trust >= 15 for edge in edges):
+        return None
+    if any(edge is None or edge.trust < 0 for edge in edges):
+        return None
+    rng = rng or random.Random(f"{game.clan.name}:{now}:{first.ID}:{second.ID}:border invitation")
+    if rng.random() >= (.75 if romantic else .50):
+        return None
+    period = "night" if romantic and not pair["revealed"] else "dusk"
+    plan = dict(due=now + 1, period=period, invited=True)
+    if isinstance(site, dict) and isinstance(site.get("id"), str) and isinstance(site.get("name"), str):
+        plan.update(site=site["id"], location=site["name"])
+    revision = pair.get("revision", 0)
+    pair.pop("ww_meeting_kind", None)
+    pair[BORDER_INVITATION] = plan
+    records.store(pair, first, second, expected_revision=revision)
+    location = "here" if "site" in plan else "near the border"
+    style = temperament(second)
+    if romantic:
+        return f'{second.name} lowers their voice. “I miss having time to ourselves. Could you meet me {location} at {period} next week?”'
+    if style == "wry":
+        return f'{second.name} grins. “We never seem to get enough time to talk. Want to meet {location} at {period} next week?”'
+    return f'Before leaving, {second.name} asks quietly, “Would you like to meet {location} at {period} next week, if you can?”'
+
+
+def remind(owner, game):
+    from scripts.event_class import Single_Event
+
+    actor = game.clan.your_cat
+    for pair in records.mapping(actor).values():
+        if (not isinstance(pair, dict) or not isinstance(pair.get("cats"), list)
+                or pair.get("stage") not in ("friends", "secret_meetings", "secret_mates")):
+            continue
+        plan = next_visit(pair)
+        if not plan or plan["due"] != tick(game):
+            continue
+        other = next((owner.all_cats.get(identifier) for identifier in pair["cats"] if identifier != actor.ID), None)
+        if other is None or other.dead or not courtship.valid(actor, other):
+            continue
+        if plan.get("invited"):
+            location = f" at {plan['location']}" if plan.get("location") else " near the border"
+            words = f"You remember that {other.name} invited you to meet{location} at {plan['period']} this week. You could arrange a private visit if you wish."
+        else:
+            words = f"You remember your promise to see {other.name} at {plan['period']} this week. You hope you'll both find the time."
+        event = Single_Event(escape(words), ["misc"], [actor.ID], {"y_c": actor})
+        event._ww_event_unknown_fields = {"ww_private_thought": actor.ID}
+        game.cur_events_list.append(event)
 
 
 def private_pair(first, second):
@@ -53,7 +122,7 @@ def bond(first, second, game):
             return None
         established = mates and saved is not None and saved["stage"] == "secret_mates"
         if established:
-
+            # An existing couple can still meet when closed to new partners.
             for cat, partner in ((first, second), (second, first)):
                 dateable = getattr(cat, "is_dateable", None)
                 if dateable is not None and not dateable(partner, ignore_no_mates=True):
@@ -74,14 +143,28 @@ def bond(first, second, game):
         cat.relationships.get(other.ID)
         for cat, other in ((first, second), (second, first))
     ]
-    if not mates and not all(
-        edge is not None and max(edge.like, edge.trust) >= 20 for edge in edges
-    ):
-        return None
+    if not mates:
+        from wilder_worlds_core.relationship_options import contact_ids
+
+        minimum = -20 if pair.get("meetings", 0) else 8
+        if not all(edge is not None and max(edge.like, edge.trust) >= minimum for edge in edges):
+            return None
+        if (saved is None and second.ID not in contact_ids(first, personal=True, family_identity=False)
+                and not getattr(edges[0], "log", ())):
+            return None
     pair["ww_meeting_kind"] = (
-        "mates" if mates or pair["stage"] == "secret_mates" else "friend"
+        "mates" if mates or pair["stage"] == "secret_mates"
+        else "courtship" if pair["stage"] == "secret_meetings" else "friend"
     )
     return pair
+
+
+def romance_open(first, second):
+    from scripts.clan_package.settings import get_clan_setting
+    from .courtship_progress import _permission
+
+    return (min(first.moons, second.moons) >= 12 and courtship.valid(first, second, romance=True)
+            and _permission(first, second, bool(get_clan_setting("affair"))))
 
 
 def fit(cat, game):
@@ -154,7 +237,7 @@ def complete(owner, game, row, *, rng=random):
     step(owner, game, row, "quiet", rng=rng)
     if row["meeting_session"]["phase"] == "conversation":
         page = row["meeting_session"]["scene"]
-        if page["id"].startswith("family_"):
+        if page["id"].startswith("family_") or page["id"] in ("mate_proposal", "mate_proposal_declined"):
             choice = "wait" if any(item["id"] == "wait" for item in page["replies"]) else "end"
         else:
             choice = "talk" if page["id"] == "mates" else page["replies"][0]["id"]

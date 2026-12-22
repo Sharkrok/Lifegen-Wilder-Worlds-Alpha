@@ -200,6 +200,10 @@ def welcome(cat, group, clan, world, owner):
         member.clan = str(clan.displayname)
         world.add_cat(member)
         owner.outside_cats[member.ID] = member
+    from .relationship_options import retire_unmet_arrival
+
+    for member in (cat, *children):
+        retire_unmet_arrival(member, owner.all_cats, world.your_cat)
     return [kit.ID for kit in children]
 
 
@@ -221,3 +225,11 @@ def settle_rank(cat, requested=None):
         cat.rank_change(rank, new_thought=False)
     cat.name.status = cat.status.rank
     cat.update_mentor()
+
+
+def arrival_notice(event, invited, game, group):
+    if invited:
+        from .event_records import camp_announcement
+
+        return camp_announcement(event, game, group)
+    return event

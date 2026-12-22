@@ -521,7 +521,7 @@ def public_reports(report, cats=None):
     from wilder_worlds_core.name_mentions import bound
     from .state import NEWS_HEADING
 
-
+    # Start with the filtered text so private announcements stay private.
     groups = {}
     facts = {}
     for fact in visible_facts(report):
@@ -611,7 +611,7 @@ def news_workspace(game, scene):
     scene["news_filter"] = selected
     scene["report_filters"] = {}
     scene["report_filter_buttons"] = {}
-
+    # Keep Take part in reach even when more Clans attend than fit in the list.
     row_height = 38
     list_height = 8 * row_height
     parent = left

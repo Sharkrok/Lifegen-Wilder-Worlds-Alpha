@@ -323,6 +323,15 @@ def local_affair(first, second, game, pregnancy, rng):
 
 
 def discovery_text(second):
+    from dialogue.voices import temperament
+
+    if getattr(second, "personality", None) is not None and random.random() < .6:
+        name = second.name
+        return {
+            "quiet": f"{name} stops just inside the entrance. Someone is telling the story of your meeting, right down to the place you hid. “How long were they there?”",
+            "blunt": f"“Ask me to my face,” {name} snaps. The whispering stops. Every head in the clearing turns toward you.",
+            "wry": f"“We should have taken the long way home,” {name} mutters. Two cats by the fresh-kill pile are already trading knowing looks.",
+        }.get(temperament(second), f"Your scent is still on {name}’s cheek. A Clanmate leans close, draws back, and looks straight at you.")
     return random.choice((
         f"You slip back into camp a few tail-lengths behind {second.name}. "
         "Too late. The whispers have already started.",
@@ -330,6 +339,9 @@ def discovery_text(second):
         f"{second.name} catches your eye across the clearing.",
         f"You and {second.name} come through the entrance together. "
         "A voice behind you murmurs, “See? I told you.”",
+        f"You return separately, but a Clanmate who saw you together is waiting. {second.name} stops when they hear the first question.",
+        f"The conversation near the fresh-kill pile ends abruptly as {second.name} approaches. You realize that neither of you has managed to keep the meeting quiet.",
+        f"A Clanmate asks about the path you took. {second.name} hesitates just long enough for you both to know the secret is out.",
     ))
 
 
@@ -416,7 +428,11 @@ def attempt(
                 receipt.update(details)
                 text = "\n\n".join([text, *(event.text for event in notices)])
     else:
-        text = f"{second.name} accepts {first.name}’s invitation. They spend a private evening together, hoping for kits."
+        from dialogue.voices import private_farewell
+
+        text = f"{second.name} accepts your invitation. You agree to try for kits."
+        text += " " + private_farewell(first, second, "agreed",
+                                      f"{game.clan.name}:{tick(game)}:{first.ID}:{second.ID}")
         changes = {
             cat.ID: adjust(cat, partner, dict(like=2, romance=3, comfort=2), text)
             for cat, partner in ((first, second), (second, first))

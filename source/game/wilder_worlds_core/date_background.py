@@ -701,7 +701,7 @@ def uneasy_party(party):
 
 
 def player_events(native, rows, *, party=()):
-
+    """Keep each choice tied to the date it was written for."""
     from integration.core_features.patrol_choices import contract
     from integration.core_features.patrol_choice_content import REVIEWED
 
@@ -710,7 +710,7 @@ def player_events(native, rows, *, party=()):
     uneasy = uneasy_party(party)
     for row in rows:
         key = row["patrol_id"]
-        if uneasy and key not in TENTATIVE and (key in EVENTS or matches_date(row)):
+        if uneasy and key not in TENTATIVE and (key in EVENTS or matches_date(row) or key.startswith("ww_date_")):
             continue
         value = revise(row)
         revised.append(value)

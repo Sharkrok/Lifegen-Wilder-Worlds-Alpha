@@ -34,6 +34,7 @@ SCENES = {
 
 
 def scene(first, second, context, warm, tick):
+    # Vary the story without spending another roll from the weekly simulation.
     pair = SCENES[context][0 if warm else 1]
     offset = sum(map(ord, str(first.ID) + str(second.ID)))
     text = pair[(tick + offset) % len(pair)]
@@ -201,7 +202,7 @@ def contact(world, tick, first, second, context, native, rng, emit):
     )
 
 
-def advance(world, tick, rosters, native, owner, game, emit):
+def advance(world, tick, rosters, native, owner, game, emit, *, occupied=()):
 
     home = current_group(game.clan.your_cat, game.clan)
     provider = optional_callback(game, "native.camp.physical-presence")
@@ -222,7 +223,7 @@ def advance(world, tick, rosters, native, owner, game, emit):
         roster = [
             cat
             for cat in rosters[group]
-            if cat is not game.clan.your_cat and available(cat, owner, game, present)
+            if cat is not game.clan.your_cat and cat.ID not in occupied and available(cat, owner, game, present)
         ]
         rng = random.Random(
             world["save_id"] + ":camp-company:" + str(tick) + ":" + group

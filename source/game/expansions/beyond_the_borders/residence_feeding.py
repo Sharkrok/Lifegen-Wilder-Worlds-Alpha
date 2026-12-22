@@ -94,6 +94,8 @@ def presentation(game, visible):
 
 
 def _each_residence(game, rows, visit):
+    # The rows already account for every living cat. Use each group's own
+    # roster, then put the player's food display back once the round is over.
     current = key(game)
     try:
         for context, residents in rows:
@@ -115,6 +117,7 @@ def feed(native, game, rows):
     membership = getattr(game, "_ww_journey_membership_scope", nullcontext)
     from wilder_worlds_core.read_queries import scope
 
+    # Each residence checks the same schedule for carers who are away.
     with membership(), scope(game):
         _each_residence(game, rows, serve)
 

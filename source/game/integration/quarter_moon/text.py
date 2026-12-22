@@ -1,3 +1,4 @@
+"""Reviewed current-turn text; lunar Gatherings, ages and histories stay lunar."""
 from copy import deepcopy
 from functools import wraps
 HEALTH_TABLES = ('ILLNESS_HEALED_STRINGS', 'INJURY_HEALED_STRINGS', 'ILLNESS_DEATH_STRINGS', 'INJURY_DEATH_STRINGS', 'ILLNESS_RISK_STRINGS', 'INJURY_RISK_STRINGS')

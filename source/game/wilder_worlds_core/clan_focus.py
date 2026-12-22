@@ -17,6 +17,7 @@ CODES = (
     "threaten_outsiders",
     "seek_outsiders",
     "rest_and_recover",
+    "mentor_practice",
     "sabotage_other_clans",
     "aid_other_clans",
     "raid_other_clans",

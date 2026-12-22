@@ -85,6 +85,7 @@ def recollection(guardian, child, owner, game):
             other = arrivals.book(reporter)
             if other is None or receipt not in other["talks"]:
                 continue
+            # The account was passed on. Keep the teller clear even for a patrol story.
             scene = row["source"]["scene"]
             if scene and scene["site"] and reporter.ID in scene["participants"]:
                 line = f'{reporter.name} told me about the patrol{arrivals.patrol_place(scene)} the day you came here.'

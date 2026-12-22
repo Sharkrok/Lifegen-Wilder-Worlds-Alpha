@@ -43,6 +43,7 @@ def _border_encounter(game, record, source):
     if not ending or signature(ending["text"]) != source["source_contract"]:
         return None
 
+    # Knowing the name today doesn't tell us who knew it on patrol.
     witnesses = [encounter["recognition"][cat] for cat in source["witnesses"]]
     if any(cat["named"] for cat in witnesses):
         visitor = encounter["subject_name"]
@@ -51,6 +52,8 @@ def _border_encounter(game, record, source):
     else:
         visitor = "an unfamiliar rogue"
 
+    # A successful patrol can still lose the trail. Use the actual ending
+    # to tell the other Clans whether anyone saw the rogue leave.
     if route["status"] == "A":
         return f"The patrol saw {visitor} cross back over the border."
     if route["status"] == "P":
@@ -116,6 +119,7 @@ def collect(game, state, moon):
             encounter = border_accounts.account(source)
             if encounter:
                 authored_topics, account = encounter
+            # A routine visit can answer a request without making Clan news.
             finding = border_findings.finding(source)
             border_kind = None
             if finding:

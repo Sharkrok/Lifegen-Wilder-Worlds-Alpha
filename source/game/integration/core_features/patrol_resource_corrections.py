@@ -1,3 +1,4 @@
+
 from copy import deepcopy
 from wilder_worlds_core.record_copy import copy_json_record
 
@@ -29,7 +30,7 @@ def apply_corrections(rows, changes):
     by_event = {}
     for change in changes:
         by_event.setdefault(change['event'], []).append(change)
-
+    # A whole file can have corrections. Find each patrol once.
     targets = {}
     for index, row in enumerate(result):
         identifier = row['patrol_id']
@@ -45,8 +46,8 @@ def apply_corrections(rows, changes):
         try:
             _apply_event(event, edits)
         except ValueError:
-
-
+            # A later edit can change the text inside an earlier rescue outcome.
+            # Undo the full sequence on a copy to verify every finished field.
             original = rows[index]
             _apply_event(copy_json_record(original), reversed(edits), reverse=True)
             event.clear()

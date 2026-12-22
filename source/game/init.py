@@ -1,3 +1,16 @@
+#!/usr/bin/env python3
+
+
+# pylint: disable=line-too-long
+"""
+This line is responsible for initializing all the technical little details so that ClanGen
+can run properly.
+It sets up logging, then loads the version hash from version.ini (if it exists).
+"""  # pylint: enable=line-too-long
+
+# DO NOT ADD YOUR IMPORTS HERE.
+# Scroll down to the "Load game" comment and add them there.
+# Side effects of imports WILL BREAK crucial setup logic for logging and init
 from wilder_worlds_core.windows_paths import install as _ww_install_native_paths
 _ww_install_native_paths()
 import os
@@ -8,10 +21,6 @@ from importlib import reload
 
 from core_source_snapshot import validate as _verify_core_source_snapshot
 _verify_core_source_snapshot()
-
-if "WILDER_WORLDS_DATA_DIR" not in os.environ:
-    from platformdirs import user_data_dir
-    os.environ["WILDER_WORLDS_DATA_DIR"] = user_data_dir("Wilder Worlds Source 0.1.03", appauthor=False)
 
 from wilder_worlds_core.release_profile import apply as _ww_release_profile
 _ww_release_profile()
@@ -44,17 +53,21 @@ stderr_file = open(get_log_dir() + f"/stderr_{timestr}.log", "a", encoding="utf-
 sys.stdout = UnbufferedStreamDuplexer(sys.stdout, stdout_file)
 sys.stderr = UnbufferedStreamDuplexer(sys.stderr, stderr_file)
 
+# Setup logging
 import logging
 
 formatter = logging.Formatter(
     "%(name)s - %(levelname)s - %(filename)s / %(funcName)s / %(lineno)d - %(message)s"
 )
 
+# Logging for file
 timestr = time.strftime("%Y%m%d_%H%M%S")
 log_file_name = get_log_dir() + f"/clangen_{timestr}.log"
 file_handler = logging.FileHandler(log_file_name)
 file_handler.setFormatter(formatter)
+# Only log errors to file
 file_handler.setLevel(logging.ERROR)
+# Logging for console
 stream_handler = logging.StreamHandler()
 stream_handler.setFormatter(formatter)
 logging.root.addHandler(file_handler)
@@ -64,14 +77,16 @@ prune_logs(logs_to_keep=10, retain_empty_logs=False)
 
 
 def log_crash(logtype, value, tb):
-
-
+    """
+    Log uncaught exceptions to file
+    """
     logging.critical("Uncaught exception", exc_info=(logtype, value, tb))
     sys.__excepthook__(type, value, tb)
 
 
 sys.excepthook = log_crash
 
+# if user is developing in a github codespace
 if os.environ.get("CODESPACES"):
     print("")
     print("Github codespace user!!! Sorry, but sound *may* not work :(")
@@ -94,10 +109,10 @@ if get_version_info().is_source_build:
         print("Failed to get git commit hash, using hardcoded version number instead.")
         print(
             "Hey testers! We recommend you use git to clone the repository, as it makes things easier for everyone."
-        )
+        )  # pylint: disable=line-too-long
         print(
             "There are instructions at https://discord.com/channels/1003759225522110524/1054942461178421289/1078170877117616169"
-        )
+        )  # pylint: disable=line-too-long
 else:
     print("Running on PyInstaller build")
 
@@ -108,13 +123,14 @@ import pygame_gui
 
 from scripts.game_structure.monkeypatch import translate
 
+# MONKEYPATCH
 
 pygame_gui.core.utility.translate = translate
 for module_name, module in list(sys.modules.items()):
-    if module and hasattr(module, "translate"):
+    if module and hasattr(module, "translate"):  # Check for the attribute
         if (
             module.translate is pygame_gui.core.utility.translate
-        ):
+        ):  # Ensure it's the original reference
             setattr(module, "translate", translate)
             break
 
@@ -127,4 +143,5 @@ for module_name, module in list(sys.modules.items()):
             and not module_name.endswith("layered_gui_group")
             and not module_name.endswith("object_id")
         ):
+            # Reload the module
             reload(module)

@@ -11,6 +11,7 @@ from scripts.game_structure.localization import get_lang_config
 from scripts.events_module.text_adjust import adjust_list_text
 
 class Pelt:
+    # POSES
     all_poses = sprites.POSE_DATA['poses']
     newborn_poses = [x for x in all_poses if 'newborn' in x]
     kitten_poses = [x for x in all_poses if 'kitten' in x]
@@ -19,7 +20,9 @@ class Pelt:
     adult_short_poses = [x for x in all_poses if 'adult_short' in x and 'para' not in x]
     adult_long_poses = [x for x in all_poses if 'adult_long' in x and 'para' not in x]
     senior_poses = [x for x in all_poses if 'senior' in x]
+    # PELT LENGTH
     pelt_length = ['short', 'medium', 'long']
+    # PELT COLOURS
     all_pelt_colours: list = []
     ginger_colours: list = []
     black_colours: list = []
@@ -36,22 +39,30 @@ class Pelt:
                 ginger_colours.append(colour)
             elif sprite_list[colour] == 'brown':
                 brown_colours.append(colour)
+    # colour categories
     colour_categories: list[list] = [ginger_colours, black_colours, white_colours, brown_colours]
+    # PELT PATTERNS
     pelt_patterns: list = sprites.PELT_DATA['pattern_names']
+    # pattern categories
     pelt_categories: dict = sprites.PELT_DATA['pattern_categories']
+    # individual pattern categories
     tabbies: list = pelt_categories['tabbies']
     spotted: list = pelt_categories['spotted']
     plain: list = pelt_categories['plain']
     exotic: list = pelt_categories['exotic']
     torties: list = pelt_categories['torties']
+    # PELT SPRITE NAMES
+    # pelt name used in save files: pelt's spritesheet
     pattern_sprite_names: dict = {}
     for sheet, names in sprites.PELT_DATA['spritesheet'].items():
         for name in names:
             pattern_sprite_names.update({name: sheet})
     pattern_sprite_names.update({'Tortie': None, 'Calico': None})
+    # TORTIE PATCHES
     tortie_patches: list = []
     for sprite_list in sprites.TORTIE_DATA['sprite_list']:
         tortie_patches.extend(sprite_list)
+    # WHITE MARKINGS
     little_white: list = []
     for sprite_list in sprites.WHITE_LITTLE_DATA['sprite_list']:
         little_white.extend(sprite_list)
@@ -63,6 +74,7 @@ class Pelt:
         high_white.extend(sprite_list)
     mostly_white: list = []
     for sprite_list in sprites.WHITE_MOSTLY_DATA['sprite_list']:
+        # have to remove FULLWHITE as it's handled special
         mostly_white.extend([x for x in sprite_list if x != 'FULLWHITE'])
     vitiligo_markings: list = []
     for sprite_list in sprites.WHITE_VITILIGO_DATA['sprite_list']:
@@ -70,6 +82,7 @@ class Pelt:
     point_markings: list = []
     for sprite_list in sprites.WHITE_POINT_DATA['sprite_list']:
         point_markings.extend(sprite_list)
+    # EYES
     all_eye_colours: list = []
     yellow_eyes: list = []
     green_eyes: list = []
@@ -83,9 +96,12 @@ class Pelt:
                 green_eyes.append(colour)
             elif sprite_list[colour] == 'blue':
                 blue_eyes.append(colour)
+    # SKIN
     skin_sprites: list = []
     for sprite_list in sprites.SKIN_DATA['sprite_list']:
         skin_sprites.extend(sprite_list)
+    # SCARS
+    # bite scars by @wood pank on discord
     general_scars = []
     for sprite_list in sprites.SCAR_DATA['sprite_list']:
         general_scars.extend(sprite_list)
@@ -93,10 +109,16 @@ class Pelt:
     for sprite_list in sprites.SCAR_MISSING_PART_DATA['sprite_list']:
         missing_part_scars.extend(sprite_list)
     all_scars = general_scars + missing_part_scars
+    # ACCESSORIES
+    # make sure to add plural and singular forms of new accs to accessories.en.json so that they will display nicely
+    # all acc sprites are labeled as occupying a specific part of the cat sprite and then appended into these three lists
+    # collar_accessories are presumed to all occupy the neck area and are treated as the fourth of these lists
     tail_accessories = []
     body_accessories = []
     head_accessories = []
+    # LG
     paw_accessories = []
+    # here we create the master lists of each accessory type
     plant_accessories = []
     for sprite_list in sprites.PLANT_DATA['sprite_list']:
         plant_accessories.extend(sprite_list)
@@ -128,6 +150,7 @@ class Pelt:
     else:
         for sprite_list in sprites.COLLAR_DATA['sprite_list']:
             collar_accessories.extend(sprite_list)
+    # LIFEGEN
     aliveInsect_accessories = []
     for sprite_list in sprites.ALIVEINSECT_DATA['sprite_list']:
         aliveInsect_accessories.extend(sprite_list)
@@ -260,13 +283,22 @@ class Pelt:
                 body_accessories.append(sprite)
             elif sprite_list[sprite] == 'paws':
                 paw_accessories.append(sprite)
+    # this is used for acc-giving events, only change if you're adding a new category tag to the event filter
+    # adding a category here will automatically update the event editor's options
     clangen_acc_categories = {'PLANT': plant_accessories, 'WILD': wild_accessories, 'COLLAR': collar_accessories}
     lifegen_acc_categories = {'PLANT': plant_accessories, 'WILD': wild_accessories, 'COLLAR': collar_accessories, 'ALIVEINSECT': aliveInsect_accessories, 'DEADINSECT': deadInsect_accessories, 'PLANT2': plant2_accessories, 'SOPHISTICATED': sophisticated_accessories, 'FRUIT': fruit_accessories, 'FLOWERCROWN': flower_crown_accessories, 'MISC': misc_accessories, 'MISC2': misc2_accessories, 'HARNESS': harness_accessories, 'SMALLANIMALS': smallanimals_accessories, 'WILD2': wild2_accessories}
+    # LIFEGEN
+    # for the inventory + customiser
     all_lifegen_accessories = plant_accessories + wild_accessories + collar_accessories + aliveInsect_accessories + plant2_accessories + sophisticated_accessories + deadInsect_accessories + fruit_accessories + flower_crown_accessories + misc_accessories + misc2_accessories + harness_accessories + smallanimals_accessories + wild2_accessories
     all_clangen_accessories = plant_accessories + wild_accessories + collar_accessories
+    # for generate_sprite()
+    # these are JUST lifegen accessories
+    # accessory lists not added here will not show up on sprites.
+    # so make sure to add it!
     acc_list_of_lists = [aliveInsect_accessories, deadInsect_accessories, plant2_accessories, sophisticated_accessories, fruit_accessories, flower_crown_accessories, misc_accessories, misc2_accessories, harness_accessories, smallanimals_accessories, wild2_accessories]
     acc_data_list = [sprites.ALIVEINSECT_DATA, sprites.DEADINSECT_DATA, sprites.PLANT2_DATA, sprites.SOPHISTICATED_DATA, sprites.FRUIT_DATA, sprites.FLOWERCROWNS_DATA, sprites.MISC_ACCS_DATA, sprites.MISC2_ACCS_DATA, sprites.HARNESS_DATA, sprites.SMALLANIMALS_DATA, sprites.WILD2_DATA]
-
+    # ---
+    'Holds all appearance information for a cat. '
 
     def __init__(self, name: str='SingleColour', length: str='short', colour: str='WHITE', white_patches: str=None, eye_color: str='BLUE', eye_colour2: str=None, tortie_base: str=None, tortie_colour: str=None, tortie_marking: str=None, tortie_pattern: str=None, vitiligo: str=None, points: str=None, accessory: list=[], inventory: list=None, paralyzed: bool=False, opacity: int=100, scars: list=None, tint: str='none', skin: str='BLACK', white_patches_tint: str='none', newborn_sprite: str=None, kitten_sprite: str=None, adol_sprite: str=None, adult_sprite: str=None, senior_sprite: str=None, para_adult_sprite: str=None, reverse: bool=False) -> None:
         self.name = name
@@ -282,7 +314,7 @@ class Pelt:
         self.length = length
         self.points = points
         self.rebuild_sprite = True
-        self.accessory = accessory
+        self.accessory = accessory  # route through setter to coerce to a tuple
         self._inventory = list(inventory) if inventory is not None else []
         self._paralyzed = paralyzed
         self.opacity = opacity
@@ -290,11 +322,15 @@ class Pelt:
         self.tint = tint
         self.white_patches_tint = white_patches_tint
         self.screen_scale = scripts.game_structure.screen_settings.screen_scale
+        # converting old pose numbers into names
         if any((isinstance(x, int) or x is None for x in [newborn_sprite, kitten_sprite, adol_sprite, adult_sprite, senior_sprite, para_adult_sprite])):
+            # DO NOT CHANGE THIS: this is meant to convert old saves and should not be updated with new pose additions
             self.cat_sprites = {'kitten': kitten_sprite if kitten_sprite is not None else 0, 'adolescent': adol_sprite if adol_sprite is not None else 3, 'young adult': adult_sprite if adult_sprite is not None else 6, 'adult': adult_sprite if adult_sprite is not None else 6, 'senior adult': adult_sprite if adult_sprite is not None else 6, 'senior': senior_sprite if senior_sprite is not None else 12, 'para_adult': para_adult_sprite if para_adult_sprite is not None else 0, 'newborn': newborn_sprite if newborn_sprite is not None else 0}
             for age, pose in self.cat_sprites.items():
+                # we only need to convert if it's using the old sprite pose numbers
                 if not isinstance(pose, int):
                     continue
+                # convert paras
                 if age == 'para_adult':
                     if self.length == 'long':
                         self.cat_sprites[age] = 'para_adult_long0'
@@ -305,6 +341,7 @@ class Pelt:
                     self.cat_sprites[age] = f'newborn{pose}' if f'newborn{pose}' in self.newborn_poses else 'newborn2'
                     continue
                 elif age == CatAge.KITTEN:
+                    # since these were at the top of the sheet, the pose nums were 0, 1, 2. thus they'll naturally match this fstring
                     self.cat_sprites[age] = f'kitten{(pose if pose in (0, 1, 2) else 0)}'
                     continue
                 elif age == CatAge.ADOLESCENT:
@@ -346,6 +383,7 @@ class Pelt:
                         self.cat_sprites[age] = 'senior2'
                     else:
                         self.cat_sprites[age] = choice(('senior0', 'senior1', 'senior2'))
+        # now for the updating handling of pose name strings
         else:
             adult_sprite = adult_sprite if adult_sprite is not None and (adult_sprite in self.adult_short_poses or adult_sprite in self.adult_long_poses) else 'adult_short0'
             if adol_sprite in ('adolescent0', 'adolescent1', 'adolescent2'):
@@ -413,8 +451,9 @@ class Pelt:
         return new_pelt
 
     def check_and_convert(self, convert_dict):
-
-
+        """Checks for old-type properties for the appearance-related properties
+        that are stored in Pelt, and converts them. To be run when loading a cat in."""
+        # First, convert from some old names that may be in white_patches.
         if self.white_patches == 'POINTMARK':
             self.white_patches = 'SEALPOINT'
         elif self.white_patches == 'PANTS2':
@@ -425,6 +464,7 @@ class Pelt:
             self.white_patches = 'VITILIGOTWO'
         if self.vitiligo == 'VITILIGO2':
             self.vitiligo = 'VITILIGOTWO'
+        # Move white_patches that should be in vit or points.
         if self.white_patches in Pelt.vitiligo_markings:
             self.vitiligo = self.white_patches
             self.white_patches = None
@@ -440,6 +480,7 @@ class Pelt:
             self.white_patches_tint = 'darkcream'
         elif self.white_patches in ('SEPIAPOINT', 'MINKPOINT', 'SEALPOINT'):
             self.white_patches_tint = 'none'
+        # Eye Color Convert Stuff
         if self.eye_colour == 'BLUE2':
             self.eye_colour = 'COBALT'
         if self.eye_colour2 == 'BLUE2':
@@ -453,6 +494,10 @@ class Pelt:
         if self.tortie_marking in convert_dict['old_tortie_patches']:
             old_pattern = self.tortie_marking
             self.tortie_marking = convert_dict['old_tortie_patches'][old_pattern][1]
+            # If the pattern is old, there is also a chance the base color is stored in
+            # tortie_colour. That may be different from the pelt color ("main" for torties)
+            # generated before the "ginger-on-ginger" update. If it was generated after that update,
+            # tortie_colour and pelt_colour will be the same. Therefore, let's also re-set the pelt color
             self.colour = self.tortie_colour
             self.tortie_colour = convert_dict['old_tortie_patches'][old_pattern][0]
         if self.tortie_marking == 'MINIMAL1':
@@ -476,12 +521,19 @@ class Pelt:
         self.accessory = tuple(new_acc_list)
 
     def init_eyes(self, parents):
+        """Sets eye color for this cat's pelt. Takes parents' eye colors into account.
+        Heterochromia is possible based on the white-ness of the pelt, so the pelt color and white_patches must be
+        set before this function is called.
 
+        :param parents: List[Cat] representing this cat's parents
 
+        :return: None
+        """
         if not parents:
             self.eye_colour = choice(Pelt.all_eye_colours)
         else:
             self.eye_colour = choice([i.pelt.eye_colour for i in parents] + [choice(Pelt.all_eye_colours)])
+        # White patches must be initialized before eye color.
         num = constants.CONFIG['cat_generation']['base_heterochromia']
         if self.white_patches in Pelt.high_white or self.white_patches in Pelt.mostly_white or self.white_patches == 'FULLWHITE' or (self.colour == 'WHITE'):
             num = num - 90
@@ -496,11 +548,13 @@ class Pelt:
             colour_wheel = [Pelt.yellow_eyes, Pelt.blue_eyes, Pelt.green_eyes]
             for colour in colour_wheel[:]:
                 if self.eye_colour in colour:
-                    colour_wheel.remove(colour)
-                    self.eye_colour2 = choice(choice(colour_wheel))
+                    colour_wheel.remove(colour)  # removes the selected list from the options
+                    self.eye_colour2 = choice(choice(colour_wheel))  # choose from the remaining two lists
                     break
 
     def pattern_color_inheritance(self, parents: tuple=(), gender='female'):
+        # setting parent pelt categories
+        # We are using a set, since we don't need this to be ordered, and sets deal with removing duplicates.
         par_peltlength = set()
         par_peltcolours = set()
         par_peltnames = set()
@@ -508,30 +562,45 @@ class Pelt:
         par_white = []
         for p in parents:
             if p:
+                # Gather pelt color.
                 par_peltcolours.add(p.pelt.colour)
+                # Gather pelt length
                 par_peltlength.add(p.pelt.length)
+                # Gather pelt name
                 if p.pelt.name in Pelt.torties:
                     par_peltnames.add(p.pelt.tortie_base.capitalize())
                 else:
                     par_peltnames.add(p.pelt.name)
+                # Gather exact pelts, for direct inheritance.
                 par_pelts.append(p.pelt)
+                # Gather if they have white in their pelt.
                 par_white.append(p.pelt.white)
             else:
+                # If order for white patches to work correctly, we also want to randomly generate a "pelt_white"
+                # for each "None" parent (missing or unknown parent)
                 par_white.append(bool(random.getrandbits(1)))
+                # Append None
+                # Gather pelt color.
                 par_peltcolours.add(None)
                 par_peltlength.add(None)
                 par_peltnames.add(None)
+        # If this list is empty, something went wrong.
         if not par_peltcolours:
             print('Warning - no parents: pelt randomized')
             return self.randomize_pattern_color(gender)
-        if not random.randint(0, constants.CONFIG['cat_generation']['direct_inheritance']):
+        # There is a 1/10 chance for kits to have the exact same pelt as one of their parents
+        if not random.randint(0, constants.CONFIG['cat_generation']['direct_inheritance']):  # 1/10 chance
             selected = choice(par_pelts)
             self.name = selected.name
             self.length = selected.length
             self.colour = selected.colour
             self.tortie_base = selected.tortie_base
             return selected.white
-        weights = [0, 0, 0, 0]
+        # ------------------------------------------------------------------------------------------------------------#
+        #   PELT
+        # ------------------------------------------------------------------------------------------------------------#
+        # Determine pelt.
+        weights = [0, 0, 0, 0]  # Weights for each pelt group. It goes: (tabbies, spotted, plain, exotic)
         for p_ in par_peltnames:
             if p_ in Pelt.tabbies:
                 add_weight = (50, 10, 5, 7)
@@ -541,34 +610,43 @@ class Pelt:
                 add_weight = (5, 5, 50, 0)
             elif p_ in Pelt.exotic:
                 add_weight = (15, 15, 1, 45)
-            elif p_ is None:
+            elif p_ is None:  # If there is at least one unknown parent, a None will be added to the set.
                 add_weight = (35, 20, 30, 15)
             else:
                 add_weight = (0, 0, 0, 0)
             for x in range(0, len(weights)):
                 weights[x] += add_weight[x]
+        # A quick check to make sure all the weights aren't 0
         if all([x == 0 for x in weights]):
             weights = [1, 1, 1, 1]
+        # Now, choose the pelt category and pelt
         possible_pelts = [Pelt.pelt_categories[x] for x in Pelt.pelt_categories if x != 'torties']
         chosen_pelt = choice(random.choices(possible_pelts, weights=(35, 20, 30, 15), k=1)[0])
-        tortie_chance_f = constants.CONFIG['cat_generation']['base_female_tortie']
+        # Tortie chance
+        tortie_chance_f = constants.CONFIG['cat_generation']['base_female_tortie']  # There is a default chance for female tortie
         tortie_chance_m = constants.CONFIG['cat_generation']['base_male_tortie']
         for p_ in par_pelts:
             if p_.name in Pelt.torties:
                 tortie_chance_f = int(tortie_chance_f / 2)
                 tortie_chance_m = tortie_chance_m - 1
                 break
+        # Determine tortie:
         if gender == 'female':
             torbie = random.getrandbits(tortie_chance_f) == 1
         else:
             torbie = random.getrandbits(tortie_chance_m) == 1
         chosen_tortie_base = None
         if torbie:
+            # If it is tortie, the chosen pelt above becomes the base pelt.
             chosen_tortie_base = chosen_pelt
             if chosen_tortie_base in ('TwoColour', 'SingleColour'):
                 chosen_tortie_base = 'Single'
             chosen_tortie_base = chosen_tortie_base.lower()
             chosen_pelt = random.choice(Pelt.torties)
+        # ------------------------------------------------------------------------------------------------------------#
+        #   PELT COLOUR
+        # ------------------------------------------------------------------------------------------------------------#
+        # Weights for each colour group. It goes: (ginger_colours, black_colours, white_colours, brown_colours)
         weights = [0, 0, 0, 0]
         for p_ in par_peltcolours:
             if p_ in Pelt.ginger_colours:
@@ -585,10 +663,14 @@ class Pelt:
                 add_weight = (0, 0, 0, 0)
             for x in range(0, len(weights)):
                 weights[x] += add_weight[x]
+            # A quick check to make sure all the weights aren't 0
             if all([x == 0 for x in weights]):
                 weights = [1, 1, 1, 1]
         chosen_pelt_color = choice(random.choices(Pelt.colour_categories, weights=weights, k=1)[0])
-        weights = [0, 0, 0]
+        # ------------------------------------------------------------------------------------------------------------#
+        #   PELT LENGTH
+        # ------------------------------------------------------------------------------------------------------------#
+        weights = [0, 0, 0]  # Weights for each length. It goes (short, medium, long)
         for p_ in par_peltlength:
             if p_ == 'short':
                 add_weight = (50, 10, 2)
@@ -602,15 +684,23 @@ class Pelt:
                 add_weight = (0, 0, 0)
             for x in range(0, len(weights)):
                 weights[x] += add_weight[x]
+        # A quick check to make sure all the weights aren't 0
         if all([x == 0 for x in weights]):
             weights = [1, 1, 1]
+        # ------------------------------------------------------------------------------------------------------------#
         chosen_pelt_length = random.choices(Pelt.pelt_length, weights=weights, k=1)[0]
+        #   PELT WHITE
+        # ------------------------------------------------------------------------------------------------------------#
+        # There are 94 percentage points that can be added by
+        # parents having white. If we have more than two, this
+        # will keep that the same.
         percentage_add_per_parent = int(94 / len(par_white))
         chance = 3
         for p_ in par_white:
             if p_:
                 chance += percentage_add_per_parent
         chosen_white = random.randint(1, 100) <= chance
+        # Adjustments to pelt chosen based on if the pelt has white in it or not.
         if chosen_pelt in ('TwoColour', 'SingleColour'):
             if chosen_white:
                 chosen_pelt = 'TwoColour'
@@ -619,15 +709,22 @@ class Pelt:
         elif chosen_pelt == 'Calico':
             if not chosen_white:
                 chosen_pelt = 'Tortie'
+        # SET THE PELT
         self.name = chosen_pelt
         self.colour = chosen_pelt_color
         self.length = chosen_pelt_length
-        self.tortie_base = chosen_tortie_base
+        self.tortie_base = chosen_tortie_base  # This will be none if the cat isn't a tortie.
         return chosen_white
 
     def randomize_pattern_color(self, gender):
+        # ------------------------------------------------------------------------------------------------------------#
+        #   PELT
+        # ------------------------------------------------------------------------------------------------------------#
+        # Determine pelt.
         possible_pelts = [Pelt.pelt_categories[x] for x in Pelt.pelt_categories if x != 'torties']
         chosen_pelt = choice(random.choices(possible_pelts, weights=(35, 20, 30, 15), k=1)[0])
+        # Tortie chance
+        # There is a default chance for female tortie, slightly increased for completely random generation.
         tortie_chance_f = constants.CONFIG['cat_generation']['base_female_tortie'] - 1
         tortie_chance_m = constants.CONFIG['cat_generation']['base_male_tortie']
         if gender == 'female':
@@ -636,14 +733,25 @@ class Pelt:
             torbie = random.getrandbits(tortie_chance_m) == 1
         chosen_tortie_base = None
         if torbie:
+            # If it is tortie, the chosen pelt above becomes the base pelt.
             chosen_tortie_base = chosen_pelt
             if chosen_tortie_base in ('TwoColour', 'SingleColour'):
                 chosen_tortie_base = 'Single'
             chosen_tortie_base = chosen_tortie_base.lower()
             chosen_pelt = random.choice(Pelt.torties)
+        # ------------------------------------------------------------------------------------------------------------#
+        #   PELT COLOUR
+        # ------------------------------------------------------------------------------------------------------------#
         chosen_pelt_color = choice(random.choices(Pelt.colour_categories, k=1)[0])
+        # ------------------------------------------------------------------------------------------------------------#
+        #   PELT LENGTH
+        # ------------------------------------------------------------------------------------------------------------#
         chosen_pelt_length = random.choice(Pelt.pelt_length)
+        # ------------------------------------------------------------------------------------------------------------#
+        #   PELT WHITE
+        # ------------------------------------------------------------------------------------------------------------#
         chosen_white = random.randint(1, 100) <= 40
+        # Adjustments to pelt chosen based on if the pelt has white in it or not.
         if chosen_pelt in ('TwoColour', 'SingleColour'):
             if chosen_white:
                 chosen_pelt = 'TwoColour'
@@ -655,13 +763,17 @@ class Pelt:
         self.name = chosen_pelt
         self.colour = chosen_pelt_color
         self.length = chosen_pelt_length
-        self.tortie_base = chosen_tortie_base
+        self.tortie_base = chosen_tortie_base  # This will be none if the cat isn't a tortie.
         return chosen_white
 
     def init_pattern_color(self, parents, gender) -> bool:
-
-
+        """Initializes self.name, self.colour, self.length,
+        self.tortie_base and determines if the cat
+        will have white patche or not.
+        Return TRUE is the cat should have white patches,
+        false is not."""
         if parents:
+            # If the cat has parents, use inheritance to decide pelt.
             chosen_white = self.pattern_color_inheritance(parents, gender)
         else:
             chosen_white = self.randomize_pattern_color(gender)
@@ -670,6 +782,7 @@ class Pelt:
     def init_sprite(self):
         self.cat_sprites = {'newborn': random.choice(self.newborn_poses), 'kitten': random.choice(self.kitten_poses), 'senior': random.choice(self.senior_poses), 'para_young': 'para_young0'}
         self.reverse = bool(random.getrandbits(1))
+        # skin chances
         self.skin = choice(Pelt.skin_sprites)
         if self.length == 'long':
             self.cat_sprites['adolescent'] = random.choice(self.adolescent_long_poses if self.adolescent_long_poses else self.adolescent_short_poses)
@@ -686,11 +799,11 @@ class Pelt:
         if age == 'newborn':
             return
         if age in ('kitten', 'adolescent'):
-            scar_choice = random.randint(0, 50)
+            scar_choice = random.randint(0, 50)  # 2%
         elif age in ('young adult', 'adult'):
-            scar_choice = random.randint(0, 20)
+            scar_choice = random.randint(0, 20)  # 5%
         else:
-            scar_choice = random.randint(0, 15)
+            scar_choice = random.randint(0, 15)  # 6.67%
         if scar_choice == 1:
             self.scars = (*self.scars, choice(Pelt.general_scars))
         if 'NOTAIL' in self.scars and 'HALFTAIL' in self.scars:
@@ -718,13 +831,20 @@ class Pelt:
                 self.tortie_marking = choice(Pelt.tortie_patches)
             wildcard_chance = constants.CONFIG['cat_generation']['wildcard_tortie']
             if self.colour:
+                # The "not wildcard_chance" allows users to set wildcard_tortie to 0
+                # and always get wildcard torties.
                 if not wildcard_chance or random.getrandbits(wildcard_chance) == 1:
+                    # This is the "wildcard" chance, where you can get funky combinations.
+                    # people are fans of the print message, so I'm putting it back
                     print('Wildcard tortie!')
+                    # Allow any pattern:
                     self.tortie_pattern = choice(Pelt.pelt_patterns)
+                    # Allow any colors that aren't the base color.
                     possible_colors = Pelt.all_pelt_colours.copy()
                     possible_colors.remove(self.colour)
                     self.tortie_colour = choice(possible_colors)
                 else:
+                    # Normal generation
                     if self.tortie_base in ('singlestripe', 'smoke', 'single'):
                         self.tortie_pattern = choice(['tabby', 'mackerel', 'classic', 'single', 'smoke', 'agouti', 'ticked'])
                     else:
@@ -733,6 +853,7 @@ class Pelt:
                         possible_colors = Pelt.white_colours.copy()
                         possible_colors.remove('WHITE')
                         self.colour = choice(possible_colors)
+                    # Ginger is often duplicated to increase its chances
                     if self.colour in Pelt.black_colours or self.colour in Pelt.white_colours:
                         self.tortie_colour = choice(Pelt.ginger_colours * 2 + Pelt.brown_colours)
                     elif self.colour in Pelt.ginger_colours:
@@ -765,7 +886,9 @@ class Pelt:
             print('Error - no parents. Randomizing white patches.')
             self.randomize_white_patches()
             return
+        # Direct inheritance. Will only work if at least one parent has white patches, otherwise continue on.
         if par_whitepatches and (not random.randint(0, constants.CONFIG['cat_generation']['direct_inheritance'])):
+            # This ensures Torties and Calicos won't get direct inheritance of incorrect white patch types
             _temp = par_whitepatches.copy()
             if self.name == 'Tortie':
                 for p in _temp.copy():
@@ -775,23 +898,27 @@ class Pelt:
                 for p in _temp.copy():
                     if p in Pelt.little_white + Pelt.mid_white:
                         _temp.remove(p)
+            # Only proceed with the direct inheritance if there are white patches that match the pelt.
             if _temp:
                 self.white_patches = choice(list(_temp))
+                # Direct inheritance also effect the point marking.
                 if par_points and self.name != 'Tortie':
                     self.points = choice(par_points)
                 else:
                     self.points = None
                 return
+        # dealing with points
         if par_points:
             chance = 10 - len(par_points)
         else:
             chance = 40
+        # Chance of point is 1 / chance.
         if self.name != 'Tortie' and (not int(random.random() * chance)):
             self.points = choice(Pelt.point_markings)
         else:
             self.points = None
         white_list = [Pelt.little_white, Pelt.mid_white, Pelt.high_white, Pelt.mostly_white, ['FULLWHITE']]
-        weights = [0, 0, 0, 0, 0]
+        weights = [0, 0, 0, 0, 0]  # Same order as white_list
         for p_ in par_whitepatches:
             if p_ in Pelt.little_white:
                 add_weights = (40, 20, 15, 5, 0)
@@ -807,17 +934,24 @@ class Pelt:
                 add_weights = (0, 0, 0, 0, 0)
             for x in range(0, len(weights)):
                 weights[x] += add_weights[x]
+        # If all the weights are still 0, that means none of the parents have white patches.
         if not any(weights):
-            if not all(parents):
+            if not all(parents):  # If any of the parents are None (unknown), use the following distribution:
                 weights = [20, 10, 10, 5, 0]
             else:
+                # Otherwise, all parents are known and don't have any white patches. Focus distribution on little_white.
                 weights = [50, 5, 0, 0, 0]
+        # Adjust weights for torties, since they can't have anything greater than mid_white:
         if self.name == 'Tortie':
             weights = weights[:2] + [0, 0, 0]
+            # Another check to make sure not all the values are zero. This should never happen, but better
+            # safe than sorry.
             if not any(weights):
                 weights = [2, 1, 0, 0, 0]
         elif self.name == 'Calico':
             weights = [0, 0, 0] + weights[3:]
+            # Another check to make sure not all the values are zero. This should never happen, but better
+            # safe than sorry.
             if not any(weights):
                 weights = [2, 1, 0, 0, 0]
         chosen_white_patches = choice(random.choices(white_list, weights=weights, k=1)[0])
@@ -826,10 +960,13 @@ class Pelt:
             self.points = None
 
     def randomize_white_patches(self):
+        # Points determination. Tortie can't be pointed
         if self.name != 'Tortie' and (not random.getrandbits(constants.CONFIG['cat_generation']['random_point_chance'])):
+            # Cat has colorpoint!
             self.points = choice(Pelt.point_markings)
         else:
             self.points = None
+        # Adjust weights for torties, since they can't have anything greater than mid_white:
         if self.name == 'Tortie':
             weights = (2, 1, 0, 0, 0)
         elif self.name == 'Calico':
@@ -843,6 +980,7 @@ class Pelt:
             self.points = None
 
     def init_white_patches(self, pelt_white, parents: tuple):
+        # Vit can roll for anyone, not just cats who rolled to have white in their pelt.
         par_vit = []
         for p in parents:
             if p:
@@ -851,6 +989,8 @@ class Pelt:
         vit_chance = max(constants.CONFIG['cat_generation']['vit_chance'] - len(par_vit), 0)
         if not random.getrandbits(vit_chance):
             self.vitiligo = choice(Pelt.vitiligo_markings)
+        # If the cat was rolled previously to have white patches, then determine the patch they will have
+        # these functions also handle points.
         if pelt_white:
             if parents:
                 self.white_patches_inheritance(parents)
@@ -861,7 +1001,9 @@ class Pelt:
             self.points = None
 
     def init_tint(self):
-
+        """Sets tint for pelt and white patches"""
+        # PELT TINT
+        # Basic tints as possible for all colors.
         base_tints = sprites.cat_tints['possible_tints']['basic']
         if self.colour in sprites.cat_tints['colour_groups']:
             color_group = sprites.cat_tints['colour_groups'].get(self.colour, 'warm')
@@ -872,7 +1014,9 @@ class Pelt:
             self.tint = choice(base_tints + color_tints)
         else:
             self.tint = None
+        # WHITE PATCHES TINT
         if self.white_patches or self.points:
+            # Now for white patches
             base_tints = sprites.white_patches_tints['possible_tints']['basic']
             if self.colour in sprites.cat_tints['colour_groups']:
                 color_group = sprites.white_patches_tints['colour_groups'].get(self.colour, 'white')
@@ -899,8 +1043,12 @@ class Pelt:
 
     @staticmethod
     def describe_appearance(cat, short=False):
+        """Return a description of a cat
 
-
+        :param Cat cat: The cat to describe
+        :param bool short: Whether to return a heavily-truncated description, default False
+        :return str: The cat's description
+        """
         config = get_lang_config()['description']
         ruleset = config['ruleset']
         output = []
@@ -910,10 +1058,12 @@ class Pelt:
             if args == '' or temp == '':
                 output.append(temp)
                 continue
+            # handle args
             arg_pool = {arg: unpack_appearance_ruleset(cat, arg, short, pelt_pattern, pelt_color) for arg in args}
             arg_pool['key'] = temp
             arg_pool['count'] = 1 if short else 2
             output.append(i18n.t(**arg_pool))
+        # don't forget the count argument!
         groups = []
         for grouping in config['groups']:
             temp = ''
@@ -935,9 +1085,12 @@ class Pelt:
         return Pelt.pattern_sprite_names[self.name]
 
     def is_wildcard_tortie(self):
-
-
+        """
+        LIFEGEN: Checks if a pelt is a wildcard for LG achievement purposes
+        """
         if self.name == 'Tortie' or self.name == 'Calico':
+            #If I have to rewrite this code again, I will have a breakdown, do not tempt me. I will cry. It will be pathetic.
+            ##Check wildcard colour combo
             is_base_black_white = self.colour in [self.white_colours, self.black_colours]
             is_base_ginger = self.colour in self.ginger_colours
             if self.tortie_colour in self.white_colours:
@@ -946,13 +1099,15 @@ class Pelt:
                 return True
             elif self.tortie_colour in self.ginger_colours and is_base_ginger:
                 return True
+            ##Check wildcard pattern combo
             not_wildcard_patterns = ['tabby', 'ticked', 'mackerel', 'classic', 'agouti', 'single', 'smoke']
-            plain_lower = ['singlestripe', 'smoke', 'single']
+            plain_lower = ['singlestripe', 'smoke', 'single']  #Placeholder Variable Name, my hed hurr
             if self.tortie_base in plain_lower:
                 if self.tortie_pattern not in not_wildcard_patterns:
                     return True
             elif self.tortie_pattern not in [self.tortie_base, 'single']:
                 return True
+            # real pattern stuff
             if self.tortie_base in ('singlestripe', 'smoke', 'single'):
                 if self.tortie_pattern not in ['tabby', 'mackerel', 'classic', 'single', 'smoke', 'agouti', 'ticked']:
                     return True
@@ -969,6 +1124,7 @@ def _describe_pattern(cat, short=False):
     color_name = ''.join(color_name)
     if cat.pelt.white_patches:
         if cat.pelt.white_patches == 'FULLWHITE':
+            # If the cat is fullwhite, discard all other information. They are just white
             color_name = i18n.t('cat.pelts.FULLWHITE')
             pelt_name = f'cat.pelts.SingleColour_long'
         elif cat.pelt.name != 'Calico':
@@ -983,10 +1139,14 @@ def _describe_pattern(cat, short=False):
         color_name = i18n.t('cat.pelts.point', color=color_name)
         if 'ginger point' in color_name:
             color_name.replace('ginger point', 'flame point')
+    # look, I'm leaving this as a quirk of the english language, if it's a problem elsewhere lmk
     return (pelt_name, color_name)
 
 def _describe_torties(cat, color_name, short=False) -> (str, str):
+    # Calicos and Torties need their own descriptions
     if short:
+        # If using short, don't describe the colors of calicos and torties.
+        # Just call them calico, tortie, or mottled
         if cat.pelt.colour in Pelt.black_colours + Pelt.brown_colours + Pelt.white_colours and cat.pelt.tortie_colour in Pelt.black_colours + Pelt.brown_colours + Pelt.white_colours:
             return ('cat.pelts.mottled', '')
         else:
@@ -1033,6 +1193,7 @@ def unpack_appearance_ruleset(cat, rule, short, pelt, color):
                 if scar in _scar_details:
                     scarlist.append(i18n.t(f'cat.pelts.{scar}'))
             return adjust_list_text(list(set(scarlist))) if len(scarlist) > 0 else ''
+    # note: this doesn't preserve order!
     else:
         raise Exception(f'Unmatched ruleset item {rule} in describe_appearance!')
     return ''

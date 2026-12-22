@@ -113,8 +113,8 @@ def trail(base, returned, owner, game):
     if any(row["scene"] == TRAIL and base["tick"] - row["tick"] < 4
            for row in read(actor)["moments"]):
         return None
-
-
+    # Older kits have weaned. Look up who actually cared for them, including
+    # foster families, and check that the adult is still here this week.
     carers = [row["carer"] for row in reversed(care_history(actor))
               if row["carer"] and row["group"] == base["group"] and row["tick"] <= base["tick"]]
     for identifier in dict.fromkeys([*carers, *actor.get_parents()]):

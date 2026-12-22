@@ -25,7 +25,8 @@ COMPLETE_COPY_PROVIDERS = frozenset(
     }
 )
 
-
+# The working edition has no genetics engine. Only copy saves that explicitly
+# record this selection, and keep every other owner's validation in place.
 NON_GENETIC_SELECTION = tuple(
     item for item in COMPLETE_COPY_SELECTION if item != "colors-of-the-clans"
 )

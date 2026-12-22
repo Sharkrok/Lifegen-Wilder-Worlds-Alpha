@@ -20,7 +20,6 @@ def pool(owner, game, kind, slots):
         return []
     player = game.clan.your_cat
     group = current_group(player, game.clan)
-    used = game.dated_cats if kind == "date" else game.patrolled
     result = []
     for cat in owner.all_cats.values():
         if (
@@ -30,7 +29,7 @@ def pool(owner, game, kind, slots):
             or cat.not_working()
             or cat.moons < (14 if kind == "date" else 6)
             or current_group(cat, game.clan) != group
-            or cat.ID in used
+            or dispatch.activity_spent(cat, game, kind)
         ):
             continue
         if cat is player and ("4" if kind == "date" else "3") in slots:

@@ -1,3 +1,4 @@
+"""Readable coat labels; never rewrite the colour identifiers stored on a cat."""
 LABELS = {
     'PALEGINGER_MODERN': 'Soft pale ginger',
     'PALEGINGER': 'Pale ginger', 'DARKGINGER': 'Dark ginger',
@@ -12,7 +13,7 @@ def colour_label(value):
 
 
 def install(screen_class):
-
+    """Refresh labels after the retained native editor builds its colour widgets."""
     from functools import wraps
     original=screen_class.update_custom_cat_pages
     if getattr(original,'_ww_readable_coat_labels',False):return

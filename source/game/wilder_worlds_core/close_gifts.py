@@ -81,6 +81,10 @@ def install(owner, game, cats):
     @wraps(native_init)
     def initialize(self, *args, **kwargs):
         native_init(self, *args, **kwargs)
+        if self.event_id == "gen_misc_any_mateaccessory1":
+            for field in ("text", "text_template"):
+                value = getattr(self, field)
+                setattr(self, field, value.replace("m_c gives r_c", "r_c gives m_c", 1))
         if self.event_id == FEATHER:
             for field in ("text", "text_template"):
                 value = getattr(self, field)

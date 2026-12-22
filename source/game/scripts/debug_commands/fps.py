@@ -19,6 +19,7 @@ class FpsCommand(Command):
             if args[0].lower() in ["none", "null", "false"] or (
                 args[0].lstrip("-").isnumeric() and int(args[0]) <= 0
             ):
+                # weird workaround to allow 0 and negative numbers to remove the FPS cap
                 switch_set_value(Switch.fps, 0)
                 add_output_line_to_log("FPS cap removed")
             elif args[0].isnumeric():

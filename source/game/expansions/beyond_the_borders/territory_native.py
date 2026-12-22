@@ -237,15 +237,16 @@ class TerritoryHost:
                 ):
                     raise ValueError("Territory proposal changes unknown location data")
 
-
+        # The current map already includes the default locations. It cannot
+        # lose any here, so only the discovery dates still need checking.
         if any(
             site.get("found_moon") is not None and site["found_moon"] > clock.moon
             for site in proposed["sites"].values()
         ):
             raise ValueError("Territory discovery is ahead of the saved world")
         proposed["revision"] = current["revision"] + 1
-
-
+        # Each holder needs a separate map. Encode the patrol history once
+        # and unpack a fresh copy for each of them.
         packed = pickle.dumps(proposed, protocol=5)
         holders = self.holders()
         originals, updates = [], []

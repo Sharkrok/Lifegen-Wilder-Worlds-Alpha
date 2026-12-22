@@ -31,15 +31,16 @@ random_cat_constraints = [
 def get_other_cat_for_thought(
     cat_list: list["Cat"], main_cat: "Cat"
 ) -> Optional["Cat"]:
-
-
+    """
+    Returns a cat object selected from the given cat_list. This will be a cat acceptable as the subject of main_cat's thought.
+    """
     if not cat_list:
         return None
 
-
+    # sometimes cats can think about a dead cat
     thinking_of_dead_cat = getrandbits(4) == 1
 
-
+    # dead cats think of anyone
     if main_cat.status.group.is_afterlife():
         for _ in range(10):
             other_cat = choice(cat_list)
@@ -62,8 +63,9 @@ def get_other_cat_for_thought(
 
 
 def _filter_list(inter_list: list, main_cat: "Cat", other_cat: "Cat") -> list:
-
-
+    """
+    Filters thoughts in the inter_list per their constraints and returns a list of allowed thoughts.
+    """
     created_list = []
     for inter in inter_list:
         if _constraints_fulfilled(main_cat, other_cat, inter):
@@ -72,8 +74,10 @@ def _filter_list(inter_list: list, main_cat: "Cat", other_cat: "Cat") -> list:
 
 
 def _load_group(thought_type: CatThought, main_cat: "Cat", other_cat: "Cat"):
-
-
+    """
+    Loads and returns thoughts appropriate for the given args.
+    """
+    # get rank
     rank = main_cat.status.rank
     rank = rank.replace(" ", "_")
 
@@ -81,9 +85,9 @@ def _load_group(thought_type: CatThought, main_cat: "Cat", other_cat: "Cat"):
     new_path = start_path
     thoughts = []
 
-
+    # GUIDES
     if thought_type == CatThought.IS_GUIDE:
-
+    # LG EDITED
         if game.clan.followingsc:
             thoughts = load_lang_resource(f"{start_path}/starclan.json")
         else:
@@ -93,8 +97,9 @@ def _load_group(thought_type: CatThought, main_cat: "Cat", other_cat: "Cat"):
             thoughts = load_lang_resource(f"{start_path}/starclan.json")
         else:
             thoughts = load_lang_resource(f"{start_path}/dark_forest.json")
+    # ---
 
-
+    # DEAD CATS
     elif thought_type == CatThought.WHILE_DEAD:
         new_path = f"{start_path}/{main_cat.status.group}"
         if main_cat.age == CatAge.NEWBORN:
@@ -104,14 +109,14 @@ def _load_group(thought_type: CatThought, main_cat: "Cat", other_cat: "Cat"):
         thoughts.extend(_load_exiled_and_former(main_cat, new_path))
         thoughts.extend(_load_general(main_cat, new_path))
 
-
+    # LIVING CATS
     elif thought_type == CatThought.WHILE_ALIVE:
-        if main_cat.age == CatAge.NEWBORN:
+        if main_cat.age == CatAge.NEWBORN:  # accounting for non-clan newborns
             thoughts = load_lang_resource(f"{new_path}/newborn.json")
         else:
             thoughts = load_lang_resource(f"{new_path}/{rank}.json")
 
-
+        # make sure lost thoughts are included
         if main_cat.status.is_lost(CatGroup.PLAYER_CLAN_ID):
             prior_rank = main_cat.status.find_prior_clan_rank(CatGroup.PLAYER_CLAN_ID)
             if prior_rank:
@@ -125,12 +130,12 @@ def _load_group(thought_type: CatThought, main_cat: "Cat", other_cat: "Cat"):
             thoughts.extend(_load_exiled_and_former(main_cat, new_path))
             thoughts.extend(_load_clancat(main_cat, new_path))
 
-
+    # CATS WHO JUST CHANGED RANK
     elif thought_type == CatThought.ON_RANK_CHANGE:
         thoughts = load_lang_resource(f"{new_path}/{rank}.json")
         thoughts.extend(_load_general(main_cat, new_path))
 
-
+    # CATS WHO JUST DIED
     elif thought_type == CatThought.ON_DEATH:
         is_leader = main_cat.status.is_leader
         leader_death = main_cat.dead
@@ -143,25 +148,25 @@ def _load_group(thought_type: CatThought, main_cat: "Cat", other_cat: "Cat"):
         if not is_leader:
             thoughts = load_lang_resource(f"{new_path}/general.json")
         else:
-
+            # leader dies fully
             if leader_death:
                 thoughts = load_lang_resource(f"{new_path}/leader_death.json")
-
+            # leader only loses a life
             else:
                 thoughts = load_lang_resource(f"{new_path}/leader_life.json")
 
-
+    # PARENTAL REACTION TO BIRTH
     elif thought_type == CatThought.ON_BIRTH:
         thoughts = load_lang_resource(f"{new_path}/parent.json")
 
-
+    # ON NEW CAT ENCOUNTER
     elif thought_type == CatThought.ON_MEETING:
         if main_cat.status.is_clancat:
             thoughts = load_lang_resource(f"{new_path}/clancat.json")
         else:
             thoughts = load_lang_resource(f"{new_path}/outsider.json")
 
-
+    # thought types with just a general path
     elif thought_type in (
         CatThought.ON_JOIN,
         CatThought.ON_EXILE,
@@ -171,7 +176,7 @@ def _load_group(thought_type: CatThought, main_cat: "Cat", other_cat: "Cat"):
     ):
         thoughts = load_lang_resource(f"{new_path}/general.json")
 
-
+    # ON CHANGING AFTERLIFE
     elif thought_type == CatThought.ON_AFTERLIFE_CHANGE:
         thoughts = load_lang_resource(f"{new_path}/{main_cat.status.group}.json")
         pass
@@ -182,18 +187,19 @@ def _load_group(thought_type: CatThought, main_cat: "Cat", other_cat: "Cat"):
 
 
 def _load_exiled_and_former(main_cat: "Cat", path) -> list:
-
-
+    """
+    Checks if cat needs exiled or former clancat thoughts and returns loaded resources
+    """
     thoughts = []
 
     if main_cat.age == CatAge.NEWBORN:
         return thoughts
 
-
+    # make sure exiled thoughts are included
     if main_cat.status.is_exiled(CatGroup.PLAYER_CLAN):
         thoughts.extend(load_lang_resource(f"{path}/exiled.json"))
 
-
+    # former clancat thoughts
     if main_cat.status.is_former_clancat:
         thoughts.extend(load_lang_resource(f"{path}/former_clancat.json"))
 
@@ -201,8 +207,10 @@ def _load_exiled_and_former(main_cat: "Cat", path) -> list:
 
 
 def _load_general(main_cat: "Cat", path) -> list:
-
-
+    """
+    Returns general thoughts if the cat is not a newborn
+    """
+    # newborns don't receive general thoughts
     if main_cat.age != CatAge.NEWBORN:
         return load_lang_resource(f"{path}/general.json")
 
@@ -210,8 +218,10 @@ def _load_general(main_cat: "Cat", path) -> list:
 
 
 def _load_clancat(main_cat: "Cat", path) -> list:
-
-
+    """
+    Returns clancat thoughts if the cat is a clancat
+    """
+    # newborns don't receive general thoughts
     if main_cat.status.is_clancat and main_cat.age != CatAge.NEWBORN:
         return load_lang_resource(f"{path}/clancat.json")
 
@@ -219,10 +229,12 @@ def _load_clancat(main_cat: "Cat", path) -> list:
 
 
 def new_thought(thought_type: CatThought, main_cat: "Cat", other_cat: "Cat"):
-
-
+    """
+    Finds a thought appropriate for the given args.
+    """
+    # get possible thoughts
     try:
-
+        # checks if the cat is Rick Astley to give the rickroll thought, otherwise proceed as usual
         if (main_cat.name.prefix + main_cat.name.suffix).replace(
             " ", ""
         ).lower() == "rickastley":
@@ -247,8 +259,9 @@ def new_death_thought(
     afterlife,
     lives_left,
 ):
-
-
+    """
+    Finds an on_death thought appropriate for the given args.
+    """
     THOUGHTS: []
     try:
         if main_cat.status.is_leader and lives_left > 0:
@@ -273,7 +286,7 @@ def new_death_thought(
 
 
 def _constraints_fulfilled(main_cat: "Cat", random_cat: "Cat", thought) -> bool:
-
+    """Check if thought constraints are fulfilled"""
 
     if "biome" in thought:
         if not event_for_location(thought["biome"]):
@@ -347,7 +360,8 @@ def _constraints_fulfilled(main_cat: "Cat", random_cat: "Cat", thought) -> bool:
     if random_cat and not event_for_cat(random_info_dict, random_cat):
         return False
 
-
+    # Filter for the living status of the random cat. The living status of the main cat
+    # is taken into account in the thought loading process.
     if random_cat and "random_living_status" in thought:
         if random_cat:
             if random_cat.dead:
@@ -362,7 +376,7 @@ def _constraints_fulfilled(main_cat: "Cat", random_cat: "Cat", thought) -> bool:
         if living_status and living_status not in thought["random_living_status"]:
             return False
 
-
+    # this covers if living status isn't stated
     else:
         living_status = None
         if random_cat and not random_cat.dead and not random_cat.status.is_outsider:
@@ -430,9 +444,9 @@ def _constraints_fulfilled(main_cat: "Cat", random_cat: "Cat", thought) -> bool:
             if not valid_conditions and "any" not in thought["perm_conditions"]["m_c"]:
                 return False
 
-
+            # find whether the status is constrained to congenital
             if congenital := thought["perm_conditions"].get("born_with", {}).get("m_c"):
-
+                # permit the event if any of the found permitted conditions matches the born_with param
                 if any(
                     condition["born_with"] == congenital
                     for condition in valid_conditions
@@ -454,9 +468,9 @@ def _constraints_fulfilled(main_cat: "Cat", random_cat: "Cat", thought) -> bool:
             if not valid_conditions and "any" not in thought["perm_conditions"]["r_c"]:
                 return False
 
-
+            # find whether the status is constrained to congenital
             if congenital := thought["perm_conditions"].get("born_with", {}).get("r_c"):
-
+                # permit the event if any of the given permitted conditions matches the born_with param
                 if any(
                     condition["born_with"] == congenital
                     for condition in valid_conditions

@@ -104,14 +104,14 @@ def environment(patrol, game, biome, camp):
                     water = body["kind"]
                     break
     view = habitats.profile(biome, camp)
-    return dict(view, biome=biome, camp=camp, water=water) if view else None
+    return dict(view, biome=biome, camp=camp, water=water, site=(route or {}).get("site")) if view else None
 
 
 def injury(animal):
     if animal == "rattlesnake":
         return "snake bite"
     if animal == "scorpion":
-        return "poisoned"
+        return "envenomated"
     if animal == "large crab":
         return "small cut"
     if animal == "large rat":
@@ -128,6 +128,20 @@ def injury(animal):
 
 def identifier(animal):
     return re.sub("[^a-z0-9]+", "_", animal)
+
+
+def trail_intro(view, season):
+    setting = {
+        "beach": ("The falling tide has left a line of shells along the wrack.", "Waves break against the far end of the beach."),
+        "forest": ("A fallen beech has opened a patch of sunlight in the woods.", "The leaf litter is soft beneath the patrol’s paws."),
+        "mountainous": ("The trail narrows above a shelf of loose stone.", "Wind whistles through a cleft in the rock."),
+        "plains": ("A narrow run winds through the grass.", "A kestrel’s shadow skims the open ground."),
+        "wetlands": ("The reeds part around an old trail.", "The ground quivers underpaw at the edge of the marsh."),
+        "desert": ("The patrol follows a dry wash between the rocks.", "The lee of a sandstone ridge offers a little shade."),
+    }.get(view["biome"])
+    if not setting:
+        return ""
+    return setting[int(season in ("leaf-bare", "leaf-fall"))] + " "
 
 
 def rows(view, season):
@@ -175,7 +189,7 @@ def rows(view, season):
                 min_cats=1,
                 max_cats=6,
                 min_max_status={},
-                intro_text=story.intro,
+                intro_text=(trail_intro(view, season) if not result else "") + story.intro,
                 decline_text=story.decline,
                 chance_of_success=45
                 if habitat not in ("land", "sea", "ocean") and season == "leaf-bare"
@@ -223,12 +237,121 @@ def rows(view, season):
     return result
 
 
+def location_encounters(view, season, kind):
+    """A patrol's chosen mapped destination can offer a story of its own."""
+    if not view or not view.get("site"):
+        return []
+    site = view["site"]
+    category = site.get("category")
+    biome = view["biome"]
+    season = str(season).casefold()
+    if kind == "training":
+        practice = {
+            "forest": ("a root crossing", "p_l works out how to use the thick roots to make a sudden turn without losing balance.",
+                       "p_l trips over the same root twice and decides to try a slower approach."),
+            "beach": ("a stretch of damp sand", "p_l learns to follow a broken line of prints across sand stirred by the wind.",
+                      "The wind fills the prints before p_l can work out where they lead."),
+            "mountainous": ("a shelf of loose stones", "p_l finds a safer approach along the solid edge of the slope.",
+                           "p_l sends a handful of stones rattling down the slope and retreats."),
+            "plains": ("a patch of tall grass", "p_l practises moving between the patches of shelter without giving away a silhouette.",
+                       "The grass sways conspicuously whenever p_l moves. More practice is needed."),
+            "wetlands": ("a flooded trail", "p_l learns where the firm hummocks lie beneath the reeds.",
+                         "A muddy paw slips into the water. p_l returns to the bank."),
+            "desert": ("a shadowed gully", "p_l remembers a route between the shaded rocks and finds a shorter way back.",
+                       "p_l mistakes one ridge for another and heads back along the familiar path."),
+        }.get(biome)
+        if not practice:
+            return []
+        landmark, success, failure = practice
+        return [dict(patrol_id="ww_map_train_" + biome, biome=[biome], season=[season],
+                     types=[kind], tags=[], frequency=3, patrol_art="gen_solo",
+                     min_cats=1, max_cats=6, min_max_status={},
+                     intro_text=f"The trail leads to {landmark}. p_l considers using the spot to practise.",
+                     decline_text="The patrol decides to continue along the route instead.",
+                     chance_of_success=65, success_outcomes=[dict(text=success, exp=12, frequency=1)],
+                     fail_outcomes=[dict(text=failure, exp=4, frequency=1)])]
+    # These encounters appear only when the corresponding mapped landmark is chosen.
+    local_hunts = {
+        "ww_deepwood": ("Leaf litter lies thick beneath the canopy. A small rustle comes from the roots of a fallen tree.",
+                        "The patrol approaches quietly and catches a mouse beneath the roots.", "The rustling fades into a maze of roots.", "scrapes"),
+        "ww_old_nest": ("A broken wall shelters a patch of dry grass. A tiny shadow darts across the entrance.",
+                        "p_l waits outside the unstable wall until a small animal ventures into the open.", "The animal escapes through a gap too narrow to follow.", "small cut"),
+        "ww_sunning_rocks": ("The rocks hold the warmth of the day. A tiny creature moves between the cracks.",
+                         "A small animal pauses at the edge of the rocks and the patrol catches it.", "It disappears deep into the cracks before anyone reaches it.", "bruises"),
+        "ww_gullcliffs": ("A gust scatters loose sand from the cliff path. Small tracks lead toward thicker vegetation inland.",
+                         "The patrol follows the tracks uphill, away from the edge, and catches a small animal.", "The tracks vanish in the windblown sand.", "sprain"),
+        "ww_rookery": ("Birdcalls fill the air. Away from the nests, the grass stirs near a sheltered hollow.",
+                        "The patrol catches a small animal in the grass without disturbing the birds.", "The grass falls still. The patrol leaves the nesting ground alone.", "scrapes"),
+        "ww_tideline": ("Tangling driftwood rattles in the wind. A tiny scent leads along the dry sand.",
+                        "p_l follows the scent between the logs and catches a small animal.", "A tangle of wood blocks the trail, so the patrol returns.", "small cut"),
+        "ww_eagle_ledge": ("The upper path is narrow and loose stone falls from above. There are small tracks near a sheltered rock.",
+                          "The patrol keeps away from the exposed edge and finds a small animal on firmer ground.", "The trail ends at a dangerously narrow shelf.", "broken bone"),
+        "ww_windswept_tree": ("The old tree leans over the trail, its roots providing sheltered gaps.",
+                             "A small animal slips out near the roots, and the patrol makes a quick catch.", "Wind shakes branches overhead and the animal stays hidden.", "scrapes"),
+        "ww_waterfall": ("Spray has left the lookout damp. A faint scent leads into the sheltered vegetation.",
+                         "The patrol stays above the wet stones and catches a small animal amongst the leaves.", "The trail becomes too slippery to follow.", "sprain"),
+        "ww_horse_place": ("Tall grass grows along the old fence. The patrol can hear something rustling under the lowest rail.",
+                           "p_l waits at the grassy edge and catches a small animal.", "The animal vanishes into the taller grass beyond the fence.", "small cut"),
+        "ww_ford": ("Old prints mark the bank beside the crossing. A fresh trail leads away from the wet ground.",
+                    "The patrol follows the muddy prints up the bank and makes a catch.", "Water has washed away the freshest prints.", "sprain"),
+        "ww_lake": ("The lake is quiet and ripples move through the reeds beside the path.",
+                    "The patrol catches a small animal sheltering in the dry reeds.", "The animal slips away beneath the reed cover.", "sprain"),
+    }
+    scene = local_hunts.get(site.get("id"))
+    if kind == "hunting" and scene:
+        intro, success, failure, injury_name = scene
+        if season == "leaf-bare":
+            intro = "Frost makes the footing difficult. " + intro
+        elif season == "greenleaf":
+            intro = "The ground is warm in the afternoon light. " + intro
+        outcomes = [dict(text=failure, exp=3, frequency=8),
+                    dict(text=failure + " r_c returns with an injury after losing their footing.", exp=3, frequency=1,
+                         injury=[dict(cats=["r_c"], injuries=[injury_name])],
+                         history_text=dict(scar="m_c was injured while hunting on difficult ground.",
+                                           death="m_c died after an accident on difficult ground."))]
+        if site["id"] == "ww_eagle_ledge":
+            outcomes.append(dict(text="A shelf of loose rock gives way beneath r_c. The patrol cannot reach them in time.",
+                                 dead_cats=["r_c"], exp=0, frequency=1,
+                                 history_text=dict(death="m_c fell from an exposed ledge while hunting.")))
+        return [dict(patrol_id="ww_map_hunt_" + site["id"], biome=[biome], season=[season],
+                     types=[kind], tags=[], frequency=4, patrol_art="hunt_general_intro",
+                     min_cats=1, max_cats=6, min_max_status={}, intro_text=intro,
+                     decline_text="The patrol decides to hunt along safer ground.",
+                     chance_of_success=65, success_outcomes=[dict(text=success, exp=10, prey=["small"], frequency=1)],
+                     fail_outcomes=outcomes)]
+    # Wet ground only causes this encounter at a mapped water site in wet seasons.
+    if kind == "hunting" and category == "water" and season in ("newleaf", "leaf-fall"):
+        return [dict(patrol_id="ww_map_rising_water_" + biome, biome=[biome], season=[season],
+                     types=[kind], tags=[], frequency=2, patrol_art="hunt_general_intro",
+                     min_cats=1, max_cats=6, min_max_status={},
+                     intro_text="Fresh water has covered the low trail. Something rustles in the dry vegetation just above the flood line.",
+                     decline_text="The patrol marks the dangerous crossing with scent and returns by higher ground.",
+                     chance_of_success=60,
+                     success_outcomes=[dict(text="p_l follows the upper bank and catches a small animal sheltering from the water.",
+                                            exp=10, prey=["small"], frequency=2)],
+                     fail_outcomes=[dict(text="The water rises again. The patrol abandons the hunt and returns safely.", exp=3, frequency=3),
+                                    dict(text="r_c slips on a muddy bank and limps back with the patrol.", exp=3, frequency=1,
+                                         injury=[dict(cats=["r_c"], injuries=["sprain"])],
+                                         history_text=dict(scar="m_c was injured on a flooded trail.",
+                                                           death="m_c died after an accident on a flooded trail."))])]
+    return []
+
+
 def augment(patrol, possible, game, biome, camp, season, kind):
     from scripts.game_structure.game.switches import Switch, switch_get_value
 
-    if kind == "hunting" and switch_get_value(Switch.patrol_category) == "clangen":
+    if kind in ("hunting", "training") and switch_get_value(Switch.patrol_category) == "clangen":
         view = environment(patrol, game, biome, camp)
-        additions = rows(view, season)
+        additions = rows(view, season) if kind == "hunting" else []
+        additions.extend(location_encounters(view, season, kind))
+        leader = getattr(patrol, "patrol_leader", None)
+        skills = getattr(leader, "skills", None)
+        if any(getattr(getattr(skill, "path", None), "name", None) == "STEALTH"
+               and not getattr(skill, "interest_only", False)
+               for skill in (getattr(skills, "primary", None), getattr(skills, "secondary", None))):
+            for encounter in additions:
+                if any(outcome.get("prey") for outcome in encounter["success_outcomes"]):
+                    encounter["chance_of_success"] += 5
         existing = {event.patrol_id for event in possible}
         possible = [
             *possible,
@@ -238,6 +361,8 @@ def augment(patrol, possible, game, biome, camp, season, kind):
         ]
     from scripts.cat.cats import Cat
 
+    # Several stories can draw on the same warning. Check it once per
+    # patrol, then start fresh next time in case a new report came in.
     warned = {}
     available = []
     for event in possible:
@@ -308,6 +433,8 @@ def prepare(event, patrol, game, owner, choices=None, *, warned=None):
             for animal in dangers(event.patrol_id, _digest(outcome.text))
         )
 
+    # The game picks an ending for both rolls before deciding who wins.
+    # A safe success alone still leaves the failure roll with nothing to pick.
     probe = copy(patrol)
     probe.patrol_event = event
     changes = {}
@@ -327,6 +454,7 @@ def prepare(event, patrol, game, owner, choices=None, *, warned=None):
 
     if not changes:
         return event
+    # Another patrol may share this story but have different warnings.
     candidate = copy(event)
     choices.apply_outcome_subset(candidate, changes)
     return candidate

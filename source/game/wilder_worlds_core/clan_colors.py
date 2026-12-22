@@ -36,6 +36,7 @@ def palette(clan, saved):
 
 
 def ink(rgb, light_text):
+    # Use a darker shade of the same hue on parchment.
     brightness = sum(c * w for c, w in zip(rgb, (0.299, 0.587, 0.114)))
     if light_text and brightness < 166:
         return tuple(round(c + (255 - c) * (166 - brightness) / (255 - brightness)) for c in rgb)
@@ -181,6 +182,7 @@ CUSTOMIZATION = (ENABLED, "den labels", "backgrounds", "all accessories", "showx
 
 
 def page_items(settings, page):
+    # Keep storage and defaults in General, including values from older Clans.
     if page == "customization":
         general = settings["general"]
         return [(key, general[key]) for key in CUSTOMIZATION if key in general]
@@ -211,6 +213,7 @@ def tabs(screen):
             tip = "Display, sound, controls and language for all your Clans."
         setattr(screen, field, ui.button(None, (left, 140, width, 30), title, style=style, tooltip=tip))
         left += width
+    # The footer shortcut leads here. Leave the rest of the navigation in place.
     from scripts.ui.scale import ui_scale_blit
     screen.menu_buttons["clan_settings"].hide()
     right = screen.menu_buttons["allegiances"].rect.right

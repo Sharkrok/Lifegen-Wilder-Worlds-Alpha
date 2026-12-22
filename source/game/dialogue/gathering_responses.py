@@ -1,3 +1,4 @@
+"""Reviewed public Gathering replies."""
 POOLS = ({'action': 'flirt',
   'all': ('accept', 'different_clans', 'gathering'),
   'id': 'expansions.clans_flirt_neighbour',

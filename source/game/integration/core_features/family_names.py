@@ -202,6 +202,7 @@ def seal(value,game,s,one,two):
 
 
 def eligible(guard,facts):
+    # Check what the cats actually chose before giving the scene a spoken line.
     answers = facts.get("response_decisions", {})
     if guard == "unknown_history":
         return facts.get("early_history", {}).get("source", {}).get("kind") == "unestablished"
@@ -229,6 +230,7 @@ def emit(value,saved,game,s,one,two,stage,text,*,facts=None,context='',witnesses
     if stage == 'return_nest' and chosen:
         display = ' '.join(part for part in (display, context, text) if part)
     elif context:
+        # Put the actual introduction after the moment of waiting for it.
         if stage == 'gathering_introduce':
             display = display + '\n\n' + context if chosen else context
         else:

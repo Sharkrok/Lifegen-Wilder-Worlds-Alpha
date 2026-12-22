@@ -18,7 +18,7 @@ from scripts.housekeeping.progress_bar_updater import UIUpdateProgressBar
 from scripts.housekeeping.version import get_version_info
 from scripts.housekeeping.quit_game import quit_game
 
-use_proxy = False
+use_proxy = False  # Set this to True if you want to use a proxy for the update check. Useful for debugging.
 
 
 class UpdateChannel(StrEnum):

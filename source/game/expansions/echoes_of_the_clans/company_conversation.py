@@ -284,6 +284,7 @@ def open_topic(speaker, player, owner, game, offered):
         block = ui.conversation(value, speaker=speaker, player=player)
         claim = value["claim"]
         if value["private"]:
+            # Keep the nature of the connection private until the listener agrees.
             request = (
                 "Walk with me? I’d rather talk away from the others."
                 if prior else "Can we talk about this somewhere quieter?"

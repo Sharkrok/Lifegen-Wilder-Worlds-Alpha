@@ -259,8 +259,30 @@ def read(save_directory, save_id):
     )
 
 
+_PREVIEW_CACHE = {}
+
+
 def load(save_directory, save_id):
+    from .resource_reads import file_stamp
+
     try:
-        return read(save_directory, save_id), ""
+        root = Path(save_directory).absolute()
+        require(isinstance(save_id, str) and re.fullmatch(r"[\w -]{1,80}", save_id) is not None)
+        require(root.resolve() == root)
+        key = (str(root), save_id)
+
+        def stamps(names):
+            return {name: file_stamp(checked(root, name)) for name in names}
+
+        previous = _PREVIEW_CACHE.get(key)
+        if previous is not None:
+            old_stamps, result = previous
+            if old_stamps == stamps(old_stamps):
+                return deepcopy(result), ""
+        result = read(root, save_id)
+        if len(_PREVIEW_CACHE) >= 12:
+            _PREVIEW_CACHE.pop(next(iter(_PREVIEW_CACHE)))
+        _PREVIEW_CACHE[key] = (stamps(result["files"]), deepcopy(result))
+        return result, ""
     except (ValueError, TypeError, KeyError, AttributeError, OSError, UnicodeError):
         return None, "Saved Clan information is unavailable."

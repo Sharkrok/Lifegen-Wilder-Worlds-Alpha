@@ -143,8 +143,11 @@ def compatible(event, site, *, clan_stories=None):
 
 
 def bind_origin(patrol, index, attributes, proposed_group, other_clan):
+    """Bind reviewed crossing generation to its actual neighboring Clan.
 
-
+    Called after native social/backstory preparation, before reuse/generation.
+    It supplies provenance, not a renamed display label or a new participant.
+    """
     context = getattr(patrol, "_ww_territory_route", None)
     event_id = getattr(getattr(patrol, "patrol_event", None), "patrol_id", None)
     if context is None or event_id != APPRENTICE_EVENT:

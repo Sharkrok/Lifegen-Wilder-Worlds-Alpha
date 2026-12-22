@@ -228,6 +228,8 @@ def capture(row, notice, owner, game):
             or history is None or not isinstance(history.get(ACCOUNTS, {}), dict)
         ):
             return
+    # The treatment can end before the cat feels ready to talk about it.
+    # Keep the incident separate from the list of current injuries.
     source = dict(
         world=str(game.clan.name), group=group, tick=row["reported_tick"],
         incident=news.seal(row), participants=ids, names=[str(cat.name) for cat in cats],

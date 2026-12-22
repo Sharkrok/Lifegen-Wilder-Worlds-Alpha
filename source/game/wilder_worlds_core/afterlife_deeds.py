@@ -1,3 +1,5 @@
+"""An act can be hidden from the Clan without being hidden from the dead."""
+
 DEED = "ww_deliberate_attack"
 
 
@@ -5,7 +7,7 @@ COUNT = "ww_deliberate_attacks"
 
 
 def attack(actor, helper, agreed):
-
+    """Called at commitment, before the attacker can die or a life can be saved."""
     for cat in (actor, helper if agreed else None):
         if cat is None:
             continue
@@ -13,10 +15,14 @@ def attack(actor, helper, agreed):
         if history.beginning is None:
             history.beginning = {}
         if isinstance(history.beginning, dict):
-
+            # Don't put another cat's identity or a private confession in a public record.
             history.beginning[DEED] = True
             count = history.beginning.get(COUNT, 0)
             history.beginning[COUNT] = count + 1 if type(count) is int else 1
+        if callable(getattr(cat, "get_effective_faith", None)):
+            from .faith_development import dark_temperament, shift
+
+            shift(cat, -0.65 if dark_temperament(cat) or cat.get_effective_faith() < 0 else -0.25)
 
 
 def condemned(cat):

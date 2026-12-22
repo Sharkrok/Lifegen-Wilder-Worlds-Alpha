@@ -12,6 +12,7 @@ class MinMaxStatusDictKey(Enum):
     normal_adult = "normal adult"
     all_apprentices = "all apprentices"
 
+    # LG
     kitten = "kitten"
     mediator = "mediator"
     queen = "queen"

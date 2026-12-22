@@ -105,6 +105,12 @@ class ArtworkWindow(GameWindow):
 
 
 def ensure_button(screen):
+    if len(artwork.COLLECTIONS) < 2:
+        control = getattr(screen, '_ww_menu_artwork_button', None)
+        if control is not None and control.alive():
+            control.kill()
+        screen._ww_menu_artwork_button = None
+        return
     from scripts.screens.Screens import Screens
     from scripts.ui.elements.surface_image_button import UISurfaceImageButton
     from scripts.ui.generate_button import get_button_dict, ButtonStyles

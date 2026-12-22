@@ -1,3 +1,4 @@
+"""Whole-save staging and commit; playable compatibility requires a native adapter."""
 from dataclasses import dataclass
 from pathlib import Path
 import hashlib, json, os, re, shutil, uuid
@@ -71,7 +72,7 @@ class Review:
     source_kind: str = 'lifegen'
 
 def _review(source_root, source_id, destination_root, *, destination_id=None, source_kind, copy_profile=None):
-
+    """Read and fingerprint all records; this does not certify playable compatibility."""
     if source_kind not in ('lifegen', 'wilder-worlds-copy'):
         raise ValueError('Unsupported source save flow')
     source = direct(source_root)
@@ -137,7 +138,7 @@ def verify_source(plan):
         raise ValueError('The source changed after review. Review it again.')
 
 def stage(plan):
-
+    """Retain a complete original and a separate mutable working copy, unpublished."""
     verify_source(plan)
     destination = direct(plan.destination_root)
     destination.mkdir(parents=True, exist_ok=True)
@@ -174,8 +175,11 @@ def stage(plan):
         raise
 
 def commit_import(plan, area, native_validate):
+    """Expose a complete copy only after a caller-supplied native adapter passes.
 
-
+    The adapter must load/validate/convert only area/working, including every
+    supported record and asset. Retained original bytes are not compatibility.
+    """
     destination = direct(plan.destination_root)
     area = direct(area)
     if area.parent != destination or not area.name.startswith('.import-'):

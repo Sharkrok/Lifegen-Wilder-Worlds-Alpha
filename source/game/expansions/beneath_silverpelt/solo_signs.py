@@ -1,3 +1,5 @@
+"""Things the player noticed on the way back from training."""
+
 from dataclasses import dataclass
 from html import escape
 
@@ -175,7 +177,7 @@ def _offer(patrol, owner, game):
     healers = tuple(cat for cat in owner.all_cats.values() if cat is not player
                     and rank(cat) == "medicine cat" and cat.in_camp and here(cat)
                     and not cat.not_working())
-
+    # A second sighting is intentional. Otherwise give each scene a season off.
     recent_paths = {row["skill"] for row in history if now - row["tick"] <= 12}
     path = previous["skill"] if again else next((key for key in paths if key not in recent_paths), None)
     if not path:
@@ -188,7 +190,7 @@ def offer(patrol, owner, game):
     try:
         return _offer(patrol, owner, game)
     except (ValueError, KeyError, TypeError):
-
+        # A damaged saved note must not interrupt a completed patrol.
         return None
 
 
@@ -230,8 +232,8 @@ def answer(request, choice, patrol, owner, game, healer=None):
                patrol=request.patrol, event=request.event, tick=request.week,
                observer=actor.ID, skill=request.skill, choice=choice, prior=request.prior,
                listeners=[c.ID for c in listeners], text=scene(request) + " " + response)
-
-
+    # Prepare every note before changing anyone's history. Listeners hear an
+    # account from the player, never a firsthand prophecy or a second reward.
     writes = []
     for cat in (actor, *listeners):
         note = dict(row)

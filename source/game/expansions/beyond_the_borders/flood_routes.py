@@ -1,3 +1,4 @@
+"""High water belongs to one Clan. Never change a site's permanent access."""
 from wilder_worlds_core import weekly_weather
 from wilder_worlds_core.clan_relations import groups
 from wilder_worlds_core.river_events import announced_flood, swimming_site

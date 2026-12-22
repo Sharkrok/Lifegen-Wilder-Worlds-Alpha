@@ -112,7 +112,7 @@ def core_crews(owner, game):
 
 
 def finish_core_patrols(owner, game):
-
+    # The Warrior’s Path fills its own schedule after checking reserved duties.
     if not manual_patrols() or provider(game, "weekly-activities") is not None:
         return
     from scripts.game_structure.game.switches import Switch, switch_get_value, switch_set_value
@@ -128,7 +128,7 @@ def finish_core_patrols(owner, game):
             try:
                 patrol.setup_patrol(people, kind)
             except RuntimeError as exc:
-
+                # Native patrols use an empty error when no encounter fits.
                 if exc.args:
                     raise
                 continue
@@ -221,7 +221,7 @@ def replies(game, people, kind, period, *, personal=False):
 
 
 def dispatch(owner, game, people, *, personal=False):
-
+    # Sending a crew from camp grants no authority over personal invitations.
     return not personal and (
         bool(command(owner, game))
         or (manual_patrols() and game.clan.your_cat not in people)
@@ -240,8 +240,8 @@ def too_young(actor):
 
 
 def work_limit(actor, plans, period):
-
-
+    # Finish required assignments before going on a personal outing.
+    # Optional bookings still reserve their own time slot.
     required = [
         row for row in plans
         if actor.ID in row["participants"] and not row.get("optional")

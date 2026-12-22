@@ -42,6 +42,7 @@ class RetireWindow(GameWindow):
             try:
                 if event.ui_element == self.begin_anew_button:
                     game.last_screen_forupdate = None
+                    # game.switch_screens = True                    
                     self.begin_anew_button.kill()
                     self.pick_path_message.kill()
                     self.mediator_button.kill()
@@ -50,6 +51,7 @@ class RetireWindow(GameWindow):
                     game.clan.your_cat.rank_change(CatRank.ELDER)
                 elif event.ui_element == self.mediator_button:
                     game.last_screen_forupdate = None
+                    # game.switch_screens = True
                     self.begin_anew_button.kill()
                     self.pick_path_message.kill()
                     self.mediator_button.kill()

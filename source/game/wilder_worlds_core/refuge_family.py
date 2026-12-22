@@ -164,6 +164,7 @@ def care_error(actor, row, people, owner, game):
             owner.all_cats[i].moons >= 12 for i in departing
         ):
             return str(kit.name) + " needs a parent to travel with them."
+        # A littermate staying with the same parents needs no new care plan.
         if not departing:
             continue
         visible = parents(kit, actor)
@@ -367,6 +368,8 @@ def discuss(
         allegiance._write(actor, state)
         return deepcopy(row["family"])
     selected = sorted(set(selected) | {cat.ID for cat in escorts})
+    # A kit asking to leave is already in the party. Other parents still
+    # need to have their say even though the kit isn't on the invite list.
     dependents = [i for i in selected if choices[i]["kind"] == "dependent kit"]
     if actor.moons < 6:
         dependents.append(actor.ID)

@@ -87,6 +87,7 @@ def retell(item, receipt, speaker, owner, game):
 
     chain = item["chain"]
     child = owner.all_cats[chain[0]]
+    # Only the public version can travel beyond the original listener.
     public = facts(child, speaker, owner, game)
     if (
         not public or public[0]["origin"] != item["origin"]

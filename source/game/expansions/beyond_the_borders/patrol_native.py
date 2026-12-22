@@ -819,6 +819,8 @@ def install(owner, game):
             if group is not None:
                 patrol._ww_team_officials = available_officials(Cat, game.clan, group)
             result = original_setup(patrol, cats, kind)
+            if not isinstance(result, str) or not result.strip():
+                raise ValueError("No opening event was available for this patrol.")
             if not fits(patrol, patrol.patrol_event, context["site"], context):
                 raise ValueError(
                     "The selected event does not fit the patrol destination."

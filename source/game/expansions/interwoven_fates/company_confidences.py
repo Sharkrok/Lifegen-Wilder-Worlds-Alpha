@@ -153,6 +153,8 @@ def mate_known(first, second, viewer, owner, game):
             return True
         if pair["stage"] in ("secret_meetings", "secret_mates", "ended"):
             return confided_mates(viewer, first, second, owner, game)
+    if pair is None and shared_outsider_home(first, second, game):
+        return True
     home, away = living_group(first), living_group(second)
     if home is None or away is None or str(home) != str(away):
         return confided_mates(viewer, first, second, owner, game)
@@ -256,3 +258,23 @@ def known_connections(cat, viewer, owner, game):
         if pair is not None and witnessed_meeting(pair, cat, other, viewer, game):
             result.append(dict(cat=identifier, kind="meeting_witness"))
     return result
+
+
+def shared_outsider_home(first, second, game):
+    """A public partnership can survive a change of residence."""
+    groups = getattr(game, 'used_group_IDs', None) or getattr(game.clan, 'used_group_IDs', {}) or {}
+    if not isinstance(groups, dict):
+        groups = {}
+    outsider_groups = {'5', '6', '7'} | {
+        str(key) for key, kind in groups.items()
+        if str(kind) in ('rogue_group', 'loner_group', 'household')
+    }
+
+    def homes(cat):
+        history = getattr(cat.status, 'group_history', ()) or ()
+        return {str(row.get('group')) for row in history if isinstance(row, dict)} | {str(living_group(cat))}
+
+    current = second.ID in getattr(first, 'mate', ()) and first.ID in getattr(second, 'mate', ())
+    former = (second.ID in getattr(first, 'previous_mates', ())
+              and first.ID in getattr(second, 'previous_mates', ()))
+    return (current or former) and bool(homes(first) & homes(second) & outsider_groups)

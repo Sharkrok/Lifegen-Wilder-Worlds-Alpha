@@ -1,3 +1,4 @@
+"""What reaches the nursery when a patrol returns. Leave the source record intact."""
 import re
 
 from .hearing_jurisdiction import current_group
@@ -6,7 +7,7 @@ from .patrol_evidence import can_share, review
 
 FIELD = "nursery_listeners"
 OUTINGS = {"hunting", "training", "border", "med", "territory"}
-
+# Older journal rows lost the weekly activity ID when the event was archived.
 OLD_SUMMARY = re.compile(
     r"^[^.!?\n]+ leads (?:the (?:dawn|daytime|dusk|night) "
     r"(?:hunting (?:trip|practice)|border patrol|herb gathering|training)\b"
@@ -19,7 +20,7 @@ def young(cat):
 
 
 def remember(metadata, audience, owner):
-
+    """Record age at delivery. A returning crew can reach more listeners next week."""
     for uid in audience:
         cat = owner.all_cats.get(uid)
         if cat is not None and young(cat):
@@ -30,7 +31,7 @@ def listener_age(viewer, record):
     audience = record.get("patrol", {}).get("hub_report", {})
     ages = audience.get(FIELD, {}) if isinstance(audience, dict) else {}
     age = ages.get(str(viewer.ID)) if isinstance(ages, dict) else None
-
+    # A negative age marks a kit who had not been born when the patrol left.
     return age if type(age) is int and age < 6 else getattr(viewer, "moons", 6)
 
 
@@ -75,6 +76,10 @@ def subject(report):
     return "patrol"
 
 
+# The nursery can hear about a warning without learning who reported it or
+# the identity of cats met in secret. Only name cats confirmed to be back.
+# These are impressions, not additional events. Keep one per occasion and
+# leave full reports on the original records for the cats who were there.
 NEST_RETURNS = {
     "food": (
         "A mew comes from the entrance, muffled by a mouthful of something. A moment later, you smell warm blood.",
@@ -147,7 +152,7 @@ RETURN_PREFIX = "The delegates return from the full-moon Gathering."
 
 
 def age_at(viewer, clan, when):
-
+    """Use the kit's age when the news arrived, including across a moon skip."""
     from integration.quarter_moon.clock import Calendar, WEEKS_PER_MOON
 
     moons = getattr(viewer, "moons", None)
@@ -188,7 +193,7 @@ HERB_SCENTS = (
 
 
 def _impression(age, types, cats, viewer, text, *, gathering=False, when=None):
-
+    """None keeps the original, an empty string means the kit wasn't there."""
     if age >= 6:
         return None
     if age < 0:
@@ -200,7 +205,7 @@ def _impression(age, types, cats, viewer, text, *, gathering=False, when=None):
     if "interaction" in types or "observed_change" in types:
         return ""
     if not cats:
-
+        # Keep Clan-wide resource warnings and controls.
         return None
     if "ceremony" in types:
         if isinstance(text, str) and "final warrior assessment" in text:
@@ -249,8 +254,8 @@ def event_view(event, game, seen, *, gathering=False):
     view = copy(event)
     view.text, view.cat_dict = words, {}
     view.cats_involved = [source[0]] if source and 2 <= age < 6 else []
-
-
+    # The Gathering tab retains the read key, but a kit cannot inspect the
+    # attendance list or open patrol reports through a second set of controls.
     view._ww_event_unknown_fields = {}
     if hasattr(view, "gathering_report_id"):
         del view.gathering_report_id
@@ -415,7 +420,7 @@ def hub(rows, game, *, memories=False):
             view = ("A warning", f"{voice} calls the Clan together. {words}" if found else words,
                     row["cats"][:1] if found else [])
         elif row["uid"].startswith("departure|") and age >= 2:
-
+            # The departure note is already limited to the witnessed assignment.
             view = ("Leaving camp", row["text"], row["cats"])
         elif row["uid"].startswith("weekly|") and age >= 2:
             view = ("From the nursery", "You hear the older cats talking about an outing. You prick up your ears.", [])
@@ -438,7 +443,7 @@ def hub(rows, game, *, memories=False):
 
 
 def journal(rows, game):
-
+    """Keep the same perspective in the Journal, even after a change of MC."""
     viewer = game.clan.your_cat
     seen = set()
     from .social_news import journal_conversations

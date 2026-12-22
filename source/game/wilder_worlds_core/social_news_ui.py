@@ -22,6 +22,8 @@ def menu(options, *, player=None):
     choices = {}
     if "meeting_question" in options:
         choices["meeting_question"] = choice("About that meeting…", "meeting_question")
+    if "private_sighting" in options:
+        choices["private_sighting"] = choice("Ask about the cats at the border.", "private_sighting")
     if "family_confidence" in options:
         choices["family_confidence"] = choice("About my family…", "family_confidence")
     if "household" in options:
@@ -30,6 +32,14 @@ def menu(options, *, player=None):
         choices["lesson"] = choice(options["lesson"]["label"], "lesson")
     if "practice" in options:
         choices["practice"] = choice(options["practice"]["label"], "practice")
+    if "adult_advice" in options:
+        choices["adult_advice"] = choice(options["adult_advice"]["label"], "adult_advice")
+    if "camp_company" in options:
+        choices["camp_company"] = choice("Spend time together.", "camp_company")
+    if "war_council" in options:
+        choices["war_council"] = choice("Talk about the war.", "war_council")
+    if "faith_reflection" in options:
+        choices["faith_reflection"] = choice("Talk about the ancestors.", "faith_reflection")
     if "mood" in options:
         choices["mood"] = choice("Check in with them.", "mood")
     for destination in ("news", "training", "family"):
@@ -205,7 +215,7 @@ def _nursery_replies(block, fact, speaker, player, tone):
 
 
 def _gathering_news(block, fact, speaker, owner, tone):
-
+    """Keep the saved announcement intact. Change how this cat tells it."""
     words = fact["announcement"]
     voice = fact.get("announced_by")
     if not voice or not speaker:
@@ -243,7 +253,7 @@ def _gathering_news(block, fact, speaker, owner, tone):
             )
             block["intro"] = [f'{lead} "{words}"']
     elif chain and owner is not None:
-
+        # The last cat passed the news along. The first heard the announcement.
         first = owner.all_cats.get(chain[0])
         last = owner.all_cats.get(chain[-1])
         if first is None or last is None:
@@ -280,7 +290,7 @@ def _gathering_news(block, fact, speaker, owner, tone):
         return
 
     if own_role and direct:
-
+        # Only rephrase a simple promotion. Keep a named mentor or reason.
         role = parts[2]
         article = "an" if role[:1].lower() in "aeiou" else "a"
         if words == f"{speaker.name} is now {article} {role}.":
@@ -440,7 +450,7 @@ def _training_conversation(block, fact, speaker, player, owner, tone):
         return
     if not (close or young):
         return
-
+    # Teach one small movement here. This isn't a completed training outing.
     home, voice = upbringing(speaker), temperament(speaker)
     if catch and fact["origin"]["prey"] == "fish":
         label = "Show me how you fish."
@@ -524,7 +534,7 @@ def conversation(fact, *, speaker=None, player=None, owner=None, game=None):
                 "plain": "I’ve been wanting to tell you something." if dear else "Could we talk alone for a bit?",
             }[voice]]
             if disposition(player, speaker) in ("hostile", "guarded"):
-
+                # The player can still choose kindness, but isn't made to offer it.
                 block["intro_choices"]["decline"]["text"] = "I don’t want to talk about this."
                 block["confidence_choices"]["space"]["text"] = "I’m going to go."
                 block["space"] = ["Right. I’ll leave you alone."]
@@ -920,21 +930,31 @@ def install_dialogue(cls, game, owner):
         ):
             offered["lesson"] = account
         if enabled:
-            from . import family_confidences, household_talk
+            from . import adult_learning, camp_company, family_confidences, faith_reflections, household_talk, war_council
 
             if ticket := family_confidences.offer(dialogue.cat, dialogue.you, owner, game):
                 offered["family_confidence"] = ticket
             if ticket := household_talk.offer(dialogue.cat, dialogue.you, owner, game):
                 offered["household"] = ticket
+            if ticket := adult_learning.offer(dialogue.cat, dialogue.you, owner, game):
+                offered["adult_advice"] = ticket
+            if ticket := camp_company.offer(dialogue.cat, dialogue.you, owner, game):
+                offered["camp_company"] = ticket
+            if ticket := war_council.offer(dialogue.cat, dialogue.you, owner, game):
+                offered["war_council"] = ticket
+            if ticket := faith_reflections.offer(dialogue.cat, dialogue.you, owner, game):
+                offered["faith_reflection"] = ticket
             from . import camp_whispers
             if ticket := camp_whispers.offer(dialogue.cat, dialogue.you, owner, game):
                 offered["whisper"] = ticket
             runtime = getattr(game, "_wilder_worlds_runtime", None)
             if "interwoven-fates" in getattr(runtime, "selected", ()):
-                from expansions.interwoven_fates import meeting_questions
+                from expansions.interwoven_fates import meeting_questions, private_sightings
 
                 if ticket := meeting_questions.offer(dialogue.cat, dialogue.you, owner, game):
                     offered["meeting_question"] = ticket
+                if ticket := private_sightings.offer(dialogue.cat, dialogue.you, owner, game):
+                    offered["private_sighting"] = ticket
             from .arrival_accounts import offer as arrival_offer
 
             practice = optional_callback(game, "native.social.practice.offer")
@@ -958,7 +978,7 @@ def install_dialogue(cls, game, owner):
         check = dict(block)
         check.pop("_ww_supplemental_response_id", None)
         private_talk = (
-            "household" in offered or "meeting_question" in offered or "family_confidence" in offered
+            "household" in offered or "meeting_question" in offered or "family_confidence" in offered or "private_sighting" in offered
             or about_parent(offered.get("personal"), dialogue.you)
             or "listen" in offered.get("whisper", {}).get("options", {})
         )
@@ -1060,7 +1080,7 @@ def install_dialogue(cls, game, owner):
             if scene == "confidence" and fact.get("topic") in ("found_parentage", "birth_parentage"):
                 news.remember_words(speaker, player, game, fact, "intro", fact["statement"], owner=owner)
             if not fact["private"] and scene in block:
-
+                # Record only the branch reached. Unasked questions stay private.
                 choice_set = "intro_choices"
                 if scene in meta["replies"] and receipt and receipt.get("questions"):
                     choice_set = receipt["questions"][-1] + "_choices"
@@ -1125,6 +1145,16 @@ def install_talk(cls, game, owner):
             ticket = offer["options"][destination]
             block = family_conversation(dialogue.cat, dialogue.you, owner, game, ticket)
             cast = actors(dialogue, {"actors": list(ticket["parents"])}, owner)
+        elif destination == "private_sighting":
+            from expansions.interwoven_fates import private_sightings
+
+            ticket = offer["options"][destination]
+            key = "ww_private_sighting_question"
+            if private_sightings.offer(dialogue.cat, dialogue.you, owner, game) == ticket:
+                block = private_sightings.conversation(ticket)
+            else:
+                block = {META: {}, "intro": ["[You decide to wait.]"]}
+            cast = actors(dialogue, {}, owner)
         elif destination == "meeting_question":
             from expansions.interwoven_fates import meeting_questions
 
@@ -1151,6 +1181,31 @@ def install_talk(cls, game, owner):
             key = "ww_social_household"
             block = household_conversation(dialogue.cat, dialogue.you, owner, game, ticket)
             cast = actors(dialogue, dict(actors=[ticket["other"]]), owner)
+        elif destination == "adult_advice":
+            from .adult_learning import conversation as advice_conversation
+
+            key = "ww_adult_advice"
+            block = advice_conversation(dialogue.cat, dialogue.you, owner, game, offer["options"][destination])
+            cast = actors(dialogue, {}, owner)
+        elif destination == "camp_company":
+            from .camp_company import conversation as company_conversation
+
+            key = "ww_camp_company"
+            block = company_conversation(dialogue.cat, dialogue.you, owner, game, offer["options"][destination])
+            cast = actors(dialogue, {}, owner)
+        elif destination == "war_council":
+            from .war_council import conversation as war_conversation
+
+            key = "ww_war_council"
+            block = war_conversation(dialogue.cat, dialogue.you, owner, game, offer["options"][destination])
+            cast = actors(dialogue, {}, owner)
+        elif destination == "faith_reflection":
+            from .faith_reflections import conversation as reflection_conversation
+
+            key = "ww_faith_reflection"
+            ticket = offer["options"][destination]
+            block = reflection_conversation(dialogue.cat, dialogue.you, owner, game, ticket)
+            cast = actors(dialogue, {"actors": [ticket["source"]["cat"]]} if ticket["source"]["kind"] == "loss" else {}, owner)
         elif destination == "arrival":
             from .arrival_accounts import open_topic as arrival_topic
 
@@ -1252,6 +1307,16 @@ def install_talk(cls, game, owner):
                             from scripts.game_structure.game.switches import Switch, switch_set_value
 
                             switch_set_value(Switch.saved_clan, False)
+                    if "private_sighting" in meta:
+                        from expansions.interwoven_fates import private_sightings
+                        from scripts.game_structure.game.switches import Switch, switch_set_value
+
+                        dialogue = screen.dialogue_class
+                        destination = screen.choice_destinations[key]
+                        if destination != "leave":
+                            ticket = meta["private_sighting"]
+                            screen.chosen_text_value[destination] = [private_sightings.respond(dialogue.cat, dialogue.you, owner, game, ticket, destination)]
+                            switch_set_value(Switch.saved_clan, False)
                     if "whisper" in meta:
                         from . import camp_whispers
                         dialogue = screen.dialogue_class
@@ -1270,6 +1335,45 @@ def install_talk(cls, game, owner):
                         screen.dialogue_class.handle_scene_effects(
                             screen.choice_destinations[key], screen.chosen_text_value, screen.cat_dict
                         )
+                    if "adult_advice" in meta and screen.choice_destinations[key] == "listen":
+                        from .adult_learning import teach
+                        from scripts.game_structure.game.switches import Switch, switch_set_value
+
+                        dialogue = screen.dialogue_class
+                        screen.chosen_text_value["listen"] = [teach(dialogue.cat, dialogue.you, owner, game, meta["adult_advice"])]
+                        switch_set_value(Switch.saved_clan, False)
+                    if "camp_company" in meta and screen.choice_destinations[key] in (
+                            "spend", "agree", "decline", "group_stories", "group_game", "group_bedding"):
+                        from .camp_company import discuss, spend, spend_group
+                        from scripts.game_structure.game.switches import Switch, switch_set_value
+
+                        dialogue = screen.dialogue_class
+                        destination = screen.choice_destinations[key]
+                        args = (dialogue.cat, dialogue.you, owner, game, meta["camp_company"])
+                        if destination == "spend":
+                            line = spend(*args)
+                        elif destination in ("agree", "decline"):
+                            line = discuss(*args, destination)
+                        else:
+                            line = spend_group(*args, destination)
+                        screen.chosen_text_value[destination] = [line]
+                        switch_set_value(Switch.saved_clan, False)
+                    if "war_council" in meta and screen.choice_destinations[key] != "leave":
+                        from .war_council import discuss
+                        from scripts.game_structure.game.switches import Switch, switch_set_value
+
+                        dialogue = screen.dialogue_class
+                        destination = screen.choice_destinations[key]
+                        screen.chosen_text_value[destination] = [discuss(dialogue.cat, dialogue.you, owner, game, meta["war_council"], destination)]
+                        switch_set_value(Switch.saved_clan, False)
+                    if "faith_reflection" in meta and screen.choice_destinations[key] != "leave":
+                        from .faith_reflections import answer
+                        from scripts.game_structure.game.switches import Switch, switch_set_value
+
+                        dialogue = screen.dialogue_class
+                        destination = screen.choice_destinations[key]
+                        screen.chosen_text_value[destination] = [answer(dialogue.cat, dialogue.you, owner, game, meta["faith_reflection"], destination)]
+                        switch_set_value(Switch.saved_clan, False)
                     if "mood" in meta:
                         provider = optional_callback(game, "native.social.mood.act")
                         destination = screen.choice_destinations[key]

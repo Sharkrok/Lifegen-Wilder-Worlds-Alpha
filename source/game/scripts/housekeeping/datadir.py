@@ -16,6 +16,8 @@ def setup_data_dir():
     os.makedirs(get_log_dir(), exist_ok=True)
     os.makedirs(get_cache_dir(), exist_ok=True)
     os.makedirs(get_saved_images_dir(), exist_ok=True)
+    # Windows requires elevated permissions to create symlinks.
+    # The OpenDataDirectory.bat can be used instead as "shortcut".
     if platform.system() != 'Windows':
         if os.path.exists('game_data'):
             os.remove('game_data')
@@ -53,7 +55,7 @@ def open_data_dir():
     if platform.system() == 'Darwin':
         subprocess.Popen(['open', '-R', get_data_dir()])
     elif platform.system() == 'Windows':
-        os.startfile(get_data_dir())
+        os.startfile(get_data_dir())  # pylint: disable=no-member
     elif platform.system() == 'Linux':
         try:
             subprocess.Popen(['xdg-open', get_data_dir()])

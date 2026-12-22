@@ -1,3 +1,10 @@
+"""Four-effect social budgets retain progress lost to native neutral snapping.
+
+Each directed relationship/stat has its own budget. Native setters still decide
+visible tiers. After four effects the budget closes, matching one full native
+effect for four identical inputs. External assignments and clipping end a budget
+so unrelated lunar events and saturated rewards cannot be banked or overwritten.
+"""
 from copy import deepcopy
 from functools import wraps
 from math import isfinite
@@ -44,8 +51,9 @@ def apply(actor,field,value):
     base_neutral=row.get('base_neutral',field not in history)
     actor._ww_weekly_social_applying=True
     try:
-
-
+        # Evaluate the cumulative fraction from this budget's original native
+        # value. Installed gain multipliers must see that original delta once,
+        # rather than multiply corrections against last week's visible value.
         setattr(actor,'_'+field,row['base'])
         actor.no_longer_neutral=[item for item in history if item!=field] if base_neutral else list(history)
         setattr(actor,field,proposed)

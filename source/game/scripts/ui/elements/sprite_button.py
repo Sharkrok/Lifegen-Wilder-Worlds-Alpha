@@ -9,7 +9,8 @@ from scripts.ui.scale import ui_scale_value
 
 
 class UISpriteButton:
-
+    """This is for use with the cat sprites. It wraps together a UIImage and Transparent Button.
+    For most functions, this can be used exactly like other pygame_gui elements."""
 
     def __init__(
         self,
@@ -30,7 +31,7 @@ class UISpriteButton:
         mask=None,
         mask_padding=None,
     ):
-
+        # The transparent button. This a subclass that UIButton that also hold the cat_id.
 
         self.button = CatButton(
             relative_rect,
@@ -51,7 +52,7 @@ class UISpriteButton:
             mask_padding=mask_padding,
         )
         input_sprite = sprite.premul_alpha()
-
+        # if it's going to be small on the screen, smoothscale out the crunch
         input_sprite = (
             pygame.transform.smoothscale(input_sprite, relative_rect.size)
             if (
@@ -108,6 +109,10 @@ class UISpriteButton:
     def set_image(self, new_image):
         self.image.set_image(new_image)
 
+    """This is to simplify event handling. Rather that writing 
+            'if event.ui_element = cat_sprite_object.button'
+            you can treat is as any other single pygame UI element and write:
+            'if event.ui_element = cat_sprite_object. """
 
     def __eq__(self, __o: object) -> bool:
         if self.button == __o:

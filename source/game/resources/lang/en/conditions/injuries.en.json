@@ -42,6 +42,10 @@
         "severe headache": "severe headache",
         "sore throat": "sore throat",
         "pregnant": "pregnant",
-        "guilt": "guilt"
+        "guilt": "guilt",
+        "envenomated": "envenomated",
+        "concussion": "concussion",
+        "amputated leg": "amputated leg",
+        "amputated tail": "amputated tail"
     }
 }

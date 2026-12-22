@@ -13,6 +13,7 @@ from scripts.ui.generate_button import ButtonStyles, get_button_dict
 from scripts.ui.scale import ui_scale
 from scripts.ui.windows.window_base_class import GameWindow
 from wilder_worlds_core.hearing_jurisdiction import current_group, member
+from wilder_worlds_core import camp_social_invites, mate_time
 
 from . import camp_visit, camp_work, spend_time
 from .buttons import button
@@ -82,7 +83,7 @@ class SpendTime(Panel):
             return
         if self.result is not None:
             self.reading = self.text((20, 58, 500, 345), self.result + '\n\n'
-                                     'This week’s invitation has been used. Use Save Game to keep the outcome.')
+                                     'Use Save Game to keep the outcome.')
         elif self.practice is not None:
             self.draw_practice()
         elif self.visit is not None:
@@ -112,6 +113,24 @@ class SpendTime(Panel):
         elif self.submenu == 'outdoors':
             self.add_choices(camp_work.OUTDOOR_ACTIONS, 138, 62, intro=(
                 (20, 55, 500, 75), 'Take a walk, look for a pool, or bring fresh prey back to camp.'))
+        elif self.submenu == 'everyday':
+            remaining = spend_time.quick_remaining(game, self.invitation)
+            prompt = ('Share a small moment together.' if remaining is None else
+                      f'Share a small moment together. You have {remaining} of 4 left this week.')
+            self.add_choices(spend_time.QUICK_ACTIONS, 150, 57, self.entry_reason, intro=(
+                (20, 55, 500, 75), prompt))
+        elif self.submenu == 'invitation':
+            row = camp_social_invites.pending(self.invitation.actor, self.invitation.target, game)
+            prompt = row['words'] if row else 'That invitation has already passed.'
+            self.add_choices(camp_social_invites.choices(row), 175, 62, self.entry_reason, intro=(
+                (20, 58, 500, 94), prompt))
+        elif self.submenu == 'dates':
+            self.add_choices(mate_time.options(game, self.invitation), 158, 62, self.entry_reason, intro=(
+                (20, 58, 500, 94), 'Choose somewhere in your territory to spend time together. You can arrange one date each week.'))
+        elif self.invitation.region:
+            self.add_choices(spend_time.OUTSIDE_ACTIONS, 158, 62, self.entry_reason, intro=(
+                (20, 58, 500, 94), f'You and {self.invitation.target.name} are in {self.invitation.region}. Ask to spend some time together.'))
+            self.actions[self.add_button((20, 390, 500, 30), 'Everyday company')] = 'everyday'
         elif self.kit_pair():
             self.text((20, 58, 500, 94), 'Play together near the nursery with an available adult watching. Either kit can decline.')
             self.actions[self.add_button((20, 158, 500, 38), 'Play together in camp')] = 'kit_play'
@@ -123,7 +142,7 @@ class SpendTime(Panel):
         else:
             self.add_choices(spend_time.ACTIONS, 158, 62, self.entry_reason, intro=(
                 (20, 58, 500, 94),
-                'Ask one cat per week. They may accept or decline. Closing before you ask uses no time.'))
+                'Choose a longer activity or spend a little time together. Either cat may decline.'))
             if self.mentor_pair():
                 from .mentor_lessons import reason
 
@@ -149,6 +168,14 @@ class SpendTime(Panel):
             else:
                 self.actions[self.add_button((20, 390, 240, 30), 'Camp chores')] = 'chores'
                 self.actions[self.add_button((280, 390, 240, 30), 'Shared activities')] = 'shared'
+            extras = [('Everyday company', 'everyday')]
+            if camp_social_invites.pending(self.invitation.actor, self.invitation.target, game):
+                extras.insert(0, ('Their invitation', 'invitation'))
+            if mate_time.dateable(self.invitation):
+                extras.append(('Dates', 'dates'))
+            width = 500 // len(extras)
+            for index, (label, action) in enumerate(extras):
+                self.actions[self.add_button((20 + index * width, 433, width - 6, 30), label)] = action
         if self.error and self.visit is None:
             self.text((20, 470, 500, 32), self.error, small=True)
         label = 'Close'
@@ -453,7 +480,7 @@ class SpendTime(Panel):
             self.owner._ww_spend_time_window = None
             self.owner._ww_parent_lesson_window = LessonWindow(self.owner)
             return
-        if action in ('chores', 'outdoors', 'shared'):
+        if action in ('chores', 'outdoors', 'shared', 'everyday', 'invitation', 'dates'):
             self.submenu = action
             return
         if self.practice is not None:
@@ -657,8 +684,11 @@ def add_entry(screen):
         return
     clan = game.clan
     target = screen.the_cat
+    from wilder_worlds_core.outsider_regions import same_region
+
     if (clan is not None and target is not None
-            and target is not clan.your_cat and member(target, current_group(clan.your_cat, clan))
+            and target is not clan.your_cat and (member(target, current_group(clan.your_cat, clan))
+                                                    or same_region(clan.your_cat, target))
             and getattr(game, '_echoes_profile_context', None) is None):
         tip = 'Press S to open Spend Time.' if game_setting_get('keybinds') else None
         entry = screen.profile_elements.get('ww_spend')

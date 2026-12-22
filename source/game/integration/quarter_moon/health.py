@@ -85,7 +85,7 @@ ILLNESSES = {
     "breathless fit": EPISODE,
     "diarrhea": profile(((1, 1), (1, 2), (2, 4)), ((1, 2), (2, 3), (3, 6))),
     "fleas": profile(
-        ((4, 6), (6, 8), (8, 12)), (None, None, None), "fleas", mode="exposure"
+        ((2, 4), (4, 6), (6, 8)), ((6, 10), (8, 12), (12, 16)), "fleas", mode="exposure"
     ),
     "greencough": RESPIRATORY,
     "kittencough": profile(
@@ -123,6 +123,8 @@ INJURIES = {
     "beak bite": BITE,
     "rat bite": BITE,
     "snake bite": EPISODE,
+    "envenomated": profile(((1, 1), (1, 3), (2, 5)), ((1, 2), (2, 5), (4, 9)), urgent=True),
+    "concussion": profile(((1, 2), (2, 4), (4, 8)), ((2, 3), (3, 6), (6, 12)), urgent=True),
     "tick bites": SUPERFICIAL,
     "blood loss": profile(
         ((1, 1), (1, 3), (3, 6)), ((1, 2), (2, 4), (4, 8)), "emergency", urgent=True
@@ -141,6 +143,8 @@ INJURIES = {
     "bruises": SUPERFICIAL,
     "cracked pads": SUPERFICIAL,
     "sore": SUPERFICIAL,
+    "amputated leg": profile(((2, 3), (3, 5), (5, 8)), ((3, 5), (5, 8), (8, 12))),
+    "amputated tail": profile(((1, 2), (2, 4), (4, 6)), ((2, 3), (3, 6), (6, 9))),
     "phantom pain": profile(((1, 2), (2, 4), (4, 8)), ((2, 4), (4, 8), (8, 16))),
     "scrapes": SUPERFICIAL,
     "small cut": SUPERFICIAL,

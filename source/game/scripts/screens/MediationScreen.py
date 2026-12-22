@@ -155,6 +155,7 @@ class MediationScreen(Screens):
         super().screen_switches()
         self.show_mute_buttons()
         group = _ww_clearing_residence(game.clan.your_cat, game.clan)
+        # Gather the mediators:
         self.mediators = [cat for cat in Cat.all_cats_list if _ww_eligible_mediator(cat, group)]
         self.all_cats_list = []
         self.previous_search_text = ""
@@ -198,7 +199,7 @@ class MediationScreen(Screens):
         )
         self.cat_bg.disable()
 
-
+        # Will be overwritten
         self.romance_checkbox = None
         self.romance_checkbox_text = pygame_gui.elements.UILabel(
             ui_scale(pygame.Rect((368, 325), (100, 20))),
@@ -341,11 +342,11 @@ class MediationScreen(Screens):
 
         if (
             self.selected_mediator is not None
-        ):
+        ):  # It can be zero, so we must test for not None here.
             x_value = 315
             mediator = self.mediators[self.selected_mediator]
 
-
+            # Clear mediator as selected cat
             if mediator == self.selected_cat_1:
                 self.selected_cat_1 = None
                 self.update_selected_cats()
@@ -503,7 +504,7 @@ class MediationScreen(Screens):
             object_id="#text_box_30_horizcenter",
         )
 
-
+        # Gender
         if cat.genderalign == "female":
             gender_icon = image_cache.load_image(
                 "resources/images/female_big.png"
@@ -521,7 +522,7 @@ class MediationScreen(Screens):
                 "resources/images/transmasc_big.png"
             ).convert_alpha()
         else:
-
+            # Everyone else gets the nonbinary icon
             gender_icon = image_cache.load_image(
                 "resources/images/nonbi_big.png"
             ).convert_alpha()
@@ -532,7 +533,7 @@ class MediationScreen(Screens):
         )
 
         related = False
-
+        # MATE
         known_mates = _ww_mates(cat)
         if other_cat and other_cat.ID in known_mates:
             self.selected_cat_elements["mate_icon" + tag] = pygame_gui.elements.UIImage(
@@ -545,8 +546,8 @@ class MediationScreen(Screens):
                 ),
             )
         elif other_cat:
-
-
+            # FAMILY DOT
+            # Only show family dot on cousins if first cousin mates are disabled.
             if get_clan_setting("first cousin mates"):
                 check_cousins = False
             else:
@@ -607,7 +608,7 @@ class MediationScreen(Screens):
         )
         self.selected_cat_elements["col2" + tag].disable()
 
-
+        # Relation info:
         if related and other_cat and not mates:
             relation = ""
             if cat.is_uncle_aunt(other_cat):
@@ -690,6 +691,8 @@ class MediationScreen(Screens):
             self.selected_cat_elements["col2_relation" + tag].tool_tip_delay = 0
             self.selected_cat_elements["col2_relation" + tag].disable()
 
+        # ------------------------------------------------------------------------------------------------------------ #
+        # RELATION BARS
 
         if other_cat:
             name = str(cat.name)
@@ -709,17 +712,19 @@ class MediationScreen(Screens):
             else:
                 the_relationship = cat.create_one_relationship(other_cat)
 
-
+            # ROMANTIC LOVE
+            # CHECK AGE DIFFERENCE
             same_age = the_relationship.cat_to.age == cat.age
             both_adult = (
                 cat.age.can_have_mate() and the_relationship.cat_to.age.can_have_mate()
             )
             check_age = both_adult or same_age
 
-
+            # If they are not both adults, or the same age, OR they are related, don't display any romantic affection,
+            # even if they somehow have some. They should not be able to get any, but it never hurts to check.
             if not check_age or related:
                 allow_romance = False
-
+                # Print, just for bug checking. Again, they should not be able to get love towards their relative.
                 if the_relationship.romance and related:
                     print(
                         f"WARNING: {cat.name} has {the_relationship.romance} romantic love towards their relative, {the_relationship.cat_to.name}"
@@ -807,7 +812,7 @@ class MediationScreen(Screens):
         )
 
     def update_search_cats(self, search_text):
-
+        """Run this function when the search text changes, or when the screen is switched to."""
         self.current_listed_cats = []
         if self.all_cats_list:
             Cat.sort_cats(self.all_cats_list)
@@ -889,7 +894,7 @@ class MediationScreen(Screens):
 
     def on_use(self):
         super().on_use()
-
+        # Only update the positions if the search text changes
         if self.search_bar.is_focused and self.search_bar.get_text() == "name search":
             self.search_bar.set_text("")
         if self.search_bar.get_text() != self.previous_search_text:

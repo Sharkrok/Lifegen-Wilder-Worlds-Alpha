@@ -122,6 +122,7 @@ class ChooseMentorScreen(Screens):
         self.heading = pygame_gui.elements.UITextBox('Choose a new mentor for ' + str(self.the_cat.name), ui_scale(pygame.Rect((150, 25), (500, 40))), object_id=get_text_box_theme('#text_box_34_horizcenter'), manager=MANAGER)
         self.info = pygame_gui.elements.UITextBox('screens.choose_mentor.info', ui_scale(pygame.Rect((180, 52), (440, 92))), object_id=get_text_box_theme('#text_box_22_horizcenter_spacing_95'), manager=MANAGER)
         self.current_mentor_text = pygame_gui.elements.UITextBox('screens.choose_mentor.current_mentor', ui_scale(pygame.Rect((230, 130), (340, 30))), object_id=get_text_box_theme('#text_box_22_horizcenter'), manager=MANAGER, text_kwargs={'count': 1 if self.mentor is not None else 0, 'm_c': self.the_cat, 'r_c': self.mentor if self.mentor else None})
+        # Layout Images:
         list_frame = get_box(BoxStyles.ROUNDED_BOX, (650, 226))
         self.list_frame = pygame_gui.elements.UIImage(ui_scale(pygame.Rect((75, 360), (650, 226))), list_frame, starting_height=1)
         self.mentor_frame = pygame_gui.elements.UIImage(ui_scale(pygame.Rect((40, 113), (281, 197))), pygame.transform.scale(image_cache.load_image('resources/images/choosing_cat1_frame_ment.png').convert_alpha(), (562, 394)), manager=MANAGER)
@@ -136,8 +137,11 @@ class ChooseMentorScreen(Screens):
         self.no_mentor_warning = pygame_gui.elements.UITextBox('screens.choose_mentor.no_mentor_warning', ui_scale(pygame.Rect((300, 335), (200, 30))), object_id=get_text_box_theme('#text_box_22_horizcenter'), manager=MANAGER)
         self.previous_page_button = UISurfaceImageButton(ui_scale(pygame.Rect((315, 579), (34, 34))), Icon.ARROW_LEFT, get_button_dict(ButtonStyles.ICON, (34, 34)), object_id='@buttonstyles_icon', starting_height=0)
         self.next_page_button = UISurfaceImageButton(ui_scale(pygame.Rect((451, 579), (34, 34))), Icon.ARROW_RIGHT, get_button_dict(ButtonStyles.ICON, (34, 34)), object_id='@buttonstyles_icon', starting_height=0)
+        # Create a container for the checkboxes
         self.filter_container = pygame_gui.core.UIContainer(ui_scale(pygame.Rect((85, 360), (630, 226))), manager=MANAGER)
+        # Add a vertical separator
         self.filter_seperator = pygame_gui.elements.UIImage(ui_scale(pygame.Rect((497, 7), (10, 210))), pygame.transform.scale(image_cache.load_image('resources/images/vertical_bar.png'), ui_scale_dimensions((10, 210))), container=self.filter_container)
+        # Reposition and style checkboxes and labels
         checkbox_x = 553
         checkbox_y = 7
         checkbox_spacing = 50
@@ -148,8 +152,8 @@ class ChooseMentorScreen(Screens):
         self.no_former_app_text = pygame_gui.elements.UITextBox('screens.choose_mentor.no_former_apprentices', ui_scale(pygame.Rect((checkbox_x - 45, checkbox_y), (100, -1))), object_id='#text_box_26_horizcenter', container=self.filter_container)
         checkbox_y += checkbox_spacing
         self.checkboxes['show_no_former_app'] = UIImageButton(ui_scale(pygame.Rect((checkbox_x, checkbox_y), (34, 34))), '', object_id='@unchecked_checkbox', container=self.filter_container, tool_tip_text='screens.choose_mentor.no_former_apprentices_tooltip')
-        self.update_apprentice()
-        self.update_selected_cat()
+        self.update_apprentice()  # Draws the current apprentice
+        self.update_selected_cat()  # Updates the image and details of selected cat
         self.update_cat_list()
         self.update_buttons()
         if getattr(self, '_ww_embers_picker', False):
@@ -236,7 +240,7 @@ class ChooseMentorScreen(Screens):
             _ww_embers_ui.leave(self, game)
 
     def update_apprentice(self):
-
+        """Updates the apprentice focused on."""
         for ele in self.apprentice_details:
             self.apprentice_details[ele].kill()
         self.apprentice_details = {}
@@ -261,6 +265,7 @@ class ChooseMentorScreen(Screens):
         if getattr(self, '_ww_embers_picker', False):
             return _ww_embers_ui.change(self, new_mentor, game)
         old_mentor = Cat.fetch_cat(self.the_cat.mentor)
+        # if "changing mentor" to the same cat, remove them as mentor instead
         if new_mentor is None:
             return
         if new_mentor is not old_mentor and (not self._mentor_is_eligible(new_mentor)):
@@ -270,12 +275,14 @@ class ChooseMentorScreen(Screens):
             self.the_cat.update_mentor(clear=True)
         else:
             self.the_cat.update_mentor(new_mentor.ID)
+        # They are a current apprentice, not a former one now!
+        # They are a current apprentice, not a former one now!
         self.mentor = Cat.fetch_cat(self.the_cat.mentor)
         self.current_mentor_text.set_text('screens.choose_mentor.current_mentor', text_kwargs={'count': 1 if self.mentor is not None else 0, 'm_c': self.the_cat, 'r_c': self.mentor if self.mentor else None})
         self.update_cat_list()
 
     def update_selected_cat(self):
-
+        """Updates the image and information on the currently selected mentor"""
         for ele in self.selected_details:
             self.selected_details[ele].kill()
         self.selected_details = {}
@@ -285,14 +292,16 @@ class ChooseMentorScreen(Screens):
             info += i18n.t('screens.choose_mentor.former_apps', count=len([] if getattr(self, '_ww_embers_picker', False) else self.selected_mentor.former_apprentices))
             info += i18n.t('screens.choose_mentor.current_apps', count=len(self.selected_mentor.df_apprentices if getattr(self, '_ww_embers_picker', False) else self.selected_mentor.apprentice))
             self.selected_details['selected_info'] = pygame_gui.elements.UITextBox(info, ui_scale(pygame.Rect((210, 162), (105, 125))), object_id='#text_box_22_horizcenter_vertcenter_spacing_95', manager=MANAGER)
-            name = str(self.selected_mentor.name)
+            name = str(self.selected_mentor.name)  # get name
             short_name = shorten_text_to_fit(name, 239, 17)
             self.selected_details['mentor_name'] = pygame_gui.elements.ui_label.UILabel(ui_scale(pygame.Rect((65, 115), (117, 32))), short_name, object_id='#text_box_34_horizcenter', manager=MANAGER)
 
     def update_cat_list(self):
-
+        """Updates the cat sprite buttons."""
         valid_mentors = self.chunks(self.get_valid_mentors(), 24)
+        # clamp current page to a valid page number
         self.current_page = max(1, min(self.current_page, len(valid_mentors)))
+        # Handle which next buttons are clickable.
         if len(valid_mentors) <= 1:
             self.previous_page_button.disable()
             self.next_page_button.disable()
@@ -308,6 +317,7 @@ class ChooseMentorScreen(Screens):
         display_cats = []
         if valid_mentors:
             display_cats = valid_mentors[self.current_page - 1]
+        # Kill all the currently displayed cats.
         for ele in self.cat_list_buttons:
             self.cat_list_buttons[ele].kill()
         self.cat_list_buttons = {}
@@ -329,7 +339,8 @@ class ChooseMentorScreen(Screens):
             i += 1
 
     def update_buttons(self):
-
+        """Updates the status of buttons."""
+        # Disable to enable the choose mentor button
         if not self.selected_mentor:
             self.remove_mentor.hide()
             self.remove_mentor.disable()
@@ -353,6 +364,7 @@ class ChooseMentorScreen(Screens):
                 self.confirm_mentor.disable()
             self.current_mentor_warning.hide()
             self.no_mentor_warning.hide()
+        # Update checkboxes
         checkboxes = [('show_no_current_app', self.checkboxes['show_no_current_app'], self.show_only_no_current_app_mentors), ('show_no_former_app', self.checkboxes['show_no_former_app'], self.show_only_no_former_app_mentors)]
         for name, checkbox, is_checked in checkboxes:
             checkbox.kill()
@@ -376,50 +388,66 @@ class ChooseMentorScreen(Screens):
         invalid_queen_mentors = []
         if self.the_cat.status.rank == CatRank.APPRENTICE:
             for cat in potential_warrior_mentors:
+                # Assume cat is valid initially
                 is_valid = True
+                # Check for no former apprentices filter
                 if self.show_only_no_former_app_mentors:
                     if cat.former_apprentices:
                         is_valid = False
                     elif cat.apprentice:
                         is_valid = False
+                # Check for no current apprentices filter
                 if self.show_only_no_current_app_mentors and cat.apprentice:
                     is_valid = False
+                # Add to valid or invalid list based on checks
                 if is_valid:
                     valid_warrior_mentors.append(cat)
             return [mentor for mentor in valid_warrior_mentors if self._mentor_is_eligible(mentor)]
         elif self.the_cat.status.rank == CatRank.MEDICINE_APPRENTICE:
             for cat in potential_medcat_mentors:
                 is_valid = True
+                # Check no former apprentices filter
                 if self.show_only_no_former_app_mentors and cat.former_apprentices:
                     is_valid = False
+                # Check no current apprentices filter
                 if self.show_only_no_current_app_mentors and cat.apprentice:
                     is_valid = False
+                # Add to valid or invalid list based on checks
                 if is_valid:
                     valid_medcat_mentors.append(cat)
             return [mentor for mentor in valid_medcat_mentors if self._mentor_is_eligible(mentor)]
         elif self.the_cat.status.rank == CatRank.MEDIATOR_APPRENTICE:
             for cat in potential_mediator_mentors:
+                # Assume cat is valid initially
                 is_valid = True
+                # Check for no former apprentices filter
                 if self.show_only_no_former_app_mentors and cat.former_apprentices:
                     is_valid = False
+                # Check for no current apprentices filter
                 if self.show_only_no_current_app_mentors and cat.apprentice:
                     is_valid = False
+                # Add to valid or invalid list based on checks
                 if is_valid:
                     valid_mediator_mentors.append(cat)
             return [mentor for mentor in valid_mediator_mentors if self._mentor_is_eligible(mentor)]
         elif self.the_cat.status.rank == CatRank.QUEENS_APPRENTICE:
             for cat in potential_queen_mentors:
+                # Assume cat is valid initially
                 is_valid = True
+                # Check for no former apprentices filter
                 if self.show_only_no_former_app_mentors and cat.former_apprentices:
                     is_valid = False
+                # Check for no current apprentices filter
                 if self.show_only_no_current_app_mentors and cat.apprentice:
                     is_valid = False
+                # Add to valid or invalid list based on checks
                 if is_valid:
                     valid_queen_mentors.append(cat)
             return [mentor for mentor in valid_queen_mentors if self._mentor_is_eligible(mentor)]
         return []
 
     def on_use(self):
+        # Due to a bug in pygame, any image with buttons over it must be blitted
         super().on_use()
 
     def display_change_prepare_rebuild(self, state):

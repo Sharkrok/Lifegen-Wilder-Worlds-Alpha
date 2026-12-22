@@ -79887,6 +79887,10 @@
             "choice2": {
                 "text": "Leave some work for the apprentices!",
                 "next_scene": "apprenticeworkJOL"
+            },
+            "choice3": {
+                "text": "Think you could make my nest this soft next?",
+                "next_scene": "mydennextJOL"
             }
         },
         "goodworkJOL": [
@@ -79944,24 +79948,6 @@
                     ],
                     "mutual": true,
                     "amount": 3
-                }
-            ]
-        },
-        "refusenursery_scene_effects": {
-            "relationships": [
-                {
-                    "cats_from": [
-                        "t_c"
-                    ],
-                    "cats_to": [
-                        "y_c"
-                    ],
-                    "values": [
-                        "like",
-                        "comfort"
-                    ],
-                    "mutual": true,
-                    "amount": -5
                 }
             ]
         },
@@ -80087,6 +80073,24 @@
                     ],
                     "mutual": true,
                     "amount": 8
+                }
+            ]
+        },
+        "refusenurseryJOL_scene_effects": {
+            "relationships": [
+                {
+                    "cats_from": [
+                        "t_c"
+                    ],
+                    "cats_to": [
+                        "y_c"
+                    ],
+                    "values": [
+                        "like",
+                        "comfort"
+                    ],
+                    "mutual": true,
+                    "amount": -5
                 }
             ]
         }

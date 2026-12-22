@@ -106,7 +106,7 @@ def _deliver(owner, game, record, event_factory, state):
                 words = ("You hear voices rising above the crowd. " if not diplomatic
                          else "You listen as the Clans speak. ") + words
             event = event_factory(words, types, cats_involved=participants)
-
+            # A diplomatic exchange may be the only public item from this meeting.
             if diplomatic and not report["feed_text"]:
                 tag(event, report["id"])
                 report["feed_text"] = event.text

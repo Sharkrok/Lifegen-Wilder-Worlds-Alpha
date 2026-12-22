@@ -586,8 +586,8 @@ def ceremony_moment(subject, row, event, participants, owner, game):
     present = witnesses(row)
     if actor.ID not in present or subject.ID not in present:
         return
-
-
+    # A parent in the crowd can remember seeing a naming without taking
+    # credit for giving the new name.
     active = {cat.ID: cat for cat in participants if cat is not None and cat.ID in present}
     attending = tuple(owner.all_cats[i] for i in present if i not in active)
     active = tuple(active.values())
@@ -681,7 +681,7 @@ def install_events(cls, owner=None, game=None):
     @wraps(native)
     def create(event, *args, **kwargs):
         native(event, *args, **kwargs)
-
+        # Rebuilding an old event must never spend a pending memory.
         if reading.get():
             return
         active_game, active_owner = (
@@ -719,7 +719,7 @@ def install_events(cls, owner=None, game=None):
             getattr(event, "_ww_event_unknown_fields", {}).pop(VIEWPOINT, None)
         if event is not None and ORIGIN in record:
             event._ww_event_origin = deepcopy(record[ORIGIN])
-
+            # Keep recognized provenance out of unrelated expansion metadata.
             getattr(event, "_ww_event_unknown_fields", {}).pop(ORIGIN, None)
         if event is not None and EVENT_KEY in record:
             event._ww_short_remembrance = deepcopy(record[EVENT_KEY])
@@ -1117,7 +1117,9 @@ def install_patrol(cls, owner, game):
         if actor not in patrol.patrol_cats or actor.dead:
             return result
         route = getattr(patrol, "_ww_territory_route", None)
-        site = route.get("site", {}).get("id") if isinstance(route, dict) else None
+        site = route.get("site") if isinstance(route, dict) else None
+        if isinstance(site, dict):
+            site = site.get("id")
         from .patrol_dispatch import category
 
         mode = category()
@@ -1135,7 +1137,7 @@ def install_patrol(cls, owner, game):
             kind=kind if mode == "clangen" else mode,
             focus=focus,
             site=site,
-            event=str(patrol.patrol_event.patrol_id),
+            event=(str(patrol.patrol_event.patrol_id) if patrol.patrol_event else None),
         )
         return result
 
@@ -1169,11 +1171,11 @@ def completed_patrol(patrol, game, owner, path, result):
         before["site"],
     )
     source = f"patrol|{before['tick']}|{int(state.extra.get('interaction_sequence', 0)) + 1}|{before['event']}"
-    from .clan_stories import GROUP_HUNTS, SCENT_ROUND, safe_return
+    from .clan_stories import safe_return
 
     bootstrap(actor, owner, game, cue)
     quiet = (before["kind"] in ("hunting", "border")
-             and (before["event"] in GROUP_HUNTS or before["event"] == SCENT_ROUND)
+             and (before["kind"] == "border" or len(before["people"]) > 1)
              and not getattr(patrol, "_ww_peer_ticket", None)
              and not getattr(patrol, "_ww_mentor_trust_ticket", None)
              and safe_return(patrol))

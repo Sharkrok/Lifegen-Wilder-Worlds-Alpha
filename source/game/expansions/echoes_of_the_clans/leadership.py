@@ -153,6 +153,8 @@ def record_absences(owner, game, state, report):
     report[EXCHANGES] = []
     moon = report["moon"]
     previous = saved_absences(state, moon)
+    # Only a Gathering can break a run of missed Gatherings. The interval can
+    # change after the player has already started a Clan.
     last_meeting = max(
         (row["moon"] for row in state.get("reports", ()) if row["moon"] < moon),
         default=moon - 1,

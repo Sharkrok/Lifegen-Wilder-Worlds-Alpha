@@ -34,8 +34,8 @@ def share_catch(hunter, listeners, occasion, event, game):
     story = assessment_story(hunter, game)
     if story is None or story["origin"]["naming"] != ceremony["id"]:
         return
-
-
+    # Both cats are here for the same congratulations. A listener learns
+    # what the warrior said, without becoming a witness to the hunt.
     if any(
         news.book(cat) is None or news.ledger(cat) is None
         or news.knows(cat, story["uid"])
@@ -49,8 +49,8 @@ def share_catch(hunter, listeners, occasion, event, game):
 
 
 def heard_chain(item, source, listener, owner, *, firsthand=True, report_tick=None):
-
-
+    # Work back from the last conversation. Each cat had to hear the story
+    # before passing it on, even when several chats happened in one week.
     chain = item["chain"]
     when = source["heard_tick"]
     for index in range(len(chain) - 1, -1, -1):
@@ -227,7 +227,7 @@ def exchange(first, second, owner, game):
 
 
 def training_story(fact, speaker, listener, owner):
-
+    """Only the pupil can say how the hunt felt. Listeners get the public result."""
     from dialogue.voices import disposition, temperament, upbringing
 
     young = getattr(listener, "moons", 12) < 6
@@ -241,8 +241,8 @@ def training_story(fact, speaker, listener, owner):
     own = fact.get("firsthand") and speaker.ID == pupil
     state = "catch" if catch else fact.get("assessment_result")
     if not own:
-
-
+        # A report may have reached camp through several cats. Don't borrow
+        # the pupil's voice or offer a demonstration on their behalf.
         subject = getattr(owner, "all_cats", {}).get(pupil)
         if not young or subject is None:
             return fact["statement"]
@@ -305,7 +305,7 @@ def training_story(fact, speaker, listener, owner):
 
 
 def spoken(fact, speaker, listener, owner, *, tone="neutral"):
-
+    """Render the verified account for these two cats without changing its record."""
     topic = fact.get("topic")
     if fact.get("kind") == "patrol" and fact.get("account") and listener is not None:
         from . import patrol_accounts
@@ -401,7 +401,7 @@ def finish(pair, event, relation, log_before, game, chat):
     else:
         line = f"{speaker.name} tells you, “{words}”"
     event.text = escape(line)
-
+    # The relationship log can be read again after the player changes cats.
     patrol = fact["kind"] == "patrol"
     log_line = (f"{speaker.name} stopped to talk to {listener.name} after patrol." if patrol
                 else f'{speaker.name} tells {listener.name}, “{words}”')

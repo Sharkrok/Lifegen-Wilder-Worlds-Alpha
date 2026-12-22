@@ -1,3 +1,4 @@
+"""Saved-case shunning speech, public family reactions and bound victim links."""
 from collections import Counter
 from contextvars import ContextVar
 from functools import wraps
@@ -28,8 +29,8 @@ def saved_cases(killer,clan,registry):
             if c is not None and str(getattr(c,'ID',None))==i}
         rows=[r for r in cases(histories) if r.killer==key and r.victim!=key
             and type(clan.age) is int and r.moon is not None and r.moon<=clan.age]
-
-
+        # Keep the native insertion order for ordinary killer-side histories;
+        # append any independently saved victim-side cases afterwards.
         order={};counts=Counter()
         history=getattr(getattr(killer,'history',None),'murder',None)
         raw=history.get('is_murderer',[]) if isinstance(history,dict) else []
@@ -193,7 +194,7 @@ def automatic(dialogue,clan,owner,rng,flirt,react):
         record,case=choice
         victim=targets.get(case.victim)
         if victim is None:
-
+            # A missing cat record cannot supply a name or a profile identity.
             chosen=rng.choice(['I need some distance after what happened.','I am still trying to understand what happened.'])
         else:
             values=feelings(observer,killer,victim)

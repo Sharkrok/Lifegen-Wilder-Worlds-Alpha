@@ -1,3 +1,4 @@
+
 from copy import deepcopy
 from dataclasses import dataclass, field, replace
 from random import Random
@@ -6,13 +7,26 @@ from integration.quarter_moon.clock import Calendar
 from integration.quarter_moon import rewards
 from wilder_worlds_core.clan_relations import FOUNDING_GROUP
 from wilder_worlds_core.hearing_jurisdiction import current_group, member, shunned
+from wilder_worlds_core.outsider_regions import location, same_region
 from wilder_worlds_core.services import optional_callback
+from wilder_worlds_core import camp_social_invites, mate_time, personal_friend_stories
 
 from . import camp_visit, camp_work, journal
 
 
 KEY = 'ww_social_time'
+QUICK_KEY = 'ww_everyday_company'
+QUICK_LIMIT = 4
 ACTIONS = {'visit': 'Ask to visit', 'comfort': 'Offer comfort', 'practice': 'Practice hunting'}
+OUTSIDE_ACTIONS = {'outside_company': 'Sit together', 'outside_groom': 'Share a groom',
+                   'outside_stories': 'Exchange stories'}
+QUICK_ACTIONS = {
+    'quick_company': 'Take a quiet break together',
+    'quick_groom': 'Help groom their fur',
+    'quick_joke': 'Share a joke',
+    'quick_checkin': 'Ask how they are doing',
+    'quick_affection': 'Share an affectionate moment',
+}
 SIGNALS = ('ready', 'moving', 'watching')
 SUPPORT_CHOICES = {'quiet': 'Keep them company', 'listen': 'Listen to them'}
 
@@ -28,17 +42,22 @@ class Invitation:
     target: object
     stamp: Calendar
     group: str | None = field(init=False)
+    region: str | None = field(init=False)
 
     def __post_init__(self):
         object.__setattr__(self, 'group', current_group(self.actor, self.clan))
+        place = location(self.actor)
+        object.__setattr__(self, 'region', place[0] if place else None)
 
     @classmethod
     def open(cls, game, target):
         return cls(game.clan, game.clan.your_cat, target, calendar(game))
 
     def current(self, game, target):
+        place = location(self.actor)
         return (game.clan is self.clan and game.clan.your_cat is self.actor
                 and target is self.target and current_group(self.actor, self.clan) == self.group
+                and (place[0] if place else None) == self.region
                 and calendar(game) == self.stamp)
 
 
@@ -128,6 +147,60 @@ def ledger(saved):
     return data
 
 
+def quick_entries(saved, actor, tick):
+    records = saved.extra.get(QUICK_KEY, {})
+    row = records.get(str(actor.ID), {}) if isinstance(records, dict) else None
+    if (not isinstance(row, dict) or row and (
+            type(row.get('tick')) is not int or row['tick'] > tick
+            or not isinstance(row.get('entries'), list)
+            or any(not isinstance(entry, list) or len(entry) != 2 or not isinstance(entry[0], str)
+                   or entry[1] not in QUICK_ACTIONS for entry in row['entries']))):
+        raise ValueError('Saved everyday company records need review.')
+    return row.get('entries', []) if row.get('tick') == tick else []
+
+
+def quick_remaining(game, invitation):
+    try:
+        return max(0, QUICK_LIMIT - len(quick_entries(state(game), invitation.actor, invitation.stamp.tick)))
+    except ValueError:
+        return None
+
+
+def quick_refusal(invitation, action):
+    one, two = invitation.actor, invitation.target
+    phrases = {
+        'quick_company': (f'{two.name} apologizes and says they need a moment to themselves.',
+                          f'{two.name} waves a tail to {one.name} but has somewhere else to be.'),
+        'quick_groom': (f'{two.name} shakes their fur out and tells {one.name} they can manage.',
+                        f'{two.name} gently steps away from the offered grooming.'),
+        'quick_joke': (f'{two.name} gives {one.name} a distracted look. The joke seems to pass them by.',
+                       f'{one.name}\'s joke earns a puzzled blink from {two.name}. Perhaps another time.'),
+        'quick_checkin': (f'{two.name} says they are not ready to talk about their week.',
+                          f'{two.name} thanks {one.name} for asking, but keeps their worries to themselves.'),
+        'quick_affection': (f'{two.name} draws back a little and tells {one.name} they would rather have some space.',
+                            f'{one.name} notices {two.name} hesitate and gives them room.'),
+    }
+    return invitation_rng(invitation, action + '-decline').choice(phrases[action])
+
+
+def quick_reason(game, invitation, action):
+    one, two = invitation.actor, invitation.target
+    entries = quick_entries(state(game), one, invitation.stamp.tick)
+    if len(entries) >= QUICK_LIMIT:
+        return 'You have made time for four small moments this week.'
+    if [str(two.ID), action] in entries:
+        return 'You have already shared this moment with them this week.'
+    if action == 'quick_affection':
+        mates = two.ID in one.mate and one.ID in two.mate
+        if min(one.moons, two.moons) < 12 or not all(
+                cat.is_dateable(other, ignore_no_mates=mates, _ww_local_outsider=bool(invitation.region))
+                for cat, other in ((one, two), (two, one))):
+            return 'An affectionate moment needs a suitable romantic partner.'
+        if not mates and max(two.relationships[one.ID].like, two.relationships[one.ID].romance) < 10:
+            return 'Spend more time getting to know them first.'
+    return ''
+
+
 def supervised(one, two):
     one_adult = one.moons >= 12 and not one.status.rank.is_any_apprentice_rank()
     two_adult = two.moons >= 12 and not two.status.rank.is_any_apprentice_rank()
@@ -143,6 +216,8 @@ def visible_condition(cat):
 
 
 def journey_refusal(game, invitation):
+    if invitation.region and not same_region(invitation.actor, invitation.target):
+        return 'This cat is in another region. Visit them there first.'
     away = optional_callback(game, 'native.camp.away_on_journey')
     if away is not None and (away(invitation.actor) or away(invitation.target)):
         return 'Spend Time is available when both cats are back at camp.'
@@ -153,7 +228,7 @@ def reason(game, invitation, action):
     from scripts.cat.cats import Cat
 
     one, two = invitation.actor, invitation.target
-    if action not in ACTIONS and action not in camp_work.ACTIONS and action not in camp_work.OUTDOOR_ACTIONS:
+    if action not in ACTIONS and action not in OUTSIDE_ACTIONS and action not in QUICK_ACTIONS and action not in camp_social_invites.ACTIONS and action not in mate_time.SPOTS and action not in camp_work.ACTIONS and action not in camp_work.OUTDOOR_ACTIONS:
         return 'Choose a camp activity.'
     if not invitation.current(game, two):
         return 'The cat or week changed. Reopen Spend Time.'
@@ -162,8 +237,13 @@ def reason(game, invitation, action):
     if getattr(game, '_ww_weekly_turn_processing', False):
         return 'Wait for the current week to finish.'
     group = invitation.group
-    if group is None or two is None:
+    outside = invitation.region is not None
+    if two is None or group is None and not outside:
         return 'Both cats must be available in your Clan camp.'
+    if outside and action not in OUTSIDE_ACTIONS and action not in QUICK_ACTIONS:
+        return 'Choose an activity suited to life outside the Clans.'
+    if not outside and action in OUTSIDE_ACTIONS:
+        return 'This activity is for cats living outside the Clans.'
     if one is two:
         return 'Choose another cat to spend time with.'
     refusal = journey_refusal(game, invitation)
@@ -172,9 +252,11 @@ def reason(game, invitation, action):
     runtime = game._wilder_worlds_runtime
     duty = runtime.get('the-warriors-path.duty-active') if 'the-warriors-path.duty-active' in runtime.capabilities else None
     for cat in (one, two):
-        if (Cat.all_cats.get(str(cat.ID)) is not cat or not member(cat, group) or not cat.in_camp
-                or cat.status.is_lost(group) or shunned(cat, group)):
-            return 'Both cats must be available in your Clan camp.'
+        local = same_region(one, cat) if outside else member(cat, group)
+        home = cat.status.group_ID if outside else group
+        if (Cat.all_cats.get(str(cat.ID)) is not cat or not local or not cat.in_camp
+                or cat.status.is_lost(home) or home is not None and shunned(cat, home)):
+            return 'Both cats need to be in the same region.' if outside else 'Both cats must be available in your Clan camp.'
         if cat.moons < 6:
             return 'These choices are for apprentices and older cats.'
         if duty and duty(cat, game):
@@ -182,12 +264,25 @@ def reason(game, invitation, action):
     if str(two.ID) not in one.relationships or str(one.ID) not in two.relationships:
         return 'Both cats need a relationship record. Check their Profile before trying again.'
     saved = state(game)
+    if action in QUICK_ACTIONS:
+        return quick_reason(game, invitation, action)
+    if action in camp_social_invites.ACTIONS:
+        row = camp_social_invites.pending(one, two, game)
+        return '' if action in camp_social_invites.choices(row) else 'That cat has no current invitation for this response.'
+    if action in mate_time.SPOTS:
+        return mate_time.reason(game, invitation, action, saved)
     last = ledger(saved)['last'].get(str(one.ID))
     if last is not None:
         if last[0] != 'week' or last[1] > invitation.stamp.tick:
             return 'Saved social timing needs review.'
         if last[1] == invitation.stamp.tick:
             return 'You have already asked to spend time with a cat this week.'
+    if outside:
+        from wilder_worlds_core.outsider_reputation import read
+
+        read(one)
+        read(two)
+        return ''
     if action == 'comfort':
         if not visible_condition(two):
             return 'Offer comfort to a cat with a known illness or injury.'
@@ -238,7 +333,21 @@ def invitation_rng(invitation, action):
 def accepts(invitation, action):
     one, two = invitation.actor, invitation.target
     relation = two.relationships[str(one.ID)]
-    chance = max(.1, min(.95, .65 + (relation.like + relation.trust) / 500))
+    chance = .65 + (relation.like + relation.trust) / 500
+    if action == 'quick_affection':
+        mates = two.ID in one.mate and one.ID in two.mate
+        chance = (.78 if mates else .28) + (relation.romance + relation.trust) / 220
+    elif action in mate_time.SPOTS:
+        chance = mate_time.acceptance(one, two, action)
+    elif action == 'quick_groom':
+        chance = .55 + (relation.trust + relation.comfort) / 400
+    elif action == 'quick_joke':
+        chance += (getattr(two.personality, 'sociability', 8) - 8) / 50
+    if action in OUTSIDE_ACTIONS:
+        from wilder_worlds_core.outsider_reputation import score
+
+        chance += max(-.15, min(.15, score(one) / 300))
+    chance = max(.1, min(.95, chance))
     return invitation_rng(invitation, action).random() < chance
 
 
@@ -312,6 +421,58 @@ def begin_gathering(game, invitation):
 
 def accepted_outcome(invitation, action, practice, visit):
     one, two = invitation.actor, invitation.target
+    if action in QUICK_ACTIONS:
+        rng = invitation_rng(invitation, action + '-words')
+        lines = {
+            'quick_company': ({'like': 3, 'comfort': 3}, (
+                f'{one.name} stops beside {two.name} for a little while. Neither of them feels the need to fill the silence.',
+                f'{two.name} stretches and makes room for {one.name}. The two rest until their paws feel lighter.',
+                f'{one.name} listens to the birds with {two.name}. By the time they part, both are in better spirits.',
+            )),
+            'quick_groom': ({'trust': 3, 'comfort': 4}, (
+                f'{two.name} lowers their head, letting {one.name} smooth a stubborn patch of fur behind their ears.',
+                f'{one.name} picks a stray piece of moss from {two.name}\'s coat. {two.name} returns the favor.',
+                f'{two.name} purrs softly as {one.name} works a small tangle loose.',
+            )),
+            'quick_joke': ({'like': 4, 'comfort': 2}, (
+                f'{one.name} attempts to imitate an especially indignant bird. {two.name} stifles a laugh.',
+                f'{two.name} tells {one.name} about the time they startled themselves with their own tail.',
+                f'{one.name} and {two.name} make up ridiculous names for the shapes in the clouds.',
+            )),
+            'quick_checkin': ({'trust': 4, 'comfort': 2}, (
+                f'{two.name} admits that the week has felt longer than usual. They are grateful that {one.name} took the time to ask.',
+                f'{one.name} asks what has been on {two.name}\'s mind lately. {two.name} talks for a little while and thanks them for listening.',
+                f'{two.name} shares something they are looking forward to in the coming weeks. {one.name} promises to ask how it goes.',
+            )),
+            'quick_affection': ({'romance': 4, 'comfort': 3}, (
+                f'{two.name} brushes their cheek against {one.name}\'s and murmurs that they are glad to see them.',
+                f'{one.name} settles close beside {two.name}. Their tails meet and rest together.',
+                f'{one.name} offers a little compliment. {two.name} looks away, smiling, before returning it.',
+            )),
+        }
+        if action == 'quick_checkin' and visible_condition(two):
+            condition = next((name for entries in (two.injuries, two.illnesses, two.permanent_condition)
+                              for name, data in entries.items() if data.get('revealed', True)
+                              and name not in ('pregnant', 'recovering from birth')), None)
+            return True, 1, {'trust': 4, 'comfort': 3}, (
+                f'{one.name} asks how {two.name} has been coping with their {condition or "condition"}. '
+                f'{two.name} appreciates being able to speak without being hurried.')
+        effects, wording = lines[action]
+        return True, 1, effects, rng.choice(wording)
+    if action in mate_time.SPOTS:
+        return mate_time.outcome(invitation, action, invitation_rng(invitation, action + '-words'))
+    if action == 'outside_company':
+        words = {
+            'City': 'watch the street from a quiet ledge until the Twoleg crowds thin',
+            'Farm': 'rest among the warm hay and listen to the noises from the fields',
+            'Twolegplace': 'find a patch of sunlight beneath the garden hedge and settle together',
+            'Carrionplace': 'find a sheltered spot between the old crates and share a quiet moment',
+        }
+        return True, 1, {'like': 4, 'comfort': 5}, f'{one.name} and {two.name} {words[invitation.region]}.'
+    if action == 'outside_groom':
+        return True, 1, {'trust': 4, 'comfort': 7}, f'{two.name} lets {one.name} tease the dust and tangles out of their fur. They return the favor before the two part.'
+    if action == 'outside_stories':
+        return True, 1, {'like': 4, 'respect': 3}, f'{one.name} and {two.name} trade stories about their favorite places in {invitation.region}, and where they hope to go next.'
     if action == 'visit':
         if visit is None:
             raise ValueError('Start the visit before recording its result.')
@@ -346,13 +507,31 @@ def commit(game, invitation, action, *, practice=None, visit=None, comfort=None,
         one, two = invitation.actor, invitation.target
         actor, target = str(one.ID), str(two.ID)
         stamp = ['week', invitation.stamp.tick]
-        uid = journal.digest([KEY, actor, stamp])
+        quick = action in QUICK_ACTIONS
+        invited = action in camp_social_invites.ACTIONS
+        date = action in mate_time.SPOTS
+        if invited:
+            uid = journal.digest([camp_social_invites.KEY, actor, target, stamp])
+        elif date:
+            uid = journal.digest([mate_time.DATE_KEY, actor, stamp])
+        else:
+            uid = journal.digest([QUICK_KEY, actor, target, action, stamp] if quick else [KEY, actor, stamp])
         if uid in saved.records:
             raise ValueError('This invitation is already recorded.')
         extra = saved.extra.copy()
-        timings = deepcopy(ledger(saved))
-        timings['last'][actor] = stamp
-        extra[KEY] = timings
+        if quick:
+            timings = deepcopy(saved.extra.get(QUICK_KEY, {}))
+            timings[actor] = dict(tick=invitation.stamp.tick,
+                                  entries=[*quick_entries(saved, one, invitation.stamp.tick), [target, action]])
+            extra[QUICK_KEY] = timings
+        elif date:
+            timings = deepcopy(saved.extra.get(mate_time.DATE_KEY, {}))
+            timings[actor] = dict(tick=invitation.stamp.tick, partner=target, spot=action)
+            extra[mate_time.DATE_KEY] = timings
+        elif not invited:
+            timings = deepcopy(ledger(saved))
+            timings['last'][actor] = stamp
+            extra[KEY] = timings
         counters = [extra.get(key, 0) for key in ('interaction_sequence', 'health_sequence')]
         if any(type(value) is not int or value < 0 for value in counters):
             raise ValueError('Saved interaction ordering needs review.')
@@ -384,12 +563,20 @@ def commit(game, invitation, action, *, practice=None, visit=None, comfort=None,
             raise ValueError('That gathering trip belongs to another invitation.')
         if material_route is not None and (gathering is None or material_route not in camp_work.MATERIAL_ROUTES):
             raise ValueError('Choose which materials to bring back on this trip.')
-        accepted = (any(draft is not None for draft in (practice, visit, comfort, search, stones, walk, gathering))
+        accepted = (action != 'decline_invitation' if invited else
+                    any(draft is not None for draft in (practice, visit, comfort, search, stones, walk, gathering))
                     or accepts(invitation, action))
         work_receipt = pool_receipt = None
-        if not accepted:
+        if invited:
+            invitation_row = camp_social_invites.pending(one, two, game)
+            effects, text = camp_social_invites.outcome(invitation_row, one, two, accepted, action)
+            completed, turns = accepted, int(accepted)
+        elif not accepted:
             completed, turns, effects = False, 0, {}
-            text = camp_visit.refusal(invitation)
+            text = (quick_refusal(invitation, action)
+                    if quick else f'{two.name} gently turns down the date. You agree to leave it for another time.'
+                    if date else f'{two.name} says they have other things to do in {invitation.region} today.'
+                    if action in OUTSIDE_ACTIONS else camp_visit.refusal(invitation))
         elif action == 'gather' and gathering is None:
             raise ValueError('Start gathering materials before recording the trip.')
         elif action == 'gather' and material_route is None:
@@ -444,6 +631,8 @@ def commit(game, invitation, action, *, practice=None, visit=None, comfort=None,
         }
         if action == 'practice':
             record['social_action']['experience_gain'] = experience_gain
+        if date:
+            record['social_action']['date_spot'] = mate_time.SPOTS[action][0]
         if action == 'mouse_hunt':
             record['social_action']['prey_added'] = int(completed)
         if practice is not None and accepted:
@@ -458,10 +647,12 @@ def commit(game, invitation, action, *, practice=None, visit=None, comfort=None,
             record['social_action']['pool'] = pool_receipt
         if walk is not None:
             record['social_action']['walk_route'] = walk.route
-
-
+        # The visit belongs to the player who made the invitation. Other
+        # cats' relationship logs don't carry a copy of the conversation.
         log_text = text
-        if action in ('visit', 'comfort') or not accepted:
+        if invited and not accepted:
+            log_text = f'{one.name} politely declines an invitation from {two.name}.'
+        elif action in ('visit', 'comfort') or not accepted:
             record['social_action']['ww_visit_actor'] = actor
             if not accepted:
                 log_text = f'{two.name} declined an invitation from {one.name}.'
@@ -469,9 +660,6 @@ def commit(game, invitation, action, *, practice=None, visit=None, comfort=None,
                 log_text = f'{one.name} and {two.name} parted early.'
             else:
                 log_text = f'{one.name} and {two.name} spent time together in camp.'
-        if action=='comfort' and not accepted:
-            from .visit_sources import declined_comfort
-            text=declined_comfort(game,saved,extra,record,one,two)
         relations = (one.relationships[target], two.relationships[actor])
         fields = ['_' + field for field in effects]
         snapshots = [{field: deepcopy(getattr(rel, field, None))
@@ -486,6 +674,7 @@ def commit(game, invitation, action, *, practice=None, visit=None, comfort=None,
             for cat in (one, two):
                 histories.shallow(vars(cat.history))
                 histories.visit(cat.history.beginning)
+        outside_histories = [(cat, cat.history.beginning) for cat in (one, two)] if action in OUTSIDE_ACTIONS or quick or invited or date else []
         try:
             if story is not None:
                 story.tell(invitation, game, Cat)
@@ -497,8 +686,32 @@ def commit(game, invitation, action, *, practice=None, visit=None, comfort=None,
                 for field, value in effects.items():
                     rewards.apply(game, rel, field, value)
                 rel.log = [*rel.log, log_text]
+            if invited:
+                for cat, _ in outside_histories:
+                    cat.history.beginning = deepcopy(cat.history.beginning)
+                camp_social_invites.resolve(one, two, game, accepted, action)
+            if (quick or invited or date) and accepted:
+                from wilder_worlds_core.relationship_options import remember_conversation
+
+                for cat, _ in outside_histories:
+                    cat.history.beginning = deepcopy(cat.history.beginning)
+                remember_conversation(one, two, player=one)
+                if quick:
+                    personal_friend_stories.fulfilled(one, two, action, invitation.stamp.tick)
+                if date:
+                    mate_time.remember(one, two, action, invitation.stamp.tick)
+            if action in OUTSIDE_ACTIONS and accepted:
+                from wilder_worlds_core.outsider_reputation import append
+
+                for cat, other in ((one, two), (two, one)):
+                    cat.history.beginning = deepcopy(cat.history.beginning)
+                    append(cat, dict(id='social|' + uid, action='local_company', group=None,
+                                     witness=other.ID, tick=invitation.stamp.tick,
+                                     reputation=1, trust=0, decision=None))
             switch_set_value(Switch.saved_clan, False)
         except Exception:
+            for cat, beginning in outside_histories:
+                cat.history.beginning = beginning
             if story is not None:
                 histories.restore()
             if pile is not None:

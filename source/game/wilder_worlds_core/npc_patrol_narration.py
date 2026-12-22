@@ -60,6 +60,12 @@ def date_scene(row):
     from .npc_date_narration import SCENES, DIGESTS
 
     name = row["patrol_id"]
+    if name.startswith("ww_date_"):
+        from .territory_dates import DATES, rows
+
+        authored = next((item for item in rows() if item["patrol_id"] == name), None)
+        if authored is not None and fingerprint(row) == fingerprint(authored):
+            return DATES[name.removeprefix("ww_date_")]
     if name not in SCENES or fingerprint(row) != DIGESTS.get(name):
         raise ValueError("This NPC date needs a narration review: " + name)
     return SCENES[name]
@@ -138,7 +144,7 @@ def generate(patrol, game, native, rows):
     if binding is None or binding.category not in ("date", "df"):
         from . import date_background
 
-        if not any(date_background.matches_date(row) for row in rows):
+        if not any(date_background.matches_date(row) or row["patrol_id"].startswith("ww_date_") for row in rows):
             return native(rows)
         return date_background.player_events(native, rows, party=patrol.patrol_cats)
     from integration.core_features.patrol_choices import contract
@@ -147,6 +153,10 @@ def generate(patrol, game, native, rows):
     for row in rows:
         if row["min_cats"] > 2:
             continue
+        if row["patrol_id"].startswith("ww_date_"):
+            from .clan_stories import willing_pair
+            if len(binding.cats) != 2 or not willing_pair(*binding.cats):
+                continue
         scene = date_scene(row) if binding.category == "date" else df_scene(row)
         if scene.requires_df:
             if (

@@ -15,7 +15,7 @@ from scripts.events_module.text_adjust import process_text
 from scripts.ui.scale import ui_scale
 
 class KillCat(GameWindow):
-
+    """This window allows the user to kill the selected cat"""
 
     def __init__(self, cat):
         super().__init__(ui_scale(pygame.Rect((300, 200), (450, 200))))

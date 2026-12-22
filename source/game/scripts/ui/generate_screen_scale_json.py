@@ -6,17 +6,20 @@ from io import StringIO
 
 
 def _multiply_numbers_in_string(s, multiplier):
+    # Function to replace matched number with the floored multiplied value
     def replace(match):
         number = float(match.group())
         multiplied = math.floor(number * multiplier)
         return str(multiplied)
 
+    # Use regex to find all numbers in the string
     return re.sub(r"(?<![#0x])(?<![#0X])-?\b\d+\.?\d*\b", replace, s)
 
 
 def _multiply_numbers(data, multiplier):
     if isinstance(data, dict):
         result = {}
+        # Theme flags are booleans encoded as strings, not dimensions.
         unscaled_keys = {
             "prototype", "line_spacing", "colours", "bold",
             "enable_arrow_buttons", "enable_close_button", "enable_title_bar",
@@ -40,6 +43,7 @@ def read_scaled_theme(input_file, multiplier):
 
 
 def scaled_theme_stream(multiplier):
+    # The installer verifies every shipped runtime file after the game has run.
     data = read_scaled_theme("resources/theme/master_screen_scale.json", multiplier)
     with open("resources/theme/image_buttons.json", encoding="utf-8") as buttons:
         image_button = json.load(buttons)["#image_button"]

@@ -37,7 +37,7 @@ screen: Optional[pygame.Surface] = None
 curr_variable_dict = {}
 _display_confirmation = None
 
-display_change_in_progress = False
+display_change_in_progress = False  # this acts as a lock to ensure we don't end up in a loop of fullscreen changes
 
 
 def set_display_mode(
@@ -48,7 +48,7 @@ def set_display_mode(
 ):
     global display_change_in_progress
 
-
+    # if we're already in the process of changing the display
     if display_change_in_progress:
         return
 
@@ -80,14 +80,14 @@ def set_display_mode(
         supplies = _ww_capture_supplies(MANAGER) if ingame_switch and MANAGER is not None else None
 
     if fullscreen:
-        display_sizes = pygame.display.get_desktop_sizes()
+        display_sizes = pygame.display.get_desktop_sizes()  # the primary display
         screen_config["fullscreen_display"] = (
             screen_config["fullscreen_display"]
             if screen_config["fullscreen_display"] < len(display_sizes)
             else 0
         )
         display_size = display_sizes[screen_config["fullscreen_display"]]
-
+        # display_size = [3840, 2160]
 
         determine_screen_scale(display_size[0], display_size[1])
 
@@ -111,6 +111,7 @@ def set_display_mode(
     if source_screen is None or MANAGER is None:
         MANAGER = load_manager((screen_x, screen_y), offset, scale=screen_scale)
     else:
+        # generate new theme
         MANAGER.get_theme().load_theme(scaled_theme_stream(screen_scale))
 
     finalize_rebuild = None
@@ -177,7 +178,7 @@ def set_display_mode(
         )
         new_screen.display_change_load(curr_variable_dict)
 
-
+    # preloading the associated fonts
     if not MANAGER.ui_theme.get_font_dictionary().check_font_preloaded(
         f"notosans_bold_aa_{floor(11 * screen_scale)}"
     ):
@@ -212,7 +213,7 @@ def set_display_mode(
                     "name": "notosans",
                     "point_size": floor(17 * screen_scale),
                     "style": "bold",
-                },
+                },  # this is only used on the allegiances screen?
                 {
                     "name": "clangen",
                     "point_size": floor(18 * screen_scale),
@@ -248,7 +249,7 @@ def determine_screen_scale(x, y):
         screen_x = 800 * screen_scale
         screen_y = 700 * screen_scale
     else:
-
+        # this means screen scales in multiples of 200 x 175 which has a reasonable tradeoff for crunch
         scalex = x // 200
         scaley = y // 175
         screen_scale = min(scalex, scaley) / 4
@@ -280,13 +281,20 @@ def toggle_fullscreen(
     show_confirm_dialog: bool = True,
     ingame_switch: bool = True,
 ):
-
-
+    """
+    Swap between fullscreen modes. Wraps the necessary game save to store the new value.
+    :param fullscreen: Can be used to override the toggle to an explicit value. Leave as None to simply toggle.
+    :param source_screen: Screen requesting the fullscreen toggle.
+    :param show_confirm_dialog: True to show the confirm changes dialog, default True. Does nothing if source_screen is None.
+    :param ingame_switch: Whether this was triggered by a user. Default True
+    :return:
+    """
     if display_change_in_progress or _display_confirmation is not None:
         return
     if getattr(source_screen, "display_change_blocked", False):
         return
 
+    # if we're already in the process of changing the display, do nothing
     if fullscreen is None:
         fullscreen = not game_setting_get("fullscreen")
 
@@ -326,7 +334,7 @@ def load_manager(res: Tuple[int, int], screen_offset: Tuple[int, int], scale: fl
                 translation_paths.append(os.path.join(root, directory))
         break
 
-
+    # update old settings data from pre-localization
     if settings_data["language"] not in languages:
         settings_data["language"] = "en"
         game_setting_set("language", "en")
@@ -337,6 +345,7 @@ def load_manager(res: Tuple[int, int], screen_offset: Tuple[int, int], scale: fl
             write_file.write(new_settings)
             del new_settings
 
+    # initialize pygame_gui manager, and load themes
 
     manager = UIManager(
         res,

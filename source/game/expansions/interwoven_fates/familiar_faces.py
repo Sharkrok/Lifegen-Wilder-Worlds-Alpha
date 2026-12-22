@@ -1,3 +1,5 @@
+"""Familiar patrol partners and a chance to patch things up in camp."""
+
 from functools import wraps
 
 from wilder_worlds_core.affectionate_gifts import public_parents
@@ -79,7 +81,7 @@ def bond(one, two, now):
 
 
 def prefer(pool, size, priority, game):
-
+    # Only break a tie across the last open seat. Keep the lead cat in place.
     if size < 2 or len(pool) <= size or priority(pool[size - 1]) != priority(pool[size]):
         return
     anchor = pool[0]

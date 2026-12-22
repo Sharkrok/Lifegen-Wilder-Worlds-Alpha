@@ -39,8 +39,15 @@ class UICollapsibleContainer(
         anchors: Optional[Dict[str, Union[str, UIElement]]] = None,
         visible: int = 1,
     ):
-
-
+        """
+        A collapsible container that can be created with a title (text visible while closed) as well as top and bottom
+        buttons on the right or left side.
+        :param title_text: Text visible while container is closed, this will align with the top button
+        :param top_button_oriented_left: The top button will appear on the far left of the container if this is True,
+        else it will appear on the right. Default is True.
+        :param bottom_button: Should this container have a bottom button. Default is True
+        :param bottom_button_oriented_left: If it has a bottom button, will it be oriented to the left side. Default is True
+        """
         super().__init__(
             relative_rect=relative_rect,
             min_edges_rect=min_edges_rect,
@@ -122,7 +129,9 @@ class UICollapsibleContainer(
         self.saved_scroll_position = None
 
     def close(self):
-
+        """
+        Closes the container, leaving only the top button visible
+        """
 
         for ele in self.elements:
             if ele == self.title_text:
@@ -142,7 +151,7 @@ class UICollapsibleContainer(
             )
         )
 
-
+        # this resets the scrolling container containing this container back to its prior position (or close to it)
         if self.scrolling_container_to_reset and self.saved_scroll_position:
             self.scrolling_container_to_reset.scrollable_container.recalculate_abs_edges_rect()
             self.scrolling_container_to_reset.update(1)
@@ -156,10 +165,11 @@ class UICollapsibleContainer(
         self.is_open = False
 
     def open(self):
-
-
+        """
+        Opens the container, revealing its contents
+        """
         if self.scrolling_container_to_reset:
-
+            # saves the scroll positions .481 is the magic number to actually make this accurate, don't ask me why
             self.saved_scroll_position = (
                 self.scrolling_container_to_reset.vert_scroll_bar.scroll_position
                 * 0.481

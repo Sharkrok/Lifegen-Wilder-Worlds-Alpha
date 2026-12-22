@@ -22,6 +22,36 @@ from .patrol_receipts import preserve
 
 KEY = "ww_residence_maps"
 
+# A location belongs to the surrounding region; the map itself remains owned
+# by the cat's actual residence. Routes use the existing weekly outing system.
+OUTSIDE_REGIONS = (
+    ("City", "camp6", (
+        ("city_alleyway", "Old Quarter alleyways", "refuge", "Narrow passages between old brick buildings have sheltered corners and plenty of mouse trails.", "Unfamiliar cats sometimes guard the entrances."),
+        ("city_market", "Market district", "landmark", "Twoleg stalls leave crumbs and scattered feathers after the crowds have gone.", "Busy footsteps and dogs make the market dangerous during daylight."),
+        ("city_restaurant", "Restaurant row", "landmark", "Food scents drift from the back doors and draw small animals to the rubbish bins.", "Stay away from swinging doors and hot waste."),
+        ("city_mall", "Abandoned shopping mall", "refuge", "Empty shop fronts and sheltered service corridors offer shade and places to hide.", "Broken glass and unstable debris litter the entrances."),
+        ("city_railway", "Railway district", "landmark", "Gravel banks and overgrown sidings offer hunting ground beside abandoned buildings.", "Active tracks and passing monsters are dangerous."),
+        ("city_rooftops", "Rooftop district", "scenic", "Low adjoining roofs offer a view of the streets and the birds nesting on nearby ledges.", "Steep drops and loose tiles are dangerous."),
+        ("city_park", "Riverside park", "scenic", "Trees and scrub edge the Twoleg paths. Birds feed in the open grass beside the river.", "Dogs roam the paths when the park is busy."),
+        ("city_warehouse", "Warehouse district", "refuge", "Loading yards and forgotten storage sheds provide quiet hiding places after dark.", "Heavy doors and moving monsters can block an escape."),
+    )),
+    ("Twolegplace", "camp6", (
+        ("twoleg_backyards", "Backyard gardens", "scenic", "Hedges connect a string of familiar gardens where house mice and birds feed.", "Some gardens belong to territorial cats or dogs."),
+        ("twoleg_park", "Play park", "scenic", "Mown grass, bushes and climbing frames stand near a row of Twoleg dens.", "Young Twolegs and their dogs are often here during daylight."),
+        ("twoleg_hideaway", "Garden hideaway", "refuge", "A sheltered gap beneath a shed offers a quiet place for a cat to rest.", "Twolegs occasionally disturb the shed."),
+    )),
+    ("Carrionplace", "camp6", (
+        ("carrion_shipping", "Shipping lot", "landmark", "Crates and containers break up the open ground, where mice shelter beneath pallets.", "Moving machinery and shifting cargo are dangerous."),
+        ("carrion_trash", "Trash heap", "landmark", "Rats and insects shelter among the refuse, and the air carries the smell of old food.", "Sharp scraps and contaminated food can cause injury or illness."),
+        ("carrion_wreckage", "Wreckage", "refuge", "Overgrown piles of rusting metal provide narrow hollows and hidden routes.", "Unstable wreckage and jagged metal require careful footing."),
+    )),
+    ("Farm", "camp7", (
+        ("farm_pasture", "Pasture", "scenic", "Tall grass and field edges provide cover for voles and small birds.", "Livestock may startle and there is little cover in the middle of a field."),
+        ("farm_hayloft", "Hayloft", "refuge", "Dry hay and rafters make a warm shelter where barn mice are plentiful.", "The loft has high drops and shifting bales."),
+        ("farm_shelter", "Derelict shelter", "refuge", "An unused outbuilding gives cats shelter and access to the nearby fields.", "Loose boards and occasional visits from farm dogs require care."),
+    )),
+)
+
 
 class ResidenceMaps:
     def __init__(self, home):
@@ -256,14 +286,14 @@ class ResidenceMaps:
             category = "realm" if scope["kind"] == "realm" else "outside"
             biome = "afterlife" if scope["kind"] == "realm" else "unknown"
 
-        def add(identifier, name, category, **extra):
+        def add(identifier, name, category, *, site_biome=None, **extra):
             if identifier not in state["sites"]:
                 state["sites"][identifier] = dict(
                     id=identifier,
                     name=name,
                     category=category,
                     art=None,
-                    biome=biome,
+                    biome=site_biome or biome,
                     discovered=True,
                     available=True,
                     found_moon=clock.moon,
@@ -274,6 +304,31 @@ class ResidenceMaps:
                 )
 
         add("residence", label, category)
+        if scope["kind"] == "outside":
+            from wilder_worlds_core.outsider_regions import REGIONS
+
+            for region, habitat, locations in OUTSIDE_REGIONS:
+                if region not in REGIONS[scope["group_type"]]:
+                    continue
+                for identifier, name, kind, description, danger in locations:
+                    add(identifier, name, kind, site_biome="plains", region=region,
+                        habitat_camp=habitat, description=description, terrain=[danger])
+            game = self.home.game
+            player = game.clan.your_cat
+            active = set()
+            if player.status.group_ID == scope["group"] and str(player.status.group) == scope["group_type"] and not player.dead:
+                current = residence(self.home.owner, game)
+                from wilder_worlds_core.clan_relations import groups
+
+                for group in meeting_clans(current, player):
+                    clan = groups(game.clan)[group]
+                    name = str(getattr(clan, "displayname", None) or clan.name).removesuffix("Clan") + "Clan"
+                    active.add(group)
+                    add("contact_" + group, name + " border", "clan_contact", contact_clan=group,
+                        description="Follow the paths to the Clan scent line and approach cats who patrol the boundary.")
+            for site in state["sites"].values():
+                if site["category"] == "clan_contact":
+                    site["available"] = site["contact_clan"] in active
         if scope["kind"] == "realm" and scope["group_type"] == "starclan":
             game = self.home.game
             guide = game.clan.your_cat

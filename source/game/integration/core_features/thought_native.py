@@ -1,3 +1,4 @@
+"""Keep native thought navigation behind Core modal windows."""
 from functools import wraps
 import pygame_gui
 from scripts.game_structure.screen_settings import MANAGER

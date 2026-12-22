@@ -1,3 +1,4 @@
+"""Copy explicitly selected legacy sidecars without overwriting either location."""
 import hashlib
 from pathlib import Path
 
@@ -17,7 +18,7 @@ def checked_path(root, name):
 
 
 def plan(source, destination, names):
-
+    """Hash current data and report conflicts; a plan never changes files."""
     rows = []
     for name in sorted(set(names)):
         old, new = checked_path(source, name), checked_path(destination, name)
@@ -33,8 +34,12 @@ def plan(source, destination, names):
 
 
 def copy_verified(source, destination, rows):
+    """Apply a reviewed plan, refusing stale sources and conflicting destinations.
 
-
+    Callers must stop all writers before planning/applying, and switch every
+    consumer together after this returns successfully.
+    Existing destination files and original source files are never overwritten.
+    """
     if any(row['status'] in ('conflict', 'missing_source') for row in rows):
         raise ValueError('Migration has missing sources or destination conflicts')
     payloads = []
@@ -55,7 +60,7 @@ def copy_verified(source, destination, rows):
     created = []
     try:
         for path, data in payloads:
-
+            # Exclusive creation also refuses another writer appearing after preflight.
             with path.open('xb') as stream:
                 created.append(path)
                 stream.write(data)

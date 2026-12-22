@@ -14,12 +14,20 @@ from scripts.cat.constants import BACKSTORIES, PERMANENT
 from scripts.events_module.text_adjust import process_text, adjust_list_text
 
 def create_new_cat_block(Cat: Optional['Cat'], Relationship, event, in_event_cats: dict, i: int, attribute_list: List[str], other_clan=None, *, encounter_group=None) -> list:
-
-
+    """
+    Creates a single new_cat block and then generates and returns the cats within the block
+    :param Cat Cat: always pass Cat class
+    :param Relationship Relationship: always pass Relationship class
+    :param event: always pass the event class
+    :param dict in_event_cats: dict containing involved cats' abbreviations as keys and cat objects as values
+    :param int i: index of the cat block
+    :param list[str] attribute_list: attribute list contained within the block
+    """
     from expansions.beyond_the_borders.patrol_native import creation_group as _ww_creation_group
     _ww_recruiting_group = _ww_creation_group(event)
     _ww_encounter_group = _ww_recruiting_group or CatGroup.PLAYER_CLAN_ID
     new_cats = None
+    # gather parents
     parent1 = None
     parent2 = None
     adoptive_parents = []
@@ -47,18 +55,21 @@ def create_new_cat_block(Cat: Optional['Cat'], Relationship, event, in_event_cat
             if in_event_cats[index].ID not in adoptive_parents:
                 adoptive_parents.append(in_event_cats[index].ID)
                 adoptive_parents.extend(in_event_cats[index].mate)
+    # gather mates
     give_mates = []
     for tag in attribute_list:
         match = re.match('mate:([_,0-9a-zA-Z]+)', tag)
         if not match:
             continue
         mate_indexes = match.group(1).split(',')
+        # TODO: make this less ugly
         for index in mate_indexes:
             if index in in_event_cats:
                 if in_event_cats[index].status.rank.is_any_apprentice_rank():
                     print("Can't give apprentices mates")
                     continue
                 give_mates.append(in_event_cats[index])
+    # determine gender
     if 'male' in attribute_list:
         gender = 'male'
     elif 'female' in attribute_list:
@@ -67,12 +78,14 @@ def create_new_cat_block(Cat: Optional['Cat'], Relationship, event, in_event_cat
         gender = 'female'
     else:
         gender = None
+    # will the cat get a new name?
     if 'new_name' in attribute_list:
         new_name = True
     elif 'old_name' in attribute_list:
         new_name = False
     else:
         new_name = bool(getrandbits(1))
+    # RANK - must be handled before backstories
     rank = None
     for _tag in attribute_list:
         match = re.match('status:(.+)', _tag)
@@ -81,6 +94,7 @@ def create_new_cat_block(Cat: Optional['Cat'], Relationship, event, in_event_cat
         if match.group(1) in [CatRank.NEWBORN, CatRank.KITTEN, CatRank.ELDER, CatRank.APPRENTICE, CatRank.WARRIOR, CatRank.MEDIATOR_APPRENTICE, CatRank.MEDIATOR, CatRank.MEDICINE_APPRENTICE, CatRank.MEDICINE_CAT]:
             rank = match.group(1)
             break
+    # SET AGE
     age = None
     for _tag in attribute_list:
         match = re.match('age:(.+)', _tag)
@@ -90,6 +104,7 @@ def create_new_cat_block(Cat: Optional['Cat'], Relationship, event, in_event_cat
             min_age, max_age = Cat.age_moons[CatAge(match.group(1))]
             age = randint(min_age, max_age)
             break
+        # Set same as first mate
         if match.group(1) == 'mate' and give_mates:
             min_age, max_age = Cat.age_moons[give_mates[0].age]
             age = randint(min_age, max_age)
@@ -123,11 +138,13 @@ def create_new_cat_block(Cat: Optional['Cat'], Relationship, event, in_event_cat
         cat_social = parent1.status.social
     else:
         cat_social = choice([CatSocial.KITTYPET, CatSocial.LONER, 'former clancat'])
+    # LITTER
     litter = False
     if 'litter' in attribute_list:
         litter = True
         if rank not in (CatRank.KITTEN, CatRank.NEWBORN):
             rank = CatRank.KITTEN
+    # CHOOSE DEFAULT BACKSTORY BASED ON CAT TYPE, STATUS
     if rank in (CatRank.KITTEN, CatRank.NEWBORN):
         chosen_backstory = choice(BACKSTORIES['backstory_categories']['abandoned_backstories'])
     elif rank == CatRank.MEDICINE_CAT and cat_social == CatSocial.CLANCAT:
@@ -140,6 +157,7 @@ def create_new_cat_block(Cat: Optional['Cat'], Relationship, event, in_event_cat
         else:
             x = cat_social
         chosen_backstory = choice(BACKSTORIES['backstory_categories'].get(f'{x}_backstories', ['outsider1']))
+    # OPTION TO OVERRIDE DEFAULT BACKSTORY
     bs_override = False
     stor = []
     for _tag in attribute_list:
@@ -165,8 +183,10 @@ def create_new_cat_block(Cat: Optional['Cat'], Relationship, event, in_event_cat
         elif chosen_backstory in BACKSTORIES['backstory_categories']['rogue_backstories']:
             cat_social = CatSocial.ROGUE
     thought = None
+    # KITTEN THOUGHT
     if rank in (CatRank.KITTEN, CatRank.NEWBORN):
         thought = CatThought.ON_JOIN
+    # MEETING - DETERMINE IF THIS IS AN OUTSIDE CAT
     outside = False
     if 'meeting' in attribute_list:
         thought = CatThought.ON_MEETING
@@ -179,6 +199,7 @@ def create_new_cat_block(Cat: Optional['Cat'], Relationship, event, in_event_cat
             current_bs_category = {CatSocial.KITTYPET: 'current_kittypet_backstories', CatSocial.LONER: 'current_loner_backstories', CatSocial.ROGUE: 'current_rogue_backstories'}.get(cat_social)
             if current_bs_category:
                 chosen_backstory = choice(BACKSTORIES['backstory_categories'].get(current_bs_category, [chosen_backstory]))
+    # IS THE CAT DEAD?
     alive = True
     if 'dead' in attribute_list:
         thought = CatThought.ON_DEATH
@@ -188,6 +209,7 @@ def create_new_cat_block(Cat: Optional['Cat'], Relationship, event, in_event_cat
     origin = _ww_kit_reception.healer_origin(event, game.clan, i, attribute_list)
     if origin is not None:
         cat_group = origin
+    # check if we can use an existing cat here
     chosen_cat: Optional['Cat'] = None
     if 'exists' in attribute_list:
         existing_outsiders = [i for i in Cat.all_cats.values() if i.status.is_outsider and i.status.is_near(encounter_group or _ww_encounter_group) and (not i.status.is_exiled(encounter_group or _ww_encounter_group)) and (not i.dead) and (i not in in_event_cats.values()) if _ww_rogue_tracks.eligible_subject(event, i, Cat, game)]
@@ -214,6 +236,7 @@ def create_new_cat_block(Cat: Optional['Cat'], Relationship, event, in_event_cat
             elif _ww_recruiting_group is not None:
                 _ww_mark_local(chosen_cat, _ww_recruiting_group, known='unknown' not in attribute_list)
             elif outside:
+                # updates so that the clan is marked as knowing of this cat
                 current_standing = chosen_cat.status.get_standing_with_group(CatGroup.PLAYER_CLAN_ID)
                 if encounter_group is None and (CatStanding.KNOWN not in current_standing and CatStanding.EXILED not in current_standing):
                     chosen_cat.status.change_standing(CatStanding.KNOWN)
@@ -221,24 +244,36 @@ def create_new_cat_block(Cat: Optional['Cat'], Relationship, event, in_event_cat
                 name = f'{chosen_cat.name.prefix}'
                 spaces = name.count(' ')
                 if bool(getrandbits(1)):
-                    if spaces > 0:
+                    if spaces > 0:  # adding suffix to OG name
+                        # make a list of the words within the name, then add the OG name back in the list
                         words = name.split(' ')
                         words.append(name)
-                        new_prefix = choice(words)
+                        new_prefix = choice(words)  # pick new prefix from that list
                         name = new_prefix
                     chosen_cat.name.prefix = name
                     chosen_cat.name.give_suffix(pelt=chosen_cat.pelt, biome=game.clan.biome, tortie_pattern=chosen_cat.pelt.tortie_pattern)
-                else:
+                else:  # completely new name
                     chosen_cat.name.give_prefix(eyes=chosen_cat.pelt.eye_colour, colour=chosen_cat.pelt.colour, biome=game.clan.biome)
                     chosen_cat.name.give_suffix(pelt=chosen_cat.pelt.colour, biome=game.clan.biome, tortie_pattern=chosen_cat.pelt.tortie_pattern)
             new_cats = [chosen_cat]
+    # Now we generate the new cat
     if not chosen_cat:
+        # this is for singular kits, litters need this to be false
         new_cats = create_new_cat(Cat, new_name=new_name, kit=False if litter else rank in (CatRank.KITTEN, CatRank.NEWBORN), litter=litter, backstory=chosen_backstory, rank=rank, thought=thought, original_social=cat_social, original_group=cat_group, moons=age, gender=gender, alive=alive, outside=outside, parent1=parent1.ID if parent1 else None, parent2=parent2.ID if parent2 else None, adoptive_parents=adoptive_parents if adoptive_parents else None, _ww_preserve_origin_rank=origin is not None, _ww_origin_bound=_ww_origin_bound, _ww_recruiting_group=_ww_recruiting_group, _ww_known_encounter='unknown' not in attribute_list)
+        # NEXT
+        # add relations to bio parents, if needed
+        # add relations to cats generated within the same block, as they are littermates
+        # add mates
+        # THIS DOES NOT ADD RELATIONS TO CATS IN THE EVENT, those are added within the relationships block of the event
         for n_c in new_cats:
+            # SET MATES
             for inter_cat in give_mates:
                 if n_c == inter_cat or n_c.ID in inter_cat.mate:
                     continue
+                # this is some duplicate work, since this triggers inheritance re-calcs
+                # TODO: optimize
                 n_c.set_mate(inter_cat)
+            # LITTERMATES
             for inter_cat in new_cats:
                 if n_c == inter_cat:
                     continue
@@ -249,6 +284,7 @@ def create_new_cat_block(Cat: Optional['Cat'], Relationship, event, in_event_cat
                 start_relation.respect = 10 + y
                 start_relation.trust = 30 + y
                 n_c.relationships[inter_cat.ID] = start_relation
+            # BIO PARENTS
             for par in (parent1, parent2):
                 if not par:
                     continue
@@ -266,6 +302,7 @@ def create_new_cat_block(Cat: Optional['Cat'], Relationship, event, in_event_cat
                 start_relation.respect = 30 + y
                 start_relation.trust = 60 + y
                 n_c.relationships[par.ID] = start_relation
+            # ADOPTIVE PARENTS
             for par in adoptive_parents:
                 if not par:
                     continue
@@ -284,6 +321,7 @@ def create_new_cat_block(Cat: Optional['Cat'], Relationship, event, in_event_cat
                 start_relation.respect = 30 + y
                 start_relation.trust = 60 + y
                 n_c.relationships[par.ID] = start_relation
+            # UPDATE INHERITANCE
             n_c.create_inheritance_new_cat()
     if encounter_group is not None:
         for encountered in new_cats:
@@ -291,15 +329,35 @@ def create_new_cat_block(Cat: Optional['Cat'], Relationship, event, in_event_cat
     return new_cats
 
 def get_other_clan(clan_name):
-
-
+    """
+    returns the clan object of given clan name
+    """
     for clan in game.clan.all_other_clans:
         if clan.name == clan_name:
             return clan
 
 def create_new_cat(Cat: Union['Cat', Type['Cat']], new_name: bool=False, kit: bool=False, litter: bool=False, backstory: bool=None, rank: Optional[CatRank]=None, original_social: CatSocial=CatSocial.CLANCAT, original_group: CatGroup=None, thought: Optional[CatThought]=None, moons: int=None, gender: str=None, alive: bool=True, outside: bool=False, parent1: str=None, parent2: str=None, adoptive_parents: list=None, _ww_preserve_origin_rank=False, *, _ww_origin_bound=False, _ww_recruiting_group=None, _ww_known_encounter=True) -> list:
-
-
+    """
+    This function creates new cats and then returns a list of those cats
+    :param Cat Cat: pass the Cat class
+    :params Relationship Relationship: pass the Relationship class
+    :param bool new_name: set True if cat(s) is a loner/rogue receiving a new Clan name - default: False
+    :param bool kit: set True if the cat is a lone kitten - default: False
+    :param bool litter: set True if a litter of kittens needs to be generated - default: False
+    :param bool backstory: a list of possible backstories.json for the new cat(s) - default: None
+    :param rank: set as the rank you want the new cat to have - default: None (will cause a random status to be picked)
+    :param original_social: set as the cat's old social - default: None (cat will not be given any past social, it will
+    appear that they have always been a clancat)
+    :param original_group: set as the cat's old group - default: None (cat will not be given any past group)
+    :param str thought: if you need to give a custom thought, set it here
+    :param bool outside: set this as True to generate the cat as an outsider instead of as part of the Clan - default: False (Clan cat)
+    :param int moons: set the age of the new cat(s) - default: None (will be random or if kit/litter is true, will be kitten.
+    :param str gender: set the gender (BIRTH SEX) of the cat - default: None (will be random)
+    :param bool alive: set this as False to generate the cat as already dead - default: True (alive)
+    :param str parent1: Cat ID to set as the biological parent1
+    :param str parent2: Cat ID to set as the biological parent2
+    :param list adoptive_parents: Cat IDs to set as adoptive parents
+    """
     if not thought:
         thought = CatThought.ON_JOIN
     if isinstance(backstory, list):
@@ -326,6 +384,7 @@ def create_new_cat(Cat: Union['Cat', Type['Cat']], new_name: bool=False, kit: bo
             moons = randint(120, 130)
         else:
             moons = randint(6, 120)
+    # setting rank
     if not rank and (not outside):
         if moons == 0:
             rank = CatRank.NEWBORN
@@ -337,6 +396,7 @@ def create_new_cat(Cat: Union['Cat', Type['Cat']], new_name: bool=False, kit: bo
             rank = CatRank.ELDER
         else:
             rank = CatRank.WARRIOR
+    # need to get actual age enum
     age = CatAge.SENIOR
     for key_age in Cat.age_moons.keys():
         if moons in range(Cat.age_moons[key_age][0], Cat.age_moons[key_age][1] + 1):
@@ -345,52 +405,75 @@ def create_new_cat(Cat: Union['Cat', Type['Cat']], new_name: bool=False, kit: bo
     _ww_found_family = _ww_found_parentage.prepare(Cat, game, moons, parent1, parent2, backstory, original_group, create_new_cat, excluded=adoptive_parents or ())
     if _ww_found_family is not None:
         parent1, parent2 = _ww_found_family['parents']
+    # cat creation and naming time
     for index in range(number_of_cats):
+        # setting gender
         if not gender:
             _gender = choice(['female', 'male'])
         else:
             _gender = gender
+        # first we generate the cat as though they are not part of the clan yet
         new_cat = Cat(moons=moons, status_dict={'social': original_social, 'age': age, 'group_ID': original_group, 'rank': rank if _ww_preserve_origin_rank or rank in _ww_specialist_roles.ADULT or rank in _ww_specialist_roles.PUPIL else None}, gender=_gender, backstory=backstory, parent1=parent1, parent2=parent2, adoptive_parents=adoptive_parents if adoptive_parents else [], _ww_initial_career=CatRank(rank) if rank in _ww_specialist_roles.ADULT or rank in _ww_specialist_roles.PUPIL else None)
+        # this simulates a "history" as whomever they used to be
         new_cat.status.change_current_moons_as(moons)
         if original_social == 'former clancat':
             new_cat.status.leave_group(choice([CatSocial.KITTYPET, CatSocial.LONER, CatSocial.ROGUE]))
         _ww_mark_local(new_cat, _ww_recruiting_group, generated=True, known=_ww_known_encounter)
+        # now we actually add them to the clan, if they should be joining
         if not outside and alive:
             _ww_patrol_welcome(new_cat, _ww_recruiting_group, game, Cat, CatRank(rank))
+            # check if cat is the correct rank
             if new_cat.status.rank != rank:
                 new_cat.status._change_rank(CatRank(rank))
+            # give apprentice aged cat a mentor
             if new_cat.status.rank.is_any_apprentice_rank():
                 new_cat.update_mentor()
+                # ensuring that any cats joining as an apprentice will display the correct skills
                 new_cat.skills.primary.interest_only = True
                 if new_cat.skills.secondary:
                     new_cat.skills.secondary.interest_only = True
+        # NAMES and accs
+        # clancat adults should have already generated with a clan-ish name, thus they skip all of this re-naming
+        # little babies will take a clancat name, we love indoctrination
         if ((kit or litter or moons < 12) and (not outside)) and original_group not in game.clan.other_clan_IDs:
+            # babies change name, in case their initial name isn't clan-ish
             new_cat.change_name()
         elif original_group not in game.clan.other_clan_IDs:
             name_categories = ['silly_names', 'human_names', 'loner_names', 'normal_prefixes']
+            # defaults in case of error
             weights = [1, 1, 1, 1]
+            # give kittypets a kittypet name
             if original_social == CatSocial.KITTYPET:
                 weights = constants.CONFIG['cat_name_controls']['kittypet']
+            # check if the kittypets come with a pretty acc
             if original_social == CatSocial.LONER:
                 weights = constants.CONFIG['cat_name_controls']['loner']
             if original_social == CatSocial.ROGUE:
                 weights = constants.CONFIG['cat_name_controls']['rogue']
             selected_category = choices(name_categories, weights, k=1)[0]
             name = choice(_ww_name_generation.visitor_pool(names.names_dict, selected_category, cat=new_cat))
+            # now, if this cat should take a new clan name, we give them such
             if new_name:
+                # check if adding suffix to OG name
                 if bool(getrandbits(1)):
                     spaces = name.count(' ')
                     if spaces > 0:
+                        # make a list of the words within the name, then add the OG name back in the list
                         words = name.split(' ')
                         words.append(name)
-                        new_prefix = choice(words)
+                        new_prefix = choice(words)  # pick new prefix from that list
                         new_cat.change_name(new_prefix=new_prefix)
+                # else, take a whole new name
                 else:
                     new_cat.change_name()
+            # else, let them keep their old name
             else:
                 new_cat.change_name(new_prefix=name, new_suffix='')
+        # Remove disabling scars, if they generated.
+        # these are removed bc the cat won't have the associated perm condition
         not_allowed = ['NOPAW', 'NOTAIL', 'HALFTAIL', 'NOEAR', 'BOTHBLIND', 'RIGHTBLIND', 'LEFTBLIND', 'BRIGHTHEART', 'NOLEFTEAR', 'NORIGHTEAR', 'MANLEG']
         new_cat.pelt.scars = tuple((scar for scar in new_cat.pelt.scars if scar not in not_allowed))
+        # chance to give the new cat a permanent condition, higher chance for found kits and litters
         if kit or litter:
             chance = int(constants.CONFIG['cat_generation']['base_permanent_condition'] / 11.25)
         else:
@@ -400,6 +483,7 @@ def create_new_cat(Cat: Union['Cat', Type['Cat']], new_name: bool=False, kit: bo
             for condition in PERMANENT:
                 if (kit or litter) and PERMANENT[condition]['congenital'] not in ['always', 'sometimes']:
                     continue
+                # next part ensures that a kit won't get a condition that takes too long to reveal
                 moons = new_cat.moons
                 leeway = 5 - (PERMANENT[condition]['moons_until'] + 1)
                 if moons > leeway:
@@ -411,16 +495,24 @@ def create_new_cat(Cat: Union['Cat', Type['Cat']], new_name: bool=False, kit: bo
                     new_cat.get_permanent_condition(chosen_condition, True)
                     if new_cat.permanent_condition[chosen_condition]['moons_until'] == 0:
                         new_cat.permanent_condition[chosen_condition]['moons_until'] = -2
+                # assign scars
                 if chosen_condition in ('lost a leg', 'born without a leg'):
                     new_cat.pelt.scars = (*new_cat.pelt.scars, 'NOPAW')
                 elif chosen_condition in ('lost their tail', 'born without a tail'):
                     new_cat.pelt.scars = (*new_cat.pelt.scars, 'NOTAIL')
+        # KILL >:D only if we're sposed to tho
         if not alive:
+            # new_cat.die()
+            # LG change. dont grieve cats who weren't known in life
+            # this will only affect pre-dead cats when making established clans
             new_cat.die(grief_allowed=False)
+        # newbie thought
         new_cat.get_new_thought(thought)
+        # and they exist now
         created_cats.append(new_cat)
         game.clan.add_cat(new_cat)
         new_cat.history.add_beginning()
+        # create relationships
         new_cat.create_relationships_new_cat()
     from wilder_worlds_core.kittypet_collars import created as _ww_collar_arrivals
     _ww_collar_arrivals(created_cats, original_social, game)
@@ -428,11 +520,24 @@ def create_new_cat(Cat: Union['Cat', Type['Cat']], new_name: bool=False, kit: bo
     _ww_created_medicine_offices(created_cats, Cat, game)
     _ww_found_parentage.capture(created_cats, _ww_found_family, Cat, game)
     _ww_specialist_roles.initialize_pupils(Cat, game, cats=created_cats)
+    # Note - we always update inheritance after the cats are generated, to
+    # allow us to add parents.
+    # new_cat.create_inheritance_new_cat()
     return created_cats
 
 def gather_cat_objects(Cat, abbr_list: List[str], event, stat_cat=None, extra_cat=None, dialogue_dict={}, *, clan_group=None, clan_members=None, participants=None) -> list:
-
-
+    """
+    gathers cat objects from list of abbreviations used within an event format block
+    :param Cat Cat: Cat class
+    :param list[str] abbr_list: The list of abbreviations
+    :param event: the controlling class of the event (e.g. Patrol, HandleShortEvents), default None
+    :param Cat stat_cat: if passing the Patrol class, must include stat_cat separately
+    :param Cat extra_cat: if not passing an event class, include the single affected cat object here. If you are not
+    passing a full event class, then be aware that you can only include "m_c" as a cat abbreviation in your rel block.
+    The other cat abbreviations will not work.
+    :param dict dialogue_dict: LIFEGEN: dialogue cat dict.
+    :return: list of cat objects
+    """
     if clan_members is not None:
         clan_cats = clan_members
     elif clan_group is None:
@@ -452,6 +557,7 @@ def gather_cat_objects(Cat, abbr_list: List[str], event, stat_cat=None, extra_ca
             found_cat = event.random_cat
         elif abbr == 'y_c':
             found_cat = _ww_dispatch.selector_actor(event, game)
+        # PATROL SPECIFIC
         elif abbr == 'p_l':
             found_cat = event.patrol_leader
         elif abbr == 's_c':
@@ -468,11 +574,15 @@ def gather_cat_objects(Cat, abbr_list: List[str], event, stat_cat=None, extra_ca
             found_cat = event.patrol_apprentices[4]
         elif abbr == 'app6' and len(event.patrol_apprentices) >= 6:
             found_cat = event.patrol_apprentices[5]
+        # LG
         if dialogue_dict:
             if abbr in dialogue_dict:
                 found_cat = dialogue_dict[abbr]
+        # ---
+        # add/remove cat if found and then continue for loop
         if is_exclusionary and found_cat:
             if found_cat not in out_set:
+                # continue to avoid KeyError
                 continue
             out_set.remove(found_cat)
             continue
@@ -481,10 +591,11 @@ def gather_cat_objects(Cat, abbr_list: List[str], event, stat_cat=None, extra_ca
                 participants.add(found_cat)
             out_set.add(found_cat)
             continue
+        # SMALL CAT GROUPS
         found_cat_list = set()
         if abbr == 'patrol':
             found_cat_list.update(event.patrol_cats)
-        elif re.match('n_c:[0-9]+', abbr):
+        elif re.match('n_c:[0-9]+', abbr):  # new_cats
             index = re.match('n_c:([0-9]+)', abbr).group(1)
             index = int(index)
             if index < len(event.new_cats):
@@ -492,25 +603,32 @@ def gather_cat_objects(Cat, abbr_list: List[str], event, stat_cat=None, extra_ca
         elif abbr == 'multi':
             cat_num = randint(1, max(1, len(event.patrol_cats) - 1))
             found_cat_list.update(sample(event.patrol_cats, cat_num))
+        # OVERALL CLAN CATS
         elif abbr == 'clan':
             found_cat_list.update(clan_cats)
+            # exclude cats involved in the event
             found_cat_list.discard(getattr(event, 'main_cat', None))
             found_cat_list.discard(getattr(event, 'random_cat', None))
             if getattr(event, 'patrol_cats', None):
                 found_cat_list.difference_update(set(event.patrol_cats))
-        elif abbr == 'some_clan':
-            if len(clan_cats):
+        elif abbr == 'some_clan':  # 1 / 8 of clan cats are affected
+            if len(clan_cats):  # to prevent crash if every cat in the clan died just before this
                 found_cat_list.update(sample(clan_cats, randint(1, max(1, round(len(clan_cats) / 8)))))
+                # exclude cats involved in the event
                 found_cat_list.discard(getattr(event, 'main_cat', None))
                 found_cat_list.discard(getattr(event, 'random_cat', None))
                 if getattr(event, 'patrol_cats', None):
                     found_cat_list.difference_update(set(event.patrol_cats))
-        elif re.match('r_c:[0-9]+', abbr):
+        # LG
+        elif re.match('r_c:[0-9]+', abbr):  # lifegen chosen cats
             index = re.match('r_c:([0-9]+)', abbr).group(1)
             index = int(index)
             if index < len(event.chosen_lifegen_cats):
                 found_cat_list.add(event.chosen_lifegen_cats[index])
+        # ---
+        # add/remove cats if found and then continue for loop
         if is_exclusionary and found_cat_list:
+            # removes found_cat_list items from out_set if they are present in out_set
             out_set -= found_cat_list
             continue
         if not is_exclusionary and found_cat_list:
@@ -518,6 +636,7 @@ def gather_cat_objects(Cat, abbr_list: List[str], event, stat_cat=None, extra_ca
                 participants.update(found_cat_list)
             out_set.update(found_cat_list)
             continue
+        # FACET CATS IN CLAN
         if abbr == 'high_social':
             found_cat_list = {c for c in out_set if c.personality.sociability > 8}
         elif abbr == 'low_social':
@@ -533,7 +652,10 @@ def gather_cat_objects(Cat, abbr_list: List[str], event, stat_cat=None, extra_ca
         elif abbr == 'high_aggress':
             found_cat_list = {c for c in out_set if c.personality.aggression > 8}
         elif abbr == 'low_aggress':
+            # add/remove cats if found and then continue for loop
+            # removes found_cat_list items from out_set if they are present in out_set
             found_cat_list = {c for c in out_set if c.personality.aggression <= 8}
+        # found_cat_list includes all qualifying cats!
         else:
             print(f'WARNING: No cats found for {abbr_list}')
             return list(found_cat_list)
@@ -544,8 +666,18 @@ def gather_cat_objects(Cat, abbr_list: List[str], event, stat_cat=None, extra_ca
     return list(out_set)
 
 def unpack_rel_block(Cat, relationship_effects: List[dict], event=None, stat_cat=None, extra_cat=None, dialogue_dict={}, *, clan_group=None, clan_members=None) -> dict:
+    """
+    Unpacks the info from the relationship effect block used in patrol and moon events, then adjusts rel values
+    accordingly.
 
-
+    :param Cat Cat: Cat class
+    :param list[dict] relationship_effects: the relationship effect block
+    :param event: the controlling class of the event (e.g. Patrol, HandleShortEvents), default None
+    :param Cat stat_cat: if passing the Patrol class, must include stat_cat separately
+    :param Cat extra_cat: if not passing an event class, include the single affected cat object here. If you are not passing a full event class, then be aware that you can only include "m_c" as a cat abbreviation in your rel block.  The other cat abbreviations will not work.
+    :param dict dialogue_dict: LIFEGEN: cat dict from dialogue.
+    :returns: List of all created rel logs for this rel block.
+    """
     possible_values = [*RelType]
     created_rel_logs: dict = {}
 
@@ -561,13 +693,16 @@ def unpack_rel_block(Cat, relationship_effects: List[dict], event=None, stat_cat
         amount = block.get('amount', 0) or 0
         values = [x for x in block.get('values', ()) if x in possible_values]
         participants = set()
+        # if this is a reaction from the entire clan, we need to know for later
         cats_from_ob = gather_cat_objects(Cat, cats_from, event, stat_cat, extra_cat, dialogue_dict, clan_group=clan_group, clan_members=clan_members, participants=participants)
         cats_to_ob = gather_cat_objects(Cat, cats_to, event, stat_cat, extra_cat, dialogue_dict, clan_group=clan_group, clan_members=clan_members, participants=participants)
+        # get rid of any Nones that might have snuck in 
         cats_from_ob = [c for c in cats_from_ob if c in participants]
         cats_to_ob = [c for c in cats_to_ob if c in participants]
         if not cats_from_ob or not cats_to_ob:
             continue
         positive = False
+        # grabbing values
         value_changes = {}
         for val in [*RelType]:
             if val in values:
@@ -578,6 +713,7 @@ def unpack_rel_block(Cat, relationship_effects: List[dict], event=None, stat_cat
             effect = 'relationships.positive_postscript'
         else:
             effect = 'relationships.negative_postscript'
+        # Get log
         to_log = None
         from_log = None
         if 'log' in block:
@@ -587,19 +723,38 @@ def unpack_rel_block(Cat, relationship_effects: List[dict], event=None, stat_cat
                 print(f"something is wrong with relationship log: {block['log']}")
         merge_logs(change_relationship_values(cats_to_ob, cats_from_ob, participants=participants, **value_changes, log=from_log))
         if block.get('mutual'):
+            # we'll default to the other log if no unique log was written
             merge_logs(change_relationship_values(cats_from_ob, cats_to_ob, participants=participants, **value_changes, log=to_log if to_log else from_log, flip_log=True))
     return created_rel_logs
 
 def change_relationship_values(cats_to: list, cats_from: list, romance: int=0, like: int=0, respect: int=0, comfort: int=0, trust: int=0, log: str=None, flip_log: bool=False, *, participants=None) -> dict:
+    """
+    changes relationship values according to the parameters.
 
-
+    :param list[Cat] cats_from: list of cat objects whose rel values will be affected
+    (e.g. cat_from loses trust in cat_to)
+    :param list[Cat] cats_to: list of cats objects who are the target of that rel value
+    (e.g. cat_from loses trust in cat_to)
+    :param int romance: amount to change romantic, default 0
+    :param int like: amount to change platonic, default 0
+    :param int respect: amount to change admiration (respect), default 0
+    :param int comfort: amount to change comfort, default 0
+    :param int trust: amount to change trust, default 0
+    :param str log: the string to append to the relationship log of cats involved
+    :param bool flip_log: If True, this will "flip" the cats used for cat_to and cat_from abbreviation replacements. This should really only be used for mutual relationship changes from events.
+    """
+    # This is just for test prints - DON'T DELETE - you can use this to test if relationships are changing
+    'changed = False\n    if romance == 0 and like == 0 and respect == 0 and             comfort == 0 and trust == 0:\n        changed = False\n    else:\n        changed = True'
     created_rel_logs = {}
     from wilder_worlds_core.relationship_options import can_share_effect, remember_conversation
     player = getattr(game.clan, 'your_cat', None)
+    # pick out the correct cats
     for single_cat_from in cats_from:
         for single_cat_to in cats_to:
+            # make sure we aren't trying to change a cat's relationship with themself
             if single_cat_from == single_cat_to:
                 continue
+            # if the cats don't know each other, start a new relationship
             if not can_share_effect(single_cat_from, single_cat_to, player, participants):
                 continue
             if any((romance, like, respect, comfort, trust)):
@@ -607,13 +762,17 @@ def change_relationship_values(cats_to: list, cats_from: list, romance: int=0, l
             if single_cat_to.ID not in single_cat_from.relationships:
                 single_cat_from.create_one_relationship(single_cat_to)
             rel = single_cat_from.relationships[single_cat_to.ID]
+            # here we just double-check that the cats are allowed to be romantic with each other
             if single_cat_from.is_potential_mate(single_cat_to, for_love_interest=True) or single_cat_to.ID in single_cat_from.mate:
+                # now gain the romance
                 _ww_week_scene_apply(game, rel, 'romance', romance)
+            # gain other rel values
             _ww_week_scene_apply(game, rel, 'like', like)
             _ww_week_scene_apply(game, rel, 'respect', respect)
             _ww_week_scene_apply(game, rel, 'comfort', comfort)
             _ww_week_scene_apply(game, rel, 'trust', trust)
-
+            # for testing purposes - DON'T DELETE - you can use this to test if relationships are changing
+            '\n            print(str(single_cat_from.name) + " gained relationship with " + str(rel.cat_to.name) + ": " +\n                  "Romance: " + str(romance) +\n                  " /Like: " + str(like) +\n                  " /Respect: " + str(respect) +\n                  " /Comfort: " + str(comfort) +\n                  " /Trust: " + str(trust)) if changed else print("No relationship change")'
             if not log:
                 log = i18n.t('relationships.relationship_log')
             if log and isinstance(log, str):

@@ -1,3 +1,4 @@
+"""Keep unregistered native settings passive and separate from active options."""
 from copy import deepcopy
 
 

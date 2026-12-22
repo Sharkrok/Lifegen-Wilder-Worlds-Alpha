@@ -113,6 +113,8 @@ def atomic(owner, game, rng, *, history_only=False):
     cats = mentorship.population(owner)
     graph = Graph()
     if history_only:
+        # Closing the moon replaces one entry per keeper. Preserve the old
+        # entry and a possible None beginning, without copying every bond.
         for cat in _anchors(owner, game):
             graph.shallow(vars(cat.history))
             graph.shallow(cat.history.beginning)

@@ -1,3 +1,5 @@
+"""What a shunned cat hears, and what a Clanmate remembers of the answer."""
+
 from functools import wraps
 
 from dialogue.voices import disposition, temperament, upbringing
@@ -20,7 +22,7 @@ def previous(observer, player, game, case):
 
 
 def select_case(eligible, observer, player, game, severity):
-
+    """History can defer an already verified case. It can never supply a case."""
     if any(str(cat.status.rank) == "newborn" for cat in (observer, player)):
         return None
     now = tick(game)
@@ -160,6 +162,7 @@ def confrontation(speaker, player, reaction, old):
                     ("Get over it.", "You can go now, y_c.", "trust", -2)), ("sorry", "space", "dismissed")
 
 
+# These casts establish shunning alone. No one has identified a killer here.
 UNPROVEN = {
     "about_neurotic_SQ2": "I keep thinking about r_c:0 eating alone. Has anyone actually asked what happened?",
     "neurotic_aboutshunned_SQ1": "Every time r_c:0 walks by, I stop talking. I hate that I do that.",

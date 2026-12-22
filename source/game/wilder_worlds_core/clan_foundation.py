@@ -94,6 +94,8 @@ def initialize_neighbors(clan, cats):
 
 
 def calendar_moon(clan, moon):
+    # Deadlines count from the first playable week. The hub also counts
+    # all the moons the Clan lived through before the player joined.
     if not hasattr(clan, KEY) and not hasattr(clan, NEIGHBOR_KEY):
         return moon
     group = current_group(clan.your_cat, clan)

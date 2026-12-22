@@ -1,3 +1,4 @@
+"""Keep extension records when native code refreshes beginning metadata."""
 from copy import deepcopy
 
 NATIVE_BEGINNING_KEYS = frozenset({'moon', 'age', 'clan_born', 'birth_season'})

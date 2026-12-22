@@ -177,5 +177,13 @@
             "leader",
             "elder"
         ]
+    },
+    {
+        "id": "ww_lost_thoughts",
+        "thoughts": [
+            "Is trying to remember which way the wind was blowing when they left camp",
+            "Wishes a familiar voice would answer",
+            "Has found a sheltered place and is deciding where to look next"
+        ]
     }
 ]

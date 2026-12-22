@@ -41,11 +41,15 @@ class AllegiancesScreen(Screens):
             resident_clan = next((clan for clan in game.clan.all_other_clans if clan.group_ID == player.status.group_ID), None)
             if resident_clan is not None:
                 current_name = str(resident_clan.name).removesuffix('Clan')
+        # Heading
         self.heading = pygame_gui.elements.UITextBox('screens.allegiances.heading', ui_scale(pygame.Rect((0, 115), (400, 40))), text_kwargs={'clan_name': current_name}, object_id=get_text_box_theme('#text_box_34_horizcenter_vertcenter'), manager=MANAGER, anchors={'centerx': 'centerx'})
+        # Set Menu Buttons.
         self.show_menu_buttons()
         self.show_mute_buttons()
         self.set_disabled_menu_buttons(['allegiances'])
+        # LG EDIT
         self.update_heading_text(game.clan.your_cat.status.get_group_heading_text())
+        # ---
         allegiance_list = self.get_allegiances_text()
         self.scroll_container = UIModifiedScrollingContainer(ui_scale(pygame.Rect((50, 165), (715, 470))), allow_scroll_x=False, allow_scroll_y=True, manager=MANAGER)
         self.ranks_boxes = []
@@ -100,7 +104,7 @@ class AllegiancesScreen(Screens):
 
     @staticmethod
     def generate_one_entry(cat, extra_details=''):
-
+        """Extra Details will be placed after the cat description, but before the apprentice (if they have one)."""
         output = f'{escape(str(cat.name).upper())} - {cat.describe_cat()} {extra_details}'
         if len(cat.apprentice) == 0:
             return event_text_adjust(Cat, output, main_cat=cat)
@@ -110,7 +114,7 @@ class AllegiancesScreen(Screens):
         return event_text_adjust(Cat, output, main_cat=cat)
 
     def get_allegiances_text(self):
-
+        """Determine Text. Ouputs list of tuples."""
         living_cats = [i for i in Cat.all_cats.values() if not i.dead and i.status.alive_in_your_cat_group and (i.moons >= 0)]
         living_meds = []
         living_mediators = []
@@ -135,7 +139,9 @@ class AllegiancesScreen(Screens):
             elif cat.status.rank == CatRank.ELDER:
                 living_elders.append(cat)
         resident_ids = {cat.ID for cat in living_cats}
+        # Find Queens:
         queen_dict, living_kits = get_alive_clan_queens(living_cats, resident=lambda cat: cat.ID in resident_ids)
+        # Remove queens from warrior or elder lists, if they are there.  Let them stay on any other lists.
         for q in queen_dict:
             queen = Cat.fetch_cat(q)
             if not queen:
@@ -144,6 +150,8 @@ class AllegiancesScreen(Screens):
                 living_warriors.remove(queen)
             elif queen in living_elders:
                 living_elders.remove(queen)
+        # Clan Leader Box:
+        # Pull the Clan leaders
         outputs = []
         player = game.clan.your_cat
         if player is None or player.dead or player.status.alive_in_player_clan:
@@ -153,31 +161,38 @@ class AllegiancesScreen(Screens):
             deputy = next((cat for cat in living_cats if cat.status.rank == CatRank.DEPUTY), None)
         if leader in living_cats:
             outputs.append([f"<b><u>{i18n.t('general.leader', count=1).upper()}</u></b>", self.generate_one_entry(leader)])
+        # Deputy Box:
         if deputy in living_cats:
             outputs.append([f"<b><u>{i18n.t('general.deputy', count=1).upper()}</u></b>", self.generate_one_entry(deputy)])
+        # Medicine Cat Box:
         if living_meds:
             _box = ['', '']
             _box[0] = f"<b><u>{i18n.t('general.medicine cat', count=len(living_meds)).upper()}</u></b>"
             _box[1] = '\n'.join([self.generate_one_entry(i) for i in living_meds])
             outputs.append(_box)
+        # Mediator Box:
         if living_mediators:
             _box = ['', '']
             _box[0] = f"<b><u>{i18n.t('general.mediator', count=len(living_mediators)).upper()}</u></b>"
             _box[1] = '\n'.join([self.generate_one_entry(i) for i in living_mediators])
             outputs.append(_box)
+        # Warrior Box:
         if living_warriors:
             _box = ['', '']
             _box[0] = f"<b><u>{i18n.t('general.warrior', count=len(living_warriors)).upper()}</u></b>"
             _box[1] = '\n'.join([self.generate_one_entry(i) for i in living_warriors])
             outputs.append(_box)
+        # Apprentice Box:
         if living_apprentices:
             _box = ['', '']
             _box[0] = f"<b><u>{i18n.t('general.apprentice', count=2).upper()}</u></b>"
             _box[1] = '\n'.join([self.generate_one_entry(i) for i in living_apprentices])
             outputs.append(_box)
+        # Queens and Kits Box:
         if queen_dict or living_kits or living_queens:
             _box = ['', '']
             _box[0] = f"<b><u>{i18n.t('general.queen', count=2).upper()} AND {i18n.t('general.kit', count=2).upper()}</u></b>"
+            # This one is a bit different.  First all the queens, and the kits they are caring for.
             all_entries = []
             for q in queen_dict:
                 queen = Cat.fetch_cat(q)
@@ -194,10 +209,12 @@ class AllegiancesScreen(Screens):
             for k in living_queens:
                 if k.ID not in queen_dict.keys():
                     all_entries.append(self.generate_one_entry(k))
+            #Now kittens without carers
             for k in living_kits:
                 all_entries.append(event_text_adjust(Cat, f'{escape(str(k.name).upper())} - {k.describe_cat()}', main_cat=k))
             _box[1] = '\n'.join(all_entries)
             outputs.append(_box)
+        # Elder Box:
         if living_elders:
             _box = ['', '']
             _box[0] = f"<b><u>{i18n.t('general.elder', count=2).upper()}</u></b>"

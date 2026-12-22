@@ -5,6 +5,40 @@ from wilder_worlds_core.services import optional_callback, rank
 
 PERIODS = ("dawn", "daytime", "dusk", "night")
 SURVEY_BONUS = 5
+CLUE_WEEKS = 8
+CLUES = {
+    "water": "the faint sound of running water beyond the familiar path",
+    "cave": "a cool draft coming from a gap in the ground",
+    "refuge": "a narrow trail leading toward a sheltered stretch of ground",
+    "scenic": "a worn animal trail vanishing beyond a bend",
+    "landmark": "a rise in the ground partly hidden from the familiar route",
+    "training": "a promising series of footholds beyond the familiar trail",
+}
+
+
+def clue_text(state, target):
+    return CLUES.get(state["sites"][target]["category"], "a break in the undergrowth leading away from the usual path")
+
+
+def clue_for(state, tick, actor, site):
+    for row in reversed(list(state.get("used_weeks", {}).values())):
+        target = row.get("route_clue")
+        if not isinstance(target, str) or row.get("actor") != actor or row.get("site") != site:
+            continue
+        age = tick - (row["moon"] * 4 + row.get("week", 0))
+        destination = state["sites"].get(target)
+        if (0 <= age <= CLUE_WEEKS and destination and destination["available"]
+                and not destination["discovered"] and not destination.get("quest")
+                and destination["category"] in CLUES):
+            return target
+    return None
+
+
+def new_clue(state, site, unknown, actor):
+    from hashlib import sha256
+
+    nearby = [row["id"] for row in unknown if row["biome"] == site["biome"] and row["category"] in CLUES]
+    return min(nearby, key=lambda target: sha256(f"{state['clan']}|{site['id']}|{actor}|{target}".encode()).digest(), default=None)
 
 
 def actor_token(tick, actor, period):
@@ -20,6 +54,8 @@ def recorded_outing(state, actor, clock, period):
     if str(clock.moon) + "|" + actor.ID in state["used"]:
         return "This cat already used a territory outing under the earlier monthly schedule."
     rows = state.get("used_weeks", {})
+    # Older records have no time of day. We can release a later slot only
+    # when the record tells us which part of the day the outing used.
     key = str(clock.tick) + "|" + actor.ID
     if key in rows:
         return "This cat already went out this week. Their outing has no recorded time."

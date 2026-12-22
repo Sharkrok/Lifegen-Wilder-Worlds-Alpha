@@ -1,3 +1,4 @@
+"""Cat-specific suggestions that fill the native newborn naming entry."""
 import pygame
 import pygame_gui
 from scripts.game_structure.screen_settings import MANAGER
@@ -69,7 +70,7 @@ class KitNameIdeas(GameWindow):
         for widget in self.ideas:
             widget.kill()
         self.ideas = {}
-
+        # Respect the owning entry's limit without truncating family tributes.
         rows=[]
         for idea in name_ideas(self.cat, Cat.all_cats, category=self.category,limit=36,hidden=display_edges(Cat.all_cats)):
             if len(idea.prefix)>self.prefix_limit:continue
@@ -95,7 +96,7 @@ class KitNameIdeas(GameWindow):
                 self.draw()
             return True
         if event.type == pygame_gui.UI_BUTTON_START_PRESS and event.ui_element in self.ideas:
-
+            # The native screen still owns selection, validation and confirmation.
             if self.owner.selected_cat is self.cat and not self.cat.dead:
                 entry = self.owner.selected_details.get('name_entry')
                 if entry is not None and entry.alive():

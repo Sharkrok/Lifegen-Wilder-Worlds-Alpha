@@ -594,8 +594,8 @@ def transaction(patrol, owner, game):
         for name in ("_living_clan_cache", "_living_clan_cache_len")
     }
     patrolled = deepcopy(switch_get_value(Switch.patrolled))
-
-
+    # The registry and the cats point at the same family trees. Use one
+    # rollback snapshot so a patrol only visits each shared container once.
     with savepoint(owner, game, random, graph=graph):
         try:
             yield

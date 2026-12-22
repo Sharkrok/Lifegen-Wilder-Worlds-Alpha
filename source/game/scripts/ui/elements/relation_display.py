@@ -49,7 +49,7 @@ class UIRelationDisplay(pygame_gui.core.UIContainer):
             )
             prev_element = self.rel_elements[f"{rel_type}_bar"]
 
-
+            # ROMANCE
         if romance:
             label = self.stat_label(
                 RelType.ROMANCE, relationship.romance_tier or "neutral",

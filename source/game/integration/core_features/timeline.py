@@ -1,3 +1,4 @@
+"""Chronological views of recorded native history, without inferred event dates."""
 from dataclasses import dataclass
 
 
@@ -47,7 +48,7 @@ def disclosed(record, viewer_id, perpetrator_id):
 
 
 def milestones(cat, history, viewer_id=None, group_names=None):
-
+    """Source text stays unmodified. Formatting and escaping belong to the view."""
     rows = []
     def add(moon, category, text, involved=None, week=None):
         if isinstance(text, str) and text.strip():
@@ -121,8 +122,8 @@ def milestones(cat, history, viewer_id=None, group_names=None):
                 add(record.get('moon'), 'Known murder', 'm_c killed r_c.', record.get('victim'))
             else:
                 add(record.get('moon'), 'Known murder', 'm_c was killed by r_c.', perpetrator)
-
-
+    # Preserve multiple lives lost at the same moon, including multi_lives rows;
+    # do not deduplicate these into one life or assign unsupported life numbers.
     return tuple(sorted(rows, key=lambda row: (row.moon is None, row.moon or 0, row.category)))
 
 

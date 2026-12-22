@@ -184,6 +184,7 @@ def handle(view, action):
             if shared:
                 view.just_shared = shared[sharing.FIELD][-1]["id"]
                 view.notice = ""
+                # Leave the new answer in view instead of restoring the old scroll position.
                 return None
             view.notice = "You’ve already told them."
             return draft

@@ -71,5 +71,17 @@
     "bee sting": [
         "m_c died from a bee sting.",
         "m_c seemed to have a horrible reaction to {PRONOUN/m_c/poss} bee sting. Cats usually don't die from a sting, but it seems this time was different."
+    ],
+    "envenomated": [
+        "m_c succumbed to the venom."
+    ],
+    "concussion": [
+        "m_c never recovered from the blow to the head."
+    ],
+    "amputated leg": [
+        "m_c died from complications of the injury."
+    ],
+    "amputated tail": [
+        "m_c died from complications of the injury."
     ]
 }

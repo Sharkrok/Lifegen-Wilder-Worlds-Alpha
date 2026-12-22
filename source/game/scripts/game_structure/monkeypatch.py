@@ -4,6 +4,7 @@ from scripts.cat.cats import Cat
 from scripts.game_structure import game
 from scripts.events_module.text_adjust import event_text_adjust
 
+# please for the love of GOD don't do this. ever.
 
 groups = ["m_c", "r_c", "p_l", "s_c", "mur_c"]
 other = [

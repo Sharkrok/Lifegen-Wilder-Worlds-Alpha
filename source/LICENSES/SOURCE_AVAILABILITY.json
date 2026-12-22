@@ -68,37 +68,86 @@
       "distribution": "python-i18n",
       "source_url": "https://files.pythonhosted.org/packages/fe/32/d9ba976458c9503ec22db4eb677a5d919edaecd73d893effeaa92a67b84b/python-i18n-0.3.9.tar.gz",
       "source_sha256": "df97f3d2364bf3a7ebfbd6cbefe8e45483468e52a9e30b909c6078f5f471e4e8",
-      "metadata_url": "https://pypi.org/pypi/python-i18n/0.3.9/json"
+      "metadata_url": "https://pypi.org/pypi/python-i18n/0.3.9/json",
+      "version": "0.3.9"
     },
     {
       "distribution": "PGPy",
       "source_url": "https://files.pythonhosted.org/packages/f8/68/5e285ba9465550a48e837b08b27fa99ef238618f6085a1464afaa4dc8426/PGPy-0.6.0.tar.gz",
       "source_sha256": "279c2e353f4c3a319f00bd9bd582456e420f8a3ac6de2b4e9731444746828383",
-      "metadata_url": "https://pypi.org/pypi/PGPy/0.6.0/json"
+      "metadata_url": "https://pypi.org/pypi/PGPy/0.6.0/json",
+      "version": "0.6.0"
     },
     {
       "distribution": "pygame-ce",
       "source_url": "https://files.pythonhosted.org/packages/aa/4b/c08d748c8b082cee786e09b65a126d391c39b28dc75e3cea036b4b47b9dd/pygame_ce-2.5.3.tar.gz",
       "source_sha256": "dc04f0bf1a270a84eb371556298a9902b9c4ab08137c9dd10ef03fa4e7fcbfed",
-      "metadata_url": "https://pypi.org/pypi/pygame-ce/2.5.3/json"
+      "metadata_url": "https://pypi.org/pypi/pygame-ce/2.5.3/json",
+      "version": "2.5.3"
     },
     {
       "distribution": "StrEnum",
       "source_url": "https://files.pythonhosted.org/packages/85/ad/430fb60d90e1d112a62ff57bdd1f286ec73a2a0331272febfddd21f330e1/StrEnum-0.4.15.tar.gz",
       "source_sha256": "878fb5ab705442070e4dd1929bb5e2249511c0bcf2b0eeacf3bcd80875c82eff",
-      "metadata_url": "https://pypi.org/pypi/StrEnum/0.4.15/json"
+      "metadata_url": "https://pypi.org/pypi/StrEnum/0.4.15/json",
+      "version": "0.4.15"
     },
     {
       "distribution": "pygame-gui",
       "source_url": "https://files.pythonhosted.org/packages/b4/25/dc290e969137649e372c6940ce23e793e15f976fd6629c77fb5bae8ec4c3/pygame_gui-0.6.13-py3-none-any.whl",
       "source_sha256": "278ddcccf9238e5c2001a706adc918e38836f0ecf5e0d07cea8474615c216028",
-      "metadata_url": "https://pypi.org/pypi/pygame-gui/0.6.13/json"
+      "metadata_url": "https://pypi.org/pypi/pygame-gui/0.6.13/json",
+      "version": "0.6.13"
     },
     {
       "distribution": "typing-extensions",
       "source_url": "https://files.pythonhosted.org/packages/72/94/1a15dd82efb362ac84269196e94cf00f187f7ed21c242792a923cdb1c61f/typing_extensions-4.15.0.tar.gz",
       "source_sha256": "0cea48d173cc12fa28ecabc3b837ea3cf6f38c6d1136f85cbaaf598984861466",
-      "metadata_url": "https://pypi.org/pypi/typing-extensions/4.15.0/json"
+      "metadata_url": "https://pypi.org/pypi/typing-extensions/4.15.0/json",
+      "version": "4.15.0"
+    },
+    {
+      "distribution": "WavPack",
+      "version": "5.6.0",
+      "source_url": "https://codeload.github.com/dbry/WavPack/tar.gz/refs/tags/5.6.0",
+      "source_sha256": "44043e8ffe415548d5723e9f4fc6bda5e1f429189491c5fb3df08b8dcf28df72"
+    },
+    {
+      "distribution": "libxmp",
+      "version": "4.6.0",
+      "source_url": "https://codeload.github.com/libxmp/libxmp/tar.gz/refs/tags/libxmp-4.6.0",
+      "source_sha256": "032ed31e9a334078e59dc5e2ca7a14b950712fef8e838328b727570ddbd3dc12"
+    },
+    {
+      "distribution": "CPython",
+      "version": "3.12.10",
+      "source_url": "https://www.python.org/ftp/python/3.12.10/Python-3.12.10.tgz",
+      "source_sha256": "15d9c623abfd2165fe816ea1fb385d6ed8cf3c664661ab357f1782e3036a6dac"
+    },
+    {
+      "distribution": "cffi",
+      "version": "1.17.1",
+      "source_url": "https://files.pythonhosted.org/packages/fc/97/c783634659c2920c3fc70419e3af40972dbaf758daa229a7d6ea6135c90d/cffi-1.17.1.tar.gz",
+      "source_sha256": "1c39c6016c32bc48dd54561950ebd6836e1670f2ae46128f67cf49e789c52824"
+    },
+    {
+      "distribution": "PyInstaller",
+      "version": "6.13.0",
+      "source_url": "https://files.pythonhosted.org/packages/a8/b1/2949fe6d3874e961898ca5cfc1bf2cf13bdeea488b302e74a745bc28c8ba/pyinstaller-6.13.0.tar.gz",
+      "source_sha256": "38911feec2c5e215e5159a7e66fdb12400168bd116143b54a8a7a37f08733456",
+      "provenance_status": "LifeGen pinned build dependency; exact inherited bootloader version remains unverified"
+    },
+    {
+      "distribution": "OpenSSL",
+      "version": "3.0.16",
+      "source_url": "https://codeload.github.com/openssl/openssl/tar.gz/refs/tags/openssl-3.0.16",
+      "source_sha256": "9642aa3d97ac37da45dadabb3b576f399016acdb1df5d0e2751733e1cdf9f328"
+    },
+    {
+      "distribution": "OpenSSL",
+      "version": "3.2.2",
+      "source_url": "https://codeload.github.com/openssl/openssl/tar.gz/refs/tags/openssl-3.2.2",
+      "source_sha256": "418173659c61ee04915b0b52695f091e017ac3e66378f8134fd6f81fe0a307ab"
     }
   ]
 }

@@ -67,8 +67,53 @@ class Scope:
     def change_reputation(self, amount):
         rules.change_reputation(self.game, self.group, amount)
 
+    def deputy_bonus(self, paths):
+        from .hearing_jurisdiction import official
+
+        deputy = official(self.owner, self.game.clan, self.group, "deputy")
+        if deputy is None or not self.available(deputy):
+            return 0
+        skills = getattr(deputy, "skills", None)
+        return max((skill.tier for skill in (getattr(skills, "primary", None), getattr(skills, "secondary", None))
+                    if skill and not skill.interest_only and skill.path.name in paths), default=0)
+
+    def hunting_bonus(self, amount):
+        return self.deputy_bonus({"HUNTER", "TRACKER", "STEALTH"}) if amount > 0 else 0
+
     def change_relations(self, target, amount):
+        if amount > 0 and self.setting("aid_other_clans"):
+            amount += self.deputy_bonus({"SPEAKER", "MEDIATOR"})
         return clan_relations.change(self.game, self.group, target.group_ID, amount)
+
+    def mentor_practice(self):
+        from scripts.event_class import Single_Event
+        from .adult_learning import skills
+        from .lesson_progress import lesson_reward
+        from .services import rank
+
+        trained = []
+        for cat in self.people():
+            if (cat is self.game.clan.your_cat or "apprentice" not in rank(cat)
+                    or not self.available(cat)):
+                continue
+            mentor = self.owner.all_cats.get(getattr(cat, "mentor", None))
+            if mentor is None or not self.available(mentor):
+                continue
+            own, teacher = skills(cat), skills(mentor)
+            paths = [name for name, skill in own.items()
+                     if name in teacher and teacher[name].points > skill.points
+                     and skill.points < skill.point_range[1]]
+            if not paths:
+                continue
+            path = max(paths, key=lambda name: teacher[name].points - own[name].points)
+            gain = lesson_reward("Advice", cat, mentor, own[path], rng=random,
+                                 successful=True, max_experience=1, max_points=1)
+            if gain["native_gain"] or gain["experience_gain"]:
+                trained.append(cat)
+        if trained:
+            self.events.append(Single_Event(
+                f"The mentors share practice with {len(trained)} apprentice{'s' if len(trained) != 1 else ''} during the Clan’s training focus.",
+                ["misc"], [cat.ID for cat in trained]))
 
 
 def process(game, owner, native):
@@ -99,7 +144,10 @@ def process(game, owner, native):
         try:
             with savepoint(owner, game, random):
                 with resource_scope(game, context):
-                    native(scope)
+                    if scope.setting("mentor_practice"):
+                        scope.mentor_practice()
+                    else:
+                        native(scope)
                 data = rules.store(game.clan)
                 data["clans"][group] = dict(
                     row, effect_tick=rules.tick(game), effect_revision=row["revision"]

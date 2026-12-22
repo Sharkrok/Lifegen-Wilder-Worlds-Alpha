@@ -7,7 +7,9 @@ from scripts.game_structure.game import game_setting_get
 
 
 class AudioManager:
-
+    """
+    This class allows control over audio as a whole.
+    """
 
     def __init__(self):
         self.ambiance = Ambiance()
@@ -17,8 +19,9 @@ class AudioManager:
         self.muted = False
 
     def start(self):
-
-
+        """
+        Begins background audio playback if necessary.
+        """
         if game_setting_get("audio_mute") == True and not self.muted:
             self.mute()
 
@@ -33,8 +36,10 @@ class AudioManager:
             self.music.check()
 
     def check(self, should_fade_out: bool = False):
-
-
+        """
+        Checks that background audio is appropriate for the current screen
+        :param should_fade_out: Set True if audio should fade out, if False, audio will stop abruptly
+        """
         if self.muted:
             return
 
@@ -42,8 +47,9 @@ class AudioManager:
         self.ambiance.check()
 
     def mute(self):
-
-
+        """
+        Pauses background audio tracks and mutes sound effects
+        """
         self.muted = True
         if not self.disabled:
             self.ambiance.mute()
@@ -51,8 +57,10 @@ class AudioManager:
             self.sound.muted = True
 
     def unmute(self):
-
-
+        """
+        Unpauses background audio tracks and unmutes sound effects. This will also check if the current background
+        tracks are appropriate for the current screen.
+        """
         if self.disabled:
             try:
                 pygame.mixer.init()

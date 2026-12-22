@@ -17,6 +17,8 @@ from ..game_structure.game.settings import game_setting_get
 from ..cat.enums import CatGroup
 import pygame_gui
 from scripts.game_structure import game
+# pylint: disable=consider-using-dict-items
+# pylint: disable=consider-using-enumerate
 from scripts.lifegen_utility import assign_new_bg, get_current_camp
 from scripts.events_module.text_adjust import event_text_adjust, process_text, shorten_text_to_fit
 from scripts.ui.scale import ui_scale, ui_scale_dimensions
@@ -35,6 +37,7 @@ class TalkScreen(Screens):
         self.clock = pygame.time.Clock()
         self.typing_delay = 20
         self.next_frame_time = pygame.time.get_ticks() + self.typing_delay
+        # STORED DIALOGUE INFO
         self.current_scene = ''
         self.current_line = ''
         self.texts = ''
@@ -46,6 +49,7 @@ class TalkScreen(Screens):
         self.chosen_text_key = ''
         self.chosen_text_value = {}
         self.chosen_text_object = {}
+        # SCREEN ELEMENTS
         self.dialogue_box = None
         self.textbox_graphic = None
         self.speaking_cat_elements = {}
@@ -54,8 +58,10 @@ class TalkScreen(Screens):
         self.back_button = None
         self.choice_buttons = {}
         self.choice_display = {}
+        # BOOLS
         self.created_choice_buttons = False
         self.meow = False
+        # DIALOGUE CLASS (to be instantiated later, as it's done for each new dialogue)
         self.dialogue_class = None
 
     def display_change_save(self):
@@ -148,10 +154,19 @@ class TalkScreen(Screens):
             self.paw.set_relative_position(ui_scale(pygame.Rect(685, paw_y, 0, 0)).topleft)
 
     def adjust_text(self, text):
+        """ replaces names and pronouns """
         if self.chosen_text_key == _ww_spirit_presence.KEY and text in (_ww_spirit_presence.MESSAGE, '[' + _ww_spirit_presence.MESSAGE + ']'):
             return text
-
+        ' replaces names and pronouns '
+        # Cat Dict looks like:
+        # {
+        #     "abbrev:0": CAT OBJECT#1
+        # }
         process_text_dict = {}
+        # Process text dict looks like
+        # {
+        #     "abbrev:0": (str(cat.name), cat.pronouns)
+        # }
         for abbrev in self.cat_dict:
             abbrev_cat = self.cat_dict[abbrev]
             process_text_dict[abbrev] = (str(abbrev_cat.name), choice(abbrev_cat.pronouns))
@@ -160,6 +175,7 @@ class TalkScreen(Screens):
         processed_text = process_text(text, process_text_dict)
         from wilder_worlds_core.player_clan import flavor_context
         clan, _, officials = flavor_context(game.clan, Cat)
+        # event text adjust for clan name
         final_text = event_text_adjust(Cat, text=processed_text, clan=clan, other_clan=self.other_clan, clan_officials=officials)
         return final_text
 
@@ -194,6 +210,7 @@ class TalkScreen(Screens):
         for leaf in leaves:
             platform_dir = f'{camp_bg_base_dir}/{biome}/{leaf}_{camp_nr}_{light_dark}.png'
             all_backgrounds.append(platform_dir)
+        #LG
         starclan_camp = 'resources/images/dead_camps/scbackground_sunsetclouds.png'
         df_camp = 'resources/images/dead_camps/dfbackground_eclipse.png'
         ur_camp = 'resources/images/urbg.png'
@@ -207,6 +224,10 @@ class TalkScreen(Screens):
         self.set_bg(game.clan.current_season)
 
     def create_choice_buttons(self):
+        """
+        Creates choice buttons when necessary.
+        If not, it ends the dialogue.
+        """
         choices = self.chosen_text_value.get(f'{self.current_scene}_choices')
         self.created_choice_buttons = True
         if choices is None:
@@ -219,14 +240,19 @@ class TalkScreen(Screens):
         y_pos = 0
         for key, destination, choice_display_text in choices:
             self.choice_destinations[key] = destination
+            # The clickable button
             self.choice_buttons[key] = UIImageButton(ui_scale(pygame.Rect((390, 427 + y_pos), (34, 34))), text='', object_id='#dialogue_choice_button', manager=MANAGER)
+            # the background image for the text
             self.choice_display['bg' + key] = pygame_gui.elements.UIImage(ui_scale(pygame.Rect((430, 427 + y_pos), (270, 35))), pygame.transform.scale(image_cache.load_image('resources/images/option_bg.png').convert_alpha(), (270, 35)), manager=MANAGER)
+            # the text
+            # use adjust_text to get r_c names and pronouns
             self.choice_display['text' + key] = pygame_gui.elements.UITextBox(choice_display_text, ui_scale(pygame.Rect((435, 428 + y_pos), (270, 35))), object_id='#text_box_30_horizleft', manager=MANAGER)
             y_pos -= 40
 
     def refresh_current_scene(self):
-
-
+        """
+        Refreshes the current scene after a choice is made.
+        """
         for btn in self.choice_buttons:
             self.choice_buttons[btn].kill()
         self.choice_buttons = {}
@@ -241,8 +267,9 @@ class TalkScreen(Screens):
         self.created_choice_buttons = False
 
     def get_speaking_cat(self, text_string):
-
-
+        """
+        gets the current cat speaking for multi-character dialogue
+        """
         cat = self.the_cat
         if '|' in text_string:
             fragments = text_string.split('|')
@@ -289,15 +316,21 @@ class TalkScreen(Screens):
             self._last_adjusted = marker
             self.action_line = False
             self.texts[self.text_index], speaking_cat = self.get_speaking_cat(self.current_line)
+            # text isnt adjusted for names and pronouns until the very end
+            # that being. now
             self.texts[self.text_index] = self.adjust_text(self.texts[self.text_index])
+            # speaking cat only gets replaced if there Is one
             if speaking_cat:
                 self.speaking_cat = speaking_cat
             self.speaking_cat_elements['cat_name'].kill()
             self.draw_speaker_name()
             self.speaking_cat_elements['cat_image'].kill()
+            # Redo cat_name and cat_image to account for different cats speaking.
             self.speaking_cat_elements['cat_image'] = pygame_gui.elements.UIImage(ui_scale(pygame.Rect((35, 476), (200, 200))), pygame.transform.scale(generate_sprite(self.speaking_cat), (200, 200)), manager=MANAGER)
+            # get rid of the |abbrev| if its there
             if '|' in self.texts[self.text_index]:
                 self.texts[self.text_index] = self.texts[self.text_index].split('|')[-1]
+            # action lines
             if self.texts[self.text_index] and self.texts[self.text_index][0] == '[' and (self.texts[self.text_index][-1] == ']'):
                 self.action_line = True
                 self.speaking_cat_elements['cat_name'].hide()
@@ -305,6 +338,7 @@ class TalkScreen(Screens):
             else:
                 self.speaking_cat_elements['cat_name'].show()
                 self.speaking_cat_elements['cat_image'].show()
+            # rebuild the typing frames from the now-final text for this line
             self.text_frames = [[text[:i + 1] for i in range(len(text))] for text in self.texts]
         action_line = self.action_line
         if self.text_index < len(self.text_frames):
@@ -313,14 +347,19 @@ class TalkScreen(Screens):
                 self.next_frame_time = now + self.typing_delay
                 if (self.frame_index == 1 or self.frame_index % 4 == 0) and (not action_line) and game_setting_get('dialogue_typing_sound'):
                     game.audio.sound.play('dialogue_type_classic_high')
+        # the end of the line
         if self.text_index == len(self.text_frames) - 1:
             if self.frame_index == len(self.text_frames[self.text_index]) - 1:
                 if not self.created_choice_buttons:
                     self.create_choice_buttons()
                 if not self.meow:
+                    # if not action_line:
+                    #     game.audio.sound.play("meow")
+                    # this plays One meow sound effect at the end of dialogue
                     self.meow = True
                 self.paw.visible = True
         text = ''
+        # Always render the current frame
         if self.text_frames and self.text_index < len(self.text_frames):
             frames = self.text_frames[self.text_index]
             if frames:

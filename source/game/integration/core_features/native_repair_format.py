@@ -1,3 +1,4 @@
+"""Native relationship-repair request identity; no editor operation schemas."""
 from copy import deepcopy
 from .record_json import encode,decode,identifier,clan_name
 from .journal import digest
@@ -20,7 +21,7 @@ def imported(data,moon,source_hash):
     validate(data)
     if type(moon) is not int or moon<0:raise ValueError('Invalid repair observation moon.')
     result=dict(data=deepcopy(data),imported_moon=moon,source_sha256=source_hash)
-
+    # Keep existing native request identities compatible with saved receipts.
     result['uid']=digest(['legacy_queue',data])
     return result
 

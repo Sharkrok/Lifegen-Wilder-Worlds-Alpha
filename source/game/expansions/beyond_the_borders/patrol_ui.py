@@ -1,4 +1,5 @@
 from functools import wraps
+from html import escape
 from math import ceil
 import logging
 
@@ -532,8 +533,8 @@ class PatrolDestinationWindow(TerritoryWindow):
 
 def expedition_page(clan, clock, row, records, available, names):
     source = records[row["source"]]
-
-
+    # Once a patrol finds a lead, its own record is the departure point
+    # for the next trip. The first report still owns the whole story.
     key = row["attempt"] or row["source"]
     site = available.get(key)
     due = dispatch_moon(source)
@@ -952,6 +953,12 @@ def install_screen(screen_class):
                 or "No supported event fits this patrol. Choose another destination."
             )
             screen.display_text = None
+        except Exception:
+            logger.exception("Location patrol could not start")
+            screen._ww_destination_error = (
+                "The patrol could not start. Choose another destination or try again next week."
+            )
+            screen.display_text = None
 
     def show_interruption(screen):
         if getattr(screen, "_ww_outcome_error_for", None) is not screen.patrol_obj:
@@ -973,26 +980,28 @@ def install_screen(screen_class):
 
     @wraps(original_finish)
     def finish(screen):
-        error = getattr(screen, "_ww_destination_error", "")
-        if screen.display_text is None and error:
-            team, kind = list(screen.current_patrol), screen.patrol_type
+        if screen.display_text is None:
+            error = getattr(screen, "_ww_destination_error", "") or (
+                "No opening event was available. Choose another patrol."
+            )
+            team, kind = list(screen.current_patrol or ()), screen.patrol_type
+            route = getattr(screen.patrol_obj, "_ww_territory_route", None) or {}
+            if route.get("expedition_receipt"):
+                error = "The expedition departed, but its event could not open. Choose a different patrol."
+            close(screen)
+            screen.in_progress_data = None
             screen.open_choose_cats_screen()
-            screen.current_patrol, screen.patrol_type = team, kind
+            available = [*screen.current_patrol, *screen.able_cats]
+            screen.current_patrol.extend(
+                cat for cat in team
+                if cat in available and cat not in screen.current_patrol
+            )
+            screen.patrol_type = kind
             screen.update_cat_images_buttons()
             screen.update_button()
-            import pygame, pygame_gui
-
-            event = pygame.event.Event(
-                pygame_gui.UI_BUTTON_START_PRESS,
-                ui_element=screen.elements["patrol_start"],
-            )
-            choose(screen, event)
-            view = getattr(screen, "_ww_destination_window", None)
-            if view is not None:
-                view.notice = error
-                view.draw()
-            else:
-                screen.elements["info"].set_text("Choose cats again.")
+            info = screen.elements["info"]
+            info.set_text(escape(error))
+            info.show()
             return
         result = original_finish(screen)
         show_interruption(screen)
@@ -1064,6 +1073,11 @@ def install_screen(screen_class):
                 row = parent_encounters.patrol_encounter(game, Cat, patrol)
                 if row:
                     parent_encounters.refresh(screen, game, force=True)
+                elif "interwoven-fates" in getattr(game._wilder_worlds_runtime, "selected", ()):
+                    from expansions.interwoven_fates import private_sightings
+
+                    if private_sightings.patrol_encounter(game, Cat, patrol):
+                        private_sightings.refresh(screen, game, force=True)
             return result
 
     original_exit = screen_class.exit_screen

@@ -272,8 +272,8 @@ def lines(game, notes):
     balance = prey_balance.summary(game)
     previous = getattr(game.clan, prey_balance.FIELD, None)
     if prey_balance.valid(previous) and not balance:
-
-
+        # Native notes have no store or reader of their own. Do not show
+        # them to a different cat or carry them to another camp.
         notes = []
     else:
         notes = week_notes(game, notes, summarized=bool(balance))

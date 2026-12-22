@@ -10,6 +10,7 @@ from .services import rank, optional_callback, history_beginning
 
 KEY = "ww_childhood_moments"
 INVITATION = " Open Nursery life to choose what happens next."
+OUTSIDE_INVITATION = " Open Kit life to choose what happens next."
 _OLD_INVITATION = " Open Nursery life to choose one moment to spend this week."
 
 
@@ -32,8 +33,12 @@ def young(cat):
         and not cat.dead
         and not cat.faded
         and 0 <= cat.moons < 6
-        and rank(cat) in ("newborn", "kitten")
+        and rank(cat) in ("newborn", "kitten", "loner", "rogue", "kittypet")
     )
+
+
+def outside(cat):
+    return bool(getattr(cat.status, "is_outsider", False))
 
 
 def read(actor):
@@ -160,7 +165,7 @@ def present(cat, owner, game):
     return not (away is not None and away(cat))
 
 
-def available(cat, actor, owner, game):
+def available(cat, actor, owner, game, *, allow_hostile=False):
     if (
         cat is actor
         or owner.all_cats.get(cat.ID) is not cat
@@ -172,6 +177,11 @@ def available(cat, actor, owner, game):
         or not kit_care.capable(cat)
     ):
         return False
+    if outside(actor):
+        from .outsider_regions import same_region
+
+        if not same_region(cat, actor):
+            return False
     group = cat.status.group_ID
     if (
         cat.status.is_lost(group)
@@ -191,8 +201,14 @@ def available(cat, actor, owner, game):
         return False
     relation = cat.relationships.get(actor.ID)
     return (
-        relation is None or min(relation.like, relation.trust, relation.comfort) > -40
+        allow_hostile or relation is None or min(relation.like, relation.trust, relation.comfort) > -40
     )
+
+
+def known_parents(actor):
+    from .parentage_visibility import display_blood
+
+    return dict.fromkeys((*display_blood(actor, actor), *(actor.adoptive_parents or ())))
 
 
 def companion(actor, kind, owner, game):
@@ -203,7 +219,7 @@ def companion(actor, kind, owner, game):
             cat for cat in owner.all_cats.values() if available(cat, actor, owner, game)
         ]
     adults = [cat for cat in candidates if cat.moons >= 12]
-    parents = set(actor.get_parents())
+    parents = set(known_parents(actor))
     past = read(actor)["moments"]
     familiar = next((row["partner"] for row in reversed(past) if row["partner"]), None)
 
@@ -218,7 +234,7 @@ def companion(actor, kind, owner, game):
 
     if kind == "play":
         peers = [
-            cat for cat in candidates if 1 <= cat.moons < 6 and rank(cat) == "kitten"
+            cat for cat in candidates if 1 <= cat.moons < 6 and young(cat)
         ]
         siblings = [cat for cat in peers if parents.intersection(cat.get_parents())]
         if peers:
@@ -229,7 +245,8 @@ def companion(actor, kind, owner, game):
             return min(elders, key=order)
     _, carer = kit_care.feeding_carer(actor, list(owner.all_cats.values()), game=game, direct_only=True)
     if kind == "care" and actor.moons < 3:
-        return next((cat for cat in kit_care.direct_carers(actor, owner) if cat in adults), None)
+        return next((cat for cat in kit_care.direct_carers(actor, owner) if cat in adults),
+                    carer if carer in adults else None)
     if carer in adults:
         return carer
     return min(adults, key=order, default=None)
@@ -258,14 +275,25 @@ def ordinary(owner, game):
     if previous is not None:
         return dict(completed=True, actor=actor.ID, tick=now, memory=previous)
     recovering = actor.not_working()
-    scene = stories.SCENES[age]
+    is_outside = outside(actor)
+    scene = stories.outside_scene(age, rank(actor)) if is_outside else stories.SCENES[age]
     other = companion(actor, "care" if recovering else scene.company, owner, game)
     if other is None:
         scene = stories.quiet_scene(age, recovering=recovering)
     elif recovering:
         scene = stories.bedside_scene(age)
+    difficult_parent = False
+    if other is not None and other.ID in known_parents(actor):
+        from dialogue.voices import disposition
+
+        previous_parent = next((row for row in reversed(moments) if row["partner"] == other.ID), None)
+        difficult_parent = (any(disposition(one, two) in ("hostile", "guarded") for one, two in ((actor, other), (other, actor)))
+                            or previous_parent is not None and previous_parent.get("style") in ("friction", "parent_rebuff", "parent_wary"))
+        if difficult_parent:
+            cared_for = any(row["kind"] == "family" and row["carer"] == other.ID for row in kit_care.read(actor))
+            scene = stories.parent_scene(age, actor, other, previous_parent, cared_for)
     continuation = None
-    if other is not None and not recovering:
+    if other is not None and not recovering and not is_outside and not difficult_parent:
         for memory in reversed(moments):
             if memory["partner"] != other.ID or memory["tick"] >= now:
                 continue
@@ -273,7 +301,7 @@ def ordinary(owner, game):
             if follow_up is not None and (
                 follow_up.company != "play"
                 or 1 <= other.moons < 6
-                and rank(other) == "kitten"
+                and young(other)
             ):
                 scene = follow_up
                 continuation = dict(
@@ -284,8 +312,8 @@ def ordinary(owner, game):
                 )
                 break
     name = str(other.name) if other is not None else ""
-
-
+    # A later visit with the same cat may have nothing to do with this story.
+    # Show the choice that led here, even if the two have met again since.
     remembered = next(
         (
             row
@@ -328,13 +356,40 @@ def ordinary(owner, game):
     return result
 
 
+def parent_opportunities(base, owner, game):
+    actor = game.clan.your_cat
+    parents = known_parents(actor)
+    memories = read(actor)["moments"]
+    care = kit_care.read(actor)
+    result = []
+    for identifier in parents:
+        parent = owner.all_cats.get(identifier)
+        if parent is None or parent.moons < 12 or not available(parent, actor, owner, game, allow_hostile=True):
+            continue
+        previous = next((row for row in reversed(memories) if row["partner"] == identifier), None)
+        cared_for = any(row["kind"] == "family" and row["carer"] == identifier for row in care)
+        scene = stories.parent_scene(base["age"], actor, parent, previous, cared_for)
+        name = str(parent.name)
+        row = dict(base, opportunity="parent:" + identifier, scene=scene.key, title=scene.title,
+                   partner=identifier, partner_name=name, opening=scene.opening.format(name=name),
+                   choices=[dict(label=choice.label, text=choice.result.format(name=name), style=choice.style)
+                            for choice in scene.choices], remembered=None if previous is None else
+                   dict(title=previous["title"], choice=previous["choice"], tick=previous["tick"]))
+        row.pop("continuation_of", None)
+        result.append(row)
+    return result
+
+
 def opportunities(owner, game):
     base = ordinary(owner, game)
     if base["completed"]:
         return [base]
+    parents = parent_opportunities(base, owner, game)
+    if outside(game.clan.your_cat):
+        return [base, *parents]
     from .childhood_context import opportunities as contextual
 
-    return [base, *contextual(base, owner, game)]
+    return [base, *parents, *contextual(base, owner, game)]
 
 
 def propose(owner, game, *, opportunity=None):
@@ -368,7 +423,7 @@ def news_people(fact):
 
 
 def news_names(fact, cats, clan):
-
+    """Recover the names in a patrol account even if the kit has grown up."""
     origin = fact.get("origin", {})
     snapshots = {}
     if origin.get("kind") == "patrol" and isinstance(origin.get("record"), str):
@@ -391,6 +446,18 @@ def news_names(fact, cats, clan):
         name = saved.get("name") if isinstance(saved, dict) else None
         result[identifier] = name if isinstance(name, str) and name else str(cats[identifier].name)
     return result
+
+
+def apply_memory_effects(relation, effects):
+    actual = {}
+    for field, amount in effects.items():
+        before = getattr(relation, field)
+        tiers = getattr(relation, "no_longer_neutral", ())
+        if field in tiers:
+            tiers.remove(field)
+        setattr(relation, field, before + amount)
+        actual[field] = getattr(relation, field) - before
+    return actual
 
 
 def _commit(owner, game, proposal, choice):
@@ -425,33 +492,34 @@ def _commit(owner, game, proposal, choice):
 
     with savepoint(owner, game, random):
         from . import childhood_context
+        from .relationship_options import remember_conversation
 
         conversation = childhood_context.heard(current, choice, owner, game)
         people = [actor, *company]
         reminder, reaction = childhood_context.remember(current, people, owner, game)
-
-
+        # The choice replaces the invitation. Keep the question with the
+        # answer so the exchange still makes sense in a later moon recap.
         text = selected["text"]
-        if current["opportunity"] == "ordinary" or current["scene"] in ("patrol_trail", "returned_hunters"):
+        if (current["opportunity"] == "ordinary" or current["opportunity"].startswith("parent:")
+                or current["scene"] in ("patrol_trail", "returned_hunters")):
             text = current["opening"] + " " + text
         if reminder:
             text += "\n\n" + reminder
         changes = {}
         for companion in company:
+            remember_conversation(actor, companion, player=actor)
             for one, two in ((actor, companion), (companion, actor)):
                 require(one is not two, "Choose another cat for shared company.")
                 relation = one.relationships.get(two.ID) or one.create_one_relationship(
                     two
                 )
-                actual = {}
                 effects = stories.EFFECTS[selected["style"]]
-                if one is companion and current["age"] < 4:
-                    effects = dict(like=1, comfort=1)
-                for field, amount in effects.items():
-                    before = getattr(relation, field)
-
-                    setattr(relation, field, before + amount)
-                    actual[field] = getattr(relation, field) - before
+                if one is companion:
+                    if selected["style"] in ("parent_rebuff", "parent_wary"):
+                        effects = {}
+                    elif current["age"] < 4:
+                        effects = dict(like=1, comfort=1)
+                actual = apply_memory_effects(relation, effects)
                 if one is actor and len(company) > 1:
                     changes.setdefault(one.ID, {})[two.ID] = actual
                 else:
@@ -499,7 +567,8 @@ def _commit(owner, game, proposal, choice):
             )
             + "Clan"
             if home is not None
-            else "Outside the Clans"
+            else {"kittypet": "Twoleg home", "loner": "Loner shelter",
+                  "rogue": "Rogue shelter"}.get(rank(actor), "Outside the Clans")
         )
         brook_record_life(
             participants,
@@ -570,9 +639,9 @@ def offered(event, actor, now):
 def past_event(event, actor, when):
     if not offered(event, actor, when) or not isinstance(event.text, str):
         return event
-
+    # The moment has passed. Keep its story without offering an expired choice.
     story = copy(event)
-    story.text = event.text.removesuffix(INVITATION).removesuffix(_OLD_INVITATION)
+    story.text = event.text.removesuffix(INVITATION).removesuffix(OUTSIDE_INVITATION).removesuffix(_OLD_INVITATION)
     return story
 
 
@@ -590,7 +659,7 @@ def offer(owner, game):
     from scripts.event_class import Single_Event
 
     text = proposal["opening"]
-    text += INVITATION
+    text += OUTSIDE_INVITATION if outside(actor) else INVITATION
     event = Single_Event(
         escape(text),
         ["misc"],

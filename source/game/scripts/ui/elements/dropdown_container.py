@@ -18,8 +18,21 @@ class UIDropDownContainer(UIAutoResizingContainer):
         starting_selection: list = None,
         open_on_hover: bool = False,
     ):
+        """
+        Holds all the elements of a dropdown and coordinates its basic responses.
+        :param relative_rect: The starting size and relative position of the container.
+        :param container: The container this container is within. Defaults to None (which is the root
+                          container for the UI)
+        :param starting_height: The starting layer height of this container above its container.
+                                Defaults to 1.
+        :param object_id: An object ID for this element.
+        :param manager: The UI manager for this element. If not provided or set to None,
+                        it will try to use the first UIManager that was created by your application.
+        :param visible: Whether the element is visible by default. Warning - container visibility
+                        may override this.
+        :param open_on_hover: Dropdown will open while being hovered and close once unhovered
 
-
+        """
         self.open_on_hover = open_on_hover
 
         super().__init__(
@@ -44,8 +57,9 @@ class UIDropDownContainer(UIAutoResizingContainer):
         )
 
     def close(self):
-
-
+        """
+        closes the dropdown
+        """
         self.child_button_container.hide()
 
         self.resize_bottom = False
@@ -54,8 +68,9 @@ class UIDropDownContainer(UIAutoResizingContainer):
         self.is_open = False
 
     def open(self):
-
-
+        """
+        opens the dropdown
+        """
         self.resize_bottom = True
         self.should_update_dimensions = True
 
@@ -63,8 +78,10 @@ class UIDropDownContainer(UIAutoResizingContainer):
         self.is_open = True
 
     def disable_child(self, item_name, button=None):
-
-
+        """
+        disables the given element and enables all other children
+        clears self.selected_list and adds given item_name to it
+        """
         if not button:
             button = self.child_button_dicts[item_name]
 
@@ -85,14 +102,14 @@ class UIDropDownContainer(UIAutoResizingContainer):
             return False
 
     def update(self, time_delta: float):
-
+        # hover
         if self.open_on_hover:
             if self.check_if_hovering():
                 if not self.is_open and self.parent_button.hovered:
                     self.open()
             else:
                 self.close()
-
+        # press
         else:
             if self.parent_button.pressed:
                 if self.is_open:

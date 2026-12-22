@@ -174,7 +174,7 @@ class Stories:
             elif self.page == "council":
                 set_context(intro, (subject,))
             panel = add(ui.panel(self.window, (22, 175, 606, 347)))
-
+            # Keep the number of live widgets small even for large Clans.
             self.offset = min(self.offset, max(0, (len(choices)-1)//8 * 8))
             if len(choices) > 8:
                 for x, label, step in ((35, "Previous", -8), (470, "Next", 8)):

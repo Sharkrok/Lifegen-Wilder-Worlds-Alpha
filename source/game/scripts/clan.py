@@ -1,12 +1,21 @@
+# pylint: disable=line-too-long
+"""
+
+TODO: Docs
+
+
+"""
 from wilder_worlds_core import play_options as _ww_ranks
 from wilder_worlds_core import clan_group_history as _ww_group_history
 from wilder_worlds_core import hunting_log as _ww_hunting_log
 from wilder_worlds_core import neighbor_population as _ww_neighbor_population
 from wilder_worlds_core import neighbor_life as _ww_neighbor_life
 from wilder_worlds_core import clan_habitats as _ww_clan_habitats
-
+'\n\nTODO: Docs\n\n\n'
 from integration.quarter_moon.persistence import save_clan as _ww_week_save_clan, restore_clan as _ww_week_restore_clan
 from wilder_worlds_core import turn_actions as _ww_turn_actions
+# testt
+# pylint: enable=line-too-long
 import logging
 import os
 import statistics
@@ -40,8 +49,11 @@ from scripts.clan_package.get_clan_cats import get_possible_mates
 logger = logging.getLogger(__name__)
 
 class Clan:
+    """
 
+    TODO: Docs
 
+    """
     leader_lives = 0
     clan_cats = []
     age = 0
@@ -49,13 +61,18 @@ class Clan:
     grief_strings = {}
 
     def __init__(self, name='', leader=None, deputy=None, medicine_cat=None, biome='Forest', camp_bg=None, rogue_group_bg=None, loner_group_bg=None, household_bg=None, no_group_bg=None, symbol=None, game_mode='classic', cruel_cards: list[str]=[], starting_members=None, starting_season='Newleaf', followingsc=True, your_cat=None, focus_cat=None, clan_age=None, self_run_init_functions=True, displayname=''):
-
-
+        """
+        :param name: The save file name for the Clan, this should not be used for player-facing text beyond the save file screen
+        :param displayname: The display name for the Clan, this is what should appear while the playing the game.
+        """
         if name == '':
             return
         if starting_members is None:
             starting_members = []
+        # name is the unique id of the clan. i'm sorry if this is confusing...
+        # TODO: change to better name like clan_id
         self.name = name
+        # displayname is the name you should use whenever displaying the clan name in UI
         if not displayname:
             self.displayname = name
         else:
@@ -68,10 +85,11 @@ class Clan:
         self.medicine_cat = medicine_cat
         self.med_cat_list = []
         self.med_cat_predecessors = 0
-        self.med_cat_number = len(self.med_cat_list)
+        self.med_cat_number = len(self.med_cat_list)  # Must do this after the medicine cat is added to the list.
         self.age = 0
         self.starting_season = starting_season
         self.instructor = None
+        # ^^ starclan guide
         self.clan_cats = []
         self.biome = biome
         self.override_biome = None
@@ -85,7 +103,9 @@ class Clan:
         self.cruel_cards: list[str] = cruel_cards
         self.pregnancy_data = {}
         self.inheritance = {}
+        # NEW LG STUFF
         self.demon = None
+        # ^^ dark forest guide
         self.followingsc = followingsc
         self.your_cat = your_cat
         self.murdered = {}
@@ -105,6 +125,9 @@ class Clan:
         switch_set_value(Switch.household_bg, household_bg)
         switch_set_value(Switch.no_group_bg, no_group_bg)
         switch_set_value(Switch.game_mode, game_mode)
+        # Reputation is for loners/kittypets/outsiders in general that wish to join the clan.
+        # it's a range from 1-100, with 30-70 being neutral, 71-100 being "welcoming",
+        # and 1-29 being "hostile". if you're hostile to outsiders, they will VERY RARELY show up.
         self._reputation = 80
         self.all_other_clans: list[OtherClan] = []
         self.other_clan_IDs = []
@@ -133,6 +156,8 @@ class Clan:
         modifiers = {'Newleaf': 0, 'Greenleaf': 3, 'Leaf-fall': 6, 'Leaf-bare': 9}
         return self.starting_season if constants.CONFIG['lock_season'] else constants.SEASON_CALENDAR[(self.age + modifiers[self.starting_season]) % 12]
 
+    # The clan couldn't save itself in time due to issues arising, for example, from this function: "if deputy is not
+    # None: self.deputy.status_change('deputy') -> game.clan.remove_med_cat(self)"
     def post_initialization_functions(self):
         if self.deputy and self.deputy.status.alive_in_player_clan:
             self.deputy.rank_change(CatRank.DEPUTY, new_thought=False)
@@ -149,15 +174,18 @@ class Clan:
 
     @property
     def settings(self):
-
-
+        """DEPRECATED: use get_clan_setting() and set_clan_setting() instead.
+        WILL CRASH if you try and use this anyway."""
         import warnings
         warnings.warn('Use get_clan_setting() and set_clan_setting() instead. WILL CRASH if you try and use this anyway.', DeprecationWarning, 2)
         raise Exception('clan.settings has been deprecated, use get_clan_setting() and set_clan_setting() instead. Unrecoverable.')
 
     def create_clan(self):
-
-
+        """
+        This function is only called once a new clan is
+        created in the 'clan created' screen, not every time
+        the program starts
+        """
         game.reset_used_group_IDs()
         switch_set_value(Switch.clan_name, self.name)
         reset_loaded_clan_settings()
@@ -173,20 +201,35 @@ class Clan:
         self.add_cat(self.demon)
         self.all_other_clans = []
         key_copy = tuple(Cat.all_cats.keys())
-        for i in key_copy:
+        for i in key_copy:  # Going through all currently existing cats
+            # cat_class is a Cat-object
             not_found = True
             for x in self.starting_members:
                 if Cat.all_cats[i] == x:
                     self.add_cat(Cat.all_cats[i])
                     not_found = False
             if Cat.all_cats[i] != self.leader and Cat.all_cats[i] != self.medicine_cat and (Cat.all_cats[i] != self.deputy) and (Cat.all_cats[i] != self.instructor) and (Cat.all_cats[i] != self.demon) and not_found:
+                candidate = Cat.all_cats[i]
+                if (self.clan_age == 'new' and candidate is not self.your_cat
+                        and candidate in (getattr(game, "choose_cats", None) or {}).values()
+                        and candidate.moons >= 12 and not candidate.dead
+                        and candidate.status.rank == CatRank.WARRIOR):
+                    candidate.status.leave_group(new_social_status=CatSocial.LONER, cat_age=candidate.age)
+                    candidate.example = False
+                    candidate.history.beginning = None
+                    Cat.outside_cats[i] = candidate
+                    self.add_cat(candidate)
+                    continue
                 Cat.all_cats[i].example = True
                 self.remove_cat(Cat.all_cats[i].ID)
         from wilder_worlds_core.neighbor_setup import populate
+        # save_cats(game.clan.name, Cat, game)
         populate(self, OtherClan, names.names_dict, choice)
         from wilder_worlds_core.medical_offices import restore_record
         restore_record(None, self, Cat)
         self.save_clan()
+        # this has to be done after saving the first time
+        # doing this without any previous clans will cause a crash otherwise
         if self.clan_age == 'established':
             self.generate_mates()
             self.populate_sc()
@@ -197,6 +240,8 @@ class Clan:
             self.generate_outsider_mates()
         self.populate_your_group()
         _ww_neighbor_population.ensure(game, Cat, initialize=_ww_initialize_specialist_pupils)
+        # give thoughts,actions and relationships to cats
+        # LIFEGEN: this is moved down to after we generate outsiders and dead cats
         for cat_id in Cat.all_cats:
             the_cat = Cat.all_cats.get(cat_id)
             the_cat.init_all_relationships(_ww_local_clan=True)
@@ -208,6 +253,7 @@ class Clan:
             the_cat.get_new_thought()
         _ww_ensure_ecology(game)
         _ww_starting_families.initialize(self, Cat, game)
+        _ww_outsider_factions.ensure(Cat, game)
         _ww_clan_foundation.initialize(self, Cat.all_cats)
         _ww_clan_foundation.initialize_neighbors(self, Cat.all_cats)
         _ww_embers_initialize_command(Cat, game)
@@ -216,14 +262,20 @@ class Clan:
         _ww_initial_parentage.prepare_world(Cat, game)
         from wilder_worlds_core.first_save import is_creating
         if not is_creating(f'{get_save_dir()}/{self.name}'):
+            # # create leader's ceremony
+            # self.leader.generate_lead_ceremony()
+            # lifegen commented out
             save_cats(game.clan.name, Cat, game)
             self.save_clan()
         from wilder_worlds_core.save_selection import FILENAME, selection_data
         safe_save(f'{get_save_dir()}/{self.name}/{FILENAME}', selection_data(game._wilder_worlds_runtime.selected))
+        # CHECK IF CAMP BG IS SET -fail-safe in case it gets set to None-
+        # LG: it WILL be set to None if the MC is born outside of it
         if switch_get_value(Switch.camp_bg) is None:
             random_camp_options = ['camp1', 'camp2']
             random_camp = choice(random_camp_options)
             switch_set_value(Switch.camp_bg, random_camp)
+        # LG
         if not switch_get_value(Switch.rogue_group_bg):
             switch_set_value(Switch.rogue_group_bg, 'camp1')
         if not switch_get_value(Switch.loner_group_bg):
@@ -232,12 +284,13 @@ class Clan:
             switch_set_value(Switch.household_bg, 'camp1')
         if not switch_get_value(Switch.no_group_bg):
             switch_set_value(Switch.no_group_bg, 'camp1')
+        # if no game mode chosen, set to Classic
         if switch_get_value(Switch.game_mode) == '':
             switch_set_value(Switch.game_mode, 'classic')
             self.game_mode = 'classic'
 
     def generate_mates(self):
-
+        """Generates up to three pairs of mates."""
 
         def get_adult_mateless_cat():
             alive_cats = [i for i in Cat.all_cats.values() if i.moons >= 14 and i.status.alive_in_player_clan]
@@ -363,7 +416,7 @@ class Clan:
             self.add_cat(outsider)
 
     def generate_outsider_mates(self):
-
+        """Generates up to three pairs of mates."""
 
         def get_adult_mateless_cat():
             alive_cats = [i for i in Cat.all_cats.values() if i.moons >= 14 and (not i.dead) and (not i.mate)]
@@ -459,22 +512,28 @@ class Clan:
             self.add_cat(new_cat)
             new_cat.status.add_to_group(group_ID)
 
-    def add_cat(self, cat):
-
+    # print("Adding", new_cat.name, "to your group!", new_cat.status.group, game.clan.your_cat.status.group)
+    # print(new_cat.ID)
+    def add_cat(self, cat):  # cat is a 'Cat' object
+        """Adds cat into the list of clan cats"""
         if cat.ID in Cat.all_cats and cat.ID not in self.clan_cats:
             from integration.quarter_moon.persistence import new_roster_cat as _ww_new_roster_cat
             _ww_new_roster_cat(cat, self, game, Cat)
             self.clan_cats.append(cat.ID)
 
     def add_to_clan(self, cat):
-
+        """
+        TODO: DOCS
+        """
         if cat.ID in Cat.all_cats and cat.status.alive_in_player_clan and (cat.ID in Cat.outside_cats):
             Cat.outside_cats.pop(cat.ID)
             cat.clan = str(game.clan.name)
 
-    def remove_cat(self, ID):
-
-
+    def remove_cat(self, ID):  # ID is cat.ID
+        """
+        This function is for completely removing the cat from the game,
+        it's not meant for a cat that's simply dead
+        """
         if Cat.all_cats[ID] in Cat.all_cats_list:
             Cat.all_cats_list.remove(Cat.all_cats[ID])
         if ID in Cat.all_cats:
@@ -484,31 +543,41 @@ class Clan:
 
     def __repr__(self):
         if self.name is not None:
-            _ = f'{self.name}: led by {self.leader.name}with {self.medicine_cat.name} as med. cat'
+            leader = self.leader.name if self.leader else 'no leader'
+            medicine = self.medicine_cat.name if self.medicine_cat else 'no medicine cat'
+            _ = f'{self.name}: led by {leader}, with {medicine}'
             return _
         else:
             return 'No Clan'
 
     def new_leader(self, leader):
+        """
+        TODO: DOCS
+        """
         from expansions.beneath_silverpelt.ceremonies import initial_lives as _ww_prophecy_ceremony
-
+        '\n        TODO: DOCS\n        '
         if leader:
             leader.generate_lead_ceremony()
             self.leader = leader
             Cat.all_cats[leader.ID].rank_change(CatRank.LEADER)
             self.leader_predecessors += 1
             self.leader_lives = _ww_prophecy_ceremony(leader, self, Cat, game)
+        # todo: this leads nowhere, can it be deleted?
         switch_set_value(Switch.new_leader, None)
 
     def new_deputy(self, deputy):
-
+        """
+        TODO: DOCS
+        """
         if deputy:
             self.deputy = deputy
             Cat.all_cats[deputy.ID].rank_change(CatRank.DEPUTY)
             self.deputy_predecessors += 1
 
     def new_medicine_cat(self, medicine_cat):
-
+        """
+        TODO: DOCS
+        """
         if medicine_cat:
             if medicine_cat.status.rank != CatRank.MEDICINE_CAT:
                 Cat.all_cats[medicine_cat.ID].rank_change(CatRank.MEDICINE_CAT)
@@ -519,8 +588,9 @@ class Clan:
             self.med_cat_number = len(self.med_cat_list)
 
     def remove_med_cat(self, medicine_cat):
-
-
+        """
+        Removes a med cat. Use when retiring, or switching to warrior
+        """
         if medicine_cat:
             if medicine_cat.ID in game.clan.med_cat_list:
                 game.clan.med_cat_list.remove(medicine_cat.ID)
@@ -535,7 +605,9 @@ class Clan:
 
     @staticmethod
     def switch_clans(clan, save=True):
-
+        """
+        TODO: DOCS
+        """
         if save:
             save_clanlist(clan, True)
         else:
@@ -543,7 +615,9 @@ class Clan:
         switch_set_value(Switch.switch_clan, True)
 
     def save_clan(self):
-
+        """
+        TODO: DOCS
+        """
         from expansions.echoes_and_embers.vengeance_weekly import ensure_idle as _ww_vengeance_idle
         from scripts.game_structure import game as _ww_vengeance_game
         _ww_vengeance_idle(_ww_vengeance_game)
@@ -552,6 +626,7 @@ class Clan:
         _ww_embers_encounter_check(_ww_embers_game)
         clan_data = {'clanname': self.name, 'displayname': self.displayname, 'clanage': self.age, 'biome': self.biome, 'camp_bg': self.camp_bg, 'rogue_group_bg': self.rogue_group_bg, 'loner_group_bg': self.loner_group_bg, 'household_bg': self.household_bg, 'no_group_bg': self.no_group_bg, 'clan_symbol': self.chosen_symbol, 'gamemode': self.game_mode, 'cruel_cards': self.cruel_cards, 'used_group_IDs': game.used_group_IDs, 'last_focus_change': self.last_focus_change, 'clans_in_focus': self.clans_in_focus, 'instructor': self.instructor.ID, 'demon': self.demon.ID, 'reputation': self.reputation, 'following_starclan': self.followingsc, 'mediated': game.mediated, 'told_story': game.told_story, 'starting_season': self.starting_season, 'temperament': self.temperament, 'just_died': game.just_died, 'dead_cats_to_grieve': [x.ID for x in game.dead_cats_to_grieve], 'grief_to_assign': game.clan.grief_strings, 'version_name': SAVE_VERSION_NUMBER, 'version_commit': get_version_info().version_number, 'source_build': get_version_info().is_source_build, 'murdered': self.murdered, 'exile_return': self.exile_return, 'affair': self.affair, 'custom_pronouns': self.custom_pronouns, 'clan_age': self.clan_age}
         _ww_starting_families.save(self, clan_data)
+        _ww_outsider_factions.save(self, clan_data)
         clan_data[_ww_group_history.KEY] = _ww_group_history.SCHEMA
         clan_data[_ww_turn_actions.KEY] = _ww_turn_actions.snapshot(switch_get_value(Switch.patrolled))
         _ww_week_save_clan(self, clan_data)
@@ -570,28 +645,34 @@ class Clan:
         clan_customs.save(self, clan_data)
         if getattr(self, '_ww_campaign_checkpoint', None) is not None:
             clan_data['_ww_campaign_checkpoint'] = self._ww_campaign_checkpoint
+        # LEADER DATA
         if self.leader:
             clan_data['leader'] = self.leader.ID
             clan_data['leader_lives'] = self.leader_lives
         else:
             clan_data['leader'] = None
         clan_data['leader_predecessors'] = self.leader_predecessors
+        # DEPUTY DATA
         if self.deputy:
             clan_data['deputy'] = self.deputy.ID
         else:
             clan_data['deputy'] = None
         clan_data['deputy_predecessors'] = self.deputy_predecessors
+        clan_data['ww_medicine_offices'] = _ww_saved_medicine_roster(self, Cat)
+        # MED CAT DATA
         if self.medicine_cat:
             clan_data['med_cat'] = self.medicine_cat.ID
         else:
             clan_data['med_cat'] = None
         clan_data['med_cat_number'] = self.med_cat_number
         clan_data['med_cat_predecessors'] = self.med_cat_predecessors
+        # LIST OF CLAN CATS
         clan_data['clan_cats'] = ','.join([str(i) for i in self.clan_cats])
-        clan_data['ww_medicine_offices'] = _ww_saved_medicine_roster(self, Cat)
         clan_data['faded_cats'] = ','.join([str(i) for i in get_faded_ids()])
+        # Patrolled cats
         clan_data['patrolled_cats'] = [str(i) for i in game.patrolled]
         clan_data['dated_cats'] = [str(i) for i in game.dated_cats]
+        # OTHER CLANS
         clan_data['other_clans'] = [vars(i) for i in self.all_other_clans]
         clan_data['war'] = self.war
         clan_data['achievements'] = self.achievements
@@ -600,6 +681,7 @@ class Clan:
         clan_data['disaster_moon'] = self.disaster_moon
         clan_data['focus'] = self.focus
         clan_data['focus_moons'] = self.focus_moons
+        # YOUR CAT DATA
         if self.your_cat:
             clan_data['your_cat'] = self.your_cat.ID
         else:
@@ -608,7 +690,15 @@ class Clan:
         if self.focus_cat:
             clan_data['focus_cat'] = self.focus_cat.ID
         else:
+            # if "other_med" in game.switches:
+            #     other_med = []
+            #     for other_clan in game.switches["other_med"]:
             clan_data['focus_cat'] = None
+        #         cats = []
+        #         for c in other_clan:
+        #             cats.append(c.prefix + "," + c.suffix + ",medicine cat")
+        #         other_med.append(cats)
+        #     clan_data["other_med"] = other_med
         self.save_herb_supply(game.clan)
         self.save_disaster(game.clan)
         self.save_future_events(game.clan)
@@ -621,7 +711,9 @@ class Clan:
             os.remove(get_save_dir() + f'/{self.name}clan.txt')
 
     def load_clan(self):
-
+        """
+        TODO: DOCS
+        """
         version_info = None
         game.reset_used_group_IDs()
         if os.path.exists(get_save_dir() + '/' + switch_get_value(Switch.clan_list)[0] + 'clan.json'):
@@ -630,6 +722,7 @@ class Clan:
             self.load_clan_txt()
         else:
             switch_set_value(Switch.error_message, 'There was an error loading the clan.json')
+        # can't put this in post initialization bc guide isn't made before that func
         self.add_guide_influence()
         load_clan_settings()
         _ww_embers_initialize_command(Cat, game)
@@ -637,15 +730,18 @@ class Clan:
 
     @staticmethod
     def add_guide_influence():
-
-
+        """
+        Adds guide's facet influences to their current afterlife
+        """
         if game.clan.instructor.status.group == CatGroup.STARCLAN:
             game.starclan.adjust_facets_by_cat(game.clan.instructor)
         elif game.clan.instructor.status.group == CatGroup.DARK_FOREST:
             game.dark_forest.adjust_facets_by_cat(game.clan.instructor)
 
     def load_clan_txt(self):
-
+        """
+        TODO: DOCS
+        """
         if not switch_get_value(Switch.clan_list):
             number_other_clans = randint(3, 5)
             for _ in range(number_other_clans):
@@ -657,7 +753,7 @@ class Clan:
                 self.all_other_clans.append(OtherClan())
             return
         switch_set_value(Switch.error_message, 'There was an error loading the clan.txt')
-        with open(get_save_dir() + '/' + switch_get_value(Switch.clan_list)[0] + 'clan.txt', 'r', encoding='utf-8') as read_file:
+        with open(get_save_dir() + '/' + switch_get_value(Switch.clan_list)[0] + 'clan.txt', 'r', encoding='utf-8') as read_file:  # pylint: disable=redefined-outer-name
             clan_data = read_file.read()
         clan_data = clan_data.replace('\t', ',')
         sections = clan_data.split('\n')
@@ -736,6 +832,7 @@ class Clan:
                 game.clan.add_cat(game.clan.instructor)
         else:
             game.clan.instructor = Cat(status_dict={'rank': choice((CatRank.WARRIOR, CatRank.WARRIOR, CatRank.ELDER)), 'group': CatGroup.STARCLAN})
+            # update_sprite(game.clan.instructor)
             game.clan.instructor.dead = True
             game.clan.add_cat(game.clan.instructor)
         if len(sections) > 4:
@@ -744,6 +841,7 @@ class Clan:
                 game.clan.add_cat(game.clan.demon)
         else:
             game.clan.demon = Cat(status_dict={'rank': choice((CatRank.WARRIOR, CatRank.WARRIOR, CatRank.ELDER)), 'group_ID': CatGroup.DARK_FOREST_ID})
+            # update_sprite(game.clan.demon)
             game.clan.demon.dead = True
             game.clan.add_cat(game.clan.demon)
         if other_clans != ['']:
@@ -760,11 +858,14 @@ class Clan:
             else:
                 print('WARNING: Cat not found:', cat)
         self.load_pregnancy(game.clan)
+        # assigning a symbol, since this save would be too old to have a chosen symbol
         game.clan.chosen_symbol = clan_symbol_sprite(game.clan, return_string=True)
         switch_set_value(Switch.error_message, '')
 
     def load_clan_json(self):
-
+        """
+        TODO: DOCS
+        """
         if not switch_get_value(Switch.clan_list):
             number_other_clans = randint(3, 5)
             for _ in range(number_other_clans):
@@ -776,8 +877,9 @@ class Clan:
                 self.all_other_clans.append(OtherClan())
             return
         switch_set_value(Switch.error_message, 'There was an error loading the clan.json')
-        with open(get_save_dir() + '/' + switch_get_value(Switch.clan_list)[0] + 'clan.json', 'r', encoding='utf-8') as read_file:
+        with open(get_save_dir() + '/' + switch_get_value(Switch.clan_list)[0] + 'clan.json', 'r', encoding='utf-8') as read_file:  # pylint: disable=redefined-outer-name
             clan_data = ujson.loads(read_file.read())
+        # LG
         your_cat = None
         if clan_data.get('your_cat'):
             your_cat = Cat.all_cats.get(clan_data['your_cat'])
@@ -799,9 +901,8 @@ class Clan:
             deputy = Cat.all_cats[clan_data['deputy']]
         else:
             deputy = None
-        if clan_data['med_cat']:
-            med_cat = Cat.all_cats[clan_data['med_cat']]
-        else:
+        med_cat = Cat.all_cats.get(clan_data.get('med_cat'))
+        if med_cat and (not med_cat.status.alive_in_player_clan or med_cat.status.rank != CatRank.MEDICINE_CAT or med_cat.faded):
             med_cat = None
         if 'displayname' in clan_data:
             displayname = clan_data['displayname']
@@ -809,16 +910,20 @@ class Clan:
             displayname = clan_data['clanname']
         game.clan = Clan(name=clan_data['clanname'], displayname=displayname, leader=leader, deputy=deputy, your_cat=your_cat, medicine_cat=med_cat, biome=clan_data['biome'], camp_bg=clan_data['camp_bg'], rogue_group_bg=clan_data['rogue_group_bg'] if 'rogue_group_bg' in clan_data else 'camp1', loner_group_bg=clan_data['loner_group_bg'] if 'loner_group_bg' in clan_data else 'camp1', household_bg=clan_data['household_bg'] if 'household_bg' in clan_data else 'camp1', no_group_bg=clan_data['no_group_bg'] if 'no_group_bg' in clan_data else 'camp1', game_mode=clan_data['gamemode'], cruel_cards=clan_data.get('cruel_cards', []), self_run_init_functions=False)
         _ww_starting_families.restore(game.clan, clan_data)
+        _ww_outsider_factions.restore(game.clan, clan_data)
         game.clan.age = clan_data['clanage']
         _ww_week_restore_clan(game.clan, clan_data)
         _ww_clan_foundation.restore(game.clan, clan_data)
         _ww_neighbor_life.restore(game.clan, clan_data)
         _ww_hunting_log.restore(game.clan, clan_data)
         game.clan.post_initialization_functions()
+        # LG
         if 'following_starclan' in clan_data:
             game.clan.followingsc = clan_data['following_starclan']
         else:
             game.clan.followingsc = True
+        # ---
+        # LG: loading used IDs used to be here, but its moved below other_clans loading now
         game.clan.reputation = max(0, min(100, int(clan_data['reputation'])))
         game.clan._ww_campaign_checkpoint = clan_data.get('_ww_campaign_checkpoint')
         game.clan.starting_season = clan_data['starting_season'] if 'starting_season' in clan_data else 'Newleaf'
@@ -827,19 +932,27 @@ class Clan:
         game.clan.deputy_predecessors = clan_data['deputy_predecessors']
         game.clan.med_cat_predecessors = clan_data['med_cat_predecessors']
         game.clan.med_cat_number = clan_data['med_cat_number']
+        # Allows for the custom pronouns to show up in the add pronoun list after the game has closed and reopened.
         if 'custom_pronouns' in clan_data.keys():
             if clan_data['custom_pronouns']:
                 if isinstance(clan_data['custom_pronouns'], list):
+                    # english-only pronouns from an old version
                     game.clan.custom_pronouns['en'] = clan_data['custom_pronouns']
                 else:
                     game.clan.custom_pronouns = clan_data['custom_pronouns']
+        load_faded_cat_ids(clan_data['clanname'])
+        _ww_generated_guides = []
+        # Instructor Info
         if clan_data['instructor'] in Cat.all_cats:
             game.clan.instructor = Cat.all_cats[clan_data['instructor']]
             game.clan.add_cat(game.clan.instructor)
         else:
             game.clan.instructor = Cat(status_dict={'rank': choice((CatRank.WARRIOR, CatRank.WARRIOR, CatRank.ELDER)), 'group': CatGroup.STARCLAN})
+            # update_sprite(game.clan.instructor)
             game.clan.instructor.dead = True
             game.clan.add_cat(game.clan.instructor)
+            _ww_generated_guides.append(game.clan.instructor.ID)
+        # demon Info
         if 'demon' in clan_data and clan_data['demon'] in Cat.all_cats:
             game.clan.demon = Cat.all_cats[clan_data['demon']]
             game.clan.add_cat(game.clan.demon)
@@ -848,7 +961,15 @@ class Clan:
             game.clan.demon = Cat(status_dict={'rank': choice((CatRank.WARRIOR, CatRank.WARRIOR, CatRank.ELDER)), 'group_ID': CatGroup.DARK_FOREST_ID})
             game.clan.demon.dead = True
             game.clan.add_cat(game.clan.demon)
+            ##Commented this out because I don't know why it's in here twice. If lead/dep/med stuff starts sobbing... ye ##
+            # game.clan.leader_lives = leader_lives
+            # game.clan.leader_predecessors = clan_data["leader_predecessors"]
             game.clan.demon.df = True
+            _ww_generated_guides.append(game.clan.demon.ID)
+        # game.clan.deputy_predecessors = clan_data["deputy_predecessors"]
+        # game.clan.med_cat_predecessors = clan_data["med_cat_predecessors"]
+        # game.clan.med_cat_number = clan_data["med_cat_number"]
+        # check for symbol
         if 'clan_symbol' in clan_data:
             game.clan.chosen_symbol = clan_data['clan_symbol']
         else:
@@ -871,32 +992,42 @@ class Clan:
         _ww_expedition_archive.restore(game.clan, clan_data)
         _ww_resident_leader_den.restore(game.clan, clan_data)
         _ww_den_outsiders.restore(game.clan, clan_data)
+        # LG
+        # MOVED HERE
         if clan_data.get('used_group_IDs'):
             game.used_group_IDs = clan_data['used_group_IDs']
+            # LG
+            # correct for new lifegen groups
             if game.used_group_IDs['5'] != CatGroup.ROGUE_GROUP:
                 game.used_group_IDs['5'] = CatGroup.ROGUE_GROUP
             if game.used_group_IDs['6'] != CatGroup.LONER_GROUP:
                 game.used_group_IDs['6'] = CatGroup.LONER_GROUP
             if game.used_group_IDs['7'] != CatGroup.HOUSEHOLD:
                 game.used_group_IDs['7'] = CatGroup.HOUSEHOLD
+            # fix clan IDs. so otherclans with 5, 6, or 7 as their id will move down the list
+            # to make room for the above ones ^^
             count = 0
             for other_clan in game.clan.all_other_clans:
                 count += 1
                 if other_clan.group_ID in game.used_group_IDs and game.used_group_IDs[other_clan.group_ID] != other_clan:
+                    # generate the new ID. adds to the last number in the existing list (7)
                     new_group_id = 7 + count
                     other_clan.group_ID = str(new_group_id)
+                    # now add to game used IDs
                     game.used_group_IDs.update({str(new_group_id): CatGroup.OTHER_CLAN})
             if _ww_group_history.needs_legacy_conversion(clan_data):
                 self.convert_group_IDs()
+            # ---
             for ID in game.used_group_IDs:
                 game.used_group_IDs[ID] = CatGroup(game.used_group_IDs[ID])
+        # ---
         for cat in clan_data['clan_cats'].split(','):
             if cat in Cat.all_cats:
                 game.clan.add_cat(Cat.all_cats[cat])
             else:
                 print('WARNING: Cat not found:', cat)
         from wilder_worlds_core.roster_records import restore as _ww_restore_roster
-        _ww_restore_roster(clan_data['clan_cats'], Cat.all_cats, game.clan.clan_cats)
+        _ww_restore_roster(clan_data['clan_cats'], Cat.all_cats, game.clan.clan_cats, generated_guides=_ww_generated_guides, archived_ids=get_faded_ids())
         _ww_clan_habitats.restore(game.clan, clan_data, Cat)
         _ww_loaded_medicine_roster(clan_data.get('ww_medicine_offices'), game.clan, Cat)
         _ww_recovery_care.restore(game.clan, clan_data)
@@ -905,27 +1036,32 @@ class Clan:
         clan_customs.restore(game.clan, clan_data)
         if 'war' in clan_data:
             game.clan.war = clan_data['war']
-        load_faded_cat_ids(clan_data['clanname'])
         game.clan.last_focus_change = clan_data.get('last_focus_change')
         game.clan.clans_in_focus = clan_data.get('clans_in_focus', [])
+        # Patrolled cats
         game.patrolled = _ww_turn_actions.participant_ids(clan_data.get('patrolled_cats', []))
         game.dated_cats = _ww_turn_actions.participant_ids(clan_data.get('dated_cats', []))
         switch_set_value(Switch.patrolled, _ww_turn_actions.restore(clan_data, player_id=game.clan.your_cat.ID if game.clan.your_cat else None))
+        # Mediated flag
         if 'mediated' in clan_data:
             if not isinstance(clan_data['mediated'], list):
                 game.mediated = []
             else:
                 game.mediated = clan_data['mediated']
+        # LG: story flag
         if 'told_story' in clan_data:
             if not isinstance(clan_data['told_story'], list):
                 game.told_story = []
             else:
                 game.told_story = clan_data['told_story']
         game.clan.clan_age = clan_data['clan_age'] if 'clan_age' in clan_data else 'established'
+        # Cat who had just died
         if 'just_died' in clan_data:
             game.just_died = clan_data['just_died']
+        # Cats who need to be grieved
         if 'dead_cats_to_grieve' in clan_data:
             game.dead_cats_to_grieve = [Cat.fetch_cat(x) for x in clan_data['dead_cats_to_grieve']]
+        # Cats who are gonna grieve
         if 'grief_to_assign' in clan_data:
             game.clan.grief_strings = clan_data['grief_to_assign']
         self.load_pregnancy(game.clan)
@@ -966,13 +1102,17 @@ class Clan:
             if clan_data['focus_cat'] is None:
                 game.clan.focus_cat = None
             else:
-                game.clan.focus_cat = Cat.all_cats[clan_data['focus_cat']]
+                game.clan.focus_cat = Cat.all_cats.get(clan_data['focus_cat'])
         switch_set_value(Switch.error_message, '')
+        # Return Version Info.
         return {'version_name': clan_data.get('version_name'), 'version_commit': clan_data.get('version_commit'), 'source_build': clan_data.get('source_build')}
 
     def convert_group_IDs(self):
-
-
+        """
+        LIFEGEN FUNCTION
+        existing otherclan cats will now get a new group ID
+        so otherclan cats from old saves dont randomly join rogue groups and stuff
+        """
         for cat in Cat.all_cats_list:
             for group_ID in ['5', '6', '7']:
                 if cat.status.rank.is_any_clancat_rank():
@@ -990,45 +1130,31 @@ class Clan:
                             cat.status.group_history.insert(index, new_group_block)
 
     def load_accessories(self):
-
-
-        if get_clan_setting('all accessories'):
-            for cat in Cat.all_cats_list:
-                if game_setting_get('lifegen_sprite_changes'):
-                    acc_list = Pelt.all_lifegen_accessories
-                else:
-                    acc_list = Pelt.all_clangen_accessories
-                if 'NOTAIL' in cat.pelt.scars or 'HALFTAIL' in cat.pelt.scars:
-                    for acc in Pelt.tail_accessories:
-                        if acc in acc_list:
-                            try:
-                                acc_list.remove(acc)
-                            except ValueError:
-                                print(f'attempted to remove {acc} from possible acc list, but it was not in the list!')
-                if 'NOPAW' in cat.pelt.scars:
-                    for acc in Pelt.paw_accessories:
-                        if acc in acc_list:
-                            try:
-                                acc_list.remove(acc)
-                            except ValueError:
-                                print(f'attempted to remove {acc} from possible acc list, but it was not in the list!')
-                return acc_list
+        """
+        loads all accessories for cat inventories
+        when all accessories is toggled on
+        """
+        from wilder_worlds_core import cosmetic_inventory as _ww_wardrobe_catalogue
+        return _ww_wardrobe_catalogue.catalogue() if get_clan_setting('all accessories') else []
+                # LG
 
     def load_pregnancy(self, clan):
-
-
+        """
+        Load the information about what cat is pregnant and in what 'state' they are in the pregnancy.
+        """
         if not game.clan.name:
             return
         file_path = get_save_dir() + f'/{game.clan.name}/pregnancy.json'
         if os.path.exists(file_path):
-            with open(file_path, 'r', encoding='utf-8') as read_file:
+            with open(file_path, 'r', encoding='utf-8') as read_file:  # pylint: disable=redefined-outer-name
                 clan.pregnancy_data = ujson.load(read_file)
         else:
             clan.pregnancy_data = {}
 
     def save_pregnancy(self, clan):
-
-
+        """
+        Save the information about what cat is pregnant and in what 'state' they are in the pregnancy.
+        """
         from expansions.echoes_and_embers.vengeance_weekly import ensure_idle as _ww_vengeance_idle
         from scripts.game_structure import game as _ww_vengeance_game
         _ww_vengeance_idle(_ww_vengeance_game)
@@ -1040,13 +1166,15 @@ class Clan:
         safe_save(f'{get_save_dir()}/{game.clan.name}/pregnancy.json', clan.pregnancy_data)
 
     def load_disaster(self, clan):
-
+        """
+        TODO: DOCS
+        """
         if not game.clan.name:
             return
         file_path = get_save_dir() + f'/{game.clan.name}/disasters/primary.json'
         try:
             if os.path.exists(file_path):
-                with open(file_path, 'r', encoding='utf-8') as read_file:
+                with open(file_path, 'r', encoding='utf-8') as read_file:  # pylint: disable=redefined-outer-name
                     disaster = ujson.load(read_file)
                     if disaster:
                         clan.primary_disaster = OngoingEvent(event=disaster['event'], tags=disaster['tags'], duration=disaster['duration'], current_duration=disaster['current_duration'] if 'current_duration' in disaster else disaster['duration'], trigger_events=disaster['trigger_events'], progress_events=disaster['progress_events'], conclusion_events=disaster['conclusion_events'], secondary_disasters=disaster['secondary_disasters'], collateral_damage=disaster['collateral_damage'])
@@ -1081,7 +1209,9 @@ class Clan:
             clan.secondary_disaster = None
 
     def save_disaster(self, clan=game.clan):
-
+        """
+        TODO: DOCS
+        """
         if not clan.name:
             return
         file_path = get_save_dir() + f'/{clan.name}/disasters/primary.json'
@@ -1099,10 +1229,12 @@ class Clan:
         safe_save(f'{get_save_dir()}/{clan.name}/disasters/secondary.json', disaster)
 
     def load_future_events(self, clan):
-
-
+        """
+        Loads the Clan's saved future events
+        """
         if not game.clan.name:
             return
+        # load the current file path, if it exists in save
         file_path = f'{get_save_dir()}/{game.clan.name}/future_events.json'
         if os.path.exists(file_path):
             with open(file_path, 'r', encoding='utf-8') as save_file:
@@ -1115,31 +1247,36 @@ class Clan:
                         continue
 
     def save_future_events(self, clan):
-
-
+        """
+        saves the Clan's current future events
+        """
         save_list = []
         for event in game.clan.future_events:
             save_list.append(event.to_dict())
         safe_save(f'{get_save_dir()}/{game.clan.name}/future_events.json', save_list)
 
     def load_herb_supply(self, clan):
-
-
+        """
+        Loads the Clan's saved herb supply info
+        """
         if not game.clan.name:
             return
         save_dir = get_save_dir()
         current_file_path = save_dir + f'/{game.clan.name}/herb_supply.json'
         old_file_path = save_dir + f'/{game.clan.name}/herbs.json'
         try:
+            # load the old file path and convert the save data into current format
             if os.path.exists(old_file_path):
                 with open(old_file_path, 'r', encoding='utf-8') as save_file:
                     herbs = ujson.load(save_file)
                     clan.herb_supply = HerbSupply()
                     clan.herb_supply.convert_old_save(herbs)
+            # load the current file path, if it exists in save
             elif os.path.exists(current_file_path):
                 with open(current_file_path, 'r', encoding='utf-8') as save_file:
                     herbs = ujson.load(save_file)
                     clan.herb_supply = HerbSupply(herb_supply=herbs)
+            # else just start us with an empty herb supply
             else:
                 clan.herb_supply = HerbSupply()
             clan.herb_supply.set_required_herb_count(get_living_clan_cat_count(Cat))
@@ -1148,24 +1285,28 @@ class Clan:
             clan.herb_supply = HerbSupply()
 
     def save_herb_supply(self, clan):
-
-
+        """
+        saves the Clan's current herb supply
+        """
         if not clan.herb_supply:
             return
         combined_supply_dict = clan.herb_supply.combined_supply_dict
         combined_supply_dict = {group_key: {'storage': {herb: [int(i) for i in amounts] for herb, amounts in group_data['storage'].items()}, 'collected': {herb: int(amount) for herb, amount in group_data['collected'].items()}} for group_key, group_data in combined_supply_dict.items()}
         safe_save(f'{get_save_dir()}/{game.clan.name}/herb_supply.json', combined_supply_dict)
+        # delete old herb save file if it exists
         if os.path.exists(get_save_dir() + f'/{game.clan.name}/herbs.json'):
             os.remove(get_save_dir() + f'/{game.clan.name}/herbs.json')
 
     def load_freshkill_pile(self, clan):
-
+        """
+        TODO: DOCS
+        """
         if not game.clan.name or clan.game_mode == 'classic':
             return
         file_path = get_save_dir() + f'/{game.clan.name}/freshkill_pile.json'
         try:
             if os.path.exists(file_path):
-                with open(file_path, 'r', encoding='utf-8') as read_file:
+                with open(file_path, 'r', encoding='utf-8') as read_file:  # pylint: disable=redefined-outer-name
                     pile = ujson.load(read_file)
                     clan.freshkill_pile = FreshkillPile(pile)
                 file_path = get_save_dir() + f'/{game.clan.name}/nutrition_info.json'
@@ -1187,7 +1328,9 @@ class Clan:
             clan.freshkill_pile = FreshkillPile()
 
     def save_freshkill_pile(self, clan):
-
+        """
+        TODO: DOCS
+        """
         if clan.game_mode == 'classic' or not clan.freshkill_pile:
             return
         data = {}
@@ -1202,6 +1345,7 @@ class Clan:
         safe_save(str(folder / 'freshkill_pile.json'), clan.freshkill_pile.pile)
         safe_save(str(folder / 'nutrition_info.json'), data)
 
+    ## Properties
     @property
     def reputation(self):
         return self._reputation
@@ -1216,8 +1360,10 @@ class Clan:
 
     @property
     def temperament(self) -> tuple[str, str]:
-
-
+        """Temperament is determined whenever it's accessed. This makes sure it's always accurate to the
+        current cats in the Clan. However, determining Clan temperament is slow!
+        Clan temperament should be used as sparsely as possible, since
+        it's pretty resource-intensive to determine it."""
         leader = Cat.fetch_cat(self.leader) if isinstance(Cat.fetch_cat(self.leader), Cat) else None
         deputy = Cat.fetch_cat(self.deputy) if isinstance(Cat.fetch_cat(self.deputy), Cat) else None
         medicine_cats = find_alive_cats_with_rank(Cat, [CatRank.MEDICINE_CAT])
@@ -1226,26 +1372,31 @@ class Clan:
         aggression_list = []
         lawfulness_list = []
         stability_list = []
+        # 3x influence
         if leader:
             sociability_list += [leader.personality.sociability] * 3
             aggression_list += [leader.personality.aggression] * 3
             lawfulness_list += [leader.personality.lawfulness] * 3
             stability_list += [leader.personality.stability] * 3
+        # 2x influence
         if deputy:
             sociability_list += [deputy.personality.sociability] * 2
             aggression_list += [deputy.personality.aggression] * 2
             lawfulness_list += [deputy.personality.lawfulness] * 2
             stability_list += [deputy.personality.stability] * 2
+        # collective influence
         if medicine_cats:
             sociability_list.append(statistics.median([i.personality.sociability for i in medicine_cats]))
             aggression_list.append(statistics.median([i.personality.aggression for i in medicine_cats]))
             lawfulness_list.append(statistics.median([i.personality.lawfulness for i in medicine_cats]))
             stability_list.append(statistics.median([i.personality.stability for i in medicine_cats]))
+        # collective influence
         if all_other_cats:
             sociability_list.append(statistics.median([i.personality.sociability for i in all_other_cats]))
             aggression_list.append(statistics.median([i.personality.aggression for i in all_other_cats]))
             lawfulness_list.append(statistics.median([i.personality.lawfulness for i in all_other_cats]))
             stability_list.append(statistics.median([i.personality.stability for i in all_other_cats]))
+        # mean of [leader, leader, leader, deputy, deputy, medicine_cats, all_other_cats]
         clan_sociability = round(statistics.mean(sociability_list))
         clan_aggression = round(statistics.mean(aggression_list))
         clan_lawfulness = round(statistics.mean(lawfulness_list))
@@ -1260,7 +1411,9 @@ class Clan:
         return
 
 class OtherClan:
-
+    """
+    TODO: DOCS
+    """
     interaction_dict = {'ally': ['offend', 'praise'], 'neutral': ['provoke', 'befriend'], 'hostile': ['antagonize', 'appease', 'declare']}
     first_temper_list = []
     second_temper_list = []
@@ -1275,40 +1428,50 @@ class OtherClan:
             self.group_ID = game.get_free_group_ID(CatGroup.OTHER_CLAN)
         game.clan.other_clan_IDs.append(self.group_ID)
         self.name = name
-        if not self.name:
+        if not self.name:  # find name if clan has no name yet
             used_names = [str(i.name) for i in game.clan.all_other_clans] + [game.clan.displayname]
+            # making sure we don't repeat a name
             self.name = _ww_name_generation.choose_clan(names.names_dict, used_names, choice)
         self.relations = randint(8, 12) if relations is None else relations
         self.temperament: tuple[str, str]
+        # detect old saves and convert
         if isinstance(temperament, str):
             used_tempers = []
             for clan in game.clan.all_other_clans:
                 used_tempers.extend(clan.temperament)
             self.temperament = (temperament, choice([x for x in self.second_temper_list if x not in used_tempers]))
+        # assign if a saved temper exists
         elif temperament:
             self.temperament = temperament
+        # find temperament
         else:
             used_tempers = []
             for clan in game.clan.all_other_clans:
                 used_tempers.extend(clan.temperament)
             self.temperament = (choice([x for x in self.first_temper_list if x not in used_tempers]), choice([x for x in self.second_temper_list if x not in used_tempers]))
-        self.chosen_symbol = None
+        self.chosen_symbol = None  # have to establish None first so that clan_symbol_sprite works
         self.chosen_symbol = chosen_symbol if chosen_symbol else clan_symbol_sprite(self, return_string=True)
 
     def __repr__(self):
+        # has indicators that this is unlocalized, just in case
         return f'{self.name}Clan'
 
     def get_standing(self) -> Literal['ally', 'neutral', 'hostile']:
+        """
+        Gets if OtherClan is an ally, neutral, or hostile.
 
-
+        :return: One of "ally", "neutral" or "hostile".
+        """
         if self.relations > 17:
             return 'ally'
         elif 7 <= self.relations <= 17:
             return 'neutral'
-        return 'hostile'
+        return 'hostile'  # self.relations < 7
 
 class Afterlife:
-
+    """
+    Currently just used for tracking temperament & facets. All facets default to 8 if influencing_cats is empty.
+    """
 
     def __init__(self):
         self.influencing_cats: set[str] = set()
@@ -1370,8 +1533,11 @@ class Afterlife:
         return get_temper_alignment(self.sociability, self.aggression, self.lawfulness, self.stability)
 
     def adjust_facets_by_cat(self, cat: Cat, do_removal: bool=False):
-
-
+        """
+        Adjusts the afterlife's facet averages according to the facets of the given cat
+        :param cat: The cat object adjust facets by
+        :param do_removal: Set True if the cat's facets are being removed from the afterlife's
+        """
         if do_removal:
             self.influencing_cats.remove(cat.ID)
         else:
@@ -1394,22 +1560,31 @@ class Afterlife:
 
     @staticmethod
     def _get_adjusted_facet_average(total: int, num_of_influencers: int) -> int:
-
-
+        """
+        Handles the math for adjust average facets.
+        :param total: The facet's total value derived from all influencing cats
+        :param num_of_influencers: The number of cats influencing the average
+        :return: The adjusted average
+        """
         if not num_of_influencers:
             return 0
         return total // num_of_influencers
 
 def get_temper_alignment(sociability: int, aggression: int, lawfulness: int, stability: int) -> tuple[str, str]:
-
-
+    """
+    Returns the temperament strings associated with given values
+    """
     first_temper = _find_alignment(constants.TEMPERAMENT_DICTS[0], sociability, aggression)
     second_temper = _find_alignment(constants.TEMPERAMENT_DICTS[1], lawfulness, stability)
     return (first_temper, second_temper)
 
 def _find_alignment(temper_dict: dict, first_value: int, second_value: int) -> str:
-
-
+    """
+    Helper function that returns the string on a temper alignment chart for the first and second values.
+    :param temper_dict: The temper alignment chart dictionary.
+    :param first_value: The first value to find the alignment for. This is the chart's "y_value", or when viewing it as a dictionary: its keys.
+    :param second_value: The second value to find the alignment for. This is the chart's "x-value", or when viewing it as a dictionary: its values.
+    """
     if 11 <= first_value:
         temper = list(temper_dict.values())[2]
     elif 7 <= first_value:
@@ -1440,8 +1615,8 @@ from wilder_worlds_core.specialist_roles import install_clan as _ww_specialist_i
 _ww_specialist_install_clan(Clan, game)
 from wilder_worlds_core import initial_parentage as _ww_initial_parentage
 from wilder_worlds_core import starting_families as _ww_starting_families
+from wilder_worlds_core import outsider_factions as _ww_outsider_factions
 _ww_starting_families.install(Clan, Cat, game)
 from wilder_worlds_core import starting_preferences as _ww_starting_preferences
 from wilder_worlds_core.specialist_roles import initialize_pupils as _ww_initialize_specialist_pupils
-
 from wilder_worlds_core import clan_focus as _ww_clan_focus

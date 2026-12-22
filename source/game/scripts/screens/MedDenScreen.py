@@ -237,6 +237,7 @@ class MedDenScreen(Screens):
             self.med_info.kill()
         if self.med_name:
             self.med_name.kill()
+        # get the med cats
         self.meds = _ww_medicine_medics(Cat, game, game.clan.your_cat, [CatRank.MEDICINE_CAT, CatRank.MEDICINE_APPRENTICE], sort=True)
         if not self.meds:
             all_pages = []
@@ -282,8 +283,10 @@ class MedDenScreen(Screens):
             self.med_info.set_text('<br>'.join(info_list))
 
     def update_sick_cats(self):
-
-
+        """
+        set tab showing as either self.in_den_cats, self.out_den_cats, or self.minor_cats; whichever one you want to
+        display and update
+        """
         self.clear_cat_buttons()
         tab_list = self.tab_list
         if not tab_list:
@@ -291,10 +294,12 @@ class MedDenScreen(Screens):
         else:
             all_pages = self.chunks(tab_list, 10)
         self.current_page = max(1, min(self.current_page, len(all_pages)))
+        # Check for empty list (no cats)
         if all_pages:
             self.display_cats = all_pages[self.current_page - 1]
         else:
             self.display_cats = []
+        # Update next and previous page buttons
         if len(all_pages) <= 1:
             self.next_page.disable()
             self.last_page.disable()
@@ -345,6 +350,7 @@ class MedDenScreen(Screens):
                 display = herb_supply.herb[herb].plural_display if count > 1 else herb_supply.herb[herb].singular_display
                 herb_list.append(f'{count} {display}')
         if len(herb_list) <= 10:
+            # classic doesn't display herbs
             if game.clan.game_mode == 'classic':
                 herb_display = None
             else:
@@ -356,7 +362,7 @@ class MedDenScreen(Screens):
             pair = []
             added = False
             for y in range(len(herb_list)):
-                if count % 2 == 0:
+                if count % 2 == 0:  # checking if count is an even number
                     count += 1
                     pair.append(herb_list[y])
                     holding_pairs.append('   -   '.join(pair))
@@ -369,11 +375,13 @@ class MedDenScreen(Screens):
                     added = False
             if added is False:
                 holding_pairs.extend(pair)
+            # classic doesn't display herbs
             if game.clan.game_mode == 'classic':
                 herb_display = None
             else:
                 herb_display = '<br>'.join(holding_pairs)
             self.den_base = UIImageButton(ui_scale(pygame.Rect((108, 95), (396, 224))), '', object_id='#med_cat_den_hover_big', tool_tip_text=herb_display, manager=MANAGER)
+        # otherwise draw the herbs you have
         herbs = game.clan.herb_supply.entire_supply
         for herb, count in herbs.items():
             if count <= 0:

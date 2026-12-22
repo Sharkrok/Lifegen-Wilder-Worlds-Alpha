@@ -10,14 +10,15 @@ STATES = frozenset({"sick", "grieving", "shunned", "injured"})
 
 
 def conversation_order(shuffled, history, speaker=None, listener=None):
-
+    """Try fresh openings first. Keep every candidate for the cast checks."""
     from dialogue.voices import disposition
 
     stance = disposition(speaker, listener)
     if len(shuffled) < 2 or (not history and stance == "neutral"):
         return shuffled
 
-
+    # Several scenes share the same speech but apply to different cats.
+    # Compare the actual lines as well as the keys available in this bank.
     latest = {
         key: index
         for index, key in enumerate(history[-32:])
@@ -41,8 +42,8 @@ def conversation_order(shuffled, history, speaker=None, listener=None):
             return -2, 0, -1
         last = latest.get(key, -1)
         recent = heard.get(opening(block), last)
-
-
+        # Resolve the cast in the usual way. Only the speaker's own conditions
+        # can make a line more specific to this listener.
         for rule in block.get("relationships") or ():
             if (not isinstance(rule, dict) or rule.get("cats_from") != ["t_c"]
                     or rule.get("cats_to") != ["y_c"]):
@@ -60,7 +61,7 @@ def conversation_order(shuffled, history, speaker=None, listener=None):
         "respectful": {"min_respect_50"},
     }.get(stance, ())
 
-
+    # A stable sort keeps the original shuffle for ties and uses no more draws.
     return sorted(shuffled, key=priority)
 
 
@@ -184,7 +185,7 @@ def response(cat, you, game, pools):
             and not verified.intersection(STATES | {"player_grieving", "player_sick", "player_injured"})):
         personal = familiar_words(cat, verified, stance)
         if stance in ("hostile", "guarded", "devoted"):
-
+            # Don't let a generic rank greeting override a very strong feeling.
             options = personal
         else:
             options.extend(personal)
@@ -234,6 +235,8 @@ def response(cat, you, game, pools):
     return chosen[0], text
 
 
+# Keep choice labels short enough to read in the ordinary Talk menu. Only
+# the speaker's opinion changes. The MC's reply belongs to the player.
 def exchange(intro, *choices):
     result = {"intro": list(intro), "intro_choices": {}}
     for index, (label, text, field, amount) in enumerate(choices, 1):
@@ -245,6 +248,70 @@ def exchange(intro, *choices):
                 cats_from=["t_c"], cats_to=["y_c"], values=[field], amount=amount, mutual=False
             )])
     return result
+
+
+def camp_memory_replies(cat, you, game, selected):
+    from dialogue.voices import disposition
+    from .remembered_talk import camp_memories
+    from .social_news import tick
+
+    key, opening = selected
+    if not key.startswith("remember.camp."):
+        return None
+    stance = disposition(cat, you)
+    if stance in ("hostile", "guarded"):
+        return None
+    for memory in camp_memories(cat, you, tick(game)):
+        expected = f"remember.camp.{memory['thread']}.{memory['stage']}.{memory['tick']}"
+        if key != expected:
+            continue
+        if memory["topic"] == "competition" and memory["stage"] == 2 and memory["warm"]:
+            contest = memory.get("competition", {})
+            if isinstance(contest, dict) and "scores" in contest:
+                winner = contest.get("winner")
+                reaction = ("We both got something out of it. I didn't mind tying." if winner is None else
+                            "It felt good to see my practice pay off." if winner == cat.ID else
+                            "I've been thinking about trying a different approach next time.")
+                return exchange([opening],
+                    ("Did you enjoy the challenge?", reaction, "comfort", 2),
+                    ("You were both impressive.", "Thanks. It can be good to have someone else to practise with.", "like", 2),
+                    ("Leave them to their duties.", "I ought to be getting on, too.", "like", 0))
+        if memory["warm"]:
+            return exchange([opening],
+                ("I'm glad it went well.", "So am I. It was good to have a little time together.", "comfort", 2),
+                ("Would you like to tell me more?", "Another time, perhaps. I don't want to keep you from your day.", "trust", 1),
+                ("Let them get back to their day.", "[t_c gives you a small nod and heads off.]", "like", 0))
+        return exchange([opening],
+            ("I'm here if you want to talk.", "Thank you. I might take you up on that once I've had a chance to think.", "trust", 2),
+            ("Give them some space.", "I appreciate that, y_c. I'll be all right.", "comfort", 1),
+            ("Change the subject.", "[t_c turns their attention to the rest of camp.]", "like", 0))
+    return None
+
+
+def clinic_memory_replies(cat, you, game, selected):
+    from dialogue.voices import disposition
+    from .remembered_talk import clinic_memories
+    from .social_news import tick
+    from .recovery_moments import conditions
+
+    key, opening = selected
+    if not key.startswith("remember.clinic.") or disposition(cat, you) in ("hostile", "guarded"):
+        return None
+    for row in clinic_memories(cat, you, game, tick(game)):
+        if key != f"remember.clinic.{row['key']}.{row['ww_tick']}":
+            continue
+        if row["patient"] == cat.ID:
+            prior = {item.get("name") for item in row["followups"] if isinstance(item, dict) and isinstance(item.get("name"), str)}
+            symptoms = [item["name"] for item in conditions(cat) if item["name"] in prior]
+            result = ("I'm still having trouble with " + ", ".join(symptoms) + ". Could you keep an eye on me?"
+                      if symptoms else "None of those symptoms are bothering me today. I'm glad of that.")
+            return exchange([opening], ("How have you been feeling?", result, "trust", 2),
+                            ("I'm glad I could help.", "I appreciate it, y_c.", "comfort", 1),
+                            ("Let them return to their day.", "[t_c dips their head.]", "like", 0))
+        return exchange([opening], ("What should I watch for?", "If your symptoms change or come back, let me know so we can check on you.", "trust", 2),
+                        ("Thanks for checking on me.", "Of course. Come find me if you need anything.", "comfort", 1),
+                        ("Talk another time.", "[t_c nods.]", "like", 0))
+    return None
 
 
 def vigil_opening(cat, you, game):
@@ -379,6 +446,9 @@ def install(owner, game):
             return key, block
         revised = deepcopy(block)
         revised["intro"] = [selected[1]]
+        replies = camp_memory_replies(self.cat, self.you, game, selected) or clinic_memory_replies(self.cat, self.you, game, selected)
+        if replies:
+            revised.update(replies)
         revised["_ww_supplemental_response_id"] = selected[0]
         self._ww_response_id = selected[0]
         return key, revised
@@ -388,13 +458,13 @@ def install(owner, game):
 
 
 def familiar_words(cat, verified, stance):
-
+    """Everyday conversation only. A special scene or medical update has its own words."""
     from dialogue.voices import upbringing, temperament
 
     home = upbringing(cat)
     manner = temperament(cat)
-
-
+    # A sharp tongue doesn't disappear around a friend. What changes is where
+    # the joke lands, who gets to stay and how much the speaker lets slip.
     voices = {
         "hostile": {
             "quiet": "I waited for you to leave. You didn’t. So I will.",
@@ -492,7 +562,7 @@ def familiar_words(cat, verified, stance):
 
 
 def camp_scene(key, speaker, listener, block):
-
+    """Keep the original cast, conditions and scene keys. Only change spoken text."""
     if key not in {
         "warrior_14", "warrior_15", "warrior_16", "warrior_17", "warrior_18", "warrior_19",
         "brooding_like_6", "brooding_nice_tokit01", "brooding_kitten6", "brooding_kitten8",

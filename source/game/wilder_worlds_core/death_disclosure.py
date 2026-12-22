@@ -1,3 +1,6 @@
+"""Keep each revelation attached to one encounter, even after a revival."""
+
+
 def entries(history, role, field, target):
     rows = (history.murder or {}).get(role, ())
     return [row for row in rows if isinstance(row, dict)
@@ -6,7 +9,7 @@ def entries(history, role, field, target):
 
 
 def matching(history, victim, killer_id, moon=None, occurrence=None):
-
+    """Use the latest incident for native calls made just after a death."""
     left = entries(history, "is_murderer", "victim", victim.ID)
     right = entries(victim.history, "is_victim", "murderer", killer_id)
     if moon is None:
@@ -85,7 +88,7 @@ def disclose(history, victim, killer_id, world, public=False, witnesses=None, sh
     rows = matching(history, victim, killer_id, moon, occurrence)
     if not rows:
         return False
-
+    # Validate both sides before writing either. Some legacy saves used booleans.
     changes = []
     for row in rows:
         saved = row.get("revealed", False)

@@ -1,3 +1,4 @@
+"""Archive native events at stable moon/save boundaries; no frame polling."""
 from collections import Counter
 from copy import deepcopy
 from dataclasses import dataclass, field
@@ -150,7 +151,7 @@ def merged(records, fresh):
     return result
 
 def legacy_rows(entries):
-
+    """Preserve Companion's native-save observations without guessing dates or names."""
     if not isinstance(entries, list):
         raise ValueError('Companion event archive must be a list')
     counters, rows = (Counter(), [])
@@ -271,18 +272,54 @@ def save(game):
         logger.exception('Native journal save failed; retaining pending records')
         raise
 
-def view(game, cat_id=None, category='All'):
+_CHANGE_TYPES = frozenset({
+    "observed_change", "appearance_edit", "body_edit", "accessory_edit",
+    "personal_edit", "kit_creation", "revival", "revival_reconciliation",
+    "legacy_queue_edit", "legacy_queue_cancel", "legacy_queue_repair",
+    "interaction_repair",
+})
+_JOURNAL_TYPES = {
+    "Other clans": "other_clans",
+    "Interactions": "interaction_result",
+    "Patrols": "patrol_result",
+    "Deputies": "deputy_appointment",
+}
 
+
+def _matches_category(row, category):
+    if category == "All":
+        return True
+    if category == "Health":
+        from .health import is_health_record
+        return is_health_record(row)
+    types = row.get("types", ())
+    if category == "Changes":
+        return not _CHANGE_TYPES.isdisjoint(types)
+    return _JOURNAL_TYPES.get(category) in types
+
+
+def _journal_sort(row):
+    week = row.get("observed_week")
+    return (-row["observed_moon"], -(week if week is not None else -1),
+            -row.get("interaction_sequence", 0), row["category"], row["text"], row["uid"])
+
+
+def view(game, cat_id=None, category='All'):
+    """Read and filter journal entries without saving or capturing new events."""
     from scripts.cat.cats import Cat
-    from .health import is_health_record
-    state = getattr(game.clan, '_ww_journal', None)
+    from expansions.interwoven_fates.event_visibility import visible_journal
+
+    state = getattr(game.clan, "_ww_journal", None)
     if state is None:
         state = State(game.clan.name, snapshot=population(Cat.all_cats, residence_labels(game.clan)))
     fresh = event_rows(game.cur_events_list, Cat.all_cats, game.clan, state)
-    from expansions.interwoven_fates.event_visibility import visible_journal
     viewer = game.clan.your_cat
-    rows = (row for row in merged(state.records, fresh).values() if visible_journal(row, viewer))
-    return tuple(sorted((row for row in rows if (cat_id is None or str(cat_id) in row['cats']) and (category == 'All' or (category == 'Changes' and bool({'observed_change', 'appearance_edit', 'body_edit', 'accessory_edit', 'personal_edit', 'kit_creation', 'revival', 'revival_reconciliation', 'legacy_queue_edit', 'legacy_queue_cancel', 'legacy_queue_repair', 'interaction_repair'} & set(row.get('types', [])))) or (category == 'Other clans' and 'other_clans' in row.get('types', [])) or (category == 'Interactions' and 'interaction_result' in row.get('types', [])) or (category == 'Patrols' and 'patrol_result' in row.get('types', [])) or (category == 'Deputies' and 'deputy_appointment' in row.get('types', [])) or (category == 'Health' and is_health_record(row)))), key=lambda row: (-row['observed_moon'], -(row.get('observed_week') if row.get('observed_week') is not None else -1), -row.get('interaction_sequence', 0), row['category'], row['text'], row['uid'])))
+    rows = (row for row in merged(state.records, fresh).values()
+            if (cat_id is None or str(cat_id) in row["cats"])
+            and _matches_category(row, category)
+            and visible_journal(row, viewer))
+    return tuple(sorted(rows, key=_journal_sort))
+
 
 def calendar_week(clan):
     from integration.quarter_moon.clock import Calendar
@@ -355,9 +392,12 @@ from .litter_experiences import install_journal as _ww_observe_litter_experience
 _ww_observe_litter_experiences(__import__('sys').modules[__name__])
 from expansions.echoes_of_the_clans import pregnancy_news as _ww_pregnancy_news
 from wilder_worlds_core import leader_event_privacy as _ww_leader_news
-_ww_leader_native_view = view
+_view_with_gifts = view
 
-def view(game, cat_id=None, category='All'):
+def _view_with_privacy(game, cat_id=None, category='All'):
     from wilder_worlds_core.nursery_patrols import journal
-    visible = (row for row in _ww_leader_native_view(game, cat_id, category) if _ww_leader_news.visible_journal(row, game))
+    visible = (row for row in _view_with_gifts(game, cat_id, category) if _ww_leader_news.visible_journal(row, game))
     return tuple(journal(visible, game))
+
+
+view = _view_with_privacy

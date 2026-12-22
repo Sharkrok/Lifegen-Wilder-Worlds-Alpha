@@ -54,7 +54,8 @@ class ChooseRebornScreen(Screens):
                 self.selected_cat = event.ui_element.return_cat_object()
                 self.update_selected_cat()
                 self.update_tabs()
-
+                
+            # self.update_buttons()
             elif event.ui_element == self.confirm_cat and self.selected_cat:
                 self.update_selected_cat()
                 self.change_cat(self.selected_cat)
@@ -63,7 +64,8 @@ class ChooseRebornScreen(Screens):
                 else:
                     switch_set_value(Switch.continue_after_death, True)
 
-
+                
+            # self.update_buttons()
             elif event.ui_element == self.back_button:
                 self.change_screen(GameScreen.PROFILE)
                 switch_set_value(Switch.continue_after_death, False)
@@ -119,7 +121,7 @@ class ChooseRebornScreen(Screens):
             elif event.ui_element == self.previous_page_button:
                 self.current_page -= 1
                 self.update_cat_list()
-
+            
 
     def display_change_save(self):
         state = super().display_change_save()
@@ -175,7 +177,7 @@ class ChooseRebornScreen(Screens):
             object_id="@buttonstyles_squoval",
         )
         self.confirm_cat.disable()
-
+       
         self.previous_page_button = UISurfaceImageButton(
             ui_scale(pygame.Rect((315, 579), (34, 34))),
             Icon.ARROW_LEFT,
@@ -268,13 +270,17 @@ class ChooseRebornScreen(Screens):
             }[self.current_sublist].disable()
         if self.selected_cat not in self.get_valid_cats():
             self.selected_cat = None
-        self.update_selected_cat()
+        self.update_selected_cat()  # Updates the image and details of selected cat
         self.update_cat_list()
+        
 
-
+    # self.update_buttons()
     def exit_screen(self):
 
-
+        
+        
+        # self.selected_details["selected_image"].kill()
+        # self.selected_details["selected_info"].kill()
         for ele in self.cat_list_buttons:
             self.cat_list_buttons[ele].kill()
         self.cat_list_buttons = {}
@@ -324,7 +330,8 @@ class ChooseRebornScreen(Screens):
         game.cur_events_list.clear()
         game.clan.your_cat = new_mentor
 
-
+        # resetting talked_to so the new MC can talk to a cat
+        # the old one previously talked to in the same moon
         for cat in Cat.all_cats_list:
             if cat.talked_to is True:
                 cat.talked_to = False
@@ -337,7 +344,7 @@ class ChooseRebornScreen(Screens):
         self.change_screen(GameScreen.PROFILE)
 
     def update_selected_cat(self):
-
+        """Updates the image and information on the currently selected mentor"""
         for ele in self.selected_details:
             self.selected_details[ele].kill()
         self.selected_details = {}
@@ -364,8 +371,8 @@ class ChooseRebornScreen(Screens):
                 object_id="#text_box_22_horizcenter_vertcenter_spacing_95",
                 manager=MANAGER)
 
-            name = str(self.selected_cat.name)
-            if 11 <= len(name):
+            name = str(self.selected_cat.name)  # get name
+            if 11 <= len(name):  # check name length
                 short_name = str(name)[0:9]
                 name = short_name + '...'
             self.selected_details["mentor_name"] = pygame_gui.elements.ui_label.UILabel(
@@ -374,13 +381,13 @@ class ChooseRebornScreen(Screens):
                 object_id="#text_box_34_horizcenter", manager=MANAGER)
 
     def update_cat_list(self):
-
+        """Updates the cat sprite buttons."""
         valid_mentors = self.chunks(self.get_valid_cats(), 30)
 
-
+        # clamp current page to a valid page number
         self.current_page = max(1, min(self.current_page, len(valid_mentors)))
 
-
+        # Handle which next buttons are clickable.
         if len(valid_mentors) <= 1:
             self.previous_page_button.disable()
             self.next_page_button.disable()
@@ -397,7 +404,7 @@ class ChooseRebornScreen(Screens):
         if valid_mentors:
             display_cats = valid_mentors[self.current_page - 1]
 
-
+        # Kill all the currently displayed cats.
         for ele in self.cat_list_buttons:
             self.cat_list_buttons[ele].kill()
         self.cat_list_buttons = {}
@@ -444,7 +451,7 @@ class ChooseRebornScreen(Screens):
         else:
             self.confirm_cat.enable()
             self.cant_switch_warning.hide()
-
+        
         if self.current_list == "alive":
             self.starclan_tab.hide()
             self.darkforest_tab.hide()
@@ -486,7 +493,7 @@ class ChooseRebornScreen(Screens):
                         ):
                         valid_mentors.append(cat)
 
-
+        
         return valid_mentors
 
     def on_use(self):

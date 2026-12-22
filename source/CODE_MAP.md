@@ -11,6 +11,7 @@ I put the game in [game/](game/) so you can open the whole project without havin
 | Settings and credits | [SettingsScreen.py](game/scripts/screens/SettingsScreen.py), [Mod Info](game/resources/credits_text.json) and [Clan settings](game/scripts/screens/ClanSettingsScreen.py) |
 | Making a Clan | [MakeClanScreen.py](game/scripts/screens/MakeClanScreen.py), [starting preferences](game/wilder_worlds_core/starting_preferences_ui.py) and [family backgrounds](game/wilder_worlds_core/initial_parentage.py) |
 | Your cat's profile | [ProfileScreen.py](game/scripts/screens/ProfileScreen.py) and [profile panels](game/wilder_worlds_core/profile_panels.py) |
+| Wardrobe and accessory ownership | [Wardrobe](game/wilder_worlds_core/wardrobe.py) and [cosmetic inventory](game/wilder_worlds_core/cosmetic_inventory.py) |
 | Conversations | [TalkScreen.py](game/scripts/screens/TalkScreen.py), [LifeGen dialogue](game/resources/lang/en/lifegen_talk/), [WW dialogue](game/dialogue/) and [who knows what](game/wilder_worlds_core/social_news.py) |
 | Events and skips | [EventsScreen.py](game/scripts/screens/EventsScreen.py), [weekly clock](game/integration/quarter_moon/clock.py), [skip controls](game/integration/quarter_moon/events_ui.py) and [Journal](game/integration/core_features/journal.py) |
 | Patrols | [PatrolScreen.py](game/scripts/screens/PatrolScreen.py), [patrol controls](game/wilder_worlds_core/patrol_authority_ui.py) and [patrol text](game/resources/lang/en/patrols/) |

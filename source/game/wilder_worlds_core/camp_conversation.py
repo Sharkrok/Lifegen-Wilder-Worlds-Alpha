@@ -98,6 +98,8 @@ def take_return(screen, game):
     value = game.__dict__.pop(RETURN, None)
     if not current(value, game) or value["den"] != screen.name:
         return None
+    # The main loop has now closed Talk and entered the den. Restoring this
+    # earlier would tell it to close the old Camp screen a second time.
     game.last_screen_forupdate = value["origin"]
     game.last_screen_forProfile = value["profile_origin"]
     game.last_list_forProfile = value["list_origin"]

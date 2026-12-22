@@ -289,6 +289,7 @@ def next_step(account, learner, owner, game):
     return "You can try again. We just need to find a time when you and the cat who’ll assess you are both free."
 
 
+# Mentor opening, apprentice opening, and the reassurance a player mentor can give.
 _LESSONS = {
     "withdrawn": (
         "We stopped early. I hope you know the work you did still counts.",
@@ -349,7 +350,7 @@ _LESSONS = {
 
 
 def debrief(account, pupil_view):
-
+    """The two cats who took part can talk about the exercise in private."""
     pair = _LESSONS.get(account["outcome"])
     if account["outcome"] == "coordination" and account.get("task") == SCENES["follow_practice_trail"]["title"]:
         pair = (
@@ -428,8 +429,8 @@ def open_topic(speaker, player, owner, game, offered):
     subject = "your" if pupil_view else "my"
     opening = f"About {subject} {exercise}… {status}"
     feedback = account["feedback"]
-
-
+    # Saved accounts can also hold older narrative summaries. Only replay
+    # a direct quote as speech when both names still match its attribution.
     prefix = f'{assessor.name} tells {learner.name}, “'
     if feedback.startswith(prefix) and feedback.endswith("”"):
         feedback = feedback[len(prefix):-1]

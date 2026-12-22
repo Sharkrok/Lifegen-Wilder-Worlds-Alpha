@@ -218,9 +218,9 @@ def error(cat, period, game, *, exclude=None):
     return f"{LABELS[period]} is {state} for {row['focus']}. Choose another free time."
 
 
-def departure_error(cat, period, game):
+def departure_error(cat, period, game, *, include_field=True):
     return error(cat, period, game) or (
-        "That patrol time is already spent." if field_used(cat, period, game) else ""
+        "That patrol time is already spent." if include_field and field_used(cat, period, game) else ""
     )
 
 

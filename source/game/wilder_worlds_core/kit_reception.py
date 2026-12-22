@@ -213,7 +213,8 @@ def describe(text, kits, owner, game, choose, change, *, group=None, patrol=None
     from .recovery_moments import present
     from .medical_care import patient_tab
 
-
+    # A returning patrol can still be marked out of camp. A second parent
+    # on an unrelated trip shouldn't get questioned or gain trust here.
     home = group or current_group(carers[0], game.clan)
     scene = patrol_scene(patrol, owner, game, home) if home else None
     party = scene["participants"] if scene else ()

@@ -72,8 +72,22 @@ class UIManager(pygame_gui.UIManager):
         wrap_width: Optional[int] = None,
         text_kwargs: Optional[Dict[str, str]] = None,
     ) -> IUITooltipInterface:
+        """
+        Creates a tool tip ands returns it. Have hidden this away in the manager, so we can call it
+        from other UI elements and create tool tips without creating cyclical import problems.
 
+        :param text: The tool tips text, can utilise the HTML subset used in all UITextBoxes.
+        :param position: The screen position to create the tool tip for.
+        :param hover_distance: The distance we should hover away from our target position.
+        :param parent_element: The UIElement that spawned this tool tip.
+        :param object_id: the object_id of the tooltip.
+        :param wrap_width: an optional width for the tool tip, will overwrite any value from the theme file.
+        :param text_kwargs: a dictionary of variable arguments to pass to the translated string
+                            useful when you have multiple translations that need variables inserted
+                            in the middle.
 
+        :return: A tool tip placed somewhere on the screen.
+        """
         tool_tip = UITooltip(
             text,
             hover_distance,
@@ -87,8 +101,11 @@ class UIManager(pygame_gui.UIManager):
         return tool_tip
 
     def set_offset(self, offset: Tuple[int, int]):
+        """
+        Sets the screen offset.
 
-
+        :param offset: the offset to set
+        """
         self.offset = offset
         self.root_container.set_position(offset)
         self.ui_window_stack.root_container.set_position(offset)
@@ -100,7 +117,7 @@ class UIManagerContainer(
     pygame_gui.core.interfaces.IUIContainerInterface,
     pygame_gui.core.interfaces.IContainerLikeInterface,
 ):
-
+    """For exclusive use by the UIManager to ensure we blit backgrounds to the right place"""
 
     def __init__(
         self,

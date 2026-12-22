@@ -16,14 +16,24 @@ from scripts.game_structure.localization import load_lang_resource
 
 
 class Welcoming_Events:
-
+    """All events which are related to welcome a new cat in the clan."""
 
     currently_loaded_lang = None
 
     @staticmethod
     def welcome_cat(clan_cat: Cat, new_cat: Cat) -> None:
+        """Checks and triggers the welcome event from the Clan cat to the new cat.
 
+        Parameters
+        ----------
+        clan_cat : Cat
+            the Clan cat which welcome the new cat
+        new_cat : Cat
+            new cat which will be welcomed
 
+        Returns
+        -------
+        """
         if new_cat.ID == clan_cat.ID:
             return
 
@@ -31,7 +41,7 @@ class Welcoming_Events:
             Welcoming_Events.currently_loaded_lang = i18n.config.get("locale")
             Welcoming_Events.rebuild_dicts()
 
-
+        # setup the status as "key" to use it
         rank = clan_cat.status.rank
         if rank.is_any_medicine_rank():
             rank = "medicine"
@@ -39,7 +49,7 @@ class Welcoming_Events:
         if rank == CatRank.MEDIATOR_APPRENTICE:
             rank = CatRank.MEDIATOR
 
-
+        # collect all events
         possible_events = deepcopy(GENERAL_WELCOMING)
         if rank not in WELCOMING_MASTER_DICT:
             print(f"ERROR: there is no welcoming json for the rank {rank}")
@@ -49,20 +59,20 @@ class Welcoming_Events:
             possible_events, new_cat
         )
 
-
+        # choose which interaction will be displayed
         random_interaction = choice(filtered_events)
         interaction_str = choice(random_interaction.interactions)
 
-
+        # prepare string for display
         interaction_str = event_text_adjust(
             Cat, interaction_str, main_cat=clan_cat, random_cat=new_cat
         )
 
-
+        # influence the relationship
         new_to_clan_cat = constants.CONFIG["new_cat"]["rel_buff"]["new_to_clan_cat"]
         clan_cat_to_new = constants.CONFIG["new_cat"]["rel_buff"]["clan_cat_to_new"]
 
-
+        # the effect is set through the settings, therefore a rough assumption has to be made
         if any(val > 0 for val in clan_cat_to_new.values()):
             effect = " (positive effect)"
         else:
@@ -82,7 +92,7 @@ class Welcoming_Events:
             **clan_cat_to_new,
         )
 
-
+        # add it to the event list
         game.cur_events_list.append(
             Single_Event(
                 interaction_str,
@@ -105,7 +115,7 @@ class Welcoming_Events:
         )
         for file in os.listdir(
             fallback_path
-        ):
+        ):  # always use fallback bcs english must exist
             if "general.json" == file:
                 continue
             rank = file.split(".")[0]
@@ -123,8 +133,19 @@ class Welcoming_Events:
 
     @staticmethod
     def filter_welcome_interactions(welcome_interactions: list, new_cat: Cat) -> list:
+        """Filter welcome events based on states.
 
+        Parameters
+        ----------
+        welcome_interactions : list
+            a list of welcome interaction
+        new_cat : Cat
+            new cat which will be welcomed
 
+        Returns
+        -------
+        filtered list of welcome interactions
+        """
         filtered = []
         for interaction in welcome_interactions:
             if (
@@ -171,6 +192,10 @@ class Welcome_Interaction:
         else:
             self.interactions = ["m_c is welcoming r_c."]
 
+
+# ---------------------------------------------------------------------------- #
+#                   build master dictionary for interactions                   #
+# ---------------------------------------------------------------------------- #
 
 WELCOMING_MASTER_DICT = {}
 GENERAL_WELCOMING = []

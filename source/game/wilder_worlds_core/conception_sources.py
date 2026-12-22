@@ -379,7 +379,7 @@ def birth_intro(kits, mother, other, owner, game):
     context = getattr(game, "_ww_cross_birth_context", None)
     if (context and context.get("mother") is mother and context.get("father") is other
             and mother.status.group_ID != other.status.group_ID and not mother.status.is_outsider):
-
+        # The other parent cannot run into the nursery from a different camp.
         if mother is game.clan.your_cat:
             if all(not kit.dead for kit in kits):
                 if len(kits) == 1:

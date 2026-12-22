@@ -73,7 +73,7 @@ class BackgroundPicker:
         self.actions = {}
         static(ui.text(self.window, (35, 10, 550, 40), "<b>Choose your background</b>",
                        heading=True, centered=True))
-        static(ui.text(self.window, (22, 50, 565, 32), "Raised in the Clan", centered=True))
+        static(ui.text(self.window, (22, 50, 565, 32), "Choose where you grew up and who raised you", centered=True))
         y = 86
         for choice, (label, _, _, description) in STARTING_CHOICES.items():
             button = ui.button(self.window, (22, y, 188, 36), label,
@@ -345,8 +345,8 @@ def _keep_custom_cat(cls):
     def finish(screen, event, next_step, preview, skill):
         result = customize(screen, event)
         if next_step and screen.sub_screen == "choose name":
-
-
+            # The preview has all the poses. The newborn on the name page
+            # only has the choices that made it into the finished pelt.
             screen._ww_editor = (screen.your_cat, preview, skill)
             typed = getattr(screen, "_ww_kit_name", None)
             if typed is not None:
@@ -366,7 +366,7 @@ def _keep_custom_cat(cls):
         kitten, screen.custom_cat, screen.skill = draft
         screen._ww_kit_name = screen.elements["name_entry"].get_text()
         screen._ww_editor = screen.your_cat = None
-
+        # Next creates a fresh newborn. Retire only this unfinished copy.
         if kitten.all_cats.get(kitten.ID) is kitten:
             del kitten.all_cats[kitten.ID]
             kitten.all_cats_list[:] = [cat for cat in kitten.all_cats_list if cat is not kitten]

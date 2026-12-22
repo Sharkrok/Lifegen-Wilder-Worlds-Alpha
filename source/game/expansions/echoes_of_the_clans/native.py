@@ -311,6 +311,8 @@ def register(core, *, owner, game, rng, event_factory):
             return start()
         resident = living_player_group(game)
         player_rank = rank(actor)
+        # A legacy world can still need new officials. Established Clans
+        # only introduce the player to cats who are already on the roster.
         known = all(
             established(game.clan, str(clan.group_ID))
             for clan in game.clan.all_other_clans
@@ -407,6 +409,8 @@ def _after(owner, game, event_factory, expected_clan, expected_tick):
     from .grief import deliver as deliver_grief
 
     def deliver_reports():
+        # The whole news round rolls back together. Standalone deliveries
+        # still take their own snapshot in delivery.deliver.
         return _deliver(owner, game, brook_record_life, event_factory, read(game))
 
     with changing(owner, game):

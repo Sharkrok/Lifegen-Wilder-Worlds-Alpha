@@ -7,11 +7,22 @@ from scripts.cat.enums import CatGroup, CatRank, CatAge
 from scripts.cat.cats import Cat, BACKSTORIES
 from scripts.lifegen_utility import get_cluster
 from scripts.clan_package.settings import get_clan_setting
+# pylint: disable=consider-using-dict-items
+# LIFEGEN FILE!
+# this script deals with filtering the "cats" blocks used in dialogue, lg events, and lg patrols.
 possible_cats_dict = {}
 
 def choose_random_cats(cats_block: dict={}, rel_block: list=[], your_cat: Cat=None, the_cat: Cat=None, cat_dict={}, key=''):
+    """
+    Selects random cats for LG stuff!
+    :param block: A dictionary containing content to be filtered. This is the "cats" block, not its parent.
+    :param block: A dictionary containing relationships to be filtered for. This is the "relationships" block, not its parent.
+    :param your_cat: Cat object for your cat.
+    :param the_cat: Cat object for the talking cat. Outside of dialogue, this is None.
+    :param cat_dict: Dict containing existing abbrevs and Cat objects as key-value pairs.
+    :param key: Optional content key to pass for debugging.
 
-
+    """
     _ww_present = _ww_prophecy_pool(Cat.all_cats_list, your_cat)
     if any((cat is not None and (not any((cat is present for present in _ww_present))) for cat in [your_cat, the_cat, *(cat for alias, cat in cat_dict.items() if not _ww_saved_context.offscreen_role(alias, cats_block))])):
         return {}
@@ -19,6 +30,7 @@ def choose_random_cats(cats_block: dict={}, rel_block: list=[], your_cat: Cat=No
     possible_cats = _ww_prophecy_pool(Cat.all_cats_list, your_cat)
     chosen_cat_dict = {}
     abbrevs = []
+    # try:
     if cats_block:
         if 'y_c' not in cats_block:
             cats_block['y_c'] = {}
@@ -26,21 +38,33 @@ def choose_random_cats(cats_block: dict={}, rel_block: list=[], your_cat: Cat=No
             abbrevs.append(abbrev)
             candidates = Cat.all_cats_list if _ww_saved_context.offscreen_role(abbrev, cats_block) else possible_cats
             candidates = _ww_saved_context.participant_pool(abbrev, cats_block[abbrev], rel_block, candidates, your_cat, the_cat)
+            # checks if there are any valid cats available
             possible_cats_dict[abbrev] = _validate_cat(abbrev, cats_block, candidates, your_cat, the_cat)
             if not possible_cats_dict[abbrev]:
                 return {}
     for abbrev, cat_object in cat_dict.items():
         if abbrev not in possible_cats_dict:
             possible_cats_dict[abbrev] = [cat_object]
+    # filter rel uses all abbrevs to make choices based on relationships
+    # chosen cat dict is the selected cats! one cat object per abbrev!
     chosen_cat_dict = _ww_named_df.select_cast(cats_block, possible_cats_dict, lambda pools: __filter_relationships(abbrevs, rel_block, pools, your_cat, the_cat, cat_dict), Cat, game)
+    # except Exception as e:
+    #     print("WARNING: Error with filtering for", key)
+    #     print(e)
     return chosen_cat_dict
 from integration.core_features.dialogue_family_binding import event_candidates as _ww_event_candidates
 
 @_ww_event_candidates
 def _validate_cat(abbrev, cat_block, possible_cats, your_cat, the_cat):
-
-
+    """
+    Validates each cat block.
+    Helper functions will narrow down the possible cat options.
+    For r_c, a final choice is made at the end.
+    For t_c and y_c, if the_cat or your_cat are not in the possible cat options,
+    the dialogue is filtered out.
+    """
     new_possible_cats = []
+    # filtering functions!
     for cat in possible_cats:
         if not _ww_patrol_switch.role_allowed(cat, cat_block[abbrev], Cat, game):
             continue
@@ -84,6 +108,9 @@ def _validate_cat(abbrev, cat_block, possible_cats, your_cat, the_cat):
     possible_cat_dict[abbrev] = new_possible_cats
     return new_possible_cats
 
+# ---------------------------------------------------------------------- #
+#                          CAT FILTERING FUNCTIONS                       #
+# ---------------------------------------------------------------------- #
 def __filter_dead(abbrev_block, cat):
     if _ww_named_df.marked(abbrev_block):
         return _ww_named_df.eligible(cat, Cat)
@@ -114,6 +141,7 @@ def __filter_group(abbrev_block, cat, your_cat):
 def __filter_standing(abbrev_block, cat, your_cat):
     if 'standing' not in abbrev_block:
         if cat.status.is_shunned() and random.randint(1, 4) != 1:
+            # hack
             return False
         return True
     standing_found = False
@@ -139,8 +167,12 @@ def __filter_age(abbrev_block, cat, anchor=None):
     positive_tags = [tag for tag in age_block if not (isinstance(tag, str) and (tag.startswith('not_') or tag.startswith('-')))]
     if not positive_tags:
         return True
+    # exact age-stage match
     if cat.age in age_block:
         return True
+    # relative-age keywords, compared by life stage against the other cat in the
+    # dialogue (the "anchor"): in a t_c/r_c block the anchor is y_c, in a y_c block
+    # it's t_c. Requires an anchor, so these only work in dialogue.
     if anchor is not None and ('older' in age_block or 'younger' in age_block or 'sameage' in age_block):
         age_order = list(CatAge)
         try:
@@ -175,6 +207,7 @@ def __filter_rank(abbrev_block, cat):
         if cat not in (game.clan.instructor, game.clan.demon):
             return False
     elif abbrev_block['rank'] and 'any' not in abbrev_block['rank']:
+        # "any" means no rank restriction (still subject to the not_/- exclusions above)
         if cat.status.rank not in abbrev_block['rank'] and cat.status.rank.replace(' ', '_') not in abbrev_block['rank']:
             return False
     return True
@@ -183,6 +216,10 @@ def __filter_skill(abbrev_block, cat):
     if 'skill' not in abbrev_block:
         return True
     skill_met = False
+    # A skill requirement is NEGATIVE (the cat must NOT have the skill) if it uses
+    # tier -1 (e.g. "OMEN,-1") or a leading "-" on the path (e.g. "-OMEN,0").
+    # Positive requirements need one match; every negative requirement must be met.
+    # Negative and positive tags can be combined, e.g. ["LORE,1", "OMEN,-1"].
     pos_skills = 0
     neg_skills = 0
     neg_skills_met = 0
@@ -200,6 +237,8 @@ def __filter_skill(abbrev_block, cat):
             continue
         if tier == -1:
             negative = True
+        # negatives are checked against meets_skill_requirement(path, -1),
+        # which returns True when the cat lacks the skill
         try:
             meets = cat.skills.meets_skill_requirement(path, -1 if negative else tier)
         except KeyError:
@@ -213,6 +252,7 @@ def __filter_skill(abbrev_block, cat):
             pos_skills += 1
             if meets:
                 skill_met = True
+    # only require a positive match if positive skills were actually requested
     if pos_skills > 0 and (not skill_met):
         return False
     if neg_skills > 0 and neg_skills != neg_skills_met:
@@ -277,8 +317,10 @@ def __filter_conditions(abbrev_block, cat):
                     deaf_tagged = True
                 if len(attributes) > 2:
                     exclusive = attributes[2]
+                # exclusionary
                 if condition == 'not' and (born_with in cat.illnesses or born_with in cat.injuries or born_with in cat.permanent_condition):
                     return False
+                # gen injury/illness
                 if condition == 'injury' and born_with == 'any':
                     if not cat.is_injured():
                         return False
@@ -291,6 +333,7 @@ def __filter_conditions(abbrev_block, cat):
                 if condition == 'illness' and born_with == 'none':
                     if cat.is_ill():
                         return False
+                # now blind/deaf
                 if exclusive == 'true' and condition not in cat.permanent_condition:
                     return False
                 if born_with == 'true':
@@ -320,17 +363,25 @@ def __filter_conditions(abbrev_block, cat):
     return True
 
 def __filter_relationships(all_abbrevs, rel_block, dict_possible_cats, your_cat, the_cat, cat_dict):
-
-
+    """
+    Chooses final cats based on relationship constraints.
+    Not a 'filter' in the same way the other filter functions are. More of a selection tool.
+    """
     new_dict = {'y_c': your_cat, 't_c': the_cat}
     for relationship in rel_block:
         for rel_tag in relationship['relationship']:
+            # substitute for a "rel_found" bool, as, with multiple relationships,
+            # you cant depend on a true or false.
+            # check how many relationships are valid vs. how many we need to be.
+            # if these arent the same number at the end, the dialogue will be filtered out.
             valid_rels = 0
             rels_to_check = 0
+            # get our initial count before we start looping
             for FROM in relationship['cats_from']:
                 for TO in relationship['cats_to']:
                     if TO != FROM:
                         rels_to_check += 1
+            # begin 500 nested for loops!
             for FROM in relationship['cats_from']:
                 if valid_rels == rels_to_check:
                     continue
@@ -339,14 +390,18 @@ def __filter_relationships(all_abbrevs, rel_block, dict_possible_cats, your_cat,
                         continue
                     if TO == FROM:
                         continue
+                    # Grab our possible cats depending on the abbrev
                     to_cat_list = dict_possible_cats[TO].copy() if TO in dict_possible_cats else _ww_prophecy_pool(Cat.all_cats_list, your_cat)
                     from_cat_list = dict_possible_cats[FROM].copy() if FROM in dict_possible_cats else _ww_prophecy_pool(Cat.all_cats_list, your_cat)
+                    # shuffle so the same cat isnt always on top
                     random.shuffle(to_cat_list)
                     random.shuffle(from_cat_list)
+                    # if the cat is already here, don't replace them
                     if FROM in new_dict:
                         from_cat_list = [new_dict[FROM]]
                     if TO in new_dict:
                         to_cat_list = [new_dict[TO]]
+                    # now begin finding cats
                     match_found = False
                     for from_cat in from_cat_list:
                         if valid_rels == rels_to_check:
@@ -364,7 +419,10 @@ def __filter_relationships(all_abbrevs, rel_block, dict_possible_cats, your_cat,
                                 print(rel_block)
                                 continue
                             rel_valid = False
+                            # this will check is the abbrev and cat are valid.
+                            # ensures r_c's are never your_cat or the_cat and similar checks.
                             valid = __check_valid(TO, to_cat, FROM, from_cat, new_dict, your_cat, the_cat, cat_dict)
+                            # special logic for the different types of relationship
                             if valid:
                                 if rel_tag == 'mates':
                                     rel_valid = to_cat.ID in from_cat.mate
@@ -431,8 +489,11 @@ def __filter_relationships(all_abbrevs, rel_block, dict_possible_cats, your_cat,
                                 elif rel_tag == 'df mentor/df app':
                                     rel_valid = to_cat.ID in from_cat.df_apprentices
                                 else:
+                                    # now check rel value tags, e.g. "min_like_20" / "max_romance_10"
                                     attributes = rel_tag.split('_')
                                     if 'min' not in rel_tag and 'max' not in rel_tag:
+                                        # not a recognised relationship or rel-value tag:
+                                        # warn instead of silently passing
                                         print(f'WARNING: Invalid relationship tag ({rel_tag})')
                                         rel_valid = False
                                     elif to_cat.ID not in from_cat.relationships:
@@ -499,9 +560,16 @@ def __filter_relationships(all_abbrevs, rel_block, dict_possible_cats, your_cat,
             new_dict[abbrev] = chosen_cat
     return new_dict
 
+# ---------------------------------------------------------------------- #
+#                                HELPERS                                 #
+# ---------------------------------------------------------------------- #
 def __check_valid(to_abbrev, to_cat, from_abbrev, from_cat, new_dict, your_cat, the_cat, cat_dict):
-
-
+    """
+    Checks abbrevs and cats during filtering.
+    If y_c and t_c abbrevs are constrained in relationships, they're special cases.
+    Reject any cats that aren't you or the_catcat when necessary,
+    and don't let them become an r_c.
+    """
     valid = True
     if to_abbrev == 'y_c' and to_cat != your_cat:
         valid = False

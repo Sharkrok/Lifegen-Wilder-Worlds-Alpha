@@ -53,15 +53,18 @@ class NameKitsScreen(Screens):
             if event.ui_element in self.cat_list_buttons.values():
                 self.selected_cat = event.ui_element.return_cat_object()
                 self.update_selected_cat()
+            # self.update_buttons()
             elif event.ui_element == self.confirm_mentor and self.selected_cat:
                 if not self.selected_cat.dead:
+                    # self.update_selected_cat()
                     self.change_cat()
                     if 'kit_name' in self.selected_details:
                         self.selected_details['kit_name'].kill()
-                    name = shorten_text_to_fit(str(self.selected_cat.name), 100, 17)
+                    name = shorten_text_to_fit(str(self.selected_cat.name), 100, 17)  # get name
                     if self.selected_cat.name.prefix != '':
-                        self.selected_details['kit_name'] = pygame_gui.elements.ui_label.UILabel(ui_scale(pygame.Rect((345, 115), (110, 30))), name, object_id='#text_box_34_horizcenter', manager=MANAGER)
+                        self.selected_details['kit_name'] = pygame_gui.elements.ui_label.UILabel(ui_scale(pygame.Rect((345, 115), (110, 30))), name, object_id='#text_box_34_horizcenter', manager=MANAGER)  # check name length
                         self.selected_details['kit_name'].set_tooltip(escape(str(self.selected_cat.name)))
+            # self.update_buttons()
             elif event.ui_element == self.back_button:
                 for cat in self.get_valid_cats():
                     if not cat.name.prefix.strip():
@@ -92,6 +95,7 @@ class NameKitsScreen(Screens):
         list_frame = get_box(BoxStyles.ROUNDED_BOX, (650, 194))
         self.list_frame = pygame_gui.elements.UIImage(ui_scale(pygame.Rect((75, 360), (650, 194))), list_frame, starting_height=1)
         self.heading = pygame_gui.elements.UITextBox('', ui_scale(pygame.Rect((150, 25), (500, 40))), object_id=get_text_box_theme('#text_box_34_horizcenter'), manager=MANAGER)
+        # Layout Images:
         self.mentor_frame = pygame_gui.elements.UIImage(ui_scale(pygame.Rect((315, 113), (281, 197))), pygame.transform.scale(image_cache.load_image('resources/images/choosing_cat1_frame_ment.png').convert_alpha(), (281, 197)), manager=MANAGER)
         self.questionmarks = pygame_gui.elements.UITextBox('???', ui_scale(pygame.Rect((110, 192), (100, 25))), object_id='#text_box_30_horizcenter', manager=MANAGER)
         self.placeholder_kit = pygame_gui.elements.UILabel(ui_scale(pygame.Rect((280, 192), (35, 29))), '-kit', object_id=get_text_box_theme('#text_box_30_horizcenter'), manager=MANAGER)
@@ -123,11 +127,15 @@ class NameKitsScreen(Screens):
                     dropdown.process_event(pygame.event.Event(pygame_gui.UI_BUTTON_PRESSED, ui_element=dropdown.current_state.open_button))
                     dropdown.update(0)
             elif focused:
+                # Updates the image and details of selected cat
                 MANAGER.set_focus_set(entry)
 
+    # self.update_buttons()
     def exit_screen(self):
         from integration.core_features.kit_naming_ui import close
         close(self)
+        # self.selected_details["selected_image"].kill()
+        # self.selected_details["selected_info"].kill()
         for ele in self.cat_list_buttons:
             self.cat_list_buttons[ele].kill()
         self.cat_list_buttons = {}
@@ -162,15 +170,15 @@ class NameKitsScreen(Screens):
             switch_set_value(Switch.saved_clan, False)
 
     def update_selected_cat(self):
-
+        """Updates the image and information on the currently selected mentor"""
         for ele in self.selected_details:
             self.selected_details[ele].kill()
         self.selected_details = {}
         if self.selected_cat:
             self.confirm_mentor.enable()
-            name = shorten_text_to_fit(str(self.selected_cat.name), 100, 17)
+            name = shorten_text_to_fit(str(self.selected_cat.name), 100, 17)  # get name
             if self.selected_cat.name.prefix.strip() != '':
-                self.selected_details['kit_name'] = pygame_gui.elements.ui_label.UILabel(ui_scale(pygame.Rect((345, 115), (110, 30))), name, object_id='#text_box_34_horizcenter', manager=MANAGER)
+                self.selected_details['kit_name'] = pygame_gui.elements.ui_label.UILabel(ui_scale(pygame.Rect((345, 115), (110, 30))), name, object_id='#text_box_34_horizcenter', manager=MANAGER)  # check name length
                 self.selected_details['kit_name'].set_tooltip(escape(str(self.selected_cat.name)))
             self.selected_details['selected_image'] = pygame_gui.elements.UIImage(ui_scale(pygame.Rect((325, 150), (150, 150))), pygame.transform.scale(self.selected_cat.sprite, (150, 150)), manager=MANAGER)
             info = self.selected_cat.status.rank + '\n' + self.selected_cat.genderalign + '\n' + self.selected_cat.personality.trait + '\n'
@@ -190,9 +198,12 @@ class NameKitsScreen(Screens):
         refresh(self)
 
     def update_cat_list(self):
-
+        """Updates the cat sprite buttons. """
         valid_mentors = self.chunks(self.get_valid_cats(), 30)
+        # If the number of pages becomes smaller than the number of our current page, set
+        #   the current page to the last page
         self.current_page = min(self.current_page, max(1, len(valid_mentors)))
+        # Handle which next buttons are clickable.
         if len(valid_mentors) <= 1:
             self.previous_page_button.disable()
             self.next_page_button.disable()
@@ -208,6 +219,7 @@ class NameKitsScreen(Screens):
         display_cats = []
         if valid_mentors:
             display_cats = valid_mentors[self.current_page - 1]
+        # Kill all the currently displayed cats.
         for ele in self.cat_list_buttons:
             self.cat_list_buttons[ele].kill()
         self.cat_list_buttons = {}
@@ -232,6 +244,8 @@ class NameKitsScreen(Screens):
         return [cat for cat in Cat.all_cats_list if cat.ID in children and (not cat.dead) and cat.status.alive_in_your_cat_group and (cat.age == CatAge.NEWBORN)]
 
     def on_use(self):
+        # Due to a bug in pygame, any image with buttons over it must be blited
+        # screen.blit(self.list_frame, (150 / 1600 * screen_x, 720 / 1400 * screen_y))
         super().on_use()
 
     def chunks(self, L, n):

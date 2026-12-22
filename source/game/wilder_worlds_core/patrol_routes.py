@@ -1,3 +1,5 @@
+"""Check the chosen encounter against the actual patrol before showing its intro."""
+
 from copy import copy
 
 
@@ -33,7 +35,7 @@ def available(patrol, event, project):
             _, wins, losses = project(trial, event.antag_success_outcomes, event.antag_fail_outcomes)
             if wins and losses:
                 return event
-
+        # Encounter templates can be shared by other teams.
         event = copy(event)
         from integration.core_features.patrol_choices import apply_outcome_subset
 
@@ -42,8 +44,13 @@ def available(patrol, event, project):
 
 
 def select(patrol, preferred, normal, choices, project):
+    from .kittypet_search import trap_patrol
 
-
+    extra = trap_patrol(patrol, preferred)
+    if extra is not None and (ready := available(patrol, extra, project)) is not None:
+        return ready
+    # Keep the original draw, including romance, when it works. Only check
+    # additional candidates when the selected story cannot finish.
     if preferred is not None:
         ready = available(patrol, preferred, project)
         if ready is not None:

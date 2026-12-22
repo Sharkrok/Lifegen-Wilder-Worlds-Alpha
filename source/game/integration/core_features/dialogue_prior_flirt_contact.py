@@ -4,7 +4,7 @@ from functools import wraps
 
 PENDING='_ww_prior_flirt_contact'
 
-def install(profile_owner,dialogue_owner,game,cat_owner):
+def _install_prior_contact(profile_owner, dialogue_owner, game, cat_owner):
     if getattr(profile_owner,'_ww_prior_flirt_contact_installed',False):return
     native_action=profile_owner.affect_relationship
     native_choose=dialogue_owner.choose_dialogue
@@ -62,14 +62,13 @@ def _contact_clock(game):
     return clock(game)
 
 
-_install_precontact = install
-
-
 def install(profile_owner, dialogue_owner, game, cat_owner):
-    _install_precontact(profile_owner, dialogue_owner, game, cat_owner)
+    _install_prior_contact(profile_owner, dialogue_owner, game, cat_owner)
     if getattr(dialogue_owner, '_ww_flirt_result_filter', False):
         return
-    native_filter = dialogue_owner.filter_dialogue
+    native_filter = getattr(dialogue_owner, 'filter_dialogue', None)
+    if native_filter is None:
+        return
 
     @wraps(native_filter)
     def filtered(self, possible_texts, flirt):

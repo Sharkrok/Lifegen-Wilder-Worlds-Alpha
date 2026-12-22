@@ -75,7 +75,8 @@ def audience(subject, event, owner, game, absence):
     from .player_ceremonies import available
     from .event_records import at_meeting
 
-
+    # The event also names cats being remembered and family in the medicine den.
+    # Capture who was there now. Later on they may have moved or recovered.
     listed = getattr(event, "cats_involved", ())
     if (
         not isinstance(listed, (list, tuple))
@@ -93,7 +94,7 @@ def audience(subject, event, owner, game, absence):
         if identifier == subject.ID or available(owner.all_cats.get(identifier), subject, owner, game)
     ]
     viewer = at_meeting(game, current_group(subject, game.clan))
-    if viewer is not None and viewer.ID not in attendees:
+    if viewer is not None and viewer.ID not in attendees and available(viewer, subject, owner, game):
         attendees.append(viewer.ID)
     return attendees
 
@@ -114,8 +115,8 @@ def witnesses(row):
 def attended(player, fact):
     if player.ID in (fact.get("witnesses") or ()):
         return True
-
-
+    # A new mentor sees a separate scene. The current mentor field can change
+    # before these cats talk, so use the participants saved with that scene.
     from .player_ceremonies import HISTORY
 
     origin = fact.get("origin")
@@ -144,6 +145,108 @@ def attended(player, fact):
     return False
 
 
+def ceremony_detail(cat, role, people, owner, game):
+    """Only name cats who actually heard the ceremony."""
+    from html import escape
+
+    name = escape(str(cat.name))
+    skills = getattr(cat, "skills", None)
+    trained = {getattr(getattr(skill, "path", None), "name", None)
+               for skill in (getattr(skills, "primary", None), getattr(skills, "secondary", None))
+               if skill and not getattr(skill, "interest_only", False)}
+    if role == "warrior":
+        for path, phrase in (
+            ("STEALTH", "quiet paws get a louder welcome than anyone expected"),
+            ("HUNTER", "hunting companions raise their voices first"),
+            ("FIGHTER", "sparring partners drum their paws against the earth"),
+            ("AMBUSHER", "denmates joke that this is the first time they have heard their friend coming"),
+            ("TRACKER", "patrolmates remember how many times their friend found the safest trail home"),
+            ("NAVIGATOR", "patrolmates call out with particular pride after so many journeys together"),
+            ("GUARDIAN", "denmates thank their friend for all the nights spent watching over camp"),
+            ("CLIMBER", "training companions remind each other how far their friend has come since the first shaky climb"),
+            ("RUNNER", "fellow apprentices cheer as loudly as they once called during races through the clearing"),
+            ("CAMP", "denmates remember every rainy night their friend helped keep the bedding dry"),
+            ("TEACHER", "younger cats cheer, remembering the patience shown to them"),
+        ):
+            if path in trained:
+                return f"{name}’s {phrase}."
+    if "apprentice" in role:
+        from .litter_apprentices import named_parents
+        parents = [owner.all_cats.get(identifier) for identifier in named_parents(cat)
+                   if identifier in people] if hasattr(cat, "adoptive_parents") else []
+        close_parent = next((parent for parent in parents if parent is not None
+                             and not parent.dead and getattr(getattr(cat, "relationships", {}).get(parent.ID), "trust", 0) >= 25), None)
+        if close_parent is not None:
+            from dialogue.voices import temperament
+            parent_name = escape(str(close_parent.name))
+            return {
+                "quiet": f"{parent_name} waits until the cheering fades, then touches noses with {name}.",
+                "blunt": f"“That's my kit!” {parent_name} calls, before catching themselves and calling {name}’s apprentice name instead.",
+                "wry": f"{parent_name} laughs as {name} tries to look dignified. “Just don't forget to get some sleep before training!”",
+            }.get(temperament(close_parent), f"{parent_name} calls {name}’s new name until their voice grows hoarse.")
+    mentor_id = getattr(cat, "mentor", None)
+    if "apprentice" in role and mentor_id in people:
+        mentor = owner.all_cats.get(mentor_id)
+        if mentor is not None and not getattr(mentor, "dead", False):
+            teacher = escape(str(mentor.name))
+            bond = getattr(cat, "relationships", {}).get(mentor_id)
+            if getattr(bond, "trust", 0) >= 25:
+                return f"{name} barely waits for the cheering to stop. “Can we start now?” {teacher} answers with a purr."
+            if getattr(bond, "trust", 0) < -10:
+                return f"{name} hesitates before touching noses with {teacher}, unsure what their apprenticeship will be like."
+            if role == "medicine cat apprentice":
+                return f"{teacher} promises to show {name} where each bundle in the herb store belongs after the ceremony."
+            if role == "mediator apprentice":
+                return f"{teacher} reminds {name} that learning when to listen can matter as much as learning what to say."
+            return f"{teacher} lowers a head to touch noses. {name} stretches as tall as possible to meet it."
+    if "apprentice" in role and not mentor_id:
+        return f"{name} searches the clearing for the cat who will teach them. The first training session will have to wait until a mentor is found."
+    if role == "warrior" and getattr(cat, "experience", 100) < 20:
+        return f"{name} joins the warriors despite still having much to practise. Their former denmates offer to help with the first duties."
+    if role == "medicine cat":
+        return f"{name} invites the Clan to come to the den when they need help. For the first time, the responsibility is theirs to share."
+    if role == "mediator":
+        return f"{name} promises to make space for cats to speak before making judgments. Several Clanmates look thoughtfully at one another."
+    place = str(getattr(game.clan, "biome", "")).lower()
+    if role == "elder":
+        if getattr(cat, "moons", 0) < 100:
+            return f"{name} looks around at the cats still sharing their former duties. The change will take some getting used to."
+        return f"Halfway to the elders’ den, {name} stops to hear the Clan call that familiar name one more time."
+    if role in ("warrior", "medicine cat", "mediator"):
+        return {
+            "beach": f"For a moment the cries of “{name}!” drown out the surf.",
+            "mountainous": f"The cliffs give the Clan one last echo of {name}’s new name.",
+            "forest": f"A startled flock bursts from the canopy as the Clan calls for {name}.",
+            "plains": f"The wind carries {name}’s new name out over the grass.",
+            "wetlands": f"The frogs fall silent at the first shout of “{name}!”",
+            "desert": f"Dust rises around {name} as the Clan crowds close to offer congratulations.",
+        }.get(place)
+
+
+def ceremony_bonds(cat, role, people, owner, game):
+    from integration.quarter_moon.rewards import apply
+    from .litter_apprentices import named_parents
+
+    candidates = set()
+    if hasattr(cat, "adoptive_parents"):
+        candidates.update(named_parents(cat))
+    mentor = getattr(cat, "mentor", None)
+    if mentor:
+        candidates.add(mentor)
+    if role in ("warrior", "medicine cat", "mediator"):
+        candidates.update(getattr(cat, "former_mentor", ()) or ())
+    peers = getattr(cat, "relationships", {})
+    for identifier in sorted(set(people).intersection(candidates)):
+        other = owner.all_cats.get(identifier)
+        first = peers.get(identifier)
+        second = getattr(other, "relationships", {}).get(cat.ID)
+        if (other is None or first is None or second is None
+                or min(getattr(first, "trust", 0), getattr(second, "trust", 0)) < 10):
+            continue
+        apply(game, first, "comfort", 2)
+        apply(game, second, "respect", 2)
+
+
 def record(
     cat,
     previous,
@@ -155,7 +258,7 @@ def record(
     *,
     event=None,
     participants=(),
-    observers=(),
+    observers=(),  # Older ceremony hooks pass mentor candidates here. Only the published names count.
 ):
 
     group = current_group(cat, game.clan)
@@ -195,11 +298,30 @@ def record(
     people = audience(cat, event, owner, game, absence)
     if event is not None:
         from .personal_feed import ATTENDANCE
+        from .event_records import stamp
 
+        if isinstance(getattr(event, "text", None), str) and group == current_group(game.clan.your_cat, game.clan):
+            detail = ceremony_detail(cat, role, people or (), owner, game)
+            if detail:
+                event.text += " " + detail
+        thoughts = {
+            "apprentice": "Wonders how early to wake up for the first training session",
+            "warrior": "Is trying to stay awake for the vigil",
+            "elder": "Is looking forward to sleeping through the dawn patrol",
+            "medicine cat apprentice": "Is wondering how long it will take to learn the herb store",
+            "mediator apprentice": "Is trying to remember the advice about letting each cat finish speaking",
+            "medicine cat": "Is thinking about the cats who will come to the den for help",
+            "mediator": "Is wondering which of the Clan’s disputes to address first",
+            "deputy": "Is already thinking about who should lead the dawn patrol",
+        }
+        if role in thoughts and hasattr(cat, "thought"):
+            cat.thought = thoughts[role]
         fields = dict(getattr(event, "_ww_event_unknown_fields", {}) or {})
         fields[ATTENDANCE] = list(people)
         event._ww_event_unknown_fields = fields
+        stamp(event, game, [group])
     if people:
+        ceremony_bonds(cat, role, people, owner, game)
         row["attendees"] = people
         row["attendance_id"] = news.seal([identifier, people])
     updated = deepcopy(value)
@@ -301,8 +423,8 @@ def retell(item, source, speaker, owner, game):
     )
     if original is None:
         return False
-
-
+    # Share the promotion. The family's reply and the cat's feelings belong
+    # to the conversation, even if the listener goes on to tell a friend.
     role = original["origin"]["role"]
     teller = owner.all_cats[chain[-1]]
     title = ("an " if role[0] in "aeiou" else "a ") + role

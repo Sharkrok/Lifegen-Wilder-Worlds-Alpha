@@ -1,3 +1,4 @@
+"""The first trail into the Dark Forest. No invitation is a binding choice."""
 from random import Random
 
 from . import mentorship, dream_paths, forest_news
@@ -239,7 +240,7 @@ def respond(cat, state, index, owner, game, dark, rng):
     if index == 1:
         state.update(page="outcome", text=f"“I’ve got a life to get back to.”\n\n{spirit.name} snorts. “Enjoy it while it lasts.”")
         return
-
+    # Bind the actual cat from this scene before join_df can pick a random one.
     cat.df_mentor = spirit.ID
     cat.join_df()
     if cat.ID not in spirit.df_apprentices:
@@ -247,9 +248,12 @@ def respond(cat, state, index, owner, game, dark, rng):
     state.update(page="end", text=f"“Tomorrow night, then.” {spirit.name} presses a cold nose to your brow.\n\nYou wake with mud between your toes. Your Dark Forest mentor is {spirit.name}. Look for the Dark Forest symbol in Patrols at night.")
 
 
+# Only solo, text-and-experience routes that don't assume a previous visit.
+# The full patrol resolver owns injuries, new arrivals and party-wide effects.
 ROUTES = {"life_df_og4": (1, 0), "life_df_J1": (2, 2), "life_df_J2": (3, 2)}
 
 
+# The same encounters and rewards, told from the perspective of a first visit.
 TRAILS = {
     "life_df_og4": (
         "Somewhere ahead, cats are fighting. You can hear claws tearing at bark. Through the brambles you see an empty clearing. The sounds go on.",

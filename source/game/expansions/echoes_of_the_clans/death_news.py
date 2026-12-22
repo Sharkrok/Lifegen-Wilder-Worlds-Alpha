@@ -43,8 +43,8 @@ def queue_outsider_death(owner, game, cause, group, *, auto):
         raise ValueError("Foreign death news requires a confirmed Clan death.")
     if str(game.clan.your_cat.status.group_ID) == group:
         return False
-
-
+    # Only the player carries the pending bulletin. Check the death and
+    # build the entry before touching their history or the auto setting.
     token = episode(cause)
     key = "death|" + str(cause.ID) + "|" + token
     entry = dict(

@@ -1,3 +1,4 @@
+"""Keep Core weekly play independent of campaign and expedition execution."""
 def require_core_save(game):
     if getattr(game.clan, '_ww_campaign', None):
         raise ValueError('This Core candidate does not load campaign saves. Use a separate Core review Clan.')

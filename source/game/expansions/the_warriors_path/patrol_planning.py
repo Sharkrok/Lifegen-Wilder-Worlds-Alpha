@@ -429,7 +429,7 @@ def schedule(value, owner, game, group, *, new_week=False):
     if manual:
         actor = game.clan.your_cat.ID
         for row in value["plans"]:
-
+            # Older orders only record who issued them. Leave edited crews alone.
             issuer = row.get("planning_order", {}).get("issuer")
             if (
                 row["group"] == group and row["status"] == "planned"
@@ -463,7 +463,7 @@ def fill_remaining(value, owner, game):
     if group is None:
         return value
 
-
+    # A free afternoon doesn't mean this cat missed their morning patrol.
     used = {str(getattr(cat, "ID", cat)) for cat in getattr(game, "patrolled", ())}
     used.add(actor.ID)
     used.update(
@@ -482,7 +482,7 @@ def fill_remaining(value, owner, game):
         free = {period for period in time_slots.PERIODS
                 if (value["tick"], period) not in occupied and period not in outside
                 and not time_slots.field_used(actor, period, game)}
-
+    # Cover missed border rounds at the proper hour before adding extra hunts.
     periods = [(job["period"], job["kind"]) for job in jobs]
     periods.extend((period, None) for period in ("daytime", "dawn", "dusk"))
     for period, scheduled_kind in periods:

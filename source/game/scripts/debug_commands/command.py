@@ -1,3 +1,7 @@
+"""
+Base command class for debug mode.
+"""
+
 from abc import ABC, abstractmethod
 from typing import List
 
@@ -6,35 +10,35 @@ class Command(ABC):
     @property
     @abstractmethod
     def name(self):
-        pass
+        """The name of the command"""
 
     @property
     @abstractmethod
     def description(self):
-        pass
+        """The description of the command"""
 
     @property
     def usage(self):
-
+        """The usage of the command"""
         return ""
 
     def help(self):
-
+        """The help of the command"""
         return self.description
 
     @property
     def aliases(self):
-
+        """The aliases of the command"""
         return []
 
     @property
     def sub_commands(self):
-
+        """The sub commands of the command"""
         return []
 
     @property
     def bypass_conjoined_strings(self):
-
+        """Bypasses arguments wrapped in quotes being joined together"""
         return False
 
     @property
@@ -43,4 +47,4 @@ class Command(ABC):
 
     @abstractmethod
     def callback(self, args: List[str]):
-        pass
+        """The callback of the command"""

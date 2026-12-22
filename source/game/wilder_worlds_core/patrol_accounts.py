@@ -132,6 +132,7 @@ def text(report):
     return summary
 
 
+# Keep the actual report in the journal. A listener only hears the shareable part.
 _RESCUE = re.compile(
     r"([^.]+?) carries the kit back to camp\. The medicine den nurses the kit back "
     r"to health, and the Clan makes room in the nursery\. Their name is ([^.]+)\."
@@ -379,7 +380,7 @@ def hunting_lesson(fact, speaker, owner, direct, guarded, close):
 
 
 def spoken(fact, speaker, listener, owner=None):
-
+    """Give the story and a separate answer to a question about its source."""
     from dialogue.voices import disposition, temperament, upbringing
 
     account = fact["account"]
@@ -480,7 +481,7 @@ def spoken(fact, speaker, listener, owner=None):
 
 
 def for_kit(fact, speaker, listener, owner=None):
-
+    """A kit can hear a small part of the story. Never read the patrol log aloud."""
     words, question, answer = _nursery_words(fact, speaker, listener, owner)
     chain = fact.get("chain")
     source = chain[-1] if chain else fact.get("origin", {}).get("reporter")

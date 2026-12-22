@@ -14,6 +14,7 @@ class Rank(Enum):
     LEADER = "leader"
     ELDER = "elder"
 
+    # outsider ranks
     LONER = "loner"
     ROGUE = "rogue"
     KITTYPET = "kittypet"

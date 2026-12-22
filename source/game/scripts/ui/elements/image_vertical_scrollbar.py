@@ -63,8 +63,12 @@ class UIImageVerticalScrollBar(pygame_gui.elements.UIVerticalScrollBar):
             },
         )
         del bottom_button_rect
+        self._ww_arrow_step_pending = False
+        self.top_button.bind(pygame_gui.UI_BUTTON_PRESSED, lambda: self._step_arrow(-1))
+        self.bottom_button.bind(pygame_gui.UI_BUTTON_PRESSED, lambda: self._step_arrow(1))
 
-
+        # The arrows scale with the window. Reserve their full height before
+        # measuring the track so the thumb stops short of both buttons.
         self.button_height = max(self.top_button.rect.height, self.bottom_button.rect.height) + ui_scale_value(2)
         self.arrow_button_height = self.button_height
         self.redraw_scrollbar()
@@ -97,10 +101,39 @@ class UIImageVerticalScrollBar(pygame_gui.elements.UIVerticalScrollBar):
         super().set_visible_percentage(percentage)
         self.scroll_wheel_speed = (1 / self.visible_percentage) * ui_scale_value(15)
 
+    def _step_arrow(self, direction):
+        if self.visible_percentage >= 1 or self.scrollable_height <= 0:
+            return
+        step = ui_scale_value(40) * self.visible_percentage
+        self.target_scroll_position = min(
+            max(self.scroll_position + direction * step, self.top_limit),
+            self.bottom_limit - self.sliding_button.relative_rect.height,
+        )
+        self._ww_arrow_step_pending = True
+
+    def _update_scroll_position_from_target(self, time_delta):
+        if not getattr(self, "_ww_arrow_step_pending", False) and not (
+            getattr(self.top_button, "held", False) or getattr(self.bottom_button, "held", False)
+        ):
+            return super()._update_scroll_position_from_target(time_delta)
+        self._ww_arrow_step_pending = False
+        self.target_scroll_position = min(
+            max(self.target_scroll_position, self.top_limit),
+            self.bottom_limit - self.sliding_button.relative_rect.height,
+        )
+        if self.scroll_position == self.target_scroll_position:
+            return False
+        self.scroll_position = self.target_scroll_position
+        self.sliding_button.set_relative_position((0, self.scroll_position + self.arrow_button_height))
+        return True
+
     def _check_should_handle_mousewheel_event(self) -> bool:
         def recursive_check_if_ignore(element):
-
-
+            """
+            If this is TRUE, we should ignore the scroll. This just helps with shortcutting
+            :param element: The UIElement to check
+            :return: True to ignore, False if we should care
+            """
             if (
                 isinstance(
                     element,
@@ -115,7 +148,7 @@ class UIImageVerticalScrollBar(pygame_gui.elements.UIVerticalScrollBar):
                         return True
             return False
 
-
+        # inverting the outcome of that
         if any(recursive_check_if_ignore(ele) for ele in self._container_to_scroll):
             return False
         else:

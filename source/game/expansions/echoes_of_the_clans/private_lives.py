@@ -319,6 +319,8 @@ def _advance(owner, game, *, event_factory):
             or not available(game, leader)
         ):
             continue
+        # A leader must actually know and meet the recipient. No random patrol
+        # or inferred third-party confidant receives this information.
         recipients = [
             cat
             for cat in owner.all_cats.values()

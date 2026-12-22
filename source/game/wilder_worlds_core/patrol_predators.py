@@ -1,3 +1,5 @@
+# A failed hunt can still end with a dead fox. Check the actual ending
+# before closing a warning. Some patrols even share text across species.
 AT_LARGE = "at large; not confirmed eliminated; remain alert"
 INJURED = "injured; may still be nearby"
 DRIVEN_OFF = "driven away; survival not ruled out"
@@ -277,6 +279,7 @@ _record("mtn_bord_wolf1", "wolf", {
     "eb11b555843dad67177e6132a15e4a079e29e6b4793b4d53c3435043a04d02a1": AT_LARGE,
 })
 
+# On declining, the cat leaves without identifying the scent.
 PATROL_THREATS["mtn_bord_wolf1", "4651742d6a7eecfc62f5099cdb516183fbd7f8c5dbad8787799cbdedbc0be7cf"] = ()
 
 _record("bch_bord_grayvixen1", "fox", {
@@ -441,6 +444,7 @@ _record("wtlnd_hunt_foxgray_scavenge1", "fox", {
     "996289acfcf0ae915dcac1bced1d428a6e165204a3488714eff2260bade42504": AT_LARGE,
 })
 
+# A scent can be compared to another animal, or a distance given in fox-lengths.
 INTRO_SPECIES = {
     ("bch_hunt_redfox_scavenge1", "c0c34c41ea3468f01357eb7c37ab99e25e6673848ac33e15f0b72907caa7e1d1"): "fox",
     ("fst_hunt_redfox_scavenge1", "b9e2ca65d3969328670c84b40f7faa04f87d7eaaeb9c1e83142445ec401f6985"): "fox",
@@ -490,6 +494,8 @@ INTRO_SPECIES = {
 }
 
 
+# A burrow can be empty, trapped or occupied. Each ending below belongs to
+# the exact set the player was offered, including the option to turn back.
 MIXED_PATROLS = {
     "bch_bord_coconutcrab1": "e54d24c8f95492e5a2dc946e4cf5cf0554bc6b985200505b6750ad3b35c4eb23",
     "bch_hunt_eagleswim1": "e5d254dace197fc4015e310e7472382e3fb7699dc88d369cd7458442b5526a2d",
@@ -592,17 +598,23 @@ MIXED_PATROLS = {
 
 
 def dangers(event, digest):
+    # A loner can scratch a rescuer after the patrol has chased the dog off.
     if event in ("gen_bord_lonerchase1", "gen_bord_lonerchase1welcome", "gen_bord_lonerchase2"):
         return ()
+    # The dog bites before the kittypet takes it home. In the other
+    # scuffles it is the kittypet who lands the blow.
     if event == "gen_bord_kittypet_friends_with_dog":
         if digest == "19ef9092bcc5264f5c42983aec73ec913078eede20da6db167036416822b6ee4":
             return ("dog",)
         return ()
+    # The apprentice can be hurt before identifying the animal.
     if (
         event == "pln_hunt_BIGFOX2"
         and digest == "084c15cc07efdae4d34047bdf0dcf969c4afef9642176b9ce115352932782f66"
     ):
         return ("maned wolf",)
+    # The kit fox is already feeding when the boar returns.
+    # The cat hurts a leg running from the boar.
     if (
         event == "dst_hunt_kitfox_scavenge1"
         and digest == "68f6e1e7e145a51259541f0a145c285c798c8c12a9bbe5b2cfcefbf2f6da0e01"
@@ -616,6 +628,8 @@ def _record_endings(event, endings):
         PATROL_THREATS[event, digest] = sightings
 
 
+# No animal means no sighting. For example, talking about a badger
+# during a lesson does not put one in the apprentice's path.
 
 _record("bch_hunt_foxgray_steal1", "fox", {
     "538663076a6b38d4e4eedc4c64806c6fc1c62ccc15626d840d0cd9c8e153d6e6": AT_LARGE,
@@ -1090,6 +1104,7 @@ _record("wtlnd_hunt_swiftfox_scavenge1", "fox", {
 })
 
 
+# Howling alone tells a patrol very little. Wait until the cats find the source.
 
 _record_endings("fst_hunt_howl1", {
     "5f5044141896bac22ef842522de5a731f866aeadeb222f3ced12602f8c63be52": (),
@@ -1203,6 +1218,8 @@ _record_endings("pln_hunt_BIGFOX4", {
 })
 
 
+# A catch only tells us what came home. Check what the cats saw at the nest
+# before sending the Clan a warning about rats still there.
 
 _record_endings("fst_hunt_greenleaf_mentorrat1", {
     "eeca49aa7f40b9ad2b58311eaef5a49547a66eacab20f66bd5dd9931eadd6d51": (),
@@ -1356,6 +1373,7 @@ _record_endings("gen_hunt_stinkyrat", {
 })
 
 
+# Dogs escorted home by a kittypet or Twolegs have left the hunting grounds.
 
 _record_endings("dst_bord_dog1", {
     "393c9ab6a78f4e3407d5ef2beb4e2e61e3ef4692334774367b67229dacbbd641": (("dog", AT_LARGE),),
@@ -1413,6 +1431,8 @@ _record_endings("gen_bord_kittypet_friends_with_dog", {
     "3049a2ce99ee592a29ea54775b69a11f62e7d1f213b802b2d41c50b8e5ca9c99": (),
 })
 
+# A story can mention a predator before the cats have seen one.
+# For example, "snake" describes the shape of a cable at the Twolegplace.
 
 OBSERVATION_INTROS = {
     "dst_gen_hunt_twolegplace1": "ec58585f596f00094d1cb886944c7356565f4e55e4cfff9dbe5b00b60564423a",
@@ -1428,6 +1448,8 @@ OBSERVATION_INTROS = {
     "mtn_train_wolfravens2": "79462e1f1412d8722da0dbf3025ff12254d8bb4e24f7fe61b73e6405614e3975",
 }
 
+# A neighbor's scent leads our cats to a dog on our own side of the border.
+# Check the opening as well as the ending before sending the warning home.
 
 LOCAL_BORDER_INTROS = {
     "gen_bord_scent1": "4d4e37a754edbd00f3fa7df81a6c3dc6bf84832b42ded4f31bdc0860d7e1b4eb",
@@ -1443,6 +1465,8 @@ OBSERVATION_EVENTS = set()
 
 
 def _observe(events, endings):
+    # An empty sighting still matters. It keeps a figure of speech, an
+    # abandoned den or a story told to a kit out of the deputy's warnings.
     for event in events:
         OBSERVATION_EVENTS.add(event)
         for digest, (sightings, topics) in endings.items():

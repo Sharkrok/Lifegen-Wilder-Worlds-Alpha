@@ -1,0 +1,120 @@
+{
+  "upstream_commit": "605e457496a6698899d2489af8912f206b87f925",
+  "files": [
+    {
+      "path": "resources/fonts/custom_icon_src/arrow_double_left.svg",
+      "original_sha256": "9a343e39ae36c412bf0e3aaf27d6fd63b888119ff33e28867b3546d8ee38a47d",
+      "stripped_sha256": "bd574f37cd481ad759ae2257c7a0beff4d111c2627c00274e1e3e93a77ec18ed"
+    },
+    {
+      "path": "resources/fonts/custom_icon_src/arrow_up.svg",
+      "original_sha256": "4e4b5d6967b25e271ef0e1d03283d49332e4f6d027a67222716ad491a2e8ed99",
+      "stripped_sha256": "8539bab70bcd6a6ac99cb12de114ded7b29c42a17848a7c5915e323fa5b34bcd"
+    },
+    {
+      "path": "resources/fonts/custom_icon_src/cat_head.svg",
+      "original_sha256": "1bc0c423fb3884cb188147c9ebebb9c0c5c4f455883196f0d3fb2e4fa551397d",
+      "stripped_sha256": "2c7ecafc6e24cb0515abe4256f21f082a9fd6aaab30a8a22a86c6a44b74e2788"
+    },
+    {
+      "path": "resources/fonts/custom_icon_src/cotc.svg",
+      "original_sha256": "8a467a663b17ce60aa193861ef40790940298c77719b1c8170b054ed783c6e2c",
+      "stripped_sha256": "d599c750050789c26cf61fe4431a63d5f7e5001002c511cce698d928b8567773"
+    },
+    {
+      "path": "resources/fonts/custom_icon_src/darkforest.svg",
+      "original_sha256": "d846f3b932952fec765db451eb361d47fd87078371e2de1e5999071d23bc9271",
+      "stripped_sha256": "af944d428ecd3e0ef3bb0acf5d112891f1a678bf62400247668b532b2c513342"
+    },
+    {
+      "path": "resources/fonts/custom_icon_src/five-sided_die.svg",
+      "original_sha256": "8e31fb5f4ea5774f8393daf39ed2f83570fb52a6212cf3bef6707e5db146d239",
+      "stripped_sha256": "58371668fe1b1555e5e7df61aac357be0910d227220c3bd6a462e37c54b1fa45"
+    },
+    {
+      "path": "resources/fonts/custom_icon_src/greenleaf.svg",
+      "original_sha256": "cdf60bf13cf6b9f9dc7b8ab0e31b02b5dc584ba7d331d8f09abf98da9a4231d4",
+      "stripped_sha256": "cdb5d4febeae06e28272e864d1fcfcc868e9e90faa9e4ea9fc4a9828ae68c305"
+    },
+    {
+      "path": "resources/fonts/custom_icon_src/herb.svg",
+      "original_sha256": "581d35fb739add00de32fbb7dca59a2ade527f26f44d3563d604608da36fc80c",
+      "stripped_sha256": "b4bb176d4180347538943ef195700d255e9d4a1944344a99d88a99e49c7b7a5a"
+    },
+    {
+      "path": "resources/fonts/custom_icon_src/leafbare.svg",
+      "original_sha256": "19279470d389f0abd9a86a3240c25560a0f6a90292e40ec4fcd9280560b61ed4",
+      "stripped_sha256": "26a37b95d6a1704162a066e65dc4530c6a8c8e03cda45b13059d43975def600b"
+    },
+    {
+      "path": "resources/fonts/custom_icon_src/leaffall.svg",
+      "original_sha256": "7b10b2090f419c5a35f6fa97f60f769ce64ef54aa04a5fc33d47ccd44244729f",
+      "stripped_sha256": "8d5478f78e177612c20e5b28ff45b4d7883ca6622090228bc9ab9f66889d07fe"
+    },
+    {
+      "path": "resources/fonts/custom_icon_src/left_arrow.svg",
+      "original_sha256": "9858fad25674049b3fd9175a5371badaa4a4675249e291eda037695d9f3bfa6f",
+      "stripped_sha256": "8f114e309d65d5ae9e07d0cad47b44ab42ed1172c4e745fc016ba01eaa898082"
+    },
+    {
+      "path": "resources/fonts/custom_icon_src/log.svg",
+      "original_sha256": "659d224cc7fb5d56e03b0564cfa5366bf6ac07c26d30d93ac5dc3b31d3fd3fa3",
+      "stripped_sha256": "af28f5dc0c89507ea6e1850ac74779f1e31fe3494e36ae64f26555af1c1bb5b5"
+    },
+    {
+      "path": "resources/fonts/custom_icon_src/magnify.svg",
+      "original_sha256": "e918984cf85ecb294e32d36180d4038612e2d9d3d2b50cd1f3ee51ede54a426b",
+      "stripped_sha256": "eaa7afdf3b8be6d67b645976cdefaccf1149a9321f1ebfd4476434259d7121a9"
+    },
+    {
+      "path": "resources/fonts/custom_icon_src/mouse.svg",
+      "original_sha256": "70d7e34502c2cbeeffa0f2eedc2ca5c8989102c04d3381b994847a7b40f9352a",
+      "stripped_sha256": "b49d5c0fd7cf25105bccec86ea03d6abe2002d918d878acc5f740d3570b48a87"
+    },
+    {
+      "path": "resources/fonts/custom_icon_src/newleaf.svg",
+      "original_sha256": "29c74641d04d228fbca946a273939f21f03ae5a78fc0805d693bfe9524b62c2f",
+      "stripped_sha256": "3ef9dc4c7f2f32df387dd7a73fc16e3354dd73dbdb511fba9bd58bac656759f2"
+    },
+    {
+      "path": "resources/fonts/custom_icon_src/other_clans.svg",
+      "original_sha256": "ed82b84a6f87f86172663aa0d383cd1a44a3216ea04c00bc5c7741c8c3b17c54",
+      "stripped_sha256": "ac3294eee476ccceb527b86ff2cb8f1c73d97fb421a66288e571cbbd3ad42e77"
+    },
+    {
+      "path": "resources/fonts/custom_icon_src/paw.svg",
+      "original_sha256": "604487001794bd06b3d51e57def7bad32f41d7c2463ccde8a6c8f09fb9b57cb5",
+      "stripped_sha256": "4e01cc7c7238df11bfb1d2756f8b93f565e1a9dcfa9fd170dfb43df883ef8caf"
+    },
+    {
+      "path": "resources/fonts/custom_icon_src/right_arrow.svg",
+      "original_sha256": "f9fd5c9f7474256b6bfc000377e0208399b8e0e2f0fdfab56c313b80cb187620",
+      "stripped_sha256": "d257f8b1c71db2f7f04aea2d82602b603a5a495bb83fe96133c72ef91a0d3164"
+    },
+    {
+      "path": "resources/fonts/custom_icon_src/scratches.svg",
+      "original_sha256": "ec07440b20e878bec39ae17f373c668269cd1dbfbf5fced79e860a66aa89a553",
+      "stripped_sha256": "e64a0f57c56b492ad73cd45d3fe479a2227536226d400ead2535ce7443a135e5"
+    },
+    {
+      "path": "resources/fonts/custom_icon_src/starclan.svg",
+      "original_sha256": "fcaad756ea859cfacc398f0fb7695539c9c8d0ff799922b00e2d064a13f3ec99",
+      "stripped_sha256": "e85b0ed955d0439b8c282792e21724f6524d710b0128167d1e7f15a377c665bf"
+    },
+    {
+      "path": "resources/fonts/custom_icon_src/tilde.svg",
+      "original_sha256": "66332eaef46b4f098a7a4e89e06923c03124728c173c39a22cb6d9f0daecbf80",
+      "stripped_sha256": "c5501eaca3240351c64579aee042d6241f31d70314971c1c34bb928728c64705"
+    },
+    {
+      "path": "resources/fonts/custom_icon_src/unmute.svg",
+      "original_sha256": "e2f17a7fc6ea4e3e5d5bdd50c0d63d21907f8e5e1916387941813adfe3343e4d",
+      "stripped_sha256": "20196ee2330ed9182b4dfe87edb259e8833a98e53d08a9d5fe1c04980648b296"
+    },
+    {
+      "path": "resources/fonts/custom_icon_src/your_clan.svg",
+      "original_sha256": "9e18687317d2f6b25974f21d9f30bbcd15ab87bbae3ef1de22d0a7679ef1f92f",
+      "stripped_sha256": "b70f059b51a451f85e673772365c5395833e4795ef70e6fdf84f1bd3ec57a810"
+    }
+  ]
+}

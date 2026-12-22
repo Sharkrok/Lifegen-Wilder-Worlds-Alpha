@@ -19,11 +19,14 @@ class GroupEvents:
     chosen_interaction = None
     current_lang = None
 
+    # ---------------------------------------------------------------------------- #
+    #                   build master dictionary for interactions                   #
+    # ---------------------------------------------------------------------------- #
     @classmethod
     def rebuild_dicts(cls):
         cls.GROUP_INTERACTION_MASTER_DICT = {}
         directory = 'events/relationship_events/group_interactions'
-        for cat_amount in os.listdir(os.path.join('resources', 'lang', i18n.config.get('fallback'), directory)):
+        for cat_amount in os.listdir(os.path.join('resources', 'lang', i18n.config.get('fallback'), directory)):  # use the fallback path because English strings will always exist or something has gone DREADFULLY wrong
             if cat_amount == 'group_types.json':
                 continue
             cls.GROUP_INTERACTION_MASTER_DICT[cat_amount] = {}
@@ -32,36 +35,60 @@ class GroupEvents:
 
     @staticmethod
     def start_interaction(cat: Cat, interact_cats: list) -> list:
+        """Start to define the possible group interactions.
 
+        Parameters
+        ----------
+        cat : Cat
+            the main cat
+        interact_cats : list
+            a list of cats, which are open to interact with the main cat
 
+        Returns
+        -------
+        list
+            returns the list of the cat id's, which interacted with each other
+        """
         from wilder_worlds_core.social_scenes import scene_line
         from wilder_worlds_core.social_residence import candidates
         interact_cats = candidates(None, interact_cats, cat, game.clan)
         if not interact_cats:
             return []
-        abbreviations_cat_id = {'m_c': cat.ID}
+        abbreviations_cat_id = {'m_c': cat.ID}  # keeps track of which abbreviation is which cat
         if GroupEvents.current_lang != i18n.config.get('locale'):
             GroupEvents.rebuild_dicts()
             GroupEvents.current_lang = i18n.config.get('locale')
         cat_amount = choice(list(GroupEvents.GROUP_INTERACTION_MASTER_DICT.keys()))
         inter_type = choice(['negative', 'positive'])
+        # if the chosen amount is bigger than the given interaction cats,
+        # there will be no possible solution and it will be returned
         if len(interact_cats) < int(cat_amount):
             return []
+        # set up the abbreviations_cat_id dictionary
         for integer in range(int(cat_amount) - 1):
             new_key = 'r_c' + str(integer + 1)
             abbreviations_cat_id[new_key] = None
+        # get all possibilities
         possibilities = GroupEvents.GROUP_INTERACTION_MASTER_DICT[cat_amount][inter_type]
+        # start filter for main cat / basic checks
+        # - this might reduce the amount of checks which will be needed when checking for other cats
         possibilities = GroupEvents.get_main_cat_interactions(possibilities, abbreviations_cat_id)
+        # get possible interactions, considering the possible interacting cats
         possibilities = GroupEvents.get_filtered_interactions(possibilities, int(cat_amount), interact_cats, abbreviations_cat_id)
+        # if there is no possibility return
         if len(possibilities) < 1:
             return []
+        # choose one interaction and
         chosen_interaction = choice(possibilities)
+        # TRIGGER ALL NEEDED FUNCTIONS TO REFLECT THE INTERACTION
         GroupEvents.injuring_cats(chosen_interaction, abbreviations_cat_id)
         amount = constants.CONFIG['relationship']['value_change_amount'][chosen_interaction.intensity]
+        # choose the interaction text and display
         interaction_str = scene_line(game, cat, chosen_interaction, choice)
         interaction_str = GroupEvents.prepare_text(interaction_str, abbreviations_cat_id)
         interaction_str = i18n.t(f'relationships.{inter_type}_postscript', text=interaction_str)
         if len(chosen_interaction.general_reaction) > 0:
+            # if there is a general reaction in the interaction, then use this
             GroupEvents.influence_general_relationship(amount, abbreviations_cat_id, chosen_interaction, interaction_str)
         else:
             GroupEvents.influence_specific_relationships(amount, abbreviations_cat_id, chosen_interaction, interaction_str)
@@ -72,10 +99,29 @@ class GroupEvents:
         game.cur_events_list.append(Single_Event(interaction_str, relevant_event_tabs, ids))
         return ids
 
+    # ---------------------------------------------------------------------------- #
+    #                  functions to filter and decide interaction                  #
+    # ---------------------------------------------------------------------------- #
     @staticmethod
     def get_main_cat_interactions(interactions: list, abbreviations_cat_id: dict) -> list:
+        """Filter interactions for MAIN cat.
 
+        Parameters
+        ----------
+        interactions : list
+            the interactions which need to be filtered
+        biome : str
+            biome of the clan
+        season : str
+            current season of the clan
+        abbreviations_cat_id : dict
+            dictionary which contains all abbreviation with the belonging cat id
 
+        Returns
+        -------
+        filtered : list
+            a list of interactions, which fulfill the criteria
+        """
         filtered_interactions = []
         main_cat = Cat.all_cats[abbreviations_cat_id['m_c']]
         for interact in interactions:
@@ -101,21 +147,44 @@ class GroupEvents:
 
     @staticmethod
     def get_filtered_interactions(interactions: list, amount: int, interact_cats: list, abbreviations_cat_id: dict):
+        """First assign which cat is which abbreviation, then filtered interaction list based on all constraints, which include the other cats.
 
+        Parameters
+        ----------
+        interactions : list
+            the interactions which need to be filtered
+        amount : int
+            the amount of cats which are be needed for these interactions
+        interact_cats : list
+            a list of cats, which are open to interact with the main cat
 
+        Returns
+        -------
+        filtered : list
+            a list of interactions, which fulfill the criteria
+
+        """
+        # first handle the abbreviations possibilities for the cats
         abbr_per_interaction, cat_abbreviations_counter = GroupEvents.get_abbreviations_possibilities(interactions, int(amount), interact_cats)
         abbr_per_interaction = GroupEvents.remove_abbreviations_missing_cats(abbr_per_interaction)
         abbreviations_cat_id = GroupEvents.set_abbreviations_cats(interact_cats, abbreviations_cat_id, cat_abbreviations_counter)
+        # check if any abbreviations_cat_ids is None, if so return
         not_none = [abbr != None for abbr in abbreviations_cat_id.values()]
         if not all(not_none):
             return []
+        # last filter based on relationships between the cats
         filtered = []
         for interact in interactions:
+            # if this interaction is not in the  abbreviations dictionary,
+            # there is no solution for the cat-abbreviations problem and thus, this
+            # interaction is not possible
             if interact.id not in abbr_per_interaction.keys():
                 continue
+            # check how the cats are and if they are fulfill the constraints like: status, trait, skill, ...
             cat_allow_interaction = GroupEvents.cat_allow_interaction(interact, abbreviations_cat_id)
             if not cat_allow_interaction:
                 continue
+            # now check for relationship constraints
             relationship_allow_interaction = GroupEvents.relationship_allow_interaction(interact, abbreviations_cat_id)
             if not relationship_allow_interaction:
                 continue
@@ -124,26 +193,46 @@ class GroupEvents:
 
     @staticmethod
     def get_abbreviations_possibilities(interactions: list, amount: int, interact_cats: list) -> tuple:
+        """Iterate over all pre-filtered interactions and
+        check which cat fulfills skill/trait/status condition of which abbreviation.
 
-
+        Parameters
+        ----------
+        interactions : list
+            the interactions which need to be filtered
+        amount : int
+            the amount of cats for the current interaction
+        interact_cats : list
+            a list of cats, which are open to interact with the main cat
+        """
         cat_abbreviations_counter = {}
         possibilities = {}
+        # prepare how the base dictionary should look,
+        # this depends on the chosen cat amount -> which abbreviation are needed
         base_dictionary = {}
         for integer in range(amount):
             new_key = 'r_c' + str(integer + 1)
             base_dictionary[new_key] = []
+        # iterate over all interactions and checks for each abbreviation, which cat is possible
         for interact in interactions:
             dictionary = deepcopy(base_dictionary)
             for abbreviation in dictionary:
                 dictionary[abbreviation] = []
+                # if the abbreviation has a age constraint, check in details
                 if abbreviation in interact.age_constraint:
+                    # if the cat status is in the age constraint, add the id to the list
                     age_ids = [cat.ID for cat in interact_cats if _check_cat_age(cat, interact.age_constraint[abbreviation])]
                 else:
+                    # if there is no constraint, add all ids to the list
                     age_ids = [cat.ID for cat in interact_cats]
+                # if the abbreviation has a status constraint, check in details
                 if abbreviation in interact.status_constraint:
+                    # if the cat status is in the status constraint, add the id to the list
                     status_ids = [cat.ID for cat in interact_cats if _check_cat_status(cat, interact.status_constraint[abbreviation])]
                 else:
+                    # if there is no constraint, add all ids to the list
                     status_ids = [cat.ID for cat in interact_cats]
+                # same as status
                 if abbreviation in interact.skill_constraint:
                     skill_ids = [cat.ID for cat in interact_cats if _check_cat_skills(cat, interact.skill_constraint[abbreviation])]
                 else:
@@ -152,6 +241,7 @@ class GroupEvents:
                     trait_ids = [cat.ID for cat in interact_cats if _check_cat_trait(cat, interact.trait_constraint[abbreviation])]
                 else:
                     trait_ids = [cat.ID for cat in interact_cats]
+                # only add the id if it is in all other lists
                 for cat_id in (cat.ID for cat in interact_cats):
                     if cat_id in status_ids and cat_id in skill_ids and (cat_id in trait_ids) and (cat_id in age_ids):
                         dictionary[abbreviation].append(cat_id)
@@ -167,11 +257,15 @@ class GroupEvents:
 
     @staticmethod
     def remove_abbreviations_missing_cats(abbreviations_per_interaction: dict):
-
-
+        """
+        Check which combinations of abbreviations are allowed and possible and which are not, only return a dictionary,
+        with possible combinations together with the id for the interaction.
+        """
         filtered_abbreviations = {}
         for interaction_id, dictionary in abbreviations_per_interaction.items():
+            # check if there is any abbreviation, which is empty
             abbr_length = [len(val) for abr, val in dictionary.items()]
+            # if one length is 0 the all function returns false
             if not all(abbr_length):
                 continue
             filtered_abbreviations[interaction_id] = dictionary
@@ -179,19 +273,23 @@ class GroupEvents:
 
     @staticmethod
     def set_abbreviations_cats(interact_cats: list, abbreviations_cat_id: dict, cat_abbreviations_counter: dict):
-
+        """Choose which cat is which abbreviations."""
         free_to_choose = [cat.ID for cat in interact_cats]
+        # shuffle the list to prevent choosing the same cats every time
         shuffle(free_to_choose)
         for abbr_key in list(abbreviations_cat_id.keys()):
             if abbr_key == 'm_c':
                 continue
             highest_value = 0
             highest_id = None
+            # gets the cat id which fits the abbreviations most of the time
             for cat_id in free_to_choose:
+                # first set some values if there are none
                 if cat_id not in cat_abbreviations_counter:
                     cat_abbreviations_counter[cat_id] = {}
                 if abbr_key not in cat_abbreviations_counter[cat_id]:
                     cat_abbreviations_counter[cat_id][abbr_key] = 0
+                # find the highest value
                 curr_value = cat_abbreviations_counter[cat_id][abbr_key]
                 if highest_value < curr_value:
                     highest_value = curr_value
@@ -201,9 +299,12 @@ class GroupEvents:
                 free_to_choose.remove(highest_id)
         return abbreviations_cat_id
 
+    # ---------------------------------------------------------------------------- #
+    #                  helper functions for filtering interactions                 #
+    # ---------------------------------------------------------------------------- #
     @staticmethod
     def relationship_allow_interaction(interaction: GroupInteraction, abbreviations_cat_id: dict):
-
+        """Check if the interaction is allowed with the current chosen cats."""
         for name, rel_constraint in interaction.relationship_constraint.items():
             abbre_from = name.split('_to_')[0]
             abbre_to = name.split('_to_')[1]
@@ -221,56 +322,73 @@ class GroupEvents:
 
     @staticmethod
     def cat_allow_interaction(interaction: GroupInteraction, abbreviations_cat_id: dict):
-
+        """Check if the assigned cats fulfill the constraints of the interaction."""
         all_fulfilled = True
         for abbr, constraint in interaction.status_constraint.items():
+            # main cat is already filtered
             if abbr == 'm_c':
                 continue
+            # check if the current abbreviations cat fulfill the constraint
             relevant_cat = Cat.all_cats[abbreviations_cat_id[abbr]]
             if not _check_cat_status(relevant_cat, constraint):
                 all_fulfilled = False
         if not all_fulfilled:
             return False
+        # check cats fulfill age constraint
         all_fulfilled = True
         for abbr, constraint in interaction.age_constraint.items():
+            # main cat is already filtered
             if abbr == 'm_c':
                 continue
+            # check if the current abbreviations cat fulfill the constraint
             relevant_cat = Cat.all_cats[abbreviations_cat_id[abbr]]
             if not _check_cat_age(relevant_cat, constraint):
                 all_fulfilled = False
         if not all_fulfilled:
             return False
+        # check if all cats fulfill the skill constraints
         all_fulfilled = True
         for abbr, constraint in interaction.skill_constraint.items():
+            # main cat is already filtered
             if abbr == 'm_c':
                 continue
+            # check if the current abbreviations cat fulfill the constraint
             relevant_cat = Cat.all_cats[abbreviations_cat_id[abbr]]
             if not _check_cat_skills(relevant_cat, constraint):
                 all_fulfilled = False
         if not all_fulfilled:
             return False
+        # check if all cats fulfill the trait constraints
         all_fulfilled = True
         for abbr, constraint in interaction.trait_constraint.items():
+            # main cat is already filtered
             if abbr == 'm_c':
                 continue
+            # check if the current abbreviations cat fulfill the constraint
             relevant_cat = Cat.all_cats[abbreviations_cat_id[abbr]]
             if not _check_cat_trait(relevant_cat, constraint):
                 all_fulfilled = False
         if not all_fulfilled:
             return False
+        # check if all cats fulfill the backstory constraints
         all_fulfilled = True
         for abbr, constraint in interaction.backstory_constraint.items():
+            # main cat is already filtered
             if abbr == 'm_c':
                 continue
+            # check if the current abbreviations cat fulfill the constraint
             relevant_cat = Cat.all_cats[abbreviations_cat_id[abbr]]
             if not _check_cat_backstory(relevant_cat, constraint):
                 all_fulfilled = False
         if not all_fulfilled:
             return False
+        # check if all cats fulfill the injuries constraints
         all_fulfilled = True
         for abbr, constraint in interaction.has_injuries.items():
+            # main cat is already filtered
             if abbr == 'm_c':
                 continue
+            # check if the current abbreviations cat fulfill the constraint
             relevant_cat = Cat.all_cats[abbreviations_cat_id[abbr]]
             injuries_in_needed = list(filter(lambda inj: inj in constraint, relevant_cat.injuries.keys()))
             if len(injuries_in_needed) <= 0:
@@ -279,10 +397,14 @@ class GroupEvents:
             return False
         return True
 
+    # ---------------------------------------------------------------------------- #
+    #                      functions after interaction decision                    #
+    # ---------------------------------------------------------------------------- #
     @staticmethod
     def influence_general_relationship(amount, abbreviations_cat_id, chosen_interaction, log):
-
-
+        """
+        Influence the relationship between all cats with the same amount, defined by the chosen group relationship.
+        """
         dictionary = chosen_interaction.general_reaction
         amount_dict = {RelType.ROMANCE: 0, RelType.LIKE: 0, RelType.RESPECT: 0, RelType.TRUST: 0, RelType.COMFORT: 0}
         for key in amount_dict.keys():
@@ -296,8 +418,9 @@ class GroupEvents:
 
     @staticmethod
     def influence_specific_relationships(amount, abbreviations_cat_id, chosen_interaction, log):
-
-
+        """
+        Influence the relationships based on the list of the reaction of the chosen group interaction.
+        """
         if len(chosen_interaction.specific_reaction) <= 0:
             return
         for name, dictionary in chosen_interaction.specific_reaction.items():
@@ -315,8 +438,9 @@ class GroupEvents:
 
     @staticmethod
     def injuring_cats(chosen_interaction, abbreviations_cat_id):
-
-
+        """
+        Injuring the cats based on the list of the injuries of the chosen group interaction.
+        """
         if not chosen_interaction.get_injuries.items:
             return
         for abbreviations, injury_dict in chosen_interaction.get_injuries.items():
@@ -338,7 +462,7 @@ class GroupEvents:
 
     @staticmethod
     def prepare_text(text: str, abbreviations_cat_id: dict) -> str:
-
+        """Prep the text based of the amount of cats and the assigned abbreviations."""
         replace_dict = {}
         for abbr, cat_id in abbreviations_cat_id.items():
             replace_dict[abbr] = (str(Cat.all_cats[cat_id].name), choice(Cat.all_cats[cat_id].pronouns))

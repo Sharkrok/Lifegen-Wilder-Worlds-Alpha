@@ -183,8 +183,10 @@ class MurderScreen(Screens):
             elif event.ui_element == self.back_button:
                 self.change_screen(GameScreen.PROFILE)
                 self.stage = 'choose murder cat'
+                # reset cats
                 self.selected_cat = None
                 self.cat_to_murder = None
+            # Method buttons
             elif event.ui_element == self.attackmethod:
                 self.method = 'attack'
                 self.attackmethod.disable()
@@ -221,6 +223,7 @@ class MurderScreen(Screens):
                 self.update_selected_cat()
                 self.update_method_info()
                 self.print_chances(self.selected_cat, accomplice=None)
+            # Location buttons
             elif event.ui_element == self.camplocation:
                 self.location = 'camp'
                 self.camplocation.disable()
@@ -245,6 +248,7 @@ class MurderScreen(Screens):
                 self.update_selected_cat()
                 self.update_method_info()
                 self.print_chances(self.selected_cat, accomplice=None)
+            # Time buttons
             elif event.ui_element == self.dawntime:
                 self.time = 'dawn'
                 self.dawntime.disable()
@@ -275,6 +279,7 @@ class MurderScreen(Screens):
                     self.update_cat_list()
                     self.update_selected_cat()
                     self.print_chances(self.selected_cat, accomplice=None)
+                # self.update_buttons()
                 else:
                     print('invalid next cat', self.next_cat)
             elif event.ui_element == self.next_page_button:
@@ -291,7 +296,7 @@ class MurderScreen(Screens):
                     self.update_cat_list2()
 
     def update_murder_buttons(self):
-
+        """ updates the method, location and time buttons for the randomiser to work """
         if self.method == 'attack':
             self.attackmethod.disable()
             self.poisonmethod.enable()
@@ -372,6 +377,7 @@ class MurderScreen(Screens):
             self.list_frame = pygame_gui.elements.UIImage(ui_scale(pygame.Rect((75, 410), (650, 200))), list_frame, starting_height=1)
             self.heading = pygame_gui.elements.UITextBox('<b>Your target</b>', ui_scale(pygame.Rect((150, 25), (500, 40))), object_id=get_text_box_theme('#text_box_34_horizcenter'), manager=MANAGER)
             self.subtitle = pygame_gui.elements.UITextBox('Who will be your victim?', ui_scale(pygame.Rect((150, 45), (500, 40))), object_id=get_text_box_theme('#text_box_30_horizcenter'), manager=MANAGER)
+            # Layout Images:
             self.mentor_frame = pygame_gui.elements.UIImage(ui_scale(pygame.Rect((75, 87), (200, 270))), pygame.transform.scale(image_cache.load_image('resources/images/victim_panel.png').convert_alpha(), (200, 270)), manager=MANAGER)
             self.your_sprite = pygame_gui.elements.UIImage(ui_scale(pygame.Rect((325, 180), (150, 150))), pygame.transform.scale(self.the_cat.sprite, ui_scale_dimensions((150, 150))), manager=MANAGER)
             self.methodtext = pygame_gui.elements.UITextBox('Method:', ui_scale(pygame.Rect((555, 77), (100, 40))), object_id=get_text_box_theme('#text_box_30_horizcenter'), manager=MANAGER)
@@ -400,7 +406,7 @@ class MurderScreen(Screens):
             self.next = UISurfaceImageButton(ui_scale(pygame.Rect((471, 340), (34, 34))), Icon.ARROW_RIGHT, get_button_dict(ButtonStyles.ICON, (34, 34)), object_id='@buttonstyles_icon', tool_tip_text='Proceed without an accomplice.', starting_height=0)
             self.prev.disable()
             self.next.disable()
-            self.update_selected_cat()
+            self.update_selected_cat()  # Updates the image and details of selected cat
             self.update_cat_list()
         elif self.stage == 'choose murder method':
             self.the_cat = game.clan.your_cat
@@ -422,6 +428,7 @@ class MurderScreen(Screens):
             self.list_frame = None
             self.heading = pygame_gui.elements.UITextBox('<b>Your plan</b>', ui_scale(pygame.Rect((150, 25), (500, 40))), object_id=get_text_box_theme('#text_box_34_horizcenter'), manager=MANAGER)
             self.subtitle = pygame_gui.elements.UITextBox('Choose wisely, or you could end up dead.', ui_scale(pygame.Rect((150, 45), (500, 40))), object_id=get_text_box_theme('#text_box_30_horizcenter'), manager=MANAGER)
+            # Layout Images:
             self.mentor_frame = pygame_gui.elements.UIImage(ui_scale(pygame.Rect((75, 87), (200, 270))), pygame.transform.scale(image_cache.load_image('resources/images/victim_panel.png').convert_alpha(), (200, 270)), manager=MANAGER)
             self.selected_details['selected_image'] = pygame_gui.elements.UIImage(ui_scale(pygame.Rect((105, 95), (185, 135))), pygame.transform.scale(self.selected_cat.sprite, ui_scale_dimensions((185, 135))), manager=MANAGER)
             self.your_sprite = pygame_gui.elements.UIImage(ui_scale(pygame.Rect((325, 180), (150, 150))), pygame.transform.scale(self.the_cat.sprite, ui_scale_dimensions((150, 150))), manager=MANAGER)
@@ -450,10 +457,12 @@ class MurderScreen(Screens):
             self.next.disable()
             self.update_method_info()
             self.update_murder_buttons()
-            self.update_selected_cat()
+            self.update_selected_cat()  # Updates the image and details of selected cat
+        # self.update_cat_list()
         else:
             self.the_cat = game.clan.your_cat
             self.mentor = Cat.fetch_cat(self.the_cat.mentor)
+            # self.selected_cat = None
             self.methodheading = None
             self.methodinfo = None
             self.locationinfo = None
@@ -481,6 +490,7 @@ class MurderScreen(Screens):
             self.list_frame = pygame_gui.elements.UIImage(ui_scale(pygame.Rect((75, 410), (650, 200))), list_frame, starting_height=1)
             self.heading = pygame_gui.elements.UITextBox('<b>Your accomplice</b>', ui_scale(pygame.Rect((150, 25), (500, 40))), object_id=get_text_box_theme('#text_box_34_horizcenter'), manager=MANAGER)
             self.subtitle = pygame_gui.elements.UITextBox('Will you need help?', ui_scale(pygame.Rect((150, 45), (500, 40))), object_id=get_text_box_theme('#text_box_30_horizcenter'), manager=MANAGER)
+            # Layout Images:
             self.mentor_frame = pygame_gui.elements.UIImage(ui_scale(pygame.Rect((75, 87), (200, 270))), pygame.transform.scale(image_cache.load_image('resources/images/victim_panel.png').convert_alpha(), (200, 270)), manager=MANAGER)
             self.accomplice_frame = pygame_gui.elements.UIImage(ui_scale(pygame.Rect((525, 87), (200, 270))), pygame.transform.scale(image_cache.load_image('resources/images/accomplice_panel.png').convert_alpha(), (200, 270)), manager=MANAGER)
             self.your_sprite = pygame_gui.elements.UIImage(ui_scale(pygame.Rect((325, 180), (150, 150))), pygame.transform.scale(self.the_cat.sprite, ui_scale_dimensions((150, 150))), manager=MANAGER)
@@ -490,9 +500,10 @@ class MurderScreen(Screens):
                 info += '???'
             else:
                 info += self.cat_to_murder.skills.skill_string(short=True)
+            # vicinfo
             self.victim_info = pygame_gui.elements.UITextBox(info, ui_scale(pygame.Rect((102, 237), (150, 125))), object_id='#text_box_22_horizcenter_vertcenter_spacing_95', manager=MANAGER)
-            name = str(self.cat_to_murder.name)
-            if 17 <= len(name):
+            name = str(self.cat_to_murder.name)  # get name
+            if 17 <= len(name):  # check name length
                 short_name = str(name)[0:15]
                 name = short_name + '...'
             self.victim_name = pygame_gui.elements.ui_label.UILabel(ui_scale(pygame.Rect((102, 236), (150, 30))), name, object_id='#text_box_34_horizcenter', manager=MANAGER)
@@ -504,7 +515,8 @@ class MurderScreen(Screens):
             self.next = UISurfaceImageButton(ui_scale(pygame.Rect((471, 340), (34, 34))), Icon.ARROW_RIGHT, get_button_dict(ButtonStyles.ICON, (34, 34)), object_id='@buttonstyles_icon', tool_tip_text='Proceed without an accomplice.', starting_height=0, sound_id='antagonize')
             self.previous_page_button.show()
             self.next_page_button.show()
-            self.update_selected_cat2()
+            self.update_selected_cat2()  # Updates the image and details of selected cat
+            # self.update_chance_text(accomplice=None)
             self.update_cat_list2()
 
     def exit_screen(self):
@@ -633,9 +645,11 @@ class MurderScreen(Screens):
         dont_print = True
         if dont_print is True:
             return
+        # not deleting the function bc chances will need more tweaking in the future
         if self.selected_cat:
             hypothetical_agree = False
             if accomplice:
+                # prints chances when selecting accomplice
                 successchance = self.get_kill(game.clan.your_cat, cat_to_murder, accomplice=accomplice, accompliced=False)
                 risk_chance = self.get_risk_chance(cat_to_murder, accomplice=accomplice, accompliced=False)
                 discover_chance = self.get_discover_chance(self.cat_to_murder, accomplice=accomplice, accompliced=False)
@@ -662,6 +676,7 @@ class MurderScreen(Screens):
                     if cat_to_murder.status.rank == CatRank.LEADER:
                         print(f'LEADER ALL LIVES CHANCE: {hypleader_death_chance}/100')
             else:
+                # prints chances when selecting a victim
                 successchance = self.get_kill(game.clan.your_cat, cat_to_murder, accomplice=None, accompliced=None)
                 risk_chance = self.get_risk_chance(cat_to_murder, accomplice=None, accompliced=None)
                 discover_chance = self.get_discover_chance(cat_to_murder, accomplice=accomplice, accompliced=None)
@@ -710,14 +725,17 @@ class MurderScreen(Screens):
             self.choose_murder_text(you, cat_to_murder, accomplice, accompliced)
         else:
             self.handle_murder_fail(you, cat_to_murder, accomplice, accompliced)
+            # for successes this is done in choose_murder_text
             game.clan.murdered = {'moon': game.clan.age, 'murderer': game.clan.your_cat.ID, 'victim': cat_to_murder.ID, 'accomplice': [accomplice.ID if accomplice else None, accompliced if accomplice else False], 'success': False, 'discovered': False, 'complication': None}
         self.selected_cat = None
+        # reset cats
         self.selected_cat = None
         self.cat_to_murder = None
         self.change_screen(GameScreen.EVENTS)
 
     def get_death_chance(self, cat_to_murder, accomplice, accompliced):
-
+        """ chance for mc to bite the dust """
+        # x/100
         you = game.clan.your_cat
         chance = 0
         if self.method == 'attack':
@@ -750,7 +768,7 @@ class MurderScreen(Screens):
         return chance
 
     def get_risk_chance(self, cat_to_murder, accomplice, accompliced):
-
+        """calculates chance for mc to be injured in the murder. out of 100"""
         you = game.clan.your_cat
         chance = 0
         you_healthy = not you.is_ill() and (not you.is_injured())
@@ -765,6 +783,7 @@ class MurderScreen(Screens):
             their_skills.append(cat_to_murder.skills.primary.skill)
         if cat_to_murder.skills.secondary:
             their_skills.append(cat_to_murder.skills.secondary.skill)
+        # GENERAL
         if you.joined_df:
             chance -= 32
         if you.age != cat_to_murder.age and you.moons > cat_to_murder.moons:
@@ -895,12 +914,13 @@ class MurderScreen(Screens):
             chance = 95
         elif chance <= 5:
             chance = 5
+        # lowest possible risk chance for predator is 25, meaning a 1/4 chance, no matter how many other positive factors they have.
         if chance < 25 and self.method == 'predator':
             chance = 25
         return chance
 
     def choose_murder_text(self, you, cat_to_murder, accomplice, accompliced):
-
+        """chooses murder text. nuff said also chooses whether the mc is injured or dies"""
         from expansions.beneath_silverpelt.native_protection import attempt_serial, protected_since, corrected_text, prevented_murder
         _ww_attacker_before = attempt_serial(you)
         _ww_murder_lives(you, game).remaining
@@ -936,6 +956,7 @@ class MurderScreen(Screens):
             if self.method == 'attack':
                 owie = choice(['claw-wound', 'bite-wound', 'torn pelt', 'sprain', 'sore', 'bruises', 'scrapes'])
                 owie2 = owie = choice(['claw-wound', 'bite-wound', 'torn pelt', 'sprain', 'sore', 'bruises', 'scrapes'])
+            # two of em so accomplice and mc dont always get the same injury
             elif self.method == 'poison':
                 owie = 'poisoned'
                 owie2 = 'poisoned'
@@ -946,8 +967,10 @@ class MurderScreen(Screens):
                 owie = choice(['bite-wound', 'broken bone', 'torn pelt', 'mangled leg', 'mangled tail'])
                 owie2 = choice(['bite-wound', 'broken bone', 'torn pelt', 'mangled leg', 'mangled tail'])
             if accomplice and accompliced:
+                # accomplice means you have one, accompliced means they agreed
                 if randint(1, 4) == 1:
                     accomplice.get_injured(owie2)
+        # CHOOSING TEXT
         biome = game.clan.biome.lower()
         camp = game.clan.camp_bg
         ceremony_txt = []
@@ -1030,6 +1053,9 @@ class MurderScreen(Screens):
                     continue
                 if any((i in tags for i in times)) and self.time not in murder_dict['strategy']:
                     continue
+            # tags!
+            # this includes all_lives, accomplice tags, and injury/death tags.
+            # perhaps skills and clusters in the future.
             if 'tags' in murder_dict and murder_dict['tags']:
                 if all_leader_lives and cat_to_murder.status.rank == CatRank.LEADER or (not all_leader_lives and cat_to_murder.status.rank == CatRank.LEADER and (_ww_murder_lives(cat_to_murder, game).remaining == 1)):
                     if 'all_lives' not in murder_dict['tags']:
@@ -1063,6 +1089,7 @@ class MurderScreen(Screens):
                     if 'accomplice_agreed' in murder_dict['tags']:
                         continue
             elif 'tags' in murder_dict and (not murder_dict['tags']):
+                # injury and death outcomes cannot get events with empty tags
                 if injury:
                     continue
                 if death:
@@ -1117,6 +1144,7 @@ class MurderScreen(Screens):
         else:
             random_medcat = self.cat_to_murder
             random_medcat_prns = choice(self.cat_to_murder.pronouns)
+        # just trying to avoid errors if theres no medcats or anyone else in the clan lol. for that one event that mentions a medcat
         replace_dict = {'v_c': (str(self.cat_to_murder.name), choice(self.cat_to_murder.pronouns)), 'l_n': (str(game.clan.leader.name), choice(game.clan.leader.pronouns)), 'y_c': (str(game.clan.your_cat.name), choice(game.clan.your_cat.pronouns)), 'r_m': (str(random_medcat.name), random_medcat_prns)}
         if accomplice:
             replace_dict.update({'a_n': (str(accomplice.name), choice(accomplice.pronouns))})
@@ -1139,7 +1167,11 @@ class MurderScreen(Screens):
             if discover_chance < 70:
                 discover_chance = randint(70, 90)
         _ww_victim_before = attempt_serial(cat_to_murder)
+        # if u kill the leader n they wake up like an hour later Yeah ur probably gonna get caught
         cat_to_murder.die()
+        # discover_chance = 3
+        # discovery_num = 1
+        # ^^ shun debug
         discovered = False
         if discovery_num < discover_chance + 1:
             discovered = True
@@ -1153,6 +1185,8 @@ class MurderScreen(Screens):
             _ww_murder_story.prevented(discovered)
             return
         game.clan.your_cat.history.add_murder(game.clan.your_cat.ID, cat_to_murder)
+        # shunning is applied in choose_discover_punishment so it matches
+        # who the Clan actually blames (you, the accomplice, or both)
         game.clan.your_cat.history.reveal_murder(victim=cat_to_murder, murderer_id=game.clan.your_cat.ID, clan_reveal=discovered, aware_individuals=[accomplice.ID] if accomplice and accompliced else [], shunned_cat=None)
         if discovered:
             if accomplice and accompliced:
@@ -1212,7 +1246,8 @@ class MurderScreen(Screens):
         game.clan.murdered = {'moon': game.clan.age, 'murderer': game.clan.your_cat.ID, 'victim': cat_to_murder.ID, 'accomplice': [accomplice.ID if accomplice else None, accompliced if accomplice else False], 'success': True, 'discovered': discovered, 'complication': comp}
 
     def choose_discover_punishment(self, you, cat_to_murder, accomplice, accompliced):
-
+        """determines punishment text, shunned and guilt outcomes"""
+        # 1 = you punished, 2 = accomplice punished, 3 = both punished
         event_text = ''
         if accomplice and accompliced:
             if game.clan.your_cat.dead:
@@ -1221,11 +1256,14 @@ class MurderScreen(Screens):
                 punishment_chance = randint(1, 3)
         else:
             if game.clan.your_cat.dead:
+                # solo murderer who died is still shunned by the Clan
                 you.status.shun_from_group()
                 return
             punishment_chance = 1
         if not accomplice or not accompliced:
             punishment_chance = 1
+        # shun whoever the Clan blames, matching the punishment outcome
+        # (1 = you, 2 = accomplice, 3 = both)
         if punishment_chance in (1, 3):
             you.status.shun_from_group()
         if punishment_chance in (2, 3) and accomplice:
@@ -1261,6 +1299,10 @@ class MurderScreen(Screens):
         if punishment_chance == 1 or punishment_chance == 3:
             kit_punishment = ["You are assigned counseling by the Clan's medicine cat to help you understand the severity of your actions and to guide you to make better decisions in the future.", 'You are to be kept in the nursery under the watchful eye of the queens at all times until you become an apprentice.']
             gen_punishment = ["You are assigned counseling by the Clan's medicine cat to help you understand the severity of your actions and to guide you to make better decisions in the future.", 'You will be required to take meals last and are forced to sleep in a separate den away from your clanmates.', 'You are assigned to several moons of tasks that include cleaning out nests, checking elders for ticks, and other chores alongside your normal duties.', 'You are assigned a mentor who will better educate you about the Warrior Code and the sacredness of life.']
+            # demote_leader = ["Your lives will be stripped away and you will be demoted to a warrior, no longer trusted to be the Clan's leader."]
+            # demote_deputy = ["The Clan decides that you will be demoted to a warrior, no longer trusting you as their deputy."]
+            # demote_medicine_cat = ["The Clan decides that you will be demoted to a warrior, no longer trusting you as their medicine cat."]
+            # exiled = ["The Clan decides that they no longer feel safe with you as a Clanmate. You will be exiled from the Clan."]
             if you.status.rank in [CatRank.NEWBORN, CatRank.KITTEN]:
                 game.cur_events_list.insert(3, Single_Event(choice(kit_punishment), ['alert'], [game.clan.your_cat.ID]))
             elif you.status.rank == CatRank.LEADER:
@@ -1283,6 +1325,10 @@ class MurderScreen(Screens):
             a_n = str(accomplice.name)
             kit_punishment = [f"{a_n} is assigned counseling by the Clan's medicine cat to help them understand the severity of their actions and to guide them to make better decisions in the future.", f'{a_n} is to be kept in the nursery under the watchful eye of the queens at all times until they become an apprentice.']
             gen_punishment = [f"{a_n} is assigned counseling by the Clan's medicine cat to help them understand the severity of their actions and to guide them to make better decisions in the future.", f'{a_n} is required to take meals last and is forced to sleep in a separate den away from their clanmates.', f'{a_n} is assigned to several moons of tasks that include cleaning out nests, checking elders for ticks, and other chores alongside their normal duties.', f'{a_n} is assigned a mentor who will better educate them about the Warrior Code and the sacredness of life.']
+            # demote_leader = [f"{a_n}'s lives will be stripped away and they will be demoted to a warrior, no longer trusted to be the Clan's leader."]
+            # demote_deputy = [f"The Clan decides that {a_n} will be demoted to a warrior, no longer trusting them as their deputy."]
+            # demote_medicine_cat = [f"The Clan decides that {a_n} will be demoted to a warrior, no longer trusting them as their medicine cat."]
+            # exiled = [f"The Clan decides that they no longer feel safe with {a_n} as a Clanmate. They will be exiled from the Clan."]
             if accomplice.status.rank in [CatRank.NEWBORN, CatRank.KITTEN]:
                 game.cur_events_list.insert(3, Single_Event(self.adjust_txt(choice(kit_punishment), accomplice, cat_to_murder), ['alert', 'birth_death'], [game.clan.your_cat.ID, accomplice.ID]))
             elif accomplice.status.rank == CatRank.LEADER:
@@ -1315,7 +1361,7 @@ class MurderScreen(Screens):
         return text
 
     def leader_death_chance(self, cat_to_murder, accomplice, accompliced):
-
+        """calculates chance for leader to lose all of their lives if the murder succeeds. out of 100"""
         chance = 50
         if cat_to_murder.status.rank != CatRank.LEADER:
             return
@@ -1331,8 +1377,9 @@ class MurderScreen(Screens):
         return chance
 
     def get_discover_chance(self, cat_to_murder, accomplice, accompliced):
-
+        """calculates chance for murder discovery out of 100"""
         chance = 5
+        # location chances
         if self.location == 'camp':
             chance += 8
             if self.method == 'attack':
@@ -1404,7 +1451,7 @@ class MurderScreen(Screens):
         return chance
 
     def handle_murder_fail(self, you, cat_to_murder, accomplice, accompliced):
-
+        """ handles murders failing and victims becoming accidentally injured/sick as a result """
         switch_set_value(Switch.saved_clan, False)
         c_m = str(cat_to_murder.name)
         victim_injury_chance = 8
@@ -1432,6 +1479,8 @@ class MurderScreen(Screens):
                     cat_to_murder.relationships[you.ID].like -= randint(1, 15)
                     cat_to_murder.relationships[you.ID].comfort -= randint(1, 15)
                     cat_to_murder.relationships[you.ID].trust -= randint(1, 15)
+        from wilder_worlds_core.murder_actions import failure_narration
+        fail_texts.append(failure_narration(cat_to_murder, accomplice if accompliced else None, discover_chance != 1))
         text = choice(fail_texts)
         owie = 'torn pelt'
         if victim_injury_chance == 1:
@@ -1443,7 +1492,10 @@ class MurderScreen(Screens):
                 owie = choice(['broken bone', 'broken bone', 'sprain', 'sore', 'bruises', 'scrapes'])
             elif self.method == 'predator':
                 owie = choice(['bite-wound', 'broken bone', 'torn pelt', 'mangled leg', 'mangled tail'])
-            cat_to_murder.get_injured(owie)
+            if owie in ('stomachache', 'diarrhea'):
+                cat_to_murder.get_ill(owie)
+            else:
+                cat_to_murder.get_injured(owie)
             if self.method == 'poison':
                 text = text + f' Your attempt on their life has left {c_m} ill.'
             else:
@@ -1462,6 +1514,8 @@ class MurderScreen(Screens):
         you_healthy = not you.is_ill() and (not you.is_injured())
         accomplice_healthy = not accomplice.is_ill() and (not accomplice.is_injured()) if accomplice else None
         cat_healthy = not cat_to_murder.is_ill() and (not cat_to_murder.is_injured())
+        # GENERAL CHANCES
+        # skill chances from original murderscreen
         your_skills = []
         if you.skills.primary:
             your_skills.append(you.skills.primary.skill)
@@ -1495,6 +1549,8 @@ class MurderScreen(Screens):
             chance -= 15
         if any((skill in self.best_murder_skills for skill in their_skills)):
             chance -= 20
+        # new stuff
+        # raises chances:
         if you.joined_df:
             chance += 15
         if you.age != cat_to_murder.age and you.moons > cat_to_murder.moons:
@@ -1581,7 +1637,10 @@ class MurderScreen(Screens):
                 chance -= 15
         if self.time == 'day':
             chance -= 10
+        # METHOD CHANCES
+        # ATTACK
         if self.method == 'attack':
+            # raises chances
             if you.joined_df:
                 chance += 15
             if ('steps lightly' or 'mossball hunter' or 'avid play-fighter') in your_skills:
@@ -1600,6 +1659,7 @@ class MurderScreen(Screens):
                 chance += 15
             if you.personality.trait == 'bloodthirsty':
                 chance += 10
+            # lowers chances
             if cat_to_murder.status.rank == CatRank.WARRIOR:
                 chance -= 10
             if not you.status.rank.is_any_adult_warrior_like_rank():
@@ -1617,6 +1677,7 @@ class MurderScreen(Screens):
             if cat_to_murder.personality.trait == 'bloodthirsty':
                 chance -= 10
         if self.method == 'poison':
+            # raises chances
             if you.status.rank in [CatRank.MEDICINE_APPRENTICE, CatRank.MEDICINE_CAT]:
                 chance += 25
             if cat_to_murder.is_ill() or cat_to_murder.is_injured():
@@ -1625,6 +1686,7 @@ class MurderScreen(Screens):
                 chance += 10
             if self.location == 'territory':
                 chance += 15
+            # lowers chances
             if cat_to_murder.status.rank in [CatRank.MEDICINE_APPRENTICE, CatRank.MEDICINE_CAT]:
                 chance -= 15
             if not cat_to_murder.is_ill() and (not cat_to_murder.is_injured()):
@@ -1634,6 +1696,7 @@ class MurderScreen(Screens):
             if self.location == 'border':
                 chance -= 10
         if self.method == 'accident':
+            # raises chances
             if accomplice and accompliced:
                 chance += 10
             acc_skills_lvl_1 = ['curious wanderer', 'good with directions', 'constantly climbing']
@@ -1656,6 +1719,7 @@ class MurderScreen(Screens):
                 chance += 10
             if self.location == 'territory':
                 chance += 15
+            # lowers chances
             if any((skill in acc_skills_lvl_1 for skill in their_skills)):
                 chance -= 5
             if any((skill in acc_skills_lvl_2 for skill in their_skills)):
@@ -1671,6 +1735,7 @@ class MurderScreen(Screens):
             if self.location == 'camp':
                 chance -= 15
         if self.method == 'predator':
+            # raises chances
             chance += 20
             if accomplice and accompliced:
                 chance += 10
@@ -1694,6 +1759,7 @@ class MurderScreen(Screens):
                 chance += 15
             if 'listener of all voices' in your_skills:
                 chance += 20
+            # lowers chances
             if cat_to_murder.moons >= 12:
                 chance -= 10
             if cat_to_murder.status.rank.is_any_adult_warrior_like_rank():
@@ -1736,6 +1802,8 @@ class MurderScreen(Screens):
             chance = 5
         if chance > 95:
             chance = 95
+        # debug
+        # chance = 100
         return chance
 
     def update_method_info(self):
@@ -1757,6 +1825,7 @@ class MurderScreen(Screens):
         if self.timeheading:
             self.timeheading.kill()
             del self.timeheading
+        # METHOD INFO
         if self.method == 'attack':
             self.methodheading = pygame_gui.elements.UITextBox('<b>An Attack</b>', ui_scale(pygame.Rect((125, 385), (550, 50))), object_id=get_text_box_theme('#text_box_34_horizcenter'), manager=MANAGER)
             self.methodinfo = pygame_gui.elements.UITextBox("A flashy choice for those who aren't afraid to use their claws.", ui_scale(pygame.Rect((125, 410), (550, 150))), object_id=get_text_box_theme('#text_box_30_horizcenter'), manager=MANAGER)
@@ -1769,6 +1838,7 @@ class MurderScreen(Screens):
         elif self.method == 'predator':
             self.methodheading = pygame_gui.elements.UITextBox('<b>Lure a Predator</b>', ui_scale(pygame.Rect((125, 385), (550, 50))), object_id=get_text_box_theme('#text_box_34_horizcenter'), manager=MANAGER)
             self.methodinfo = pygame_gui.elements.UITextBox("A risky technique for those who don't want to get their own paws dirty.", ui_scale(pygame.Rect((125, 410), (550, 50))), object_id=get_text_box_theme('#text_box_30_horizcenter'), manager=MANAGER)
+        # LOCATION INFO
         if self.location == 'camp':
             if self.method == 'predator':
                 insert = 'To'
@@ -1790,6 +1860,7 @@ class MurderScreen(Screens):
                 insert = 'At'
             self.locationheading = pygame_gui.elements.UITextBox(f'<b>{insert} the Border</b>', ui_scale(pygame.Rect((125, 455), (550, 50))), object_id=get_text_box_theme('#text_box_34_horizcenter'), manager=MANAGER)
             self.locationinfo = pygame_gui.elements.UITextBox('The border is a dangerous place.', ui_scale(pygame.Rect((125, 480), (550, 50))), object_id=get_text_box_theme('#text_box_30_horizcenter'), manager=MANAGER)
+        # TIME INFO 
         if self.time == 'dawn':
             self.timeheading = pygame_gui.elements.UITextBox('<b>At Dawn</b>', ui_scale(pygame.Rect((125, 535), (550, 50))), object_id=get_text_box_theme('#text_box_34_horizcenter'), manager=MANAGER)
             self.timeinfo = pygame_gui.elements.UITextBox('The early bird gets the worm!', ui_scale(pygame.Rect((125, 560), (550, 150))), object_id=get_text_box_theme('#text_box_30_horizcenter'), manager=MANAGER)
@@ -1861,7 +1932,7 @@ class MurderScreen(Screens):
             self.chancetext = None
 
     def update_selected_cat(self):
-
+        """Updates the image and information on the currently selected mentor"""
         for ele in self.selected_details:
             self.selected_details[ele].kill()
         self.selected_details = {}
@@ -1873,9 +1944,10 @@ class MurderScreen(Screens):
                 info += '???'
             else:
                 info += self.selected_cat.skills.skill_string(short=True)
+            # vicinfo
             self.selected_details['selected_info'] = pygame_gui.elements.UITextBox(info, ui_scale(pygame.Rect((102, 237), (150, 125))), object_id='#text_box_22_horizcenter_vertcenter_spacing_95', manager=MANAGER)
-            name = str(self.selected_cat.name)
-            if 17 <= len(name):
+            name = str(self.selected_cat.name)  # get name
+            if 17 <= len(name):  # check name length
                 short_name = str(name)[0:15]
                 name = short_name + '...'
             self.selected_details['victim_name'] = pygame_gui.elements.ui_label.UILabel(ui_scale(pygame.Rect((102, 237), (150, 30))), name, object_id='#text_box_34_horizcenter', manager=MANAGER)
@@ -1911,7 +1983,7 @@ class MurderScreen(Screens):
         return chance
 
     def update_selected_cat2(self):
-
+        """Updates the image and information on the currently selected mentor"""
         for ele in self.selected_details:
             self.selected_details[ele].kill()
         self.selected_details = {}
@@ -1923,8 +1995,8 @@ class MurderScreen(Screens):
             else:
                 info += self.selected_cat.skills.skill_string(short=True)
             self.selected_details['selected_info_acc'] = pygame_gui.elements.UITextBox(info, ui_scale(pygame.Rect((551, 237), (150, 125))), object_id='#text_box_22_horizcenter_vertcenter_spacing_95', manager=MANAGER)
-            name = str(self.selected_cat.name)
-            if 17 <= len(name):
+            name = str(self.selected_cat.name)  # get name
+            if 17 <= len(name):  # check name length
                 short_name = str(name)[0:15]
                 name = short_name + '...'
             self.selected_details['mentor_name'] = pygame_gui.elements.ui_label.UILabel(ui_scale(pygame.Rect((552, 237), (150, 30))), name, object_id='#text_box_34_horizcenter', manager=MANAGER)
@@ -1932,10 +2004,13 @@ class MurderScreen(Screens):
             self.update_chance_text(self.cat_to_murder, accomplice=self.selected_cat)
 
     def update_cat_list(self):
-
+        """Updates the cat sprite buttons. """
         valid_mentors = self.chunks(self.get_valid_cats(), 30)
+        # If the number of pages becomes smaller than the number of our current page, set
+        #   the current page to the last page
         if self.current_page > len(valid_mentors):
             self.current_page = max(1, len(valid_mentors))
+        # Handle which next buttons are clickable.
         if len(valid_mentors) <= 1:
             self.previous_page_button.disable()
             self.next_page_button.disable()
@@ -1951,6 +2026,7 @@ class MurderScreen(Screens):
         display_cats = []
         if valid_mentors and len(valid_mentors) > self.current_page - 1:
             display_cats = valid_mentors[self.current_page - 1]
+        # Kill all the currently displayed cats.
         for ele in self.cat_list_buttons:
             self.cat_list_buttons[ele].kill()
         self.cat_list_buttons = {}
@@ -1966,10 +2042,13 @@ class MurderScreen(Screens):
             i += 1
 
     def update_cat_list2(self):
-
+        """Updates the cat sprite buttons. """
         valid_mentors = self.chunks(self.get_valid_cats2(), 30)
+        # If the number of pages becomes smaller than the number of our current page, set
+        #   the current page to the last page
         if self.current_page > len(valid_mentors):
             self.current_page = max(1, len(valid_mentors))
+        # Handle which next buttons are clickable.
         if len(valid_mentors) <= 1:
             self.previous_page_button.disable()
             self.next_page_button.disable()
@@ -1985,6 +2064,7 @@ class MurderScreen(Screens):
         display_cats = []
         if valid_mentors and len(valid_mentors) > self.current_page - 1:
             display_cats = valid_mentors[self.current_page - 1]
+        # Kill all the currently displayed cats.
         for ele in self.cat_list_buttons:
             self.cat_list_buttons[ele].kill()
         self.cat_list_buttons = {}
@@ -2014,6 +2094,7 @@ class MurderScreen(Screens):
         return valid_mentors
 
     def on_use(self):
+        # Due to a bug in pygame, any image with buttons over it must be blited
         super().on_use()
 
     def chunks(self, L, n):

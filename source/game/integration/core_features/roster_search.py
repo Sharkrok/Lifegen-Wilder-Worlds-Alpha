@@ -1,3 +1,6 @@
+"""Name and exact-ID searches over native cat objects, without loading cats."""
+
+
 def id_query(query):
     query = query.strip()
     if query.startswith('#'):

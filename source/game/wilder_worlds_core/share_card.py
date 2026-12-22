@@ -44,7 +44,7 @@ def choose_path(name):
         size=c.sizeof(FileDialog), owner=pygame.display.get_wm_info().get("window"),
         filters="PNG image\0*.png\0\0", index=1, file=c.cast(buf, LPWSTR),
         capacity=len(buf), title="Save cat card", default="png",
-
+        # Ask before replacing a file and leave the game's resource directory alone.
         flags=0x00000002 | 0x00000008 | 0x00000800 | 0x00080000,
     )
     api = c.windll.comdlg32
@@ -87,23 +87,31 @@ def render(screen, game):
         return pygame.font.Font(f"resources/fonts/NotoSans-{weight}.ttf", size)
 
     regular, bold = font(23), font(23, "Bold")
-
-
+    # Read only the visible profile fields. This keeps private history and hidden relatives
+    # out of the exported card, even if another expansion changes the profile.
     columns = []
+    personal = screen.profile_elements.get("cat_info_column3")
+    extra = lines(personal.html_text) if personal is not None else []
     repeated = {gender.casefold(), age.casefold(), f"{home} {rank}".casefold()}
-    for key in ("cat_info_column1", "cat_info_column2"):
+    for index, key in enumerate(("cat_info_column1", "cat_info_column2")):
         rows = []
         panel = screen.profile_elements.get(key)
-        for text in lines(getattr(panel, "html_text", "")):
-            field, _, value = text.partition(": ")
-            if text == "???" or text.casefold() in repeated:
+        for text in lines(getattr(panel, "html_text", "")) + (extra[4:] if index else extra[:4]):
+            if text.casefold() in repeated or text == "???":
                 continue
+            field, _, value = text.partition(": ")
             if field in ("Age", "Gender", "Role") and value.casefold() in repeated:
                 continue
             if field == "Age" and value.startswith(age + " (") and value.endswith(")"):
                 text = "Life stage: " + value[len(age) + 2:-1]
             if text.lower() == "parents: unknown parent and unknown parent":
                 text = "Parents: Unknown"
+            if key == "cat_info_column1" and not rows and ":" not in text:
+                text = "Life stage: " + text
+            elif text == str(cat.personality.trait):
+                text = "Personality: " + text
+            elif cat.moons >= 1 and text == cat.skills.skill_string():
+                text = "Skills: " + text
             field, _, value = text.partition(": ")
             if value and len(field) <= 24:
                 rows.append((field[:1].upper() + field[1:], True))
@@ -116,8 +124,15 @@ def render(screen, game):
     card.fill(forest)
     draw = pygame.draw
 
+    def rgba(surface):
+        return pygame.image.frombytes(
+            pygame.image.tobytes(surface, "RGBA"), surface.get_size(), "RGBA"
+        )
+
     def label(value, face, color, x, y, width, center=False):
-        surface = face.render(value, True, color)
+        if not value:
+            return
+        surface = rgba(face.render(value, True, pygame.Color(color)))
         if surface.get_width() > width:
             surface = pygame.transform.smoothscale(surface, (width, surface.get_height()))
         card.blit(surface, surface.get_rect(**{"center" if center else "midleft": (x, y)}))
@@ -131,7 +146,7 @@ def render(screen, game):
     draw.circle(card, gold, (204, 186), 141)
     draw.circle(card, paper, (204, 186), 136)
     draw.ellipse(card, "#ddd3ac", (110, 263, 188, 23))
-    sprite = cat.sprite
+    sprite = rgba(cat.sprite)
     crop = sprite.get_bounding_rect()
     if crop.width and crop.height:
         scale = min(224 / crop.width, 216 / crop.height)
@@ -158,9 +173,12 @@ def png_data(screen, game):
     import io
     import pygame
 
-    data = io.BytesIO()
     card = render(screen, game)
-    rgb = pygame.image.frombytes(pygame.image.tobytes(card, "RGB"), card.get_size(), "RGB")
+    # Export a canonical 24-bit RGB surface rather than the window pixel format.
+    rgb = pygame.image.frombytes(
+        pygame.image.tobytes(card, "RGB"), card.get_size(), "RGB"
+    )
+    data = io.BytesIO()
     pygame.image.save(rgb, data, "card.png")
     return data.getvalue()
 

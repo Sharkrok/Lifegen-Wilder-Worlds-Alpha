@@ -82,6 +82,20 @@ def _eligible(binding):
         )
 
 
+def activity_spent(cat, game, kind):
+    if kind == "date":
+        return cat.ID in game.dated_cats
+    from .patrol_authority import provider
+
+    night_error = provider(game, "time-slot-error")
+    player = cat is game.clan.your_cat
+    if night_error is not None:
+        # The player has a separate native Dark Forest receipt. NPC legacy
+        # records without a time still need the conservative field check.
+        return bool(night_error(cat, "night", game, include_field=not player))
+    return not player and cat.ID in game.patrolled
+
+
 def preview(game, owner, cats, patrol_category, *, check_activity=True):
 
     require(patrol_category in ("date", "df"), "Choose a date or Dark Forest outing.")
@@ -106,7 +120,7 @@ def preview(game, owner, cats, patrol_category, *, check_activity=True):
         )
         and len({cat.ID for cat in cats}) == len(cats)
         and all(cat is not player for cat in cats),
-        "Choose two different Clanmates for a date." if patrol_category == "date" else "Choose one or two Clanmates for this patrol.",
+        "Choose distinct registered Clan cats for an NPC patrol.",
     )
     runtime = getattr(game, "_wilder_worlds_runtime", None)
     binding = Binding(
@@ -122,9 +136,8 @@ def preview(game, owner, cats, patrol_category, *, check_activity=True):
         tuple(cat for cat in cats if cat.joined_df) if patrol_category == "df" else (),
     )
     _eligible(binding)
-    used = game.dated_cats if patrol_category == "date" else game.patrolled
     require(
-        not check_activity or not any(cat.ID in used for cat in cats),
+        not check_activity or not any(activity_spent(cat, game, patrol_category) for cat in cats),
         "A selected cat has already used this patrol opportunity this week.",
     )
     return binding
@@ -180,9 +193,8 @@ def prepare(patrol, game, cats):
             "Choose a new patrol after its outcome.",
         )
         _eligible(binding)
-        used = game.dated_cats if binding.category == "date" else game.patrolled
         require(
-            not any(cat.ID in used for cat in binding.cats),
+            not any(activity_spent(cat, game, binding.category) for cat in binding.cats),
             "A selected cat has already used this patrol opportunity this week.",
         )
 
@@ -290,7 +302,7 @@ def _remember_patrol(game, patrol):
 
 
 def varied_patrols(game, patrol, pools):
-
+    """Keep the original odds within each pool of equally recent patrols."""
     recent = getattr(getattr(game, "clan", None), "_ww_recent_patrols", None)
     if not recent or getattr(patrol, "debug_patrol", False):
         return pools
@@ -303,7 +315,7 @@ def varied_patrols(game, patrol, pools):
         return elapsed if 0 <= elapsed < 4 else 4
 
     def prefer(pool):
-
+        # When every route is familiar, the oldest one is still playable.
         oldest = max(map(age, pool), default=0)
         return [event for event in pool if age(event) == oldest]
 
@@ -369,7 +381,12 @@ def execute(patrol, game, native, antagonize=False, chosen_lifegen_cats=()):
 
     binding = checked(patrol, game)
     if binding is None:
-        return native(antagonize, chosen_lifegen_cats)
+        result = native(antagonize, chosen_lifegen_cats)
+        if getattr(getattr(patrol, "patrol_event", None), "_ww_twoleg_search_cat", None):
+            from .kittypet_search import encountered
+
+            encountered(patrol, game)
+        return result
     stamp = (
         id(patrol.patrol_event),
         antagonize,

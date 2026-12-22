@@ -179,7 +179,22 @@ def install_screen(owner):
                 state['committed']=advance(spec,self.cat_dict,game,Cat.all_cats)
         except (AttributeError,KeyError,TypeError,ValueError,OSError):pass
         return result
-    owner.screen_switches,owner.on_use=begin,use;owner._ww_dialogue_sequences=True
+    owner.screen_switches, owner.on_use = begin, use
+
+    native_save = getattr(owner, 'display_change_save', None)
+    if native_save is None:
+        owner._ww_dialogue_sequences = True
+        return
+
+    @wraps(native_save)
+    def save(self, *args, **kwargs):
+        state = native_save(self, *args, **kwargs)
+        if isinstance(state, dict) and isinstance(state.get('talk', {}).get('fields'), dict):
+            state['talk']['fields']['_ww_sequence_display'] = getattr(self, '_ww_sequence_display', None)
+        return state
+
+    owner.display_change_save = save
+    owner._ww_dialogue_sequences = True
 
 
 def _current_member(cat, game):
@@ -200,22 +215,3 @@ def _same_display(previous, spec, actors, clock):
             and previous.get('clock') == clock and previous.get('identities') == identities
             and isinstance(seen, set) and all(type(index) is int and index >= 0 for index in seen)
             and type(previous.get('committed')) is bool)
-
-
-_install_sequence_screen = install_screen
-
-
-def install_screen(owner):
-    if getattr(owner, '_ww_dialogue_sequences', False):
-        return
-    _install_sequence_screen(owner)
-    native_save = owner.display_change_save
-
-    @wraps(native_save)
-    def save(self, *args, **kwargs):
-        state = native_save(self, *args, **kwargs)
-        if isinstance(state, dict) and isinstance(state.get('talk', {}).get('fields'), dict):
-            state['talk']['fields']['_ww_sequence_display'] = getattr(self, '_ww_sequence_display', None)
-        return state
-
-    owner.display_change_save = save

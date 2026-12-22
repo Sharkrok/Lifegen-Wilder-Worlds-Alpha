@@ -1,3 +1,6 @@
+"""Retained Dark Forest command succession rules; provenance retained privately."""
+
+
 def brook_dw_state(owner, game):
 
     holders = [

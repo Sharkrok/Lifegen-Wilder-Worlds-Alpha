@@ -80,6 +80,9 @@ def joined(cat, game):
         return False
 
     def decide():
+        from .kittypet_search import begin
+
+        search_started = begin(cat, game)
         pool = collars(cat)
         worn = sorted(pool & set(cat.pelt.accessory))
         prior = book(cat).get("brook_collar_join_decision")
@@ -92,9 +95,9 @@ def joined(cat, game):
                     item for item in cat.pelt.accessory if item not in pool
                 )
                 cat.pelt.rebuild_sprite = True
-            return bool(worn)
+            return bool(worn) or search_started
         if not worn:
-            return False
+            return search_started
         chance = keep_chance(cat)
         keep = random.random() < chance
         for item in worn:
@@ -171,7 +174,11 @@ def created(cats, original_social, game):
 
 def after_turn(game):
     from scripts.cat.cats import Cat
+    from .kittypet_search import advance
+    from .twoleg_vet import advance as veterinary_care
 
     for cat in list(Cat.all_cats.values()):
         if pet(cat):
             prepare(cat)
+    advance(game, Cat)
+    veterinary_care(game, Cat)

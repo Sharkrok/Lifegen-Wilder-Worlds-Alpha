@@ -199,7 +199,18 @@
         "thoughts": [
             "Readies {PRONOUN/m_c/self} for the emotions a new birth might provoke"
         ],
-        "main_status_constraint": [ "mediator"],
-        "random_status_constraint": [ "newborn"]
+        "main_status_constraint": [
+            "mediator"
+        ],
+        "random_status_constraint": [
+            "newborn"
+        ]
+    },
+    {
+        "id": "ww_daily_mediator",
+        "thoughts": [
+            "Is thinking about an argument that has yet to be settled",
+            "Wonders whether the cats on either side have spoken since the dispute"
+        ]
     }
 ]

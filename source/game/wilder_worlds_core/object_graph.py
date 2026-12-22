@@ -4,15 +4,22 @@ _CONTAINERS = frozenset((dict, defaultdict, list, set, tuple))
 
 
 class Graph:
+    # A failed action must restore the same containers, not substitute copies.
+    # Screens and other cats can still hold references to these dictionaries.
+    # Remember each container once so shared references stay shared on rollback.
 
     def __init__(self):
         self.seen = set()
+        # A patrol can reach thousands of history entries. Keep the originals
+        # and copies in step so we only have to pair them if the patrol fails.
         self._targets = []
         self._copies = []
         self._shallow = {}
         self._factories = []
 
     def relationships(self, cat):
+        # Logs and interactions can lead back to other cats. Keep those references
+        # and save just the containers that a relationship change can mutate.
         self.shallow(cat.relationships)
         for relationship in cat.relationships.values():
             self.object(relationship)
@@ -70,9 +77,13 @@ class Graph:
             if kind is tuple:
                 children = current
             elif shallow and identity in shallow:
+                # The journal may share a row with a live activity. Follow the
+                # original links if that activity needs a full savepoint.
                 saved = shallow.pop(identity)
                 children = saved.values() if kind is dict or kind is defaultdict else saved
             elif not current:
+                # The original empty collection is enough to restore its identity.
+                # Check shallow snapshots first in case it was emptied mid-action.
                 if kind is defaultdict:
                     self._factories.append((current, current.default_factory))
                 targets.append(current)

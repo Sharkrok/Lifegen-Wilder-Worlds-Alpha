@@ -11,7 +11,8 @@ from scripts.game_structure.screen_settings import screen
 
 
 class UIImageButton(pygame_gui.elements.UIButton):
-
+    """Subclass of pygame_gui's button class. This allows for auto-scaling of the
+    button image."""
 
     def __init__(
         self,
@@ -84,8 +85,8 @@ class UIImageButton(pygame_gui.elements.UIButton):
             self._mask = val
             self.mask_padding = (val.get_size()[0] - self.rect[2]) / 2
         else:
-
-
+            # if you're looking for the cat's sprite mask, that's
+            # set in utility.py:update_mask
             val = pygame.mask.from_surface(val, threshold=250)
 
             inflated_mask = pygame.Mask(
@@ -126,7 +127,7 @@ class UIImageButton(pygame_gui.elements.UIButton):
             )
             normal_image = pygame.transform.scale(
                 normal_image, self.relative_rect.size
-            )
+            )  # auto-rescale the image
             self.mask = normal_image
         except LookupError:
             normal_image = None
@@ -145,7 +146,7 @@ class UIImageButton(pygame_gui.elements.UIButton):
             )
             hovered_image = pygame.transform.scale(
                 hovered_image, self.relative_rect.size
-            )
+            )  # auto-rescale the image
         except LookupError:
             hovered_image = self.normal_image
         finally:
@@ -160,7 +161,7 @@ class UIImageButton(pygame_gui.elements.UIButton):
             )
             selected_image = pygame.transform.scale(
                 selected_image, self.relative_rect.size
-            )
+            )  # auto-rescale the image
         except LookupError:
             selected_image = self.normal_image
         finally:
@@ -175,7 +176,7 @@ class UIImageButton(pygame_gui.elements.UIButton):
             )
             disabled_image = pygame.transform.scale(
                 disabled_image, self.relative_rect.size
-            )
+            )  # auto-rescale the image
         except LookupError:
             disabled_image = self.normal_image
         finally:

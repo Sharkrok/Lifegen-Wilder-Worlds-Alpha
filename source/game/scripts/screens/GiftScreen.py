@@ -164,7 +164,7 @@ class GiftScreen(Screens):
             self.gift_again_button = UIImageButton(ui_scale(pygame.Rect((580, 305), (104, 26))), '', object_id='#gift_again_button')
             self.previous_page_button = UISurfaceImageButton(ui_scale(pygame.Rect((315, 579), (34, 34))), Icon.ARROW_LEFT, get_button_dict(ButtonStyles.ICON, (34, 34)), object_id='@buttonstyles_icon', starting_height=0)
             self.next_page_button = UISurfaceImageButton(ui_scale(pygame.Rect((451, 579), (34, 34))), Icon.ARROW_RIGHT, get_button_dict(ButtonStyles.ICON, (34, 34)), object_id='@buttonstyles_icon', starting_height=0)
-            self.update_selected_cat()
+            self.update_selected_cat()  # Updates the image and details of selected cat
             self.update_cat_list()
             self.gift_again_button.disable()
         elif self.stage == 'choose gift':
@@ -180,11 +180,12 @@ class GiftScreen(Screens):
             self.select_button = UIImageButton(ui_scale(pygame.Rect((125, 305), (104, 26))), '', object_id='#give_gift_button')
             self.gift_again_button = UIImageButton(ui_scale(pygame.Rect((580, 305), (104, 26))), '', object_id='#gift_again_button')
             self.previous_page_button = UIImageButton(ui_scale(pygame.Rect((315, 576), (34, 34))), '', object_id='#relation_list_previous', manager=MANAGER)
+            # Layout Images:
             self.next_page_button = UIImageButton(ui_scale(pygame.Rect((451, 576), (34, 34))), '', object_id='#relation_list_next', manager=MANAGER)
             self.search_bar_image = pygame_gui.elements.UIImage(ui_scale(pygame.Rect((109, 340), (118, 34))), pygame.image.load('resources/images/search_bar.png').convert_alpha(), manager=MANAGER)
             self.search_bar = pygame_gui.elements.UITextEntryLine(ui_scale(pygame.Rect((120, 342), (102, 27))), object_id='#search_entry_box', initial_text=search_text, manager=MANAGER)
             self.previous_search_text = search_text
-            self.update_selected_cat()
+            self.update_selected_cat()  # Updates the image and details of selected cat
             self.update_selected_accessory()
             self.update_accessory_list()
             self.gift_again_button.disable()
@@ -224,6 +225,7 @@ class GiftScreen(Screens):
             self.update_selected_cat()
 
     def exit_screen(self):
+        # self.selected_accessory = None
         self.previous_search_text = 'search'
         for ele in self.cat_list_buttons:
             self.cat_list_buttons[ele].kill()
@@ -286,7 +288,7 @@ class GiftScreen(Screens):
             del self.next
 
     def find_next_previous_cats(self):
-
+        """Determines where the previous and next buttons lead"""
         is_instructor = False
         if self.the_cat.dead and game.clan.instructor.ID == self.the_cat.ID:
             is_instructor = True
@@ -309,12 +311,13 @@ class GiftScreen(Screens):
             self.next_cat = 0
 
     def relationship_changes(self, reaction):
-
+        """Handles changing the cats' feelings towards you depending on their reaction to the gift. """
         cat = self.selected_cat
         you = game.clan.your_cat
         neutral = False
         pos = False
         neg = False
+        # make sure the relationship exists, then apply the reaction to it
         if you.ID not in cat.relationships:
             cat.create_one_relationship(you)
         if reaction == 'already_have':
@@ -333,7 +336,7 @@ class GiftScreen(Screens):
             cat.relationships[you.ID].like += randint(10, 30)
 
     def get_reaction_display(self, pos, neutral, neg):
-
+        """ Display text for relationship changes """
         output = ''
         if pos:
             output = 'Gained platonic like!'
@@ -345,7 +348,7 @@ class GiftScreen(Screens):
 
     @_ww_confirmed_gift
     def gift_acc(self):
-
+        """ Gives the accessory! """
         acc = self.selected_accessory
         cluster1, cluster2 = get_cluster(self.selected_cat.personality.trait)
         reaction_txt = ''
@@ -402,7 +405,7 @@ class GiftScreen(Screens):
         return txt
 
     def update_selected_cat(self):
-
+        """Updates the image and information on the currently selected cat"""
         for ele in self.selected_details:
             self.selected_details[ele].kill()
         self.selected_details = {}
@@ -414,14 +417,14 @@ class GiftScreen(Screens):
             else:
                 info += self.selected_cat.skills.skill_string(short=True)
             self.selected_details['selected_info'] = pygame_gui.elements.UITextBox(info, ui_scale(pygame.Rect((430, 112), (105, 125))), object_id=get_text_box_theme('#text_box_22_horizleft'), manager=MANAGER)
-            name = str(self.selected_cat.name)
-            if 45 <= len(name):
+            name = str(self.selected_cat.name)  # get name
+            if 45 <= len(name):  # check name length
                 short_name = str(name)[0:9]
                 name = short_name + '...'
             self.selected_details['cat_name'] = pygame_gui.elements.UITextBox(name, ui_scale(pygame.Rect((150, 65), (500, 40))), object_id=get_text_box_theme('#text_box_34_horizcenter'))
 
     def update_selected_accessory(self):
-
+        """Updates the image and information on the currently selected accessory"""
         for ele in self.selected_acc_details:
             self.selected_acc_details[ele].kill()
         self.selected_acc_details = {}
@@ -444,7 +447,7 @@ class GiftScreen(Screens):
             width = caption.get_abs_rect().width - 2 * inset - ui_scale_value(4)
             label = name
             if font.size(name)[0] > width:
-                low, high = (0, len(name))
+                low, high = (0, len(name))  # check name length
                 while low < high:
                     middle = (low + high + 1) // 2
                     if font.size(name[:middle] + '...')[0] <= width:
@@ -457,9 +460,12 @@ class GiftScreen(Screens):
             self.selected_acc_details['acc name'] = caption
 
     def update_cat_list(self):
-
+        """Updates the cat sprite buttons. """
         valid_cats = self.chunks(self.get_valid_cats(), 30)
+        # If the number of pages becomes smaller than the number of our current page, set
+        #   the current page to the last page
         self.current_page = max(1, min(self.current_page, len(valid_cats)))
+        # Handle which next buttons are clickable.
         if len(valid_cats) <= 1:
             self.previous_page_button.disable()
             self.next_page_button.disable()
@@ -475,6 +481,7 @@ class GiftScreen(Screens):
         display_cats = []
         if valid_cats:
             display_cats = valid_cats[self.current_page - 1]
+        # Kill all the currently displayed cats.
         for ele in self.cat_list_buttons:
             self.cat_list_buttons[ele].kill()
         self.cat_list_buttons = {}
@@ -490,9 +497,16 @@ class GiftScreen(Screens):
             i += 1
 
     def update_accessory_list(self):
-
+        """Updates the cat sprite buttons. """
         cat = self.the_cat
+        # self.cat_sprite = str(cat.pelt.cat_sprites[cat.age])
         age = cat.age
+        # setting the cat_sprite (bc this makes things much easier)
+        # if cat.not_working() and age != 'newborn' and constants.CONFIG['cat_sprites']['sick_sprites']:
+        #     if age in ['kitten', 'adolescent']:
+        #         self.cat_sprite = str(19)
+        #     else:
+        #         self.cat_sprite = str(18)
         if cat.pelt.paralyzed and age != 'newborn':
             if age in ['kitten', 'adolescent']:
                 self.cat_sprite = str(17)
@@ -515,9 +529,8 @@ class GiftScreen(Screens):
         self.cat_list_buttons = {}
         self.accessory_buttons = {}
         self.accessories_list = []
-        for acc in cat.pelt.accessory:
-            if acc not in cat.pelt.inventory:
-                cat.pelt.inventory.append(acc)
+        from wilder_worlds_core import cosmetic_inventory as _ww_wardrobe_catalogue
+        _ww_wardrobe_catalogue.ensure_owned(cat)
         inventory_len = 0
         new_inv = []
         if self.search_bar.get_text() in ['', 'search']:

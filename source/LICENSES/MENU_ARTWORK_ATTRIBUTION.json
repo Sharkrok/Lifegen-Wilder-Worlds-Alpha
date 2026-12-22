@@ -1,0 +1,151 @@
+{
+  "schema": 1,
+  "upstream_repository": "https://github.com/sedgestripe/clangen",
+  "upstream_commit": "605e457496a6698899d2489af8912f206b87f925",
+  "assets": [
+    {
+      "path": "resources/menus/.feather.brain..png",
+      "sha256": "6e7bc6e7ee3499bdace65d1a7b48fafc5799dc049bc8ac81819f69f62172dfe3",
+      "artist_credit": ".feather.brain.",
+      "provenance": "Exact pinned upstream bytes; retain native resources/credits_text.json and matching upstream license."
+    },
+    {
+      "path": "resources/menus/.feather.brain.2.png",
+      "sha256": "867836184881a954be2103c58e8602ba7e375c8caed8e0cb08365123a59b6b12",
+      "artist_credit": ".feather.brain.2",
+      "provenance": "Exact pinned upstream bytes; retain native resources/credits_text.json and matching upstream license."
+    },
+    {
+      "path": "resources/menus/anvil.png",
+      "sha256": "a5451ed13c53206407c7bc115fa166f65cd26634a87beef0e5dd78f81b9a4907",
+      "artist_credit": "anvil",
+      "provenance": "Exact pinned upstream bytes; retain native resources/credits_text.json and matching upstream license."
+    },
+    {
+      "path": "resources/menus/artistictrashpanda.png",
+      "sha256": "076218240048097fb8772183c1ea1cd3cad46af911a1422996513884e7f4af7a",
+      "artist_credit": "artistictrashpanda",
+      "provenance": "Exact pinned upstream bytes; retain native resources/credits_text.json and matching upstream license."
+    },
+    {
+      "path": "resources/menus/bandit_wcue.png",
+      "sha256": "4e523deb28c75b58fadc62887fa1a874e43fa4e3dc6c428e8e0b60fb23be7cd4",
+      "artist_credit": "bandit_wcue",
+      "provenance": "Exact pinned upstream bytes; retain native resources/credits_text.json and matching upstream license."
+    },
+    {
+      "path": "resources/menus/catpaw616.png",
+      "sha256": "d4095e685bb22fd4b3d07ffb6cd16c82f17357b0254552cbbad8725f0ad90c8e",
+      "artist_credit": "catpaw616",
+      "provenance": "Exact pinned upstream bytes; retain native resources/credits_text.json and matching upstream license."
+    },
+    {
+      "path": "resources/menus/catskeepmealive.png",
+      "sha256": "889b229bd59913d44ff1a851f3aa08996011c65a7094b73bc3eb99aef7255589",
+      "artist_credit": "catskeepmealive",
+      "provenance": "Exact pinned upstream bytes; retain native resources/credits_text.json and matching upstream license."
+    },
+    {
+      "path": "resources/menus/crystalclear_emma.jpg",
+      "sha256": "12504271cdf2c8a97fc169a230a4b8b1ce90c8065fee8dae4ebe582add2f99ad",
+      "artist_credit": "crystalclear_emma",
+      "provenance": "Exact pinned upstream bytes; retain native resources/credits_text.json and matching upstream license."
+    },
+    {
+      "path": "resources/menus/freakyyyyyfrost.png",
+      "sha256": "dd842497a09b285e7dbe128b9f5892db809fa33270d1c8698cff52fb7de3b8f0",
+      "artist_credit": "freakyyyyyfrost",
+      "provenance": "Exact pinned upstream bytes; retain native resources/credits_text.json and matching upstream license."
+    },
+    {
+      "path": "resources/menus/hexamoron.png",
+      "sha256": "08725e969f9cba97cf15aec6ceb81c393e81927735997ebf9ba6784758efe465",
+      "artist_credit": "hexamoron",
+      "provenance": "Exact pinned upstream bytes; retain native resources/credits_text.json and matching upstream license."
+    },
+    {
+      "path": "resources/menus/iirxkatrii.png",
+      "sha256": "3a99d4919c89fc8ace1f5ffeaef842668b00b5438c3766eb76d861b401946202",
+      "artist_credit": "iirxkatrii",
+      "provenance": "Exact pinned upstream bytes; retain native resources/credits_text.json and matching upstream license."
+    },
+    {
+      "path": "resources/menus/maracutz.jpg",
+      "sha256": "453f85dcf9624a4a85757b997e442c3b7dc6923befe4b26cce5771b0b9a156ab",
+      "artist_credit": "maracutz",
+      "provenance": "Exact pinned upstream bytes; retain native resources/credits_text.json and matching upstream license."
+    },
+    {
+      "path": "resources/menus/mightyguncat.png",
+      "sha256": "88b69fd17f85ebff256d62a1183639ae2f953b303905dcd537e6a2f090db256a",
+      "artist_credit": "mightyguncat",
+      "provenance": "Exact pinned upstream bytes; retain native resources/credits_text.json and matching upstream license."
+    },
+    {
+      "path": "resources/menus/natamalchance.png",
+      "sha256": "e818e32c6f56abbe0f6e63577562be7216d975deb28e9ac158e76f1b58bb04cc",
+      "artist_credit": "natamalchance",
+      "provenance": "Exact pinned upstream bytes; retain native resources/credits_text.json and matching upstream license."
+    },
+    {
+      "path": "resources/menus/omniscient_lynx.jpg",
+      "sha256": "cbf30dbbddda5454a4997141dbc7409f6b6ddabed437ea719df7be04a41a7004",
+      "artist_credit": "omniscient_lynx",
+      "provenance": "Exact pinned upstream bytes; retain native resources/credits_text.json and matching upstream license."
+    },
+    {
+      "path": "resources/menus/orvidfanatic.jpg",
+      "sha256": "0132398d1fd12f9ecf54017b4f07aa8d802b1931fa80b35da2046d986b85833b",
+      "artist_credit": "orvidfanatic",
+      "provenance": "Exact pinned upstream bytes; retain native resources/credits_text.json and matching upstream license."
+    },
+    {
+      "path": "resources/menus/smightyguncat.png",
+      "sha256": "21dd6435e3fb2dadeb4a593a47d11e3e061202dffdb7da1995051059945fb72b",
+      "artist_credit": "smightyguncat",
+      "provenance": "Exact pinned upstream bytes; retain native resources/credits_text.json and matching upstream license."
+    },
+    {
+      "path": "resources/menus/spiral_kitty.png",
+      "sha256": "dcc6201f5d35eff6ef3b8322cecac90c9b654f2db9eb6f050c9c52a912949fbe",
+      "artist_credit": "spiral_kitty",
+      "provenance": "Exact pinned upstream bytes; retain native resources/credits_text.json and matching upstream license."
+    },
+    {
+      "path": "resources/menus/spiral_kitty2.png",
+      "sha256": "f496dd6828c1459a43c53885ac922e1f7f19c7ab8a6ca3c4323d1a7f3b7a01c0",
+      "artist_credit": "spiral_kitty2",
+      "provenance": "Exact pinned upstream bytes; retain native resources/credits_text.json and matching upstream license."
+    },
+    {
+      "path": "resources/menus/st.rmii.png",
+      "sha256": "72d7525630272aeffaec8ecf4ec0e389fe823ff0696957b2d1b382f3d7e0352b",
+      "artist_credit": "st.rmii",
+      "provenance": "Exact pinned upstream bytes; retain native resources/credits_text.json and matching upstream license."
+    },
+    {
+      "path": "resources/menus/sxns_the_skeleton.png",
+      "sha256": "d83898ade6b9d2df2e0e8a2fef653508cc1cac37623a78476120673e69ce6876",
+      "artist_credit": "sxns_the_skeleton",
+      "provenance": "Exact pinned upstream bytes; retain native resources/credits_text.json and matching upstream license."
+    },
+    {
+      "path": "resources/menus/sxns_the_skeleton2.png",
+      "sha256": "3268fd3fad215f594d3ef6f29a1dca7d5537b55bdfa3e3ebd45a833fc8e90dbf",
+      "artist_credit": "sxns_the_skeleton2",
+      "provenance": "Exact pinned upstream bytes; retain native resources/credits_text.json and matching upstream license."
+    },
+    {
+      "path": "resources/menus/thainalan.png",
+      "sha256": "08e0e651c5265baeda75617ff257f46f910c33d676efad2fb2afa97ead88462a",
+      "artist_credit": "thainalan",
+      "provenance": "Exact pinned upstream bytes; retain native resources/credits_text.json and matching upstream license."
+    },
+    {
+      "path": "resources/menus/thatonesleepychild.png",
+      "sha256": "6945a13faccd3150d1107dd19bd22f2e71a4a2b95e6390ea8d9c0724146d6618",
+      "artist_credit": "thatonesleepychild",
+      "provenance": "Exact pinned upstream bytes; retain native resources/credits_text.json and matching upstream license."
+    }
+  ]
+}

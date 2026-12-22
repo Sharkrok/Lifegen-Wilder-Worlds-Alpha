@@ -257,19 +257,30 @@ def center_controls(controls, top):
 
 
 def arrange_relations(screen):
-    controls = []
-    for key in (
-        "family_tree_button", "see_relationships_button", "_ww_feelings_button",
-        "_ww_bonds_entry", "_ww_flirt_entry",
-    ):
-        item = getattr(screen, key, None)
-        if alive(item) and item.visible:
-            controls.append(item)
-    if len(controls) > 4:
-        center_controls(controls[:3], 461)
-        center_controls(controls[3:], 502)
-    else:
-        center_controls(controls, 475)
+    from scripts.ui.generate_button import ButtonStyles
+    from . import feature_ui as ui
+
+    entries = []
+    for key in ("family_tree_button", "see_relationships_button", "_ww_feelings_button",
+                "_ww_bonds_entry", "_ww_flirt_entry"):
+        control = getattr(screen, key, None)
+        if alive(control) and control.visible:
+            entries.append((key, control))
+    for index, (key, control) in enumerate(entries):
+        style = (ButtonStyles.LADDER_TOP if index == 0 else
+                 ButtonStyles.LADDER_BOTTOM if index == len(entries) - 1 else ButtonStyles.LADDER_MIDDLE)
+        if getattr(control, "_ww_ladder_style", None) == (style, index):
+            continue
+        text, enabled = control.text, control.is_enabled
+        tooltip = getattr(control, "tool_tip_text", None)
+        label = getattr(control, "_ww_profile_tools_label", None)
+        control.kill()
+        button = ui.button(None, (56, 450 + index * 34, 160, 34), text,
+                           enabled=enabled, tooltip=tooltip, style=style)
+        button._ww_ladder_style = (style, index)
+        if label is not None:
+            button._ww_profile_tools_label = label
+        setattr(screen, key, button)
 
 
 def arrange_profile(screen):
@@ -286,7 +297,7 @@ def arrange_profile(screen):
     controls = [screen.profile_elements.get(key) for key in
                 ("brook_partner_kits", "flirt", "talk", "insult", "ww_spend",
                  "leader_ceremony", "queen", "half_moon", "exile_return", "story")]
-    center_controls(controls, 31)
+    center_controls(controls, 148)
 
 
 def history_tabs(screen):
@@ -325,32 +336,7 @@ def history_tabs(screen):
         setattr(screen, field, tab)
 
 
-def accessory_slots(sprites, collars):
-    slots = {}
-    for group in ("PLANT", "WILD", "ALIVEINSECT", "DEADINSECT", "PLANT2", "SOPHISTICATED",
-                  "FRUIT", "FLOWERCROWNS", "MISC_ACCS", "MISC2_ACCS", "HARNESS", "SMALLANIMALS", "WILD2"):
-        data = getattr(sprites, group + "_DATA", {})
-        for sheet in data.get("sprite_list", ()):
-            if isinstance(sheet, dict):
-                for item, position in sheet.items():
-                    if position in ("tail", "head", "paws", "body", "collar"):
-                        slots[item] = position
-    slots.update(dict.fromkeys(collars, "collar"))
-    return slots
-
-
-def accessory_plan(worn, item, slots, scars):
-    if item in worn:
-        return tuple(value for value in worn if value != item), "Take off and keep in your inventory."
-    position = slots.get(item)
-    if position == "tail" and {"NOTAIL", "HALFTAIL"}.intersection(scars):
-        return None, "This cat can’t wear a tail accessory."
-    if position == "paws" and "NOPAW" in scars:
-        return None, "This cat can’t wear a paw accessory."
-    keep = tuple(value for value in worn if not position or slots.get(value) != position)
-    if keep != tuple(worn):
-        return keep + (item,), f"Swap the {position} accessory. You’ll keep both items."
-    return keep + (item,), "Wear this accessory."
+from .wardrobe import accessory_slots, accessory_plan
 
 
 def install_accessories(cls):
@@ -604,4 +590,6 @@ def install(cls, game):
         restore_display,
     )
     install_accessories(cls)
+    from .wardrobe import install_profile
+    install_profile(cls, game)
     cls._ww_profile_tools_installed = True

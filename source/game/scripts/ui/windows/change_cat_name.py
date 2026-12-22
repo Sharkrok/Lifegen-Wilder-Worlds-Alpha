@@ -14,7 +14,7 @@ from scripts.ui.scale import ui_scale
 from re import sub
 
 class ChangeCatNameWindow(GameWindow):
-
+    """This window allows the user to change the cat's name"""
 
     def __init__(self, cat):
         super().__init__(ui_scale(pygame.Rect((200, 130), (400, 450))))
@@ -60,8 +60,11 @@ class ChangeCatNameWindow(GameWindow):
                 old_name = str(self.the_cat.name)
                 self.the_cat.specsuffix_hidden = self.specsuffic_hidden
                 self.the_cat.name.specsuffix_hidden = self.specsuffic_hidden
+                # Note: Prefixes are not allowed be all spaces or empty, but they can have spaces in them.
                 if sub('[^A-Za-z0-9 ]+', '', self.prefix_entry_box.get_text()) != '':
                     self.the_cat.name.prefix = sub('[^A-Za-z0-9 ]+', '', self.prefix_entry_box.get_text())
+                # Suffixes can be empty, if you want. However, don't change the suffix if it's currently being hidden
+                # by a special suffix.
                 if _ww_naming_rank(self.the_cat) not in self.the_cat.name.names_dict['special_suffixes'] or self.the_cat.name.specsuffix_hidden:
                     self.the_cat.name.suffix = sub('[^A-Za-z0-9 ]+', '', self.suffix_entry_box.get_text())
                     self.name_changed.show()

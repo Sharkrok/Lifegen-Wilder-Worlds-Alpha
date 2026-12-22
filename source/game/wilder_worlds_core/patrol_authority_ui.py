@@ -137,7 +137,7 @@ def before_start(screen, owner, game):
 
 
 def patrol_headers(screen, game):
-
+    """Keep the prey totals and the danger meter clear of the linked cats."""
     elements = screen.elements
     for name in ("instructions_frame", "prey_panel", "ww_danger_type_bg"):
         frame = elements.get(name)
@@ -176,7 +176,7 @@ def patrol_notes(screen, category, player):
     bio = screen.elements.get("selected_bio")
     if cat is None or bio is None:
         return
-
+    # A shortened name may also belong to a different cat in another Clan.
     set_context(screen.elements["selected_name"], [cat])
     for linked in ("mate", "app_mentor"):
         label = screen.elements.get(linked + "_name")
@@ -211,7 +211,7 @@ def dispatch_hint(screen, owner, game, category):
             personal.hide()
         else:
             personal.show()
-
+        # Keep the remaining category buttons centered above patrol types.
         left = 343 if limit else 323
         for index, key in enumerate(("cat_icon", "df_icon", "date_icon")):
             rect = ui_scale(pygame.Rect(left + 40 * index, 461, 34, 34))
@@ -436,7 +436,7 @@ def sort_pressed(screen, event):
         if "roster_options" in screen.elements:
             close_filter(screen)
             return True
-
+        # The roster is at the bottom of the screen. Open up over the cats.
         menu = UIContainer(ui_scale(pygame.Rect(69, 467, 188, 128)), manager=MANAGER, starting_height=20)
         screen.elements["roster_options"] = menu
         screen.elements["roster_filter"].select()
@@ -489,7 +489,7 @@ def linked_bounds(side, center, inset, *, left):
 
 
 def linked_frame(screen, image, *, left):
-
+    """Keep the original portrait frame and extend its striped edge to the main frame."""
     import pygame
     import pygame_gui
     from scripts.game_structure.screen_settings import MANAGER

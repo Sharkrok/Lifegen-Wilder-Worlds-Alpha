@@ -100,6 +100,7 @@ def save_record(clan, owner):
 
     original = getattr(clan, "_ww_medicine_office_record", None)
     result = deepcopy(original) if isinstance(original, dict) else {}
+    synchronize(clan, owner, clan.med_cat_list)
     result.update(
         schema=1,
         primary=primary_id(clan, eligible(clan, owner)),
@@ -133,19 +134,31 @@ def restore_record(record, clan, owner):
 
     from copy import deepcopy
 
-    if record is None:
-        actual = eligible(clan, owner)
-        primary = primary_id(clan, actual)
-        order = {value: index for index, value in enumerate(clan.clan_cats)}
-        identifiers = sorted(
-            actual,
-            key=lambda value: (value != primary, order.get(value, len(order)), value),
-        )
-        result = dict(schema=1, primary=primary, medics=identifiers)
-    else:
-        result = deepcopy(record)
+    if record is not None and (
+        not isinstance(record, dict) or record.get("schema", 1) != 1
+    ):
+        raise ValueError("Saved medicine office roster version needs review")
+    result = deepcopy(record) if record is not None else {}
+    preferred = result.get("medics", clan.med_cat_list)
+    if not isinstance(preferred, list):
+        preferred = clan.med_cat_list
+    synchronize(clan, owner, preferred)
+    result.update(schema=1, primary=primary_id(clan, eligible(clan, owner)),
+                  medics=list(clan.med_cat_list))
     review_record(result, clan, owner)
     clan.med_cat_list[:] = result["medics"]
     clan.med_cat_number = len(result["medics"])
     clan._ww_medicine_office_record = result
     return result
+
+
+
+def synchronize(clan, owner, preferred):
+    actual = eligible(clan, owner)
+    primary = getattr(clan.medicine_cat, "ID", None)
+    order = [primary, *preferred, *clan.clan_cats, *actual]
+    identifiers = list(dict.fromkeys(value for value in order
+                                     if isinstance(value, str) and value in actual))
+    clan.med_cat_list[:] = identifiers
+    clan.med_cat_number = len(identifiers)
+    clan.medicine_cat = actual[identifiers[0]] if identifiers else None

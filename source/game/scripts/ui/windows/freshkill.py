@@ -23,6 +23,9 @@ class FreshkillManagementWindow(GameWindow):
 
     def __init__(self, *, feed_page=1):
         super().__init__(ui_scale(pygame.Rect((125, 150), (550, 420))), window_display_title='Freshkill Management')
+        # this needs to be here to prevent a crash
+        # don't ask me WHY it crashes, i couldn't figure it out. i think it's a pygui issue.
+        # setting this to false has no adverse consequences, it just prevents the crash
         self.bring_to_front_on_focused = False
         self.open_view = None
         self.log = None
@@ -32,6 +35,7 @@ class FreshkillManagementWindow(GameWindow):
         self.possible_priorities = ['hunter_first', 'sick_injured_first']
         self.possible_orders = ['low_rank', 'high_rank', 'youngest_first', 'oldest_first', 'hungriest_first', 'experience_first']
         self.help_button = UIImageButton(ui_scale(pygame.Rect((18, 18), (34, 34))), '', object_id='#help_button', manager=MANAGER, tool_tip_text=self.get_help_tooltip(), container=self)
+        # TOP BUTTONS
         self.feed_cats = UISurfaceImageButton(ui_scale(pygame.Rect((121, 20), (105, 30))), 'windows.feed_cats', get_button_dict(ButtonStyles.PROFILE_LEFT, (105, 30)), object_id='@buttonstyles_profile_left', manager=MANAGER, container=self, starting_height=2)
         self.open_log = UISurfaceImageButton(ui_scale(pygame.Rect((0, 20), (65, 30))), 'windows.log', get_button_dict(ButtonStyles.PROFILE_MIDDLE, (65, 30)), object_id='@buttonstyles_profile_middle', anchors={'left_target': self.feed_cats}, manager=MANAGER, container=self, starting_height=2)
         self.change_tactics = UISurfaceImageButton(ui_scale(pygame.Rect((0, 20), (140, 30))), 'windows.change_tactics', get_button_dict(ButtonStyles.PROFILE_RIGHT, (140, 30)), object_id='@buttonstyles_profile_right', manager=MANAGER, anchors={'left_target': self.open_log}, container=self, starting_height=2)
@@ -41,8 +45,9 @@ class FreshkillManagementWindow(GameWindow):
         self.create_feed_view()
 
     def get_help_tooltip(self) -> str:
-
-
+        """
+        Returns the compiled help tooltip.
+        """
         help_output = i18n.t('windows.freshkill_help_tooltip')
         help_output += f'<br>'
         for rank in self.feeding_order:
@@ -61,12 +66,14 @@ class FreshkillManagementWindow(GameWindow):
         return help_output
 
     def create_feed_view(self):
-
-
+        """
+        Creates the feed view elements.
+        """
         self.feed_cats.disable()
         self.change_tactics.enable()
         self.open_log.enable()
         self.open_view = 'feed'
+        # CAT LIST
         if self.feed_view_elements.get('cat_list'):
             self.feed_view_elements['cat_list'].show()
             self.feed_view_elements['previous_page_button'].show()
@@ -78,6 +85,7 @@ class FreshkillManagementWindow(GameWindow):
             scale_rect.topright = ui_scale_offset((-20, 160))
             self.feed_view_elements['next_page_button'] = UISurfaceImageButton(scale_rect, Icon.ARROW_RIGHT, get_button_dict(ButtonStyles.ICON, (34, 34)), object_id='@buttonstyles_icon', anchors={'top': 'top', 'right': 'right'}, container=self, manager=MANAGER)
             self.update_cats_list()
+        # BOTTOM BUTTONS
         scale_rect = ui_scale(pygame.Rect((0, 0), (85, 30)))
         scale_rect.bottomleft = ui_scale_offset((95, -20))
         self.feed_view_elements['feed_all'] = UISurfaceImageButton(scale_rect, 'windows.feed_all', get_button_dict(ButtonStyles.SQUOVAL, (85, 30)), object_id='@buttonstyles_squoval', manager=MANAGER, anchors={'bottom': 'bottom', 'left': 'left'}, container=self)
@@ -91,8 +99,9 @@ class FreshkillManagementWindow(GameWindow):
         self._ww_meal_controls()
 
     def update_cats_list(self):
-
-
+        """
+        Updates the cat list display.
+        """
         self.low_nutrition_cats = [Cat.fetch_cat(cat_id) for cat_id, nutrient in game.clan.freshkill_pile.nutrition_info.items() if nutrient.percentage <= 90]
         self.low_nutrition_cats = [c for c in self.low_nutrition_cats if c.status.alive_in_your_cat_group]
         previous = self.feed_view_elements.get('cat_list')
@@ -103,6 +112,7 @@ class FreshkillManagementWindow(GameWindow):
         self.feed_view_elements['cat_list'] = UICatListDisplay(ui_scale(pygame.Rect((45, 40), (455, 300))), container=self, manager=MANAGER, cat_list=self.low_nutrition_cats, cats_displayed=12, x_px_between=ui_scale_value(5), y_px_between=ui_scale_value(10), columns=4, rows=3, show_names=True, tool_tip_nutrition=True, current_page=self.current_page, next_button=self.feed_view_elements['next_page_button'], prev_button=self.feed_view_elements['previous_page_button'], text_theme='#text_box_30_horizcenter', starting_height=1, allow_selection=True)
         self.current_page = self.feed_view_elements['cat_list'].current_page
         self._ww_restore_feed_selection(selected)
+        # STATUS TEXT, this is updated here bc any update to the cat list would be affecting the prey count too
         if 'status_text' in self.feed_view_elements:
             self.feed_view_elements['status_text'].kill()
             self.feed_view_elements.pop('status_text')
@@ -122,8 +132,9 @@ class FreshkillManagementWindow(GameWindow):
                 cats.selection_boxes[cell].show()
 
     def create_log_view(self):
-
-
+        """
+        Creates the log view elements.
+        """
         self.feed_cats.enable()
         self.change_tactics.enable()
         self.open_log.disable()
@@ -134,12 +145,14 @@ class FreshkillManagementWindow(GameWindow):
         self.log = UITextBoxTweaked(f"{f'<br>-------------------------------<br>'.join(log_text)}<br>", ui_scale(pygame.Rect((25, 25), (500, 320))), object_id='#text_box_26_horizleft_verttop_pad_14_0_10', manager=MANAGER, container=self, anchors={'top_target': self.feed_cats})
 
     def create_tactic_view(self):
-
-
+        """
+        Creates the tactic view elements.
+        """
         self.feed_cats.enable()
         self.change_tactics.disable()
         self.open_log.enable()
         self.open_view = 'tactic'
+        # TOP TEXT
         self.tactic_view_elements['feeding_order_text'] = UITextBoxTweaked(relative_rect=ui_scale(pygame.Rect((25, 15), (225, -1))), html_text='windows.feeding_order', object_id='#text_box_30_horizcenter', anchors={'top_target': self.feed_cats}, container=self, manager=MANAGER)
         self.tactic_view_elements['feeding_order_text'].disable()
         scale_rect = ui_scale(pygame.Rect((0, 0), (225, -1)))
@@ -166,8 +179,9 @@ class FreshkillManagementWindow(GameWindow):
         self.feed_view_elements['auto_feed_text'] = pygame_gui.elements.UILabel(relative_rect=scale_rect, text='settings.auto_feed', object_id='#text_box_30_horizleft', anchors={'bottom': 'bottom', 'left_target': self.feed_view_elements['auto_feed']}, container=self, manager=MANAGER)
 
     def close_views(self):
-
-
+        """
+        Clears all view elements. Should always be used before switching the view.
+        """
         if self.log:
             self.log.kill()
         for name, ele in self.feed_view_elements.items():
@@ -183,6 +197,7 @@ class FreshkillManagementWindow(GameWindow):
 
     def process_event(self, event) -> bool:
         if event.type == pygame_gui.UI_BUTTON_PRESSED:
+            # NAVIGATION
             if event.ui_element == self.feed_cats:
                 self.close_views()
                 self.create_feed_view()
@@ -192,15 +207,18 @@ class FreshkillManagementWindow(GameWindow):
             elif event.ui_element == self.change_tactics:
                 self.close_views()
                 self.create_tactic_view()
+            # FEEDING
             if self.open_view == 'feed':
                 self.handle_feed_events(event)
+            # CHANGE TACTICS
             elif self.open_view == 'tactic':
                 self.handle_tactic_events(event)
         return super().process_event(event)
 
     def handle_tactic_events(self, event):
-
-
+        """
+        Handles events that occur on the tactic view.
+        """
         if event.ui_element == self.feed_view_elements.get('auto_feed'):
             self.setting_switch(self.feed_view_elements.get('auto_feed'), 'auto_feed')
             self._ww_sync_clan_changes()
@@ -209,6 +227,7 @@ class FreshkillManagementWindow(GameWindow):
             if event.ui_element == self.tactic_view_elements[order]:
                 switch_clan_setting(order)
                 self.tactic_view_elements[order].disable()
+                # enable all other buttons, since only one of these can be chosen at a time
                 for other_order in self.possible_orders:
                     if order == other_order:
                         continue
@@ -221,6 +240,7 @@ class FreshkillManagementWindow(GameWindow):
         for priority in self.possible_priorities:
             if event.ui_element == self.tactic_view_elements[priority]:
                 self.setting_switch(self.tactic_view_elements[priority], priority)
+                # next we need to run through the other settings to uncheck them, cus only one of these can be checked at a time.
                 for other_priority in self.possible_priorities:
                     if other_priority == priority:
                         continue
@@ -231,8 +251,9 @@ class FreshkillManagementWindow(GameWindow):
                 return
 
     def handle_feed_events(self, event):
-
-
+        """
+        Handles events that occur on the feed view.
+        """
         if event.ui_element == self.feed_view_elements.get('feed_all'):
             self.handle_feeding(self.low_nutrition_cats)
             self.feed_view_elements['cat_list'].cache_clear()
@@ -241,6 +262,7 @@ class FreshkillManagementWindow(GameWindow):
             self.handle_feeding([Cat.fetch_cat(i) for i in self.feed_view_elements['cat_list'].selected])
             self.feed_view_elements['cat_list'].cache_clear()
             self.update_cats_list()
+        # RATION AND AUTOFEED
         elif event.ui_element == self.feed_view_elements.get('ration_prey'):
             self.setting_switch(self.feed_view_elements.get('ration_prey'), 'ration_prey')
             self._ww_sync_clan_changes()
@@ -253,8 +275,10 @@ class FreshkillManagementWindow(GameWindow):
 
     @staticmethod
     def handle_feeding(cats_to_feed):
-
-
+        """
+        Feeds the given cats.
+        :param cats_to_feed: list of cats to feed
+        """
         if cats_to_feed:
             from scripts.game_structure.game.switches import Switch as _ww_manual_feed_switch, switch_set_value as _ww_manual_feed_set
             _ww_manual_feed_set(_ww_manual_feed_switch.saved_clan, False)
@@ -278,8 +302,11 @@ class FreshkillManagementWindow(GameWindow):
 
     @staticmethod
     def setting_switch(button, setting):
-
-
+        """
+        Switches the given clan setting and updates the checkbox's state.
+        :param button: the checkbox element
+        :param setting: the clan setting
+        """
         button.uncheck() if button.checked else button.check()
         switch_clan_setting(setting)
 

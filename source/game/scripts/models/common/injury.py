@@ -2,6 +2,10 @@ from enum import Enum
 
 
 class Injury(Enum):
+    amputated_tail = "amputated tail"
+    amputated_leg = "amputated leg"
+    concussion = "concussion"
+    envenomated = "envenomated"
     claw_wound = "claw-wound"
     bite_wound = "bite-wound"
     cat_bite = "cat bite"

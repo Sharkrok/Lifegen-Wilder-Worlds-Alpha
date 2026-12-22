@@ -1,3 +1,4 @@
+"""Versioned native turn-action limits, without feature registration or execution."""
 KEY='ww_turn_action_budgets'
 ALLOWED=frozenset(('1','2','3','4'))
 
@@ -16,8 +17,8 @@ def snapshot(categories):
 
 def restore(data,*,player_id=None):
     if KEY not in data:
-
-
+        # A recorded date participant already spent that date opportunity.
+        # Other missing legacy limits cannot be reconstructed from no record.
         return ['4'] if player_id is not None and player_id in participant_ids(data.get('dated_cats',[])) else []
     value=data[KEY]
     if not isinstance(value,dict) or set(value)!={'schema','patrol_categories'} or type(value.get('schema')) is not int or value['schema']!=1:

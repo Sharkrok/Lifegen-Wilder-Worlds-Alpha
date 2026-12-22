@@ -3,6 +3,8 @@ import json
 
 
 SOURCES = {
+    "honey": ("honey", "Check fallen branches for abandoned honeycomb."),
+    "yew_berries": ("yew_berries", "Collect only marked teaching specimens; these are poisonous and have no remedy use in the game."),
     "elder_leaves": ("elder", "Search streamside elder trees for leaves."),
     "cobwebs": ("cobwebs", "Search for fresh cobwebs."),
     "daisy": ("daisy", "Search for daisies and harvest their leaves."),
@@ -84,6 +86,8 @@ def conditions(row):
         terrain = "any biome"
     elif biomes == ["-desert"]:
         terrain = "a non-desert biome"
+    elif biomes == ["forest", "mountainous"]:
+        terrain = "forest or mountainous territory"
     else:
         return None
     seasons = row.get("season", ["any"])

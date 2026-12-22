@@ -1,3 +1,4 @@
+"""Weekly gestation milestones using native litter creation and childbirth."""
 from dataclasses import replace
 from functools import wraps
 from .clock import integer
@@ -41,8 +42,8 @@ def install(owner,game):
     original_having=owner.handle_having_kits
     @wraps(original_having)
     def having(cat,clan):
-
-
+        # Weekly dispatcher owns existing pregnancies. Monthly native calls
+        # remain responsible for conception probability and adoption incidence.
         if enabled(game) and cat.ID in clan.pregnancy_data:return
         return original_having(cat,clan)
     owner.handle_having_kits=staticmethod(having)
@@ -65,7 +66,7 @@ def advance(game,owner,cats):
         if elapsed>=4 and not value['guessed']:
             owner.handle_one_moon_pregnant(cat,game.clan)
             value['guessed']=True
-
+            # The native milestone deliberately increases pregnancy severity.
             injury=cat.injuries.get('pregnant')
             if injury and HEALTH_KEY in injury:
                 meta=metadata(injury);course=Recovery.load(meta['recovery'])

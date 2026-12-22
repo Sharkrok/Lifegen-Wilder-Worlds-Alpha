@@ -1,3 +1,5 @@
+"""What you hear or remember, from either side of a shared moment."""
+
 SCENES = {
     "twocat_sc_J1": (
         "You point out a bright star to {cat}. For a while the two of you watch it drift through the branches.",

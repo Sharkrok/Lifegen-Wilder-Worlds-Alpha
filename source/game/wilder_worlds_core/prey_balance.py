@@ -1,3 +1,5 @@
+"""Prey that actually moved during a skip, in thousandths of a piece."""
+
 from contextvars import ContextVar
 from copy import deepcopy
 from functools import wraps
@@ -10,8 +12,8 @@ _HUNT = ContextVar("prey_hunt", default=False)
 
 
 def usable_portion(nutrition, allowed, required, manual):
-
-
+    # Automatic feeding also pays this week's hunger. Manual feeding only
+    # restores missing nutrition. Anything beyond that would be thrown away.
     room = max(0, nutrition.max_score - nutrition.current_score)
     return min(allowed, room if manual else room + required)
 
@@ -52,7 +54,7 @@ def net(row):
 
 
 def restore(clan, data):
-
+    # Keep unfamiliar formats intact across load and save.
     if KEY in data:
         setattr(clan, FIELD, deepcopy(data[KEY]))
     elif hasattr(clan, FIELD):
@@ -76,7 +78,7 @@ def record_week(native):
                 or hasattr(clan, FIELD) and not valid(getattr(clan, FIELD))):
             return native(game, *args, **kwargs)
         store = key(game)
-
+        # Reading an unvisited store through active_pile can initialize it.
         stock = pile.pile.get(store)
         if stock is None or not valid_store(store):
             return native(game, *args, **kwargs)
@@ -129,7 +131,7 @@ def movement(native):
 
 
 class Detail(str):
-    pass
+    """A native food note already included in the displayed balance."""
 
 
 def note(game, category, quantity, text):
@@ -154,8 +156,8 @@ def finish(game, tick):
             or player != str(getattr(clan.your_cat, "ID", None))):
         return
     row["closing"] = units(sum(pile.pile[store].values()))
-
-
+    # Direct stock transfers and changes outside the feeding system stay
+    # separate from meals. Never alter inventory to balance the report.
     row["other"] = row["closing"] - row["opening"] - net(row)
     report = dict(schema=1, player=player, store=store, start=tick - 1, weeks=[row])
     ref = getattr(clan, "_ww_moon_view", None)
@@ -200,9 +202,19 @@ def summary(game):
     now = units(sum(game.clan.freshkill_pile.active_pile.values()))
     if closing != now:
         text.append(f"Now in the pile  {amount(now)}")
+    stock = game.clan.freshkill_pile.active_pile
+    due = units(stock.get("expires_in_1", 0))
+    if due:
+        text.append(f"Due to spoil next moon  {amount(due)}")
+    needed = getattr(game.clan.freshkill_pile, "needed_prey", 0)
+    if isinstance(needed, (int, float)) and needed > 0:
+        text.append(f"Estimated food need for a week  {amount(units(needed / 4))}")
     if count > 1:
         text.append("")
         for index, row in enumerate(weeks, 1):
-            text.append(f"<b>Week {index}</b>   Caught {amount(row['caught'])}   "
-                        f"Ate {amount(row['eaten'])}   Left {amount(row['closing'])}")
+            line = (f"<b>Week {index}</b>   Caught {amount(row['caught'])}   "
+                    f"Ate {amount(row['eaten'])}   Left {amount(row['closing'])}")
+            if row["spoiled"]:
+                line += f"   Spoiled {amount(row['spoiled'])}"
+            text.append(line)
     return ["<br>".join(text)]

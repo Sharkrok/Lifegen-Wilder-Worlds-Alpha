@@ -62,7 +62,7 @@ def allowed(first, second, clan):
     )
 
 
-def conceive(pair, first, second, owner, game, rng):
+def conceive(pair, first, second, owner, game, rng, *, courtship_attempt=False):
 
     from scripts.events_module.relationship.pregnancy_events import (
         Pregnancy_Events as pregnancy,
@@ -71,7 +71,8 @@ def conceive(pair, first, second, owner, game, rng):
     from integration.quarter_moon import pregnancy as weekly
     from .native import tick
 
-    if pair["stage"] != "secret_mates" or {first.gender, second.gender} != {
+    admitted_stages = ("secret_mates", "secret_meetings") if courtship_attempt else ("secret_mates",)
+    if pair["stage"] not in admitted_stages or {first.gender, second.gender} != {
         "male",
         "female",
     }:
@@ -164,25 +165,32 @@ def conceive(pair, first, second, owner, game, rng):
 VISIT = "ww_private_visit_family"
 
 
-def private_visit(pair, actor, partner, owner, game, rng):
-
-    if (pair.get("ww_meeting_kind") != "mates" or min(actor.moons, partner.moons) < 14
+def private_visit(pair, actor, partner, owner, game, rng, *, courtship_attempt=False):
+    """Only the final romantic reply calls this, inside the meeting transaction."""
+    kind = pair.get("ww_meeting_kind")
+    if courtship_attempt:
+        from .family_plans import courting_pair
+        if kind != "courtship" or not courting_pair(actor, partner, game):
+            return False
+    elif kind != "mates":
+        return False
+    if (min(actor.moons, partner.moons) < 14
             or {actor.gender, partner.gender} != {"male", "female"}
             or any(getattr(cat, "no_kits", False) for cat in (actor, partner))):
         return False
-    if pair["stage"] != "secret_mates":
+    if pair["stage"] != "secret_mates" and not courtship_attempt:
         if not (actor.ID in partner.mate and partner.ID in actor.mate):
             return False
         pair = dict(pair, stage="secret_mates")
     start = len(game.cur_events_list)
-    if not conceive(pair, actor, partner, owner, game, rng):
+    if not conceive(pair, actor, partner, owner, game, rng, courtship_attempt=courtship_attempt):
         return False
     from .native import tick
 
     mother = actor if actor.gender == "female" else partner
     row = game.clan.pregnancy_data[mother.ID]
     if mother is not actor:
-
+        # Her Clan's announcement isn't something the player heard in camp.
         game.cur_events_list[start:] = [
             event for event in game.cur_events_list[start:]
             if not ("birth_death" in getattr(event, "types", ())
@@ -204,7 +212,7 @@ def private_visit(pair, actor, partner, owner, game, rng):
 
 
 def invite(mother, row, owner, game):
-
+    """Let the MC answer for this litter rather than rolling an NPC cover for them."""
     from html import escape
     from . import parentage_records as family
     from .joining_native import _event
@@ -222,7 +230,7 @@ def invite(mother, row, owner, game):
             or {actor.ID, partner.ID} != {info["mother_id"], info["father_id"]}):
         return
     if actor is not mother:
-
+        # A pregnancy across the border is not a message from the other parent.
         if story.get("shared"):
             from .family_plans import finish
             finish(actor, partner, game)

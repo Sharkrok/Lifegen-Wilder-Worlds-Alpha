@@ -45,10 +45,10 @@ def known_mates(cat, *, editable=False, former=False):
 
 
 def known_offspring(parent, partner=None):
-    from integration.core_features.family_visibility import display_blood_parents, display_edges
+    from integration.core_features.family_visibility import display_blood_parents, display_edges, family_inheritance
     from scripts.cat.cats import Cat
 
-    children = list(parent.inheritance.kits)
+    children = family_inheritance(parent).get_children()
     if not children:
         return []
     hidden = display_edges(Cat.all_cats)
@@ -105,8 +105,8 @@ def audience(tag, identifiers):
 
 
 def _encounter(text):
-
-
+    # A first encounter belongs to the two cats. Older saves omitted the
+    # audience tag but retained both Clan labels and the original scene.
     if not isinstance(text, str) or "Clan and " not in text or text.count(" of ") < 2:
         return False
     from .courtship_scenes import ENCOUNTERS, wording
@@ -245,8 +245,8 @@ def visible_relationship_log(relationship, viewer):
         if row["kind"] == "cross_clan_first_encounter":
             story = details.get("relationship_story")
             if not isinstance(story, str):
-
-
+                # Before relationship_story was retained, the same sentence
+                # was logged without the two Clan labels.
                 from .courtship_scenes import ENCOUNTERS, wording
                 scene = details.get("scene")
                 if scene in ENCOUNTERS:

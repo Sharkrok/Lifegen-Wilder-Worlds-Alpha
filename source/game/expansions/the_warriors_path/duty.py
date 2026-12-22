@@ -63,7 +63,7 @@ def tick_duty_active(cat, game=None):
 
 
 def patrol_allowed(cat, patrol_type, category, game):
-    return not tick_duty_active(cat, game) or (
+    return category == "df" or not tick_duty_active(cat, game) or (
         category == "clangen" and patrol_type in ("med", "herb_gathering")
     )
 

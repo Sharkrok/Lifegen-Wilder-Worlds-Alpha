@@ -74,7 +74,7 @@ def recorded_catalog(participants, cats, *, involved):
 
 
 def recorded_text(text, cats, involved, snapshots):
-
+    """Bind this passage before a larger text box sees the rest of the roster."""
     if not isinstance(involved, (list, tuple)) or not isinstance(snapshots, dict):
         return bound(escape(text), {})
     participants = []

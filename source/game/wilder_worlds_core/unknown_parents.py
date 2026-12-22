@@ -47,7 +47,7 @@ def profile_parents(cat, owner, known):
 def profile_names(parents, format_list):
     from html import escape
 
-
+    # Keep both places on the family tree. The profile only needs to say it once.
     if len(parents) > 1 and all(isinstance(parent, UnknownParent) for parent in parents):
         return "unknown"
     return format_list([escape(str(parent.name)) for parent in parents])

@@ -1855,5 +1855,13 @@
         "random_living_status": [
             "living"
         ]
+    },
+    {
+        "id": "ww_daily_elder",
+        "thoughts": [
+            "Thinks the nest could use more moss near the entrance",
+            "Is hoping one of the younger cats will stay and listen to a story",
+            "Remembers making the same mistakes as today's apprentices"
+        ]
     }
 ]

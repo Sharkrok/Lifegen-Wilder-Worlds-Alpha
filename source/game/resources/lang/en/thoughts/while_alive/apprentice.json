@@ -269,10 +269,10 @@
             "Is listening to a story r_c heard when {PRONOUN/r_c/subject} {VERB/r_c/were/was} a kit"
         ],
         "random_backstory_constraint": [
-                "clan_founder_backstories",
-                "clanborn_backstories",
-                "outsider_roots_backstories",
-                "half_clan_backstories"
+            "clan_founder_backstories",
+            "clanborn_backstories",
+            "outsider_roots_backstories",
+            "half_clan_backstories"
         ],
         "random_living_status": [
             "living"
@@ -1660,6 +1660,15 @@
         ],
         "relationship_constraint": [
             "fancies_only"
+        ]
+    },
+    {
+        "id": "ww_daily_apprentice",
+        "thoughts": [
+            "Is trying to remember exactly where the mentor said to place each paw",
+            "Wonders if the other apprentices are having as much trouble with practice",
+            "Has been thinking about the first patrol",
+            "Is looking forward to a little time off"
         ]
     }
 ]

@@ -1,3 +1,4 @@
+"""Native actor links respect the Core's existing modal windows."""
 from functools import wraps
 import pygame_gui
 from scripts.game_structure.screen_settings import MANAGER

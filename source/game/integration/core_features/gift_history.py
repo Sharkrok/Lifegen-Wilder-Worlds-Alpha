@@ -1,3 +1,4 @@
+"""Confirmed gift transfers and a strict gift-only history projection."""
 from collections import Counter
 import re
 
@@ -8,7 +9,7 @@ def inventory(cat):
     return Counter(getattr(cat.pelt, 'inventory', ()))
 
 def record(game, giver, receiver, item, before):
-
+    """Record only a real transfer, after the native action has completed."""
     if before[0][item] - inventory(giver)[item] != 1 or inventory(receiver)[item] - before[1][item] != 1:
         return
     from . import journal

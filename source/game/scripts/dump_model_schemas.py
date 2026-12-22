@@ -20,7 +20,14 @@ def dump_model_schema(
     only_defs: bool = False,
     inherit_defs_from: Union[List[BaseModel], None] = None,
 ):
+    """
+    Creates the JSON schemas based on the passed Pydantic model and writes it to a file
 
+    :param model: pydantic model to dump
+    :param output_name: where to dump the schema to
+    :param only_defs: whether to only include definitions (helpful for shared schemas)
+    :param inherit_defs_from: where to inherit defs from; when using shared schema
+    """
 
     if only_defs:
         json_object = get_defs_from_pydantic_model(model)
@@ -56,9 +63,10 @@ def dump_model_schema(
         json_file.write(json.dumps(json_object, indent=2))
 
 
+# noinspection PyTypeChecker
 def main():
-
-
+    # temporarily removing common schema because of a bug with pycharm: https://youtrack.jetbrains.com/issue/IJPL-174586?_gl=1*j6r7uu*_gcl_au*MTQwNTQzODQ1My4xNzQ5MDA0ODE4*FPAU*MTQwNTQzODQ1My4xNzQ5MDA0ODE4*_ga*NDA4MzM4NjU4LjE3NDkwMDQ4MjA.*_ga_9J976DJZ68*czE3NTE5MjY0NjkkbzIkZzEkdDE3NTE5MjgxNzEkajU4JGwwJGgw
+    # when that bug is fixed, you can add it back
     dump_model_schema(PatrolSchema, "schemas/patrol.schema.json")
     dump_model_schema(ShortEventSchema, "schemas/shortevent.schema.json")
     dump_model_schema(ThoughtSchema, "schemas/thought.schema.json")

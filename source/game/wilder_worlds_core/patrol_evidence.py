@@ -143,7 +143,8 @@ def harvest(game, patrol, before, outcome, participants):
     from .hunting_log import RECEIPT
     from .residence_resources import clan_store_key
 
-
+    # "random_herbs" and "large_prey" describe a possible reward. Only
+    # count what reached this Clan's stores after weekly scaling.
     store = clan_store_key(before["group"])
     result = {}
     context = (
@@ -250,7 +251,8 @@ def attach(game, patrol, record, participants, narrative, consequences, *, owner
     if border_accounts.private(value):
         value["public"] = False
 
-
+    # Check the cats as they return. A leader who lost a life can still
+    # walk back into camp, and a cat can die later from unrelated causes.
     fallen = [str(cat.ID) for cat in participants if cat.dead]
     if fallen and {"training", "border", "herb_gathering"}.intersection(value.get("patrol_types", ())):
         value["fallen"] = fallen

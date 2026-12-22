@@ -28,7 +28,7 @@ class CampSaveButton(UISaveButton):
     DIMENSIONS = (136, 36)
 
 class ClanScreen(Screens):
-    max_sprites_displayed = 400
+    max_sprites_displayed = 400  # we don't want 100,000 sprites rendering at once. 400 is enough.
     cat_buttons = []
 
     def __init__(self, name=None):
@@ -110,13 +110,18 @@ class ClanScreen(Screens):
         self.save_button = CampSaveButton(position=(332, 640))
         self.update_buttons_and_text()
         self.set_disabled_menu_buttons(['camp_screen'])
+        # LG EDIT
         self.update_heading_text(game.clan.your_cat.status.get_group_heading_text())
+        # ---
         self.show_menu_buttons()
         Screens.menu_buttons['back_to_camp'].hide()
         from wilder_worlds_core.camp_spacing import separate
         separate(self, biome + current_bg, den_labels)
         self.cats_in_camp = [cat for cat in self.cats_in_camp if cat.ID in self.taken_spaces]
-        self.cat_buttons = []
+        # Creates and places the cat sprites.
+        self.cat_buttons = []  # To contain all the buttons.
+        # We have to convert the positions to something pygame_gui buttons will understand
+        # This should be a temp solution. We should change the code that determines positions.
         i = 0
         all_positions = list(self.taken_spaces.values())
         used_positions = all_positions.copy()
@@ -144,7 +149,7 @@ class ClanScreen(Screens):
                 image.set_alpha(self.layout['cat_shading']['blend_strength'])
                 sprite.blit(image, (0, 0), special_flags=pygame.BLEND_ALPHA_SDL2)
                 sprite.set_alpha(255)
-                self.cat_buttons.append(UISpriteButton(ui_scale(pygame.Rect(tuple(x.placement), (50, 50))), sprite, mask=x.sprite_mask, cat_id=x.ID, starting_height=layers[-1]))
+                self.cat_buttons.append(UISpriteButton(ui_scale(pygame.Rect(tuple(x.placement), (50, 50))), sprite, mask=x.sprite_mask, cat_id=x.ID, tool_tip_text=str(x.thought) if x.thought else str(x.name), starting_height=layers[-1]))
             except:
                 traceback.print_exc()
                 print(f"ERROR: placing {x.name}'s sprite on Clan page")
@@ -152,6 +157,8 @@ class ClanScreen(Screens):
         _ww_camp_weather.attach(self)
 
     def _create_den_labels(self):
+        # Den Labels
+        # Redo the locations, so that it uses layout on the Clan page
         self.warrior_den_label = UISurfaceImageButton(ui_scale(pygame.Rect(self.layout['warrior den'], (121, 28))), 'screens.core.warriors_den', get_button_dict(ButtonStyles.ROUNDED_RECT, (121, 28)), object_id=ObjectID(class_id='@buttonstyles_rounded_rect', object_id=None), starting_height=2)
         self.leader_den_label = UISurfaceImageButton(ui_scale(pygame.Rect(self.layout['leader den'], (112, 28))), 'screens.core.leader_den', get_button_dict(ButtonStyles.ROUNDED_RECT, (112, 28)), object_id=ObjectID(class_id='@buttonstyles_rounded_rect', object_id=None), starting_height=2)
         self.med_den_label = UISurfaceImageButton(ui_scale(pygame.Rect(self.layout['medicine den'], (151, 28))), 'screens.core.medicine_cat_den', get_button_dict(ButtonStyles.ROUNDED_RECT, (151, 28)), object_id=ObjectID(class_id='@buttonstyles_rounded_rect', object_id=None), starting_height=2)
@@ -166,11 +173,13 @@ class ClanScreen(Screens):
         _ww_childhood_ui.detach(self)
         from wilder_worlds_core.feature_routes import dispatch
         dispatch('clan-screen.campaign-close', self)
+        # removes the cat sprites.
         for button in self.cat_buttons:
             button.kill()
         self.cat_buttons = []
         self.taken_spaces.clear()
         self.cats_in_camp.clear()
+        # Kill all other elements, and destroy the reference so they aren't hanging around
         self.save_button.kill()
         del self.save_button
         self.warrior_den_label.kill()
@@ -187,6 +196,7 @@ class ClanScreen(Screens):
         del self.clearing_label
         self.app_den_label.kill()
         del self.app_den_label
+        # reset save status
         switch_set_value(Switch.saved_clan, False)
         Screens.menu_buttons['back_to_camp'].show()
 
@@ -220,6 +230,11 @@ class ClanScreen(Screens):
                 first_choices[chosen_den].remove(pos)
                 just_pos = pos[0].copy()
                 if pos not in first_choices[chosen_den]:
+                    # Then this is the second cat to be places here, given an offset
+                    # Offset based on the "tag" in pos[1]. If "y" is in the tag,
+                    # the cat will be offset down. If "x" is in the tag, the behavior depends on
+                    # the presence of the "y" tag. If "y" is not present, always shift the cat left or right
+                    # if it is present, shift the cat left or right 3/4 of the time.
                     if 'x' in pos[1] and ('y' not in pos[1] or random.getrandbits(2)):
                         just_pos[0] += 15 * random.choice([-1, 1])
                     if 'y' in pos[1]:
@@ -229,6 +244,7 @@ class ClanScreen(Screens):
             weights.pop(chosen_index)
             if not dens:
                 break
+            # Put finding the next index after the break condition, so it won't be done unless needed
             chosen_index = random.choices(range(0, len(dens)), weights=weights, k=1)[0]
         for den in (first_chosen_den, *original_dens):
             if self.layout[den]:
@@ -237,17 +253,23 @@ class ClanScreen(Screens):
         return ((375, 300), (375, 300))
 
     def choose_cat_positions(self):
-
+        """Determines the positions of cat on the clan screen."""
+        # These are the first choices. As positions are chosen, they are removed from the options to indicate they are
+        # taken.
         first_choices = deepcopy(self.layout)
         all_dens = ['nursery place', 'leader place', 'elder place', 'medicine place', 'apprentice place', 'clearing place', 'warrior place']
+        # Allow two cat in the same position.
         for x in all_dens:
             first_choices[x].extend(first_choices[x])
         for x in game.clan.clan_cats:
+            # if not Cat.all_cats[x].status.alive_in_player_clan:
             if not Cat.all_cats[x].status.alive_in_your_cat_group:
                 continue
             base_pos = None
+            # Newborns are not meant to be placed. They are hiding.
             if Cat.all_cats[x].age == CatAge.NEWBORN or constants.CONFIG['fun']['all_cats_are_newborn'] or Cat.all_cats[x].moons < 0:
                 if (constants.CONFIG['fun']['all_cats_are_newborn'] or constants.CONFIG['fun']['newborns_can_roam']) and Cat.all_cats[x].moons >= 0:
+                    # Free them
                     [Cat.all_cats[x].placement, base_pos] = self.choose_nonoverlapping_positions(first_choices, all_dens, [1, 100, 1, 1, 1, 100, 50])
                 else:
                     continue
@@ -265,9 +287,13 @@ class ClanScreen(Screens):
                 [Cat.all_cats[x].placement, base_pos] = self.choose_nonoverlapping_positions(first_choices, all_dens, [1, 1, 1, 1, 1, 60, 60])
             elif Cat.all_cats[x].status.is_leader:
                 [Cat.all_cats[x].placement, base_pos] = self.choose_nonoverlapping_positions(first_choices, all_dens, [1, 200, 1, 1, 1, 1, 1])
+            # LG
+            # placing outsiders if youre outside
             else:
                 [Cat.all_cats[x].placement, base_pos] = self.choose_nonoverlapping_positions(first_choices, all_dens, [1, 100, 1, 1, 1, 100, 50])
+            # ---
             if not Cat.all_cats[x].placement:
+                # if a cat wasn't placed, it's because no spots remain
                 break
             self.taken_spaces[Cat.all_cats[x].ID] = base_pos
             self.cats_in_camp.append(Cat.all_cats[x])
@@ -320,3 +346,6 @@ _ww_aid_install_camp(ClanScreen)
 from expansions.the_warriors_path.activity_ui import install as _ww_week_activity_ui
 _ww_week_activity_ui(ClanScreen, 'camp')
 from wilder_worlds_core import childhood_ui as _ww_childhood_ui
+
+# Original LifeGen notes for source that has since changed.
+# Draw the toggle and text

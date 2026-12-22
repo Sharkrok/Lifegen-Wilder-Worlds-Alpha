@@ -1,3 +1,4 @@
+"""Isolated native compatibility probe; differences hold import for an adapter."""
 from pathlib import Path
 import json, os, traceback
 

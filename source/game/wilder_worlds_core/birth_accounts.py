@@ -84,8 +84,8 @@ def capture(mother, owner, game, start):
             for kit in kits
         ):
             continue
-
-
+        # A family tree tells us who the parents are. Only a parent actually
+        # named in this event and at the nest can give a firsthand account.
         witnesses = [mother]
         if (
             other is not None and other is not mother

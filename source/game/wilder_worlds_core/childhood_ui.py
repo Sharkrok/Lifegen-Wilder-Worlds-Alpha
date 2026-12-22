@@ -12,7 +12,8 @@ def memories(game, owner):
         title = escape(row["title"])
         entries.append((row["tick"], f"<b>{title} — {_memory_age(row['age'])}</b><br>"
                         + memory_text(row, owner.all_cats, game.clan)
-                        + "<br><i>" + escape(row["choice"]) + "</i>"))
+                        + "<br><i>" + escape(row["choice"]) + "</i>"
+                        + memory_bonds(row, game.clan.your_cat.ID, owner.all_cats)))
     try:
         glimpses = reports(game, memories=True)
     except ValueError as error:
@@ -24,7 +25,7 @@ def memories(game, owner):
             entries.append((row["tick"], f"<b>{escape(row['title'])} — {when}</b><br>" + words))
     entries.sort(key=lambda item: item[0], reverse=True)
     body = "<br><br>".join(text for _, text in entries)
-    return "<b>Your childhood memories</b><br><br>" + (body or "Your first nursery moment will show up here.")
+    return "<b>Your childhood memories</b><br><br>" + (body or "Your first childhood memory will show up here.")
 
 
 def memory_text(row, cats, clan=None):
@@ -55,6 +56,35 @@ def memory_text(row, cats, clan=None):
     if cause and cause not in involved:
         involved.append(cause)
     return recorded_text(row["text"], cats, involved, names)
+
+
+def memory_bonds(row, actor_id, cats):
+    """Render the recorded changes in each direction, including in past memories."""
+    changes = row.get("changes", {})
+    company = row.get("company", [row["partner"]] if row.get("partner") else [])
+    names = row.get("company_names", {})
+    outgoing = changes.get(actor_id, {})
+    labels = {"like": "affection"}
+    sections = []
+    for identifier in company:
+        name = escape(str(cats[identifier].name) if identifier in cats else
+                      names.get(identifier, row.get("partner_name", "a remembered companion")))
+        forward = outgoing.get(identifier, {}) if len(company) > 1 else outgoing
+        reverse = changes.get(identifier, {})
+        for heading, fields in (
+            (f"Your bond with {name}", forward),
+            (f"{name}’s bond with you", reverse),
+        ):
+            if not isinstance(fields, dict) or not fields:
+                continue
+            values = [
+                labels.get(field, field) + f" {amount:+g}"
+                for field, amount in fields.items()
+                if type(amount) in (int, float) and amount
+            ]
+            detail = ", ".join(values) + "." if values else "No change."
+            sections.append(f"<b>{heading}</b><br>{escape(detail)}")
+    return "<br><br>" + "<br>".join(sections) if sections else ""
 
 
 def _memory_age(weeks):
@@ -105,7 +135,8 @@ def den_rows(owner, game, area):
         cats.sort(key=lambda cat: (cat is not player, str(cat.name)))
         return [cats[i:i + 4] for i in range(0, len(cats), 4)]
 
-
+    # Don't guess a kit's mother from a mate link. A foster parent can be the
+    # one actually caring for the litter this week.
     nests = {}
     for kit in here.values():
         if not childhood.young(kit):
@@ -256,7 +287,8 @@ class NurseryLife:
             widget.kill()
         self.widgets, self.actions = [], {}
         self.widgets.append(
-            ui.text(self.window, (22, 5, 650, 40), "<b>Nursery life</b>", heading=True)
+            ui.text(self.window, (22, 5, 650, 40),
+                    "<b>Kit life</b>" if childhood.outside(self.game.clan.your_cat) else "<b>Nursery life</b>", heading=True)
         )
         self.button(
             (20, 51, 225, 32),
@@ -300,38 +332,7 @@ class NurseryLife:
                         + "</b><br><br>"
                         + memory_text(row, self.owner.all_cats, self.game.clan)
                     )
-                    labels = {"like": "affection"}
-                    values = row["changes"].get(self.game.clan.your_cat.ID, {})
-                    if values and all(
-                        isinstance(value, dict) for value in values.values()
-                    ):
-                        edges = [
-                            (
-                                str(self.owner.all_cats[identifier].name)
-                                if identifier in self.owner.all_cats
-                                else row.get("company_names", {}).get(
-                                    identifier, "a remembered companion"
-                                ),
-                                fields,
-                            )
-                            for identifier, fields in values.items()
-                        ]
-                    else:
-                        edges = [(row["partner_name"], values)]
-                    for name, fields in edges:
-                        changes = [
-                            labels.get(field, field) + f" {amount:+g}"
-                            for field, amount in fields.items()
-                            if type(amount) in (int, float) and amount
-                        ]
-                        if changes:
-                            body += (
-                                "<br><br><b>Your bond with "
-                                + escape(name)
-                                + "</b><br>"
-                                + ", ".join(changes)
-                                + "."
-                            )
+                    body += memory_bonds(row, self.game.clan.your_cat.ID, self.owner.all_cats)
                     body += "<br><br>Added to Memories."
                 else:
                     body = (
@@ -497,7 +498,7 @@ class NurseryLife:
             if control not in self.actions or not control.is_enabled:
                 return True
             action = self.actions[control]
-
+            # Let the player drag off a skip button before releasing the mouse.
             trigger = (
                 pygame_gui.UI_BUTTON_PRESSED
                 if action[0] in ("advance", "moon")
@@ -589,8 +590,8 @@ def attach(screen, route):
         screen._ww_childhood_button = ui.button(
             None,
             rect,
-            "Nursery life",
-            tooltip="Spend this week’s nursery moment or revisit your childhood memories.",
+            "Kit life" if childhood.outside(actor) else "Nursery life",
+            tooltip="Spend this week’s childhood moment or revisit your childhood memories.",
         )
 
 

@@ -59,7 +59,7 @@ def valid_attempts(attempts, people, learner):
 
 
 def exercise_account(account, speaker):
-
+    """Only describe the part of the exercise this cat actually saw."""
     from itertools import groupby
 
     learner = "I" if speaker == account["learner"] else account["names"][account["learner"]]
@@ -105,7 +105,7 @@ def exercise_account(account, speaker):
 
 
 def public_result(account):
-
+    """Keep the lesson and the reason for a setback out of camp gossip."""
     outcome = account["outcome"]
     if outcome in ("withdrawn", "recovery_review", "deferred"):
         return outcome
@@ -443,8 +443,8 @@ def catch_story(hunter, owner, game, *, retold=False):
     ), None)
     if naming is None:
         return None
-
-
+    # A ceremony proves the cat earned a name. Only the final hunt can
+    # tell us what they caught, or whether they caught anything at all.
     review = next((
         row for row in reversed(recent(hunter, owner, game))
         if row["account"]["learner"] == hunter.ID

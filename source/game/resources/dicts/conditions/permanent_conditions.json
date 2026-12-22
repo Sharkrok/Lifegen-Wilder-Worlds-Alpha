@@ -12,10 +12,8 @@
             "senior adult": 0,
             "senior": 0
         },
-        "illness_infectiousness": [
-        ],
-        "risks": [
-        ],
+        "illness_infectiousness": [],
+        "risks": [],
         "herbs": {
             "1": [],
             "2": [],
@@ -38,10 +36,6 @@
         "illness_infectiousness": [],
         "risks": [
             {
-                "name": "an infected wound",
-                "chance": 70
-            },
-            {
                 "name": "phantom pain",
                 "chance": 20
             },
@@ -52,9 +46,9 @@
         ],
         "herbs": {
             "1": [
-            "marigold",
-            "ragwort"
-        ],
+                "marigold",
+                "ragwort"
+            ],
             "2": [
                 "daisy",
                 "juniper"
@@ -90,9 +84,9 @@
         ],
         "herbs": {
             "1": [
-            "marigold",
-            "ragwort"
-        ],
+                "marigold",
+                "ragwort"
+            ],
             "2": [
                 "daisy"
             ],
@@ -127,9 +121,9 @@
         ],
         "herbs": {
             "1": [
-            "marigold",
-            "ragwort"
-        ],
+                "marigold",
+                "ragwort"
+            ],
             "2": [
                 "daisy",
                 "juniper"
@@ -165,10 +159,10 @@
         ],
         "herbs": {
             "1": [
-            "marigold",
-            "ragwort",
-            "dandelion"
-        ],
+                "marigold",
+                "ragwort",
+                "dandelion"
+            ],
             "2": [
                 "juniper",
                 "daisy"
@@ -195,18 +189,14 @@
         "illness_infectiousness": [],
         "risks": [
             {
-                "name": "an infected wound",
-                "chance": 70
-            },
-            {
                 "name": "phantom pain",
                 "chance": 10
             }
         ],
         "herbs": {
             "1": [
-            "juniper"
-        ],
+                "juniper"
+            ],
             "2": [
                 "ragwort"
             ],
@@ -228,10 +218,8 @@
             "senior adult": 0,
             "senior": 0
         },
-        "illness_infectiousness": [
-        ],
-        "risks": [
-        ],
+        "illness_infectiousness": [],
+        "risks": [],
         "herbs": {
             "1": [],
             "2": [],
@@ -272,11 +260,11 @@
         ],
         "herbs": {
             "1": [
-            "juniper",
-            "ragwort",
-            "marigold",
-            "dandelion"
-        ],
+                "juniper",
+                "ragwort",
+                "marigold",
+                "dandelion"
+            ],
             "2": [
                 "daisy",
                 "poppy"
@@ -312,8 +300,8 @@
         ],
         "herbs": {
             "1": [
-            "betony"
-        ],
+                "betony"
+            ],
             "2": [
                 "rosemary",
                 "juniper"
@@ -370,11 +358,11 @@
         ],
         "herbs": {
             "1": [
-            "juniper",
-            "ragwort",
-            "goldenrod",
-            "mullein"
-        ],
+                "juniper",
+                "ragwort",
+                "goldenrod",
+                "mullein"
+            ],
             "2": [
                 "betony",
                 "tansy"
@@ -398,7 +386,6 @@
             "senior": 75
         },
         "illness_infectiousness": [
-
             {
                 "name": "whitecough",
                 "chance": 10
@@ -428,11 +415,11 @@
         ],
         "herbs": {
             "1": [
-            "juniper",
-            "ragwort",
-            "goldenrod",
-            "dandelion"
-        ],
+                "juniper",
+                "ragwort",
+                "goldenrod",
+                "dandelion"
+            ],
             "2": [
                 "betony",
                 "mullein"
@@ -455,10 +442,8 @@
             "senior adult": 0,
             "senior": 0
         },
-        "illness_infectiousness": [
-        ],
-        "risks": [
-        ],
+        "illness_infectiousness": [],
+        "risks": [],
         "herbs": {
             "1": [],
             "2": [],
@@ -598,16 +583,13 @@
             "senior adult": 0,
             "senior": 0
         },
-        "illness_infectiousness": [
-        ],
-        "risks": [
-        ],
+        "illness_infectiousness": [],
+        "risks": [],
         "herbs": {
             "1": [],
             "2": [],
             "3": []
         }
-
     },
     "constant joint pain": {
         "severity": "minor",
@@ -631,8 +613,8 @@
         ],
         "herbs": {
             "1": [
-            "marigold"
-        ],
+                "marigold"
+            ],
             "2": [
                 "daisy",
                 "ragwort",
@@ -665,15 +647,15 @@
         ],
         "herbs": {
             "1": [
-            "ragwort"
-        ],
+                "ragwort"
+            ],
             "2": [
                 "juniper"
-        ],
+            ],
             "3": [
                 "thyme",
                 "betony"
-        ]
+            ]
         }
     },
     "allergies": {
@@ -756,8 +738,8 @@
         ],
         "herbs": {
             "1": [
-            "poppy"
-        ],
+                "poppy"
+            ],
             "2": [
                 "juniper"
             ],
@@ -792,8 +774,8 @@
         ],
         "herbs": {
             "1": [
-            "poppy"
-        ],
+                "poppy"
+            ],
             "2": [
                 "juniper",
                 "ragwort"
@@ -829,13 +811,13 @@
         ],
         "herbs": {
             "1": [
-            "rosemary"
-        ],
+                "rosemary"
+            ],
             "2": [
                 "juniper"
             ],
             "3": [
-            "poppy"
+                "poppy"
             ]
         }
     },
@@ -852,15 +834,13 @@
             "senior adult": 0,
             "senior": 0
         },
-        "illness_infectiousness": [
-        ],
-        "risks": [
-        ],
+        "illness_infectiousness": [],
+        "risks": [],
         "herbs": {
             "1": [
-            "poppy",
-            "juniper"
-        ],
+                "poppy",
+                "juniper"
+            ],
             "2": [],
             "3": []
         }
@@ -878,8 +858,7 @@
             "senior adult": 0,
             "senior": 0
         },
-        "illness_infectiousness": [
-        ],
+        "illness_infectiousness": [],
         "risks": [
             {
                 "name": "sore throat",
@@ -888,9 +867,9 @@
         ],
         "herbs": {
             "1": [
-            "poppy",
-            "juniper"
-        ],
+                "poppy",
+                "juniper"
+            ],
             "2": [],
             "3": []
         }

@@ -1,3 +1,5 @@
+"""A friend at the camp entrance, after the apprentice's duties are done."""
+
 from copy import deepcopy
 from html import escape
 import random

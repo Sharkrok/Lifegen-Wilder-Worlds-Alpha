@@ -1,3 +1,4 @@
+"""Conversations with a living parent whose identity the player hasn't learned."""
 from html import escape
 import random
 import sys

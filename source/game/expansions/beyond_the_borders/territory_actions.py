@@ -4,9 +4,9 @@ import random
 
 from integration.quarter_moon.clock import Calendar
 from integration.quarter_moon import rewards
-from wilder_worlds_core.services import rank, history_beginning
+from wilder_worlds_core.services import rank, history_beginning, skill_paths
 from .herbs import habitat_herbs
-from .patrol_locations import REALM_SITES
+from .patrol_locations import REALM_SITES, site_fits
 from .territory_inventory import collect
 from . import territory_surveys as surveys
 
@@ -76,9 +76,48 @@ class TerritoryActions:
         if site["category"] == "moonplace" and self.blocked():
             return False, "The ancestral route is currently inaccessible."
         allowed = {"water": {"forage", "observe"}, "moonplace": {"commune"}}
-        if action != "scout" and action not in allowed.get(
-            site["category"], {"observe"}
-        ):
+        outside = (current.get("residence_scope") or {}).get("kind") == "outside"
+        from wilder_worlds_core import outsider_factions, outsider_reputation
+
+        contact = None
+        faction = None
+        contact_group = site.get("contact_clan")
+        if site["category"] == "clan_contact":
+            if action not in outsider_reputation.ACTIONS:
+                return False, "Choose how you want to approach this Clan."
+            contact = outsider_reputation.contact(actor, contact_group, action, self.owner, self.game)
+            if contact is None:
+                return False, "There is no available Clan cat for this encounter right now."
+        if action in outsider_factions.ACTIONS:
+            if not outside:
+                return False, "Only outsiders can approach City groups here."
+            faction = outsider_factions.claim(self.game.clan, site_id)
+            contact = outsider_factions.contact(actor, faction, self.owner, self.game, action)
+            if contact is None:
+                return False, "There is no available group member to speak with here right now."
+        travel = None
+        if outside and site.get("region"):
+            from wilder_worlds_core import outsider_regions
+
+            place = outsider_regions.location(actor)
+            if place is not None and site["region"] != place[0]:
+                if action != "travel":
+                    return False, "Travel to this region before exploring its locations."
+                if reason := outsider_regions.travel_error(actor, self.clock().moon, site["region"]):
+                    return False, reason
+                travel = dict(origin=place[0], destination=site["region"])
+        if action == "travel" and travel is None:
+            return False, "Choose a location in another region."
+        options = allowed.get(site["category"], {"observe"}).copy()
+        if faction is not None:
+            options = set(outsider_factions.ACTIONS)
+        elif contact is not None:
+            options = set(outsider_reputation.ACTIONS)
+        if outside and site_fits(site, "hunting"):
+            options.add("hunt")
+        if outside and site.get("region") == "Farm" and site_fits(site, "med"):
+            options.add("forage")
+        if action not in ("scout", "travel") and action not in options:
             return False, "That activity is unavailable here."
         if action == "commune" and rank(actor) not in {
             "leader",
@@ -93,13 +132,15 @@ class TerritoryActions:
             raise ValueError("Weekly territory activity records need review")
         if reason := surveys.spent(current, actor, clock, period, self.game):
             return False, reason
+        if action == "request_join" and (reason := outsider_reputation.application_error(actor, contact_group, clock.tick)):
+            return False, reason
         unknown = [
             row
             for row in current["sites"].values()
             if not row["discovered"]
             and row["available"]
             and not row.get("quest")
-            and row["category"] not in (*REALM_SITES, "meeting", "realm")
+            and row["category"] not in (*REALM_SITES, "meeting", "realm", "clan_contact")
         ]
         if action == "scout":
             if not unknown:
@@ -118,6 +159,18 @@ class TerritoryActions:
         )
         if action == "forage" and not herbs:
             return False, "No suitable herbs can be collected here."
+        pile = getattr(self.game.clan, "freshkill_pile", None)
+        if action == "offer_prey" and (pile is None or sum(pile.active_pile.values()) < 1):
+            return False, "You need prey in your own food supply to share it."
+        prey = []
+        if action == "hunt":
+            from wilder_worlds_core.wildlife_habitats import profile
+            from .territory_details import hunting_prey
+
+            prey = hunting_prey(site, profile(site["biome"], site.get("habitat_camp", "")),
+                                self.game.clan.current_season)
+            if pile is None or not prey:
+                return False, "There is no suitable prey to hunt here."
 
         participants = {cat.ID: cat for cat in [*self.host.holders(), actor]}
         histories = [
@@ -140,6 +193,19 @@ class TerritoryActions:
             if supply is not None
             else {}
         )
+        food_before = deepcopy(pile.pile) if action in ("hunt", "offer_prey") else None
+        contact_graph = None
+        faction_before = deepcopy(outsider_factions.groups(self.game.clan)) if faction is not None else None
+        if contact is not None:
+            from wilder_worlds_core.object_graph import Graph
+
+            contact_graph = Graph()
+            for cat in (actor, contact):
+                contact_graph.object(cat.history)
+                contact_graph.relationships(cat)
+                if action in ("raid_faction", "revenge_faction"):
+                    contact_graph.visit(cat.injuries)
+                    fields.append((cat, "also_got", hasattr(cat, "also_got"), getattr(cat, "also_got", None)))
         events = self.game.cur_events_list
         events_before = list(events)
         patrolled = self.game.patrolled
@@ -169,11 +235,24 @@ class TerritoryActions:
             text = ""
             discovered = None
             collected = None
+            caught = None
+            encounter = None
             survey = None
-            if action == "scout":
+            clue = None
+            followed = surveys.clue_for(current, clock.tick, actor.ID, site_id)
+            if faction is not None:
+                encounter, text = outsider_factions.interact(
+                    actor, contact, faction, action, clock.tick, token, self.game, self.rng, site)
+            elif contact is not None:
+                encounter, text = outsider_reputation.encounter(
+                    actor, contact, contact_group, action, clock.tick, token, self.game, self.rng)
+            elif action == "travel":
+                text = (f"{actor.name} leaves {travel['origin']} and travels to {travel['destination']}, "
+                        f"settling near {site['name']} for now.")
+            elif action == "scout":
                 proposal["last_scout"] = clock.moon
-                if self.rng.random() < 0.7:
-                    discovered = self.rng.choice(unknown)["id"]
+                if followed or self.rng.random() < 0.7:
+                    discovered = followed or self.rng.choice(unknown)["id"]
                     target = proposal["sites"][discovered]
                     target.update(
                         discovered=True, found_moon=clock.moon, found_week=clock.week
@@ -186,7 +265,7 @@ class TerritoryActions:
                         target["source"] = "territory scouting"
                     text = (
                         str(actor.name)
-                        + " discovers "
+                        + (" follows the trail from " + site["name"] + " and reaches " if followed else " discovers ")
                         + proposal["sites"][discovered]["name"]
                         + ". The route is recorded in the territory map."
                     )
@@ -195,6 +274,24 @@ class TerritoryActions:
                         str(actor.name)
                         + " scouts unfamiliar ground, but finds no safe new route this moon."
                     )
+            elif action == "hunt":
+                animal = self.rng.choice(prey)
+                experience = max(0, actor.experience)
+                chance = 0.42 + min(0.30, experience / 500)
+                if "HUNTER" in skill_paths(actor):
+                    chance += 0.12
+                if self.game.clan.current_season.casefold() == "leaf-bare":
+                    chance -= 0.12
+                if actor.moons < 12:
+                    chance -= 0.10
+                if self.rng.random() < chance:
+                    amount = 2 if animal in {"brown rat", "rabbit", "young pigeon", "cottontail"} else 1
+                    pile.add_freshkill(amount, apply_outsider_yield=False)
+                    caught = dict(prey=animal, amount=amount)
+                    text = f"{actor.name} catches a {animal} at {site['name']} and carries the fresh prey home."
+                else:
+                    caught = dict(prey=None, amount=0)
+                    text = f"{actor.name} picks up the trail of a {animal} at {site['name']}, but it slips away. The hunt yields no prey."
             elif action == "forage":
                 herb = self.rng.choice(herbs)
                 resource_key = (
@@ -241,6 +338,11 @@ class TerritoryActions:
                     f"{actor.name} tests the mud at {site['name']} one paw at a time. "
                     "The bank holds. Patrols can use the path again."
                 )
+            elif action == "observe":
+                clue = followed or surveys.new_clue(current, site, unknown, actor.ID)
+                if clue:
+                    text += (f" {actor.name} notices {surveys.clue_text(current, clue)}. "
+                             "It may be worth returning here to follow the trail.")
             if self.describe is not None and action in ("observe", "scout"):
                 surveyed = proposal["sites"][discovered or site_id]
                 survey = surveys.observation(
@@ -261,6 +363,16 @@ class TerritoryActions:
             )
             if survey is not None:
                 receipt["survey"] = survey
+            if caught is not None:
+                receipt["caught"] = caught
+            if travel is not None:
+                receipt["travel"] = travel
+            if encounter is not None:
+                receipt["contact"] = encounter
+            if clue is not None:
+                receipt["route_clue"] = clue
+            if action == "scout" and followed is not None:
+                receipt["followed_clue"] = followed
             proposal.setdefault("used_weeks", {})[token] = receipt
             proposal["sites"][site_id]["visits"].append(
                 dict(
@@ -279,6 +391,8 @@ class TerritoryActions:
             committed = self.host.commit(current, proposal)
             rewards.apply(self.game, actor, "experience", 2)
             actor.history.beginning = deepcopy(actor.history.beginning)
+            if travel is not None:
+                outsider_regions.move(actor, clock.moon, site)
             event_key = "poi|" + str(committed["revision"]) + "|" + token
             from hashlib import sha256
             from wilder_worlds_core.personal_knowledge import learn
@@ -289,6 +403,8 @@ class TerritoryActions:
                 topics.append(prefix + discovered)
             if collected and collected["amount"] > 0:
                 topics.append("herb:" + collected["herb"])
+            if caught and caught["amount"]:
+                topics.append("experience:hunting")
             details = dict(
                 method="territory activity",
                 event_key=event_key,
@@ -301,6 +417,12 @@ class TerritoryActions:
                 discovered=discovered,
                 participants=[actor.ID],
             )
+            if caught is not None:
+                details["caught"] = deepcopy(caught)
+            if travel is not None:
+                details["travel"] = deepcopy(travel)
+            if encounter is not None:
+                details["contact"] = deepcopy(encounter)
             learn(actor, topics, clock.moon, event_key, details)
             history_beginning(actor).setdefault("brook_life_events", []).append(
                 dict(
@@ -319,10 +441,21 @@ class TerritoryActions:
                 record_time(actor, receipt, event_key, text)
             if actor.ID not in patrolled:
                 patrolled.append(actor.ID)
-            events.append(self.event_factory(text, ["misc"], [actor.ID]))
+            if (actor is player and action in ("observe", "scout")
+                    and "interwoven-fates" in getattr(getattr(self.game, "_wilder_worlds_runtime", None), "selected", ())):
+                from expansions.interwoven_fates import private_sightings
+
+                private_sightings.location_encounter(self.game, self.owner, actor, site, period)
+            events.append(self.event_factory(text, ["misc", "relation"] if faction else
+                                             ["misc", "other_clans"] if contact else ["misc"],
+                                             [actor.ID, contact.ID] if contact else [actor.ID]))
             if not self.host.same_frame(frame) or self.game.clan.your_cat is not player:
                 raise ValueError("The active world changed during territory activity")
         except BaseException:
+            if faction_before is not None:
+                setattr(self.game.clan, outsider_factions.KEY, faction_before)
+            if contact_graph is not None:
+                contact_graph.restore()
             for history, beginning in histories:
                 history.beginning = beginning
             for obj, name, existed, value in fields:
@@ -332,6 +465,9 @@ class TerritoryActions:
                     delattr(obj, name)
             for name, value in stock.items():
                 setattr(supply, name, value)
+            if food_before is not None:
+                pile.pile = food_before
+                pile.update_total_amount()
             events[:] = events_before
             patrolled[:] = patrolled_before
             self.host.set_saved(saved)
@@ -345,4 +481,9 @@ class TerritoryActions:
             raise
         finally:
             self.running = False
+        if actor is player and action in ("observe", "scout"):
+            from wilder_worlds_core.twoleg_vet import observe
+
+            if sighting := observe(self.game, self.owner, actor, site):
+                text += "\n\n" + sighting
         return True, text

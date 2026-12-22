@@ -1,3 +1,9 @@
+"""Narrow corrections to retained LifeGen v0.7.7.5 English monthly content.
+
+Original resource bytes/text and distribution provenance remain untouched.
+Resource licensing and attribution remain subject to the publication review.
+"""
+
 from copy import deepcopy
 from functools import wraps
 from hashlib import sha256
@@ -141,7 +147,7 @@ def reviewed(location, rows):
 def install(events):
     if getattr(events, "_ww_reviewed_monthly_flavor", False):
         return
-
+    # Leave translations and edited story collections alone.
     bank = getattr(events, "kit_events", None)
     if isinstance(bank, dict) and fingerprint(bank.get("kit_events")) == (
         "221699be993dfbdffb466b34efd0b0017ac0eae148719ab06af006d098bf7b97"
@@ -153,8 +159,8 @@ def install(events):
 
     @wraps(original)
     def load(location, *args, **kwargs):
-
-
+        # The Clan rank check also passes for kits. Keep their own stories
+        # and leave the hunting trips and camp gossip for older cats.
         if str(location).replace("\\", "/") == CICADA_RESOURCE:
             actor = events.game.clan.your_cat
             if actor.moons < 6:

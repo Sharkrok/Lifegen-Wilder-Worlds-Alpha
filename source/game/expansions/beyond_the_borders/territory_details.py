@@ -32,7 +32,29 @@ LANDMARKS = {
     "spring": "A local spring and the vegetation around its freshwater seep.",
     "meadow": "Open hunting ground with low vegetation and seasonal herb patches.",
     "secret_hollow": "A secluded hollow away from the busiest camp paths.",
+    "ww_deepwood": "A quiet part of the woods where overlapping canopy muffles the sounds of patrols.",
+    "ww_old_nest": "Old Twoleg shelter, with broken boards and unfamiliar scents. Cats should keep well clear of unstable walls.",
+    "ww_sunning_rocks": "Smooth rocks that hold warmth and offer a quiet resting place.",
+    "ww_gullcliffs": "A high coastal lookout. Birds nest along the cliff, and the exposed edge is dangerous.",
+    "ww_rookery": "Birds gather here in large numbers. Cats should avoid disturbing their nests.",
+    "ww_tideline": "Driftwood and debris collect along the high tide line. Watch the changing water.",
+    "ww_eagle_ledge": "A narrow, exposed ledge above the lower trails. Loose stones and birds of prey are hazards.",
+    "ww_windswept_tree": "An isolated tree that marks the turn of the trail and offers some shelter.",
+    "ww_waterfall": "A lookout above rushing water, with damp and slippery stones.",
+    "ww_horse_place": "Tall grass follows an old fence line. Strange large animals may pass nearby.",
+    "ww_ford": "An old crossing route. Check the depth and current before approaching.",
+    "ww_lake": "A sheltered overlook above the water, suitable for watching wildlife.",
+    "ww_stepping_stones": "A series of stones where apprentices can work on balance under supervision.",
+
 }
+
+
+def hunting_prey(site, local, season):
+    if not site_fits(site, "hunting"):
+        return []
+    prey = list(local["prey"]) if local else []
+    prey.extend(fishing(site_water(site, local), season))
+    return sorted(set(prey))
 
 
 def build(world, state, site, herb_info, *, weather=None, warnings=()):
@@ -63,19 +85,19 @@ def build(world, state, site, herb_info, *, weather=None, warnings=()):
     camp = str(getattr(territory, "camp_bg", "") or "")
     if str(getattr(territory, "biome", "")).casefold() != biome:
         camp = ""
+    if scope.get("kind") == "outside":
+        camp = site.get("habitat_camp", camp)
     season = str(world.current_season).casefold()
     local = profile(biome, camp)
     body = site_water(site, local)
-    prey = list(local["prey"]) if local and site_fits(site, "hunting") else []
-    if site_fits(site, "hunting"):
-        prey.extend(fishing(body, season))
+    prey = hunting_prey(site, local, season)
     herbs = [
         name
         for name in habitat_herbs(site, herb_info)
         if isinstance(herb_info.get(name), dict)
         and rarity(herb_info[name], biome, season) > 0
     ]
-    terrain = []
+    terrain = list(site.get("terrain", ()))
     if site["category"] == "cave":
         terrain.append(
             "Dark passages and uneven footing; the entrance is the herb-gathering area."
@@ -113,7 +135,17 @@ def build(world, state, site, herb_info, *, weather=None, warnings=()):
     reports = [dict(animal=row["animal"], tick=row["tick"]) for row in warnings]
     art = None
 
-    if biome in ("forest", "plains", "mountainous", "beach"):
+    from pathlib import Path
+
+    location_art = "resources/images/ww_locations/" + site["id"] + ".png"
+    illustrated = {"fourtrees", "batcaves", "hugeboulder", "well", "sacred",
+                   "ww_deepwood", "ww_old_nest", "ww_sunning_rocks", "ww_gullcliffs",
+                   "ww_rookery", "ww_tideline", "ww_eagle_ledge", "ww_windswept_tree",
+                   "ww_waterfall", "ww_horse_place", "ww_ford", "ww_lake",
+                   "ww_stepping_stones"}
+    if site["id"] in illustrated and Path(location_art).is_file():
+        art = location_art
+    elif biome in ("forest", "plains", "mountainous", "beach"):
         from .territory_overview import scenery
 
         art = scenery(dict(biome=biome, camp=camp or "camp1"), season)
@@ -123,7 +155,7 @@ def build(world, state, site, herb_info, *, weather=None, warnings=()):
         biome=biome,
         season=season,
         water=body,
-        description=LANDMARKS.get(
+        description=site.get("description") or LANDMARKS.get(
             site["id"],
             DESCRIPTIONS.get(
                 site["category"], "A recorded route in the current residence."
@@ -157,7 +189,7 @@ def read(owner, game, state, site):
             found = warning(animal, actor, owner, game, border=site.get("neighbor"))
             if found:
                 reports.append(dict(animal=animal, tick=found["tick"]))
-    return build(
+    result = build(
         game.clan,
         state,
         site,
@@ -165,6 +197,42 @@ def read(owner, game, state, site):
         weather=current(game, group) if group is not None else None,
         warnings=reports,
     )
+    from wilder_worlds_core.kittypet_search import warning as twoleg_warning
+
+    if notice := twoleg_warning(actor, owner, game, site):
+        result["terrain"].append(notice)
+    if site.get("contact_clan"):
+        from wilder_worlds_core.outsider_reputation import label, trust_label
+
+        result["description"] += f" Your reputation is {label(actor).lower()}. This Clan regards you as {trust_label(actor, site['contact_clan']).lower()}."
+    if site.get("region") == "City":
+        from wilder_worlds_core.outsider_factions import claim, faction_for, grievance, groups, pressure, rivalry
+        from wilder_worlds_core.outsider_reputation import trust_label
+
+        faction = claim(game.clan, site["id"])
+        if faction:
+            leader = owner.all_cats.get(faction["leader"])
+            result["access"] = f"Claimed by {faction['name']}."
+            result["description"] += f" {faction['name']} is a {faction['temperament']} group of City cats."
+            if leader is not None and not leader.dead:
+                result["description"] += f" Their leader is {leader.name}."
+            if faction_for(game.clan, actor) is faction:
+                result["description"] += " You belong to this group."
+            else:
+                result["description"] += f" They regard you as {trust_label(actor, 'faction:' + faction['id']).lower()}."
+            enemies = [row for row in groups(game.clan).values()
+                       if row is not faction and rivalry(faction, row)["war"]]
+            if enemies:
+                result["terrain"].append("At war with " + ", ".join(row["name"] for row in enemies) + ".")
+                for rival in enemies:
+                    progress = pressure(rival, faction, site["id"])
+                    if progress:
+                        result["terrain"].append(f"{rival['name']} has made {progress}% progress toward claiming this district.")
+            if record := grievance(actor, faction):
+                rival = owner.all_cats.get(record["target"])
+                if rival is not None and not rival.dead:
+                    result["terrain"].append(f"You still remember what {rival.name} did to {record['victim_name']}.")
+    return result
 
 
 def resource_text(details):

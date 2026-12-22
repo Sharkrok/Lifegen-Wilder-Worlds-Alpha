@@ -1,3 +1,5 @@
+"""Personally heard news and voluntary confidences, with retained provenance."""
+
 from copy import deepcopy
 from contextlib import contextmanager
 from contextvars import ContextVar
@@ -344,7 +346,7 @@ def report_facts(speaker, owner, game):
 
 
 def _retell_assessment(item, source, speaker, owner, game):
-
+    """Retell the public result, never the assessor's private feedback."""
     from .camp_news import heard_chain
 
     runtime = getattr(game, "_wilder_worlds_runtime", None)
@@ -363,7 +365,8 @@ def _retell_assessment(item, source, speaker, owner, game):
     if speaker.ID in origin["actors"] or any(i in origin["actors"] for i in chain[1:]):
         return None
 
-
+    # A pupil or assessor can also give a formal report to a leader or
+    # supervisor. That first exchange has report receipts instead of chat logs.
     reported = False
     if not heard_chain(item, source, speaker, owner):
         if len(chain) < 2:
@@ -497,8 +500,8 @@ def received(speaker, owner, game, *, only_topics=None):
                 item["source_text"] = f"I heard it from {teller}. I missed the announcement."
                 item["witnesses"] = original["witnesses"]
             elif fact["kind"] == "patrol":
-
-
+                # A second cat can pass on a report but can't inherit the
+                # witness's point of view or pass on a private visit.
                 original = next((
                     row for row in report_facts(owner.all_cats[chain[0]], owner, game)
                     if row["uid"] == fact["uid"]
@@ -556,7 +559,7 @@ def received(speaker, owner, game, *, only_topics=None):
 
                     if not can_repeat_cause(item, source, speaker, owner, game):
                         item.pop("public_cause")
-
+                # Older saves keep the speaker's words but no separate announcement.
                 words = fact.get("announcement") or fact.get("original_words", fact["statement"])
                 if not isinstance(words, str) or not words.strip():
                     continue
@@ -633,7 +636,7 @@ def confidences(speaker, player, owner, game):
         negative = relation.trust <= -25 and relation.comfort <= -20
         if not positive and not negative:
             continue
-
+        # Admitting fear of a Clanmate is a bigger risk than praising them.
         listener = speaker.relationships[player.ID]
         if negative and (listener.trust < 50 or listener.comfort < 20):
             continue
@@ -691,8 +694,8 @@ def options(speaker, player, owner, game):
             and not already_present(item, player, owner, game)
         ]
         if kind == "news":
-
-
+            # A cat’s family is always dated today. Keep it from displacing
+            # something that actually happened this week.
             for label, topics in (
                 ("family", ("starting_family",)),
                 ("training", ("assessment", "assessment_catch")),
@@ -729,7 +732,8 @@ def already_present(item, player, owner, game):
     if item["kind"] == "ceremony":
         from .ceremony_news import attended
 
-
+        # Leave a chance to congratulate the cat in person, even if you
+        # saw the ceremony. Only suppress other cats breaking the news.
         return player.ID == origin.get("subject") or (
             not item.get("firsthand") and attended(player, item)
         )
@@ -1017,7 +1021,7 @@ def account_labels(fact, people):
 
 
 def remember_words(speaker, listener, game, fact, scene, words, prompt=None, *, cast=None, owner=None):
-
+    """Keep the words heard separately from the evidence used for retellings."""
     if not isinstance(words, str) or not words or not isinstance(scene, str):
         return
     if prompt is not None and not isinstance(prompt, str):
@@ -1045,7 +1049,7 @@ def remember_words(speaker, listener, game, fact, scene, words, prompt=None, *, 
 
 
 def heard_cast(row, cats):
-
+    """Keep the names used at the time, even after a ceremony or a rename."""
     from .name_mentions import named_in
 
     fact = row["fact"]
@@ -1076,7 +1080,7 @@ def _recalled_replies(row):
 
 
 def journal_conversations(rows, game):
-
+    """Group the actual dialogue scenes without altering saved effect records."""
     player = game.clan.your_cat
     talks = None
     shown = set()

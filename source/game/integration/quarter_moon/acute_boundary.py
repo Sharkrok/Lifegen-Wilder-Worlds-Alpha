@@ -1,3 +1,4 @@
+"""Resolve registered urgent onset after actions, without advancing the calendar."""
 import sys
 import threading
 
@@ -14,7 +15,7 @@ def world_lock(game):
 
 
 def settle(game,*,saving=False):
-
+    """Return handled count, or None when a native weekly action owns the world."""
     from . import native_health
     if saving and any(getattr(game,name,False) for name in ('_ww_acute_boundary_failed','_ww_weekly_turn_failed','_ww_weekly_migration_failed')):
         from scripts.game_structure.game.switches import Switch,switch_set_value
@@ -42,8 +43,8 @@ def settle(game,*,saving=False):
         if not pending and not scan:return 0
         from scripts.cat.cats import Cat
         onsets=[]
-
-
+        # Reconstruct from durable episode metadata; a volatile tuple can refer
+        # to a detached preview or disappear when loading another save.
         for identifier,cat in Cat.all_cats.items():
             if cat.dead or cat.faded:continue
             for kind,rows,catalog in (('illness',cat.illnesses,native_health.ILLNESSES),('injury',cat.injuries,native_health.INJURIES)):

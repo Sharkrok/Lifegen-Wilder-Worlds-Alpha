@@ -277,6 +277,7 @@ def create_window(game):
                             people.extend(refused)
                             names = ", ".join(str(cat.name) for cat in refused)
                             lines.append(f"{label} turned away {names}.")
+                        # An approval covers this group and this leader only.
                         successor = current is not None and current.ID != row["leader"]
                         blocked = care or reason or allegiance.refuge_error(
                             self.player, row, self.owner, game

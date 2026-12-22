@@ -1,3 +1,4 @@
+"""Retained reviewed dialogue for played parent-and-kit lessons."""
 CANDIDATES = {'WW_B003_FATHER_01': {'guard': 'crouch_taught',
                        'route': 'parent_lesson_crouch',
                        'speaker': 'actor',

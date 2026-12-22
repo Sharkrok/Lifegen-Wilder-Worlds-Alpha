@@ -1,3 +1,4 @@
+"""Shared game/companion sidecar location, independent of the developer checkout."""
 import os
 from pathlib import Path
 

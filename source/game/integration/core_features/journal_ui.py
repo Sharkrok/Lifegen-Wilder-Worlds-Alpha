@@ -90,6 +90,7 @@ def attach_profile(screen):
 def profile_handle(screen, event):
     if not entry_pressed(event, screen.profile_elements.get('ww_journal')):
         return False
+    # The main Journal includes the whole Clan. Only Gifts filters by cat.
     open_journal(screen, entry_field='ww_journal')
     return True
 
@@ -102,6 +103,8 @@ def health_entry(record):
     condition = after or before
     if not isinstance(condition, dict) or not condition.get('name'):
         return None
+    # The name in the entry belongs to that week, even if the cat has
+    # since earned a new one.
     name, separator, _ = record['text'].partition(': ')
     if not separator:
         return None

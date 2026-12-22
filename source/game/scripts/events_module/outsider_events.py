@@ -13,9 +13,13 @@ from scripts.game_structure.localization import load_lang_resource
 if TYPE_CHECKING:
     from scripts.cat.cats import Cat
 
+# ---------------------------------------------------------------------------- #
+#                               New Cat Event Class                              #
+# ---------------------------------------------------------------------------- #
+
 
 class OutsiderEvents:
-
+    """All events with a connection to outsiders."""
 
     @staticmethod
     def killing_outsiders(cat: "Cat"):
@@ -28,7 +32,7 @@ class OutsiderEvents:
 
         deaths = load_lang_resource("events/death/outsider_deaths/outsider_deaths.json")
 
-
+        # killing outside cats
         if random.getrandbits(6) == 1 and not cat.dead:
             foreign_group = None
             death_history = i18n.t("events.death.outsider_deaths.history.default")

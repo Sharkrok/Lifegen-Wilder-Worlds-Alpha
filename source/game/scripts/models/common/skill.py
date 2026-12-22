@@ -29,6 +29,7 @@ class Skills(Enum):
     PROPHET = "PROPHET"
     GHOST = "GHOST"
 
+    # LG
     EXPLORER = "EXPLORER"
     TRACKER = "TRACKER"
     ARTISTAN = "ARTISTAN"
@@ -51,6 +52,10 @@ class Skills(Enum):
     SLEEPER = "SLEEPER"
     GARDENER = "GARDENER"
 
+    # these ones are NOT real skills! DO NOT USE THEM!!
+    # they're just here so that the tests don't error out.
+    # we can search/replace them in the json files when backstory constraints are added
+    # once that happens, remove them from here.
     ROGUE = "ROGUE"
     LONER = "LONER"
     KITTYPET = "KITTYPET"

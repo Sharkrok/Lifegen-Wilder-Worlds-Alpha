@@ -160,6 +160,7 @@ def lesson_events(game):
     if not isinstance(old,dict) or not old:return []
     receipts=old.get('receipts')
     if not isinstance(receipts,dict):raise ValueError('The past lessons need review before discussing them.')
+    # Inspect public event provenance only. Private facts remain in their owner.
     return list(core.read({**receipts,'facts':{}},game.clan.name)['events'].values())
 
 

@@ -4,6 +4,7 @@ from scripts.debug_commands.command import Command
 from scripts.debug_commands.utils import add_output_line_to_log
 
 
+# Command is an abstract class
 
 
 class ClearCommand(Command):
@@ -37,12 +38,12 @@ class HelpCommand(Command):
                     )
         else:
             for command in self.commandList:
-                if args[0] in command._aliases:
+                if args[0] in command._aliases:  # pylint: disable=protected-access
                     if len(args) > 1:
                         for sub_command in command.sub_commands:
                             if (
                                 args[1] in sub_command._aliases
-                            ):
+                            ):  # pylint: disable=protected-access
                                 add_output_line_to_log(
                                     f"Help for {command.name} {sub_command.name}:"
                                 )

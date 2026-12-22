@@ -121,7 +121,7 @@ def complete(owner, game, *, factory, change):
             for kit in kits:
                 history_beginning(kit)[KEY] = deepcopy(row)
             history_beginning(carer).setdefault(KEY, []).append(deepcopy(row))
-
+        # The opening scene already shows this litter finding care.
         kit_care.advance(
             owner, game, factory=factory, change=change, introduced={kit.ID for kit in kits}
         )

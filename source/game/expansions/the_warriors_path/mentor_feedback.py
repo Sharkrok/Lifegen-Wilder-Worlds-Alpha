@@ -390,6 +390,7 @@ def _work_phrase(row):
 
 
 def _feedback(source, learner):
+    # Talk about the exercise that needs another try, even on a busy day.
     work = source["work"]
     chosen = next((r for r in reversed(work) if r["outcome"] == "practice"), work[-1])
     practice = chosen["outcome"] == "practice"

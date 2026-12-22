@@ -61,11 +61,11 @@ def rebuild_core(*, should_rebuild_bgs=True):
 
     version_number = pygame_gui.elements.UILabel(
         ui_scale(pygame.Rect((0, 0), (-1, -1))),
-        'WW Alpha v0.1.09 HF1',
+        'WW Alpha v0.1.10',
         object_id="#dev_watermark",
         anchors={"bottom": "bottom", "right": "right"},
     )
-
+    # Adjust position
     version_number.set_relative_position(
         (
             -version_number.relative_rect[2] - ui_scale_value(10),
@@ -78,8 +78,9 @@ def rebuild_core(*, should_rebuild_bgs=True):
 
 
 def rebuild_top_menu_buttons():
-
-
+    """
+    Rebuilds the top menu UI
+    """
     global menu_buttons
 
     if game.clan:
@@ -91,7 +92,8 @@ def rebuild_top_menu_buttons():
         if name not in ("mute_button", "unmute_button"):
             button.kill()
             del menu_buttons[name]
-
+    # they have to be added individually as some of them rely on others in anchors
+    # menu buttons are used very often, so they are generated here.
     if mode != "classic":
         x_pos = 214
     else:
@@ -147,8 +149,9 @@ def rebuild_top_menu_buttons():
         disable_selection=False,
         open_on_hover=True,
     )
+    # menu_buttons["events"].change_layer(menu_buttons["dens"].get_starting_height() + 5)
 
-
+    # The Dens container grows when its options open. Anchor to its visible tab.
     menu_buttons["patrols"] = UISurfaceImageButton(
         ui_scale(pygame.Rect((0, 60), (86, 30))),
         "screens.core.patrol",
@@ -178,7 +181,7 @@ def rebuild_top_menu_buttons():
         anchors={"top_target": menu_buttons["main_menu"]},
         starting_height=5,
     )
-
+    # used so we can anchor to the right with numbers that make sense
     scale_rect = ui_scale(pygame.Rect((0, 0), (148, 30)))
     scale_rect.topright = ui_scale_offset((-25, 25))
     menu_buttons["allegiances"] = UISurfaceImageButton(
@@ -191,7 +194,7 @@ def rebuild_top_menu_buttons():
         starting_height=5,
         anchors={"top": "top", "right": "right"},
     )
-
+    # used so we can anchor to the right with numbers that make sense
     scale_rect = ui_scale(pygame.Rect((0, 0), (125, 30)))
     scale_rect.topright = ui_scale_offset((-25, 5))
     menu_buttons["clan_settings"] = UISurfaceImageButton(
@@ -207,7 +210,7 @@ def rebuild_top_menu_buttons():
     del scale_rect
 
     heading_rect = ui_scale(pygame.Rect((0, 0), (220, 35)))
-    heading_rect.bottomleft = ui_scale_offset((0, 0))
+    heading_rect.bottomleft = ui_scale_offset((0, 0))  # yes, this is intentional.
     menu_buttons["heading"] = UISurfaceImageButton(
         heading_rect,
         "",
@@ -231,8 +234,11 @@ def rebuild_top_menu_buttons():
 
 
 def rebuild_moon_n_season_indicator(change_moon: bool = False, visible: bool = False):
-
-
+    """
+    Rebuilds the UI elements for moons and seasons. This should be run on timeskip.
+    :param change_moon: Set True if the moon phase image should be changed.
+    :param visible: Set True if the UI elements should be created visible. If set to False, they will be created invisibly and will need to be manually made visible.
+    """
     if game.clan:
         season = game.clan.current_season.casefold().replace("-", "")
         clan_age = game.clan.age
@@ -293,8 +299,9 @@ def rebuild_moon_n_season_indicator(change_moon: bool = False, visible: bool = F
 
 
 def load_moon_phases():
-
-
+    """
+    Loads the images for the moon phases into the moon_phases list
+    """
     global moon_phases
 
     for i in range(0, 8):
@@ -304,8 +311,9 @@ def load_moon_phases():
 
 
 def start_moon_animation():
-
-
+    """
+    Starts the moon animation thread. If the thread is already alive, returns without starting a new one.
+    """
     global moon_animation_thread
 
     if moon_animation_thread and moon_animation_thread.is_alive():
@@ -319,19 +327,19 @@ def start_moon_animation():
 
 
 def run_moon_animation(indicator):
-
+    """Loops over the moon frames and displays the animation"""
     global chosen_moon_phase
     start = chosen_moon_phase
     frames = []
-
-
+    # this collects the indexes for phases used as frames
+    # we run a 5 frame cycle, the num of frames can be randomly increased for variation
     for i in range(0, 5 + randint(0, 3)):
-
+        # we set it to the current moon phase so that the animation appears seamless instead of resetting the moon phase back to frame 0
         i += start
 
         if i > 7:
-
-
+            # this allows the frames to loop
+            # we only have 8 frames (index 7 is last frame) so subtracting 8 brings us back to a valid frame index
             i -= 8
         frames.append(i)
 
@@ -342,6 +350,7 @@ def run_moon_animation(indicator):
         time.sleep(0.125)
 
     if indicator.alive():
+        # set current phase to the last frame
         chosen_moon_phase = frames[-1]
 
 
@@ -440,7 +449,7 @@ def rebuild_bgs():
         )
 
         fade = pygame.Surface(scripts.game_structure.screen_settings.screen.get_size())
-        fade.fill(pygame.Color(113, 113, 111))
+        fade.fill(pygame.Color(113, 113, 111))  # middle grey
 
         game_box = pygame.Surface(
             (
@@ -654,8 +663,12 @@ def process_blur_bg(
 
 
 def feather_surface(surface, feather_width):
-
-
+    """
+    Run a per-pixel effect to make a fun fade-to-transparent border
+    :param surface: The surface to add a feathered edge to
+    :param feather_width: How fat to make the edge
+    :return: None
+    """
     width, height = surface.get_size()
     for x in range(width):
         for y in range(height):

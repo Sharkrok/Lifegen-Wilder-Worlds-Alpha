@@ -148,5 +148,13 @@
         "main_trait_constraint": [
             "shameless"
         ]
+    },
+    {
+        "id": "ww_daily_kittypet",
+        "thoughts": [
+            "Misses the familiar sounds of the Twoleg den",
+            "Remembers the smell of a favourite sleeping place",
+            "Wonders what lies beyond the usual garden"
+        ]
     }
 ]

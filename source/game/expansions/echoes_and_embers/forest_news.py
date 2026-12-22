@@ -1,3 +1,4 @@
+"""Private announcements and the two places a visitor can pick up news."""
 from wilder_worlds_core import df_meetings, sneaking
 from wilder_worlds_core.hearing_jurisdiction import current_group
 

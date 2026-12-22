@@ -6,6 +6,8 @@ from wilder_worlds_core.object_graph import Graph
 
 @contextmanager
 def changing(owner, game, *, rng=None, owned=(), check_world=None):
+    # News and delegate selection are part of the same Gathering. Let a
+    # failure reach its caller so the whole meeting rolls back together.
     if check_world is not None:
         check_world()
         yield check_world

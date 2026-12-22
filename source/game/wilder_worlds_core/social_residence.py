@@ -6,6 +6,11 @@ from .hearing_jurisdiction import current_group
 def local_pair(first, second, world):
 
     groups = [current_group(cat, world) for cat in (first, second)]
+    if first.status.is_outsider and second.status.is_outsider:
+        from .outsider_regions import location, same_region
+
+        if location(first) is not None and location(second) is not None and not same_region(first, second):
+            return False
     if (
         not first.dead
         and not second.dead
@@ -415,7 +420,7 @@ def mate_notice(event, first, second, game, group, *, reported=False):
         names = f"{escape(str(first.name))} and {escape(str(second.name))}"
         event.text = (f"Word reaches camp that {names} have become mates."
                       if reported else f"{names} tell the Clan they've become mates.")
-    camp_announcement(event, game, group)
+    camp_announcement(event, game, group, public=True)
 
 
 def public_mates(first, second, owner, game):

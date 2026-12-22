@@ -10,9 +10,15 @@ from scripts.conditions import (
 from scripts.game_structure import game
 
 
+# ---------------------------------------------------------------------------- #
+#                              Scar Event Class                                #
+# ---------------------------------------------------------------------------- #
+
+
 class Scar_Events:
+    """All events with a connection to conditions."""
 
-
+    # scar pools
     bite_scars = ["CATBITE", "CATBITETWO"]
     rat_scars = ["RATBITE", "TOE"]
     beak_scars = ["BEAKCHEEK", "BEAKLOWER", "BEAKSIDE"]
@@ -77,11 +83,13 @@ class Scar_Events:
 
     @staticmethod
     def handle_scars(cat, injury_name):
-
-
+        """
+        This function handles the scars
+        """
+        # Scars specified in event override standard scar pool
         scar_pool = cat.injuries[injury_name].get("potential_scars", [])
 
-
+        # If the injury can't give a scar, return None, None
         if not scar_pool and injury_name not in Scar_Events.scar_allowed:
             return None, None
 
@@ -166,7 +174,7 @@ class Scar_Events:
             if "NORIGHT" in cat.pelt.scars:
                 scar_pool = [i for i in scar_pool if i not in ("RIGHTEAR",)]
 
-
+            # Extra check for disabling scars.
             if int(random.random() * 3):
                 condition_scars = {
                     "LEGBITE",
@@ -190,11 +198,11 @@ class Scar_Events:
 
                 scar_pool = list(set(scar_pool).difference(condition_scars))
 
-
+            # If there are no new scars to give them, return None, None.
             if not scar_pool:
                 return None, None
 
-
+            # If we've reached this point, we can move forward with giving history.
             cat.history.add_scar(
                 i18n.t(
                     "cat.history.scar_from_injury",
@@ -212,7 +220,7 @@ class Scar_Events:
                     not in cat.pelt.tail_accessories
                 )
 
-
+            # combining left/right variations into the both version
             if "NOLEFTEAR" in cat.pelt.scars and specialty == "NORIGHTEAR":
                 cat.pelt.scars = tuple(
                     scar for scar in cat.pelt.scars if scar != "NOLEFTEAR"

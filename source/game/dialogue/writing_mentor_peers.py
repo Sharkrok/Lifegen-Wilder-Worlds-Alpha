@@ -1,3 +1,4 @@
+"""Retained reviewed conversations between graduates and former mentors."""
 CANDIDATES = {'WW_B047_MENTOR_GRADUATION_NEW_PEERS_01': {'guard': 'returning_advice',
                                             'roles': {'mentor': 'actor'},
                                             'route': 'mentor_peer_returning_advice',

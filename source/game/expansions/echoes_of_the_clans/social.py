@@ -34,6 +34,21 @@ def topics(a, b):
         ),
     ]
     ranks = {rank(a), rank(b)}
+    from dialogue.voices import voice
+
+    voices = [voice(cat.personality.trait) for cat in (a, b)]
+    if any(tags & {"wry", "playful", "joking"} for tags in voices):
+        choices.append(("joke", "{a} tells {b} about a particularly clumsy patrol. Soon both are trying to keep their laughter quiet during the announcements.", {"like": 3, "comfort": 2}))
+    if any(tags & {"reserved", "gentle", "wise"} for tags in voices):
+        choices.append(("quiet_company", "{a} makes room for {b} away from the thickest part of the crowd. They listen to the announcements together.", {"comfort": 3, "trust": 2}))
+    if ranks == {"elder"}:
+        choices.append(("old_stories", "{a} asks whether {b} remembers a particularly harsh leaf-bare. They compare what they can recall of those days.", {"respect": 3, "comfort": 2}))
+    if ranks <= {"leader", "deputy"}:
+        choices.append(("leadership", "{a} and {b} compare the small difficulties of keeping a Clan's duties organized. Neither is willing to discuss their patrol plans in detail.", {"respect": 3}))
+    if ranks <= MEDICINE_RANKS:
+        choices.append(("medicine_company", "{a} asks if {b} ever gets time to rest between patients. {b} looks amused. They take a moment to sit together before the Gathering ends.", {"trust": 2, "comfort": 3}))
+    if ranks <= APPRENTICES:
+        choices.append(("first_gatherings", "{a} and {b} compare what they remember of their first trips to the Gathering. It feels less overwhelming to find another apprentice nearby.", {"like": 3, "comfort": 2}))
     if ranks <= HUNTERS:
         choices.extend(
             (
@@ -109,6 +124,10 @@ ROMANTIC_TOPICS = (
         "“Just a little longer?” {a} asks. {b} settles back down, just as reluctant to say goodbye.",
         {"like": 2, "comfort": 3, "romance": 2},
     ),
+    ("shared_sky", "{a} points out a familiar cluster of stars. {b} moves closer to see it. They remain together until the crowd begins to disperse.",
+     {"like": 2, "comfort": 3, "romance": 2}),
+    ("returning", "“I hoped I'd find you here,” {b} admits. {a} makes room beside them, and the two settle into a quiet conversation.",
+     {"trust": 2, "comfort": 2, "romance": 2}),
 )
 
 
@@ -227,23 +246,30 @@ def social(owner, game, report, rng):
     if not pairs:
         return
     rng.shuffle(pairs)
+    first = pairs[0]
+    first_ids = {cat.ID for cat in first}
+    other = next((pair for pair in pairs[1:] if first_ids.isdisjoint(cat.ID for cat in pair)), None)
+    if other is None and len(pairs) > 1:
+        other = pairs[1]
+    chosen = [first] + ([other] if other is not None else [])
     used_topics = set()
-    for a, b in pairs[:2]:
+    for a, b in chosen:
         romantic = False
         rel = a.relationships.get(b.ID)
         if min(a.moons, b.moons) >= 14 and rel and (getattr(rel, "romance", 0) >= 15):
             romantic = a.is_potential_mate(
                 b, for_love_interest=True
             ) and b.is_potential_mate(a, for_love_interest=True)
-        if romantic and distant(a, b):
+        from wilder_worlds_core.clan_stories import willing_pair
+        if romantic and (distant(a, b) or not willing_pair(a, b)):
             romantic = False
         templates = ROMANTIC_TOPICS if romantic else topics(a, b)
         possible = [item for item in templates if item[0] not in used_topics]
         recent = recent_topics(game, report, a, b)
-        topic, scene, changes = rng.choice([item for item in possible if item[0] not in recent] or possible)
+        topic, scene, changes = rng.choice([item for item in possible if item[0] not in recent] or possible or templates)
         used_topics.add(topic)
         actual = [relationship(a, b, changes), relationship(b, a, changes)]
-        text = scene.format(a=a.name, b=b.name)
+        text = at_the_gathering(topic, scene, a, b, game.clan.your_cat)
         text += " " + effect_text([str(a.name), str(b.name)], actual)
         log_exchange(a, b, text)
         witnesses = []

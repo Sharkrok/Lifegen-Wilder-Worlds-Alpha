@@ -1,8 +1,11 @@
+"""Choose faith moments from the Clan roster and show only the player’s part."""
 from functools import lru_cache
 
 from dialogue.voices import confiding, disposition, temperament, upbringing
 
 from .faith_words import SCENES
+from .faith_development import living_clan
+from .hearing_jurisdiction import current_group
 
 
 def stargazing(speaker, listener):
@@ -112,7 +115,7 @@ def eligible(cat, block, filters):
     if block.get("residence"):
         if not cat.dead or str(cat.status.group) not in {REALMS[r] for r in block["residence"]}:
             return False
-    elif cat.dead or cat.moons < 1 or not cat.status.alive_in_player_clan or cat.no_faith:
+    elif cat.dead or cat.moons < 1 or not living_clan(cat) or cat.no_faith:
         return False
     low, high = sorted(block["min_max_faith"])
     if not low <= cat.get_effective_faith() <= high:
@@ -139,8 +142,8 @@ def pair_allowed(row, main, other, filters):
         return False
     if key == "gen_pos_sam1" and main.df_mentor != other.ID:
         return False
-
-
+    # Alternatives within one scale (e.g. enjoys or cherishes), alongside
+    # mandatory family, apprenticeship or mate ties.
     ties = row["m_c"].get("relationship_status", ())
     required = [t for t in ties if not t.endswith("_only")]
     if required and not filters.filter_relationship_type([main, other], required):
@@ -224,9 +227,12 @@ def resolve(row, main, other, game, event_class, reward, change):
 
 
 def companions(main, owner, game):
+    home = current_group(main, game.clan)
+    if home is None:
+        return []
     cats = [cat for cat in owner.all_cats_list
             if cat.ID != main.ID and not getattr(cat, "faded", False)
-            and (cat.dead or cat.status.alive_in_player_clan)]
+            and (cat.dead or current_group(cat, game.clan) == home)]
     runtime = getattr(game, "_wilder_worlds_runtime", None)
     if runtime is not None and "beneath-silverpelt" in runtime.selected:
         from expansions.beneath_silverpelt.event_presence import pool
@@ -241,11 +247,11 @@ def generate(main, owner, game, event_class, rng):
     from scripts.events_module.consequences import change_relationship_values
     from scripts.events_module.short.short_event_generation import get_resource_directory
 
-    if main.dead or main.moons < 1 or main.no_faith or not main.status.alive_in_player_clan:
+    if main.dead or main.moons < 1 or main.no_faith or current_group(main, game.clan) is None:
         return
     pool = companions(main, owner, game)
     rng.shuffle(pool)
-
+    # Track repetitions within this batch without clearing unrelated short events.
     batch = getattr(game, "_ww_faith_batch", None)
     if batch is None or batch[0] is not game.cur_events_list or batch[1] != game.clan.age:
         batch = game._ww_faith_batch = (game.cur_events_list, game.clan.age, set())

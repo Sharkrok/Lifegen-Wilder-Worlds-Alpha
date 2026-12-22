@@ -1,3 +1,5 @@
+#!/usr/bin/env python3
+# -*- coding: ascii -*-
 from integration.core_features import age_gallery as _ww_age_gallery
 from integration.core_features.age_preview import setup as _ww_age_setup, preview_cat as _ww_preview_cat, caption as _ww_age_caption
 import i18n
@@ -40,6 +42,7 @@ class SpriteInspectScreen(Screens):
         self.override_dead_lineart_text = None
         self.override_not_working_text = None
         self.save_image_button = None
+        # Image Settings:
         self.platform_shown = None
         self.displayed_lifestage = None
         self.scars_shown = True
@@ -127,6 +130,7 @@ class SpriteInspectScreen(Screens):
         self.previous_life_stage = UIImageButton(ui_scale(pygame.Rect((75, 275), (38, 50))), '', object_id='#arrow_right_fancy', starting_height=2)
         self.next_life_stage = UIImageButton(ui_scale(pygame.Rect((687, 275), (38, 50))), '', object_id='#arrow_left_fancy', starting_height=2)
         self.save_image_button = UISurfaceImageButton(ui_scale(pygame.Rect((25, 95), (135, 30))), 'screens.sprite_inspect.save_image', get_button_dict(ButtonStyles.SQUOVAL, (135, 30)), object_id='@buttonstyles_squoval')
+        # Toggle Text:
         self.platform_shown_text = pygame_gui.elements.UITextBox('screens.sprite_inspect.show_platform', ui_scale(pygame.Rect((150, 580), (-1, 50))), object_id=get_text_box_theme('#text_box_34_horizcenter'), starting_height=2)
         self.scars_shown_text = pygame_gui.elements.UITextBox('screens.sprite_inspect.show_scars', ui_scale(pygame.Rect((350, 580), (-1, 50))), object_id=get_text_box_theme('#text_box_34_horizcenter'), starting_height=2)
         self.acc_shown_text = pygame_gui.elements.UITextBox('screens.sprite_inspect.show_accessory', ui_scale(pygame.Rect((545, 580), (-1, 50))), object_id=get_text_box_theme('#text_box_34_horizcenter'), starting_height=2)
@@ -159,7 +163,7 @@ class SpriteInspectScreen(Screens):
             SaveAsImageWindow(image, name, resume=(scale, message, kwargs))
 
     def cat_setup(self):
-
+        """Sets up all the elements related to the cat"""
         for ele in self.cat_elements:
             self.cat_elements[ele].kill()
         self.cat_elements = {}
@@ -174,15 +178,22 @@ class SpriteInspectScreen(Screens):
         self.override_not_working = False
         self.make_cat_image()
         cat_name = str(self.the_cat.name)
+        # Gather list of current and previous life states
+        # "young adult", "adult", and "senior adult" all look the same: collapse to adult
+        # This is not the best way to do it, so if we make them have difference appearances, this will
+        # need to be changed/removed.
         if self.the_cat.dead:
             cat_name = i18n.t('general.dead_label', name=cat_name)
         short_name = shorten_text_to_fit(cat_name, 195, 20)
+        # Store the index of the currently displayed life stage.
+        # Reset all the toggles
         self.cat_elements['cat_name'] = pygame_gui.elements.UITextBox(cat_name, ui_scale(pygame.Rect((0, 0), (-1, 40))), manager=MANAGER, object_id=get_text_box_theme('#text_box_34_horizcenter'), anchors={'centerx': 'centerx'})
         self.cat_elements['cat_name'].set_relative_position(ui_scale_offset((0, 60)))
         favorite_button_rect = ui_scale(pygame.Rect((0, 0), (28, 28)))
         favorite_button_rect.topright = ui_scale_offset((-10, 63))
         self.cat_elements['favourite_button'] = UIImageButton(favorite_button_rect, '', object_id=_ww_favorites.star(self.the_cat.favourite), manager=MANAGER, tool_tip_text=_ww_favorites.tooltip(self.the_cat.favourite), starting_height=2, anchors={'right': 'right', 'right_target': self.cat_elements['cat_name']})
         del favorite_button_rect
+        # Write the checkboxes. The text is set up in switch_screens.
         self.update_checkboxes()
         self.next_cat, self.previous_cat = self.the_cat.determine_next_and_previous_cats()
         self.update_disabled_buttons()
@@ -191,15 +202,21 @@ class SpriteInspectScreen(Screens):
         for ele in self.checkboxes:
             self.checkboxes[ele].kill()
         self.checkboxes = {}
+        # "Show Platform"
         self.make_one_checkbox(ui_scale_offset((100, 575)), 'platform_shown', self.platform_shown)
+        # "Show Scars"
         self.make_one_checkbox(ui_scale_offset((300, 575)), 'scars_shown', self.scars_shown, self.the_cat.pelt.scars)
+        # "Show accessories"
         self.make_one_checkbox(ui_scale_offset((500, 575)), 'acc_shown', self.acc_shown, self.the_cat.pelt.accessory)
+        # "Show as living"
         self.make_one_checkbox(ui_scale_offset((200, 625)), 'override_dead_lineart', self.override_dead_lineart, self.the_cat.dead, disabled_object_id='@checked_checkbox')
+        # "Show as healthy"
         self.make_one_checkbox(ui_scale_offset((400, 625)), 'override_not_working', self.override_not_working, self.the_cat.not_working(), disabled_object_id='@checked_checkbox')
 
     def make_one_checkbox(self, location: tuple, name: str, stored_bool: bool, cat_value_to_allow=True, disabled_object_id='@unchecked_checkbox'):
-
-
+        """Makes a single checkbox. So I don't have to copy and paste this 5 times.
+        if cat_value_to_allow evaluates to False, then the unchecked checkbox is always used the the checkbox
+        is disabled"""
         if not cat_value_to_allow:
             self.checkboxes[name] = UIImageButton(pygame.Rect(location, ui_scale_dimensions((50, 50))), '', object_id=disabled_object_id, starting_height=2)
             self.checkboxes[name].disable()
@@ -209,7 +226,7 @@ class SpriteInspectScreen(Screens):
             self.checkboxes[name] = UIImageButton(pygame.Rect(location, ui_scale_dimensions((50, 50))), '', object_id='@unchecked_checkbox', starting_height=2)
 
     def make_cat_image(self):
-
+        """Makes the cat image"""
         if 'cat_image' in self.cat_elements:
             self.cat_elements['cat_image'].kill()
         self.cat_image = generate_sprite(_ww_preview_cat(self), life_state=self.valid_life_stages[self.displayed_life_stage], scars_hidden=not self.scars_shown, acc_hidden=not self.acc_shown, always_living=self.override_dead_lineart, disable_sick_sprite=self.override_not_working)
@@ -269,7 +286,7 @@ class SpriteInspectScreen(Screens):
             self.previous_life_stage.enable()
 
     def generate_image_to_save(self):
-
+        """Generates the image to save, with platform if needed."""
         if self.platform_shown:
             full_image = sprites.get_platform(biome=game.clan.override_biome if game.clan.override_biome else game.clan.biome, season=game.clan.current_season, show_nest=self.the_cat.age == 'newborn' or self.the_cat.not_working(), group=self.the_cat.status.group)
             full_image.blit(self.cat_image, (15, 0))
@@ -277,3 +294,7 @@ class SpriteInspectScreen(Screens):
         else:
             return self.cat_image
 from wilder_worlds_core import favorites as _ww_favorites
+
+# Original LifeGen notes for source that has since changed.
+# Make the cat image
+# name

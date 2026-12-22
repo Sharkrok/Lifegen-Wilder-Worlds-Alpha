@@ -160,6 +160,8 @@ class Runtime:
             try:
                 results.append(hook.callback(context))
             except Exception as error:
+                # Fail visibly, with attribution. Never swallow a progression or
+                # save error and continue applying the remaining monthly hooks.
                 raise HookError(
                     f"Hook failed: {hook.owner}/{hook.name} on {topic}"
                 ) from error

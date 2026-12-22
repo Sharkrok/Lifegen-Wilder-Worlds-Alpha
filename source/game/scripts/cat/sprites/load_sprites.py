@@ -23,7 +23,7 @@ class Sprites:
     ) as read_file:
         POSE_DATA = ujson.loads(read_file.read())
 
-
+    # ACCESSORIES
     with open(
         "sprites/dicts/collar_sprite_data.json", "r", encoding="utf-8"
     ) as read_file:
@@ -39,7 +39,7 @@ class Sprites:
     ) as read_file:
         PLANT_DATA = ujson.loads(read_file.read())
 
-
+    # LG
     with open(
         "sprites/dicts/alive_insect_data.json", "r", encoding="utf-8"
     ) as read_file:
@@ -85,7 +85,7 @@ class Sprites:
     ) as read_file:
         WILD2_DATA = ujson.loads(read_file.read())
 
-
+    # SCARS
     with open(
         "sprites/dicts/scar_sprite_data.json", "r", encoding="utf-8"
     ) as read_file:
@@ -140,15 +140,17 @@ class Sprites:
         WHITE_POINT_DATA = ujson.loads(read_file.read())
 
     def __init__(self):
-
-
+        """Class that handles and hold all spritesheets.
+        Size is normally automatically determined by the size
+        of the lineart. If a size is passed, it will override
+        this value."""
         self.symbol_dict = None
         self.size = None
         self.spritesheets = {}
         self.images = {}
         self.sprites = {}
 
-
+        # Shared empty sprite for placeholders
         self.blank_sprite = None
 
         self.load_tints()
@@ -171,8 +173,13 @@ class Sprites:
             print("ERROR: Reading White Patches Tints")
 
     def spritesheet(self, a_file, name):
+        """
+        Add spritesheet called name from a_file.
 
-
+        Parameters:
+        a_file -- Path to the file to create a spritesheet from.
+        name -- Name to call the new spritesheet.
+        """
         self.spritesheets[name] = pygame.image.load(a_file).convert_alpha()
 
     def make_group(
@@ -184,9 +191,18 @@ class Sprites:
         sprites_y=None,
         no_index=False,
         palettes: list = None,
-    ):
-
-
+    ):  # pos = ex. (2, 3), no single pixels
+        """
+        Divide sprites on a spritesheet into groups of sprites that are easily accessible
+        :param spritesheet: Name of spritesheet file
+        :param pos: (x,y) tuple of offsets. NOT pixel offset, but offset of other sprites
+        :param name: Name of group being made
+        :param sprites_x: default 3, number of sprites horizontally
+        :param sprites_y: default 7, number of sprites vertically
+        :param no_index: default False, set True if sprite name does not require cat pose index:
+        :param palettes: list of palette names
+        """
+        # pulls the defaults from the pose_sprite_data.json file
         if not sprites_x:
             sprites_x = self.sheet_layout[0]
         if not sprites_y:
@@ -196,7 +212,7 @@ class Sprites:
         group_y_ofs = pos[1] * sprites_y * self.size
         i = 0
 
-
+        # splitting group into singular sprites and storing into self.sprites section
         for y in range(sprites_y):
             for x in range(sprites_x):
                 if no_index:
@@ -214,7 +230,7 @@ class Sprites:
                     )
 
                 except ValueError as e:
-
+                    # Fallback for non-existent sprites
                     print(f"WARNING: nonexistent sprite - {full_name}")
                     if not self.blank_sprite:
                         self.blank_sprite = pygame.Surface(
@@ -231,16 +247,22 @@ class Sprites:
     def apply_palettes(
         self, sprite_index: int, name: str, new_sprite, palette_names: list
     ):
-
-
+        """
+        Creates sprites for each color palette variation
+        :param sprite_index: index of sprite
+        :param name: name of sprite
+        :param new_sprite: the sprite object to create variations of
+        :param palette_names: list of palette names
+        """
+        # first we create an array of our palette map
         full_map = pygame.image.load(f"sprites/palettes/{name}_palette.png")
         map_array = pygame.PixelArray(full_map)
-
+        # then create a dictionary associating the palette name with its row of the array
         color_palettes = {}
         palette_names = palette_names.copy()
         palette_names.insert(0, "BASE")
         for row in range(
-            0, map_array.shape[1]
+            0, map_array.shape[1]  # pylint: disable=unsubscriptable-object
         ):
             color_name = palette_names[row]
             color_palettes.update(
@@ -249,36 +271,36 @@ class Sprites:
 
         base_palette = color_palettes["BASE"]
 
-
+        # now we recolor the sprite
         for color_name, palette in color_palettes.items():
             if color_name == "BASE":
                 continue
             recolor_sprite = pygame.PixelArray(new_sprite.copy())
-
+            # we replace each base_palette color with it's matching index from the color_palette
             for color_i, color in enumerate(palette):
                 recolor_sprite.replace(base_palette[color_i], color)
-
+            # convert back into a surface
             _sprite = recolor_sprite.make_surface()
-
+            # add it to our sprite dict!
             self.sprites[f"{name}_{color_name}{sprite_index}"] = _sprite
-
+            # close the pixel array now that we're done
             recolor_sprite.close()
 
         map_array.close()
 
     def load_all(self):
-
+        # get the width and height of the spritesheet
         lineart = pygame.image.load("sprites/lineart.png")
         width, height = lineart.get_size()
-        del lineart
+        del lineart  # unneeded
 
-
+        # if anyone changes lineart for whatever reason update this
         if isinstance(self.size, int):
             pass
         elif width / self.sheet_layout[0] == height / self.sheet_layout[1]:
             self.size = width / self.sheet_layout[0]
         else:
-            self.size = 50
+            self.size = 50  # default, what base clangen uses
             print(
                 f"lineart.png is not {self.sheet_layout}, falling back to {self.size}"
             )
@@ -286,7 +308,7 @@ class Sprites:
                 f"if you are a modder, please update sheet_layout in sprites/dicts/pose_sprite_data.json"
             )
 
-        del width, height
+        del width, height  # unneeded
 
         data_jsons = (
             self.EYE_DATA,
@@ -318,12 +340,12 @@ class Sprites:
             self.WILD2_DATA,
         )
 
-
+        # data jsons that have multiple associated spritesheets
         multi_sheet_data = [
             x for x in data_jsons if isinstance(x["spritesheet"], (list, dict))
         ]
 
-
+        # COMPILING SPRITESHEETS
         spritesheets = [
             "fademask",
             "fadestarclan",
@@ -333,7 +355,7 @@ class Sprites:
             "heterochromiamask",
         ]
 
-
+        # separate from data_json list bc we need to handle it differently later
         spritesheets.extend(self.POSE_DATA["spritesheet"])
 
         for data in data_jsons:
@@ -351,14 +373,14 @@ class Sprites:
             else:
                 self.spritesheet(f"sprites/{x}.png", x)
 
-
+        # Line art
         for sheet in self.POSE_DATA["spritesheet"]:
             self.make_group(sheet, (0, 0), sheet)
 
-
+        # Heterochromia mask
         self.make_group("heterochromiamask", (0, 0), f"heterochromiamask")
 
-
+        # Fading Fog
         for i in range(0, 3):
             self.make_group("fademask", (i, 0), f"fademask{i}")
             self.make_group("fadestarclan", (i, 0), f"fadestarclan{i}")
@@ -366,8 +388,8 @@ class Sprites:
             self.make_group("fadeunknownresidence", (i, 0), f"fadeur{i}")
 
         for data in data_jsons:
-
-
+            # collar accs
+            # this guy is special since it uses palette mapping
             if data == self.COLLAR_DATA and self.COLLAR_DATA["palette_map"]:
                 spritesheet = self.COLLAR_DATA["spritesheet"]
                 for row, style_type in enumerate(self.COLLAR_DATA["style_data"]):
@@ -379,20 +401,23 @@ class Sprites:
                             palettes=style_type[style],
                         )
 
-
+            # these have multiple sprite sheets, so are handled differently from the others
             elif data in multi_sheet_data:
                 for spritesheet in data["spritesheet"]:
                     self.load_sheet(spritesheet, data["sprite_list"])
 
-
+            # everything else
             else:
                 self.load_sheet(data["spritesheet"], data["sprite_list"])
 
         self.load_symbols()
 
     def load_sheet(self, spritesheet: str, sprite_names: list[list[str]]):
-
-
+        """
+        Loads sheet data and creates sprite groups.
+        :param spritesheet: name of the spritesheet
+        :param sprite_names: list containing lists of sprite names for this spritesheet, each list is a single row of the sheet
+        """
         for row, sprite_names in enumerate(sprite_names):
             for col, sprite in enumerate(sprite_names):
                 self.make_group(
@@ -402,7 +427,9 @@ class Sprites:
                 )
 
     def load_symbols(self):
-
+        """
+        loads clan symbols
+        """
 
         if os.path.exists("resources/dicts/clan_symbols.json"):
             with open(
@@ -410,7 +437,7 @@ class Sprites:
             ) as read_file:
                 self.symbol_dict = ujson.loads(read_file.read())
 
-
+        # U and X omitted from letter list due to having no prefixes
         letters = [
             "A",
             "B",
@@ -438,7 +465,7 @@ class Sprites:
             "Z",
         ]
 
-
+        # sprite names will format as "symbol{PREFIX}{INDEX}", ex. "symbolSPRING0"
         y_pos = 1
         for letter in letters:
             x_mod = 0
@@ -472,8 +499,10 @@ class Sprites:
             y_pos += 1
 
     def get_symbol(self, symbol_str: str, force_light=False):
-
-
+        """Change the color of the symbol to match the requested theme, then return it
+        :param Surface symbol_str: The clan symbol to convert
+        :param force_light: Use to ignore dark mode and always display the light mode color
+        """
         symbol = self.sprites.get(symbol_str)
         if symbol is None:
             logger.warning("%s is not a known Clan symbol! Using default.", symbol_str)
@@ -496,10 +525,16 @@ class Sprites:
 
     @staticmethod
     def get_platform(biome, season, show_nest, group: CatGroup) -> pygame.Surface:
-
-
+        """
+        Returns the relevant platform
+        :param biome: The current game biome
+        :param season: The current game season
+        :param show_nest: If true, displays the nest
+        :param group: Used to determine appropriate afterlife platform
+        :return: pygame.Surface containing the desired platform
+        """
         offset = 0 if game_setting_get("dark mode") else 80
-
+        """Used to choose the dark mode version of platforms"""
 
         available_biome = ["Forest", "Mountainous", "Plains", "Beach"]
 
@@ -548,12 +583,17 @@ class Sprites:
         )
 
 
+# CREATE INSTANCE
 sprites = Sprites()
 
 
 def subtract_lineart(surface, mask_surf, bg_color):
-
-
+    """
+    Though I doubt there will be a use-case for this in the future, this is a helper function I wrote to extract the
+    semitransparent layer of sparkles from our original StarClan sprites. It requires a mask to work but could probably
+    be altered to remove the need. honestly, I just want this in here so that we have it in at least one commit if
+    we turn out to need something like this again lol it was AWFUL to figure out
+    """
     width, height = surface.get_size()
     overlay = pygame.Surface((width, height), pygame.SRCALPHA)
 
@@ -566,7 +606,7 @@ def subtract_lineart(surface, mask_surf, bg_color):
         for x in range(width):
             r, g, b, a = surface.get_at((x, y))
 
-
+            # If fully transparent, skip
             if a == 0 or mask_surf.get_at((x, y)).a < 120:
                 overlay.set_at((x, y), (r, g, b, a))
                 continue
@@ -576,23 +616,23 @@ def subtract_lineart(surface, mask_surf, bg_color):
             best_alpha = 0
 
             alpha_steps = 255
-
+            # do a heinous process where we eyeball the alpha
             for step in range(1, alpha_steps + 1):
                 alpha = step / alpha_steps
 
                 try:
-
+                    # Recover overlay color for this alpha
                     o_r = (r - (1 - alpha) * bg_r) / alpha
                     o_g = (g - (1 - alpha) * bg_g) / alpha
                     o_b = (b - (1 - alpha) * bg_b) / alpha
                 except ZeroDivisionError:
                     continue
 
-
+                # if it makes no sense, skip
                 if not (0 <= o_r <= 255 and 0 <= o_g <= 255 and 0 <= o_b <= 255):
                     continue
 
-
+                # Simulate the blend & compare
                 sim_r = o_r * alpha + bg_r * (1 - alpha)
                 sim_g = o_g * alpha + bg_g * (1 - alpha)
                 sim_b = o_b * alpha + bg_b * (1 - alpha)
@@ -604,7 +644,7 @@ def subtract_lineart(surface, mask_surf, bg_color):
                     best_color = (int(round(o_r)), int(round(o_g)), int(round(o_b)))
                     best_alpha = int(round(alpha * 255))
 
-
+            # Set recovered overlay color
             overlay.set_at((x, y), (*best_color, best_alpha))
 
     surface.unlock()

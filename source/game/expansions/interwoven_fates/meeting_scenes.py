@@ -270,7 +270,242 @@ SCENES = (
             trust=3,
         ),
     ),
+    scene(
+        "make_plans",
+        "{partner} glances toward the trees. “I don't know when I'll get away again. Shall we pick an evening next week?”",
+        reply("dusk", "Agree to meet at dusk next week",
+              "“Dusk, here again?” {partner} nods. “I'll try to finish my duties early.”", trust=3, comfort=2),
+        reply("night", "Agree to meet at night next week",
+              "“After the dens settle down, then.” {partner} smiles. “I'll look for you here.”", trust=3, comfort=2),
+        reply("uncertain", "Leave the next meeting open",
+              "“Let's see how things go.” {partner} nods. “All right. I'll catch you when I can.”", respect=2),
+        requires=("comfortable",),
+    ),
+    scene(
+        "patrol_tales",
+        "“What’s the strangest thing you’ve ever come across on patrol?” {partner} asks.",
+        reply("funny", "Tell them a funny story",
+              "You tell {partner} about a startled frog that leapt over your paw. They insist a frog once landed on their mentor’s head.", like=4),
+        reply("listen", "Ask about their patrols instead",
+              "“What’s it like hunting where you live?” {partner} traces a little trail in the dirt, explaining the places their patrols visit.", trust=3, respect=2),
+    ),
+    scene(
+        "childhood",
+        "{partner} watches a leaf tumble past. “Were you always so serious about Clan borders when you were a kit?”",
+        reply("share", "Share a memory from your childhood",
+              "You find yourself telling a story you haven’t thought about in moons. {partner} listens without interrupting.", trust=4, comfort=2),
+        reply("ask", "Ask what they were like as a kit",
+              "“Terrible,” {partner} says solemnly. “At least, that’s what the elders keep telling me.” You both laugh.", like=4),
+    ),
+    scene(
+        "parallel_hunt",
+        "A tiny rustle interrupts your conversation. {partner} perks up. “How about we see which of us can get closest without making a sound?”",
+        reply("join", "Try their challenge",
+              "You both creep along your own side of the border until a twig breaks. {partner} looks down at their paw and grins. “You win.”", like=4, respect=2),
+        reply("talk", "Ask them to teach you their technique",
+              "{partner} shows you how they shift their weight before stepping on leaves. You try it, and they give an approving flick of their tail.", respect=4, trust=2),
+        requires=("border",),
+    ),
+    scene(
+        "waiting_for_you",
+        "“I kept thinking about seeing you again.” {partner} looks away, then back at you. “I hope that doesn’t sound foolish.”",
+        reply("glad", "Tell them you were looking forward to it too",
+              "“It doesn’t. I’ve been hoping the week would hurry up.” {partner} relaxes and moves closer.", romance=4, comfort=3),
+        reply("slow", "Tell them you're happy to take this slowly",
+              "“We’ve got time.” {partner} nods. “I’m glad you’ll still be here while we work it all out.”", respect=3, trust=3),
+        requires=("courting", "romance_open"),
+    ),
+    scene(
+        "first_steps",
+        "{partner} settles beside you. “Sometimes I wonder how different things would be if we'd grown up in the same Clan.”",
+        reply("imagine", "Imagine a life together",
+              "“Maybe we’d have hunted together as apprentices.” {partner} purrs. “And I’d have had an excuse to see you every day.”", romance=4, comfort=2),
+        reply("present", "Say you are glad you met when you did",
+              "“We found one another eventually.” {partner} bends their head toward yours. “I suppose that’s what matters.”", trust=3, romance=3),
+        requires=("courting", "romance_open"),
+    ),
+    scene(
+        "separate_nests",
+        "“There’s a little space beside me in my nest,” {partner} says. “Some nights I wake up and almost expect you to be there.”",
+        reply("reassure", "Tell them you miss them too",
+              "You press your shoulder against theirs. {partner} shuts their eyes, leaning into the warmth for a while.", romance=4, comfort=4),
+        reply("plan", "Promise to make time for each other again",
+              "“Let’s pick another night before we go.” The two of you talk until you’ve both worked out when you might be free.", trust=4, comfort=2),
+        requires=("mates",),
+    ),
+    scene(
+        "ordinary_mates",
+        "{partner} gives you a tired purr. “Can we forget about borders and patrols for a little while?”",
+        reply("groom", "Groom their fur",
+              "You smooth the fur along {partner}’s shoulders. Their purring grows louder as the tension eases from their body.", comfort=5, romance=2),
+        reply("laugh", "Share something that made you laugh this week",
+              "You tell them a ridiculous story from camp. {partner} laughs so suddenly that you both glance toward the trees, then laugh again.", like=4, romance=2),
+        requires=("mates",),
+    ),
 )
+
+
+def planned_reunion(plan, context, partner, actor):
+    if not plan or context["tick"] < plan["due"] or context["tick"] - plan["due"] > 8:
+        return None
+    if context["tick"] == plan["due"]:
+        if context["period"] != plan["period"]:
+            prompt = ("{partner} perks up. “I thought I'd see you at " + plan["period"] + " if you were free. I'm glad you came.”" if plan.get("invited") else
+                      "{partner} perks up. “Didn't we say " + plan["period"] + "? I'm glad we caught each other anyway.”")
+            return scene("changed_plan", prompt,
+                         reply("explain", "Explain that your duties changed", "“I had to find time when I could.” {partner} nods. “I'm here now, at least.”", trust=2, comfort=2),
+                         reply("thank", "Thank them for making time", "You thank them for staying a little longer. {partner} settles beside you.", like=3, comfort=2))
+        if not strained(context, partner, actor):
+            prompt = ("{partner} is already sitting nearby. “You came! I wasn't sure you'd take me up on my invitation.”" if plan.get("invited") else
+                      "{partner} is already sitting nearby. “You remembered! I was hoping we'd get to see each other again.”")
+            return scene("planned_reunion", prompt,
+                         reply("glad", "Tell them you looked forward to this", "You settle beside {partner}. You both have plenty to catch up on.", like=3, trust=3),
+                         reply("again", "Arrange to meet at the same time next week", "“Same time next week?” {partner} purrs. “I'll look for you.”", comfort=3, trust=3))
+        return None
+    if plan.get("invited"):
+        prompt = "“I wasn't sure whether you'd be free,” {partner} says. “I'm glad we found each other eventually.”"
+    elif plan.get("attempted"):
+        prompt = "“We missed each other last time.” {partner} looks relieved. “I'm glad we finally managed it.”"
+    else:
+        prompt = "“I wondered when I'd see you again,” {partner} says. “I thought we were going to meet a little sooner.”"
+    return scene("missed_plan", prompt,
+                 reply("sorry", "Acknowledge that the plan fell through", "“I'm sorry we missed each other. Shall we make the most of tonight?” {partner} makes room for you.", trust=2, comfort=2),
+                 reply("space", "Say that regular meetings are difficult", "“I can't always know when I'll be free.” {partner} nods. “I suppose neither of us can.”", respect=3))
+
+
+WAR_SCENES = ("war_between_us", "war_still_between_us", "peace_between_us")
+
+
+def war_conversation(last, context, partner, actor):
+    from dialogue.voices import temperament
+
+    if "war" not in context:
+        return None
+    previous = (last or {}).get("war_conversation")
+    if not isinstance(previous, dict):
+        previous = {}
+    phase = previous.get("scene")
+    romantic = context["mates"] or context.get("courting")
+    tense = strained(context, partner, actor)
+    if not context["war"]:
+        if phase not in WAR_SCENES[:2]:
+            return None
+        words = ("“It's over.” {partner} lets out a long breath. “I was afraid we'd lose each other before the fighting stopped.”"
+                 if romantic else "“No more fighting between our Clans,” {partner} says. “I hope we'll get to meet without worrying about who's on patrol now.”")
+        return scene("peace_between_us", words,
+                     reply("relief", "Share your relief that the fighting is over",
+                           "The two of you sit quietly for a while. You can talk about tomorrow without worrying about another battle.", comfort=4, trust=3),
+                     reply("lasting_hurt", "Talk about how the war affected you",
+                           "You explain how difficult the fighting has been. {partner} listens. “I'm glad we can finally talk about it.”", trust=4, respect=2))
+    if phase in WAR_SCENES[:2] and previous.get("duration", 0) <= context.get("war_duration", 0):
+        if phase == "war_still_between_us" or context["tick"] - previous.get("tick", context["tick"]) < 2:
+            return None
+        if previous.get("choice") == "duty":
+            words = "“I haven't forgotten what you said about putting your Clan first.” {partner} studies you. “I still wanted to see you, even if things are difficult.”"
+        elif previous.get("choice") == "space":
+            words = "“I thought about giving you more time,” {partner} says. “Then I realized I didn't know when we'd have another chance to talk.”"
+        else:
+            words = "“I keep wondering how you're doing,” {partner} admits. “All the fighting makes the time between our meetings feel much longer.”"
+        return scene("war_still_between_us", words,
+                     reply("listen", "Ask how they've been coping",
+                           "You let {partner} talk without asking about patrol routes or battle plans. They seem relieved to tell someone how they've been feeling.", trust=4, comfort=3),
+                     reply("honest", "Admit that seeing each other is difficult",
+                           "You talk honestly about what the war has cost both of you. {partner} nods. “I know. I don't want us to pretend everything's fine.”", trust=3, respect=3))
+    if tense or temperament(partner) == "blunt":
+        words = "“Our Clans are at war.” {partner} keeps their paws planted. “How are we supposed to carry on meeting with all this going on?”"
+    elif romantic:
+        words = "{partner} sits close enough for you to hear their breathing. “Every time someone mentions a battle, I start wondering whether you're safe.”"
+    else:
+        words = "{partner} glances along the border. “We used to meet here just to talk. Now every time I see a patrol from your Clan, I look for you.”"
+    return scene("war_between_us", words,
+                 reply("care", "Tell them you still care about them",
+                       "“I still want to know you're all right.” {partner} lowers their head. “I was hoping you'd say that.”", trust=3, comfort=3),
+                 reply("duty", "Explain that you have a duty to your Clan",
+                       "You explain the obligations you have to your Clan. {partner} looks away. “I understand. I just wish things were easier.”", respect=3, comfort=-2),
+                 reply("space", "Suggest giving each other some time",
+                       "You admit that meeting like this has become hard. {partner} nods slowly. “We can talk when we're ready.”", respect=2, like=-1))
+
+
+def anniversary(pair):
+    tradition = pair.get("ww_mate_tradition")
+    if tradition == "memory":
+        prompt = "“Another year,” {partner} says. “Do you remember our promise to tell each other a memory tonight?”"
+    elif tradition == "vows":
+        prompt = "{partner} presses close. “It's time for us to say what we promised each other last year, isn't it?”"
+    else:
+        prompt = "“It's been another year since we decided to be mates.” {partner} smiles softly. “I didn't want the moon to pass without telling you how much that means to me.”"
+    return scene("anniversary", prompt,
+                 reply("memory", "Trade a favorite memory of your life together",
+                       "You take turns telling each other the moments you remember most fondly. Before leaving, you agree to do it again next year.", like=3, romance=5, trust=2),
+                 reply("vows", "Renew your promise to each other",
+                       "You touch noses and promise to keep choosing each other, whatever the Clans may bring. You agree to return to this promise each year.", romance=5, trust=4),
+                 reply("quiet", "Celebrate quietly together",
+                       "You settle close and spend what time you have enjoying each other’s company.", comfort=5, romance=3))
+
+
+def romantic_interest(context, partner, actor, *, remembered=False):
+    from .relationship_voice import CRUSH_DECLINED, CRUSH_RECIPROCAL, CRUSH_UNCERTAIN, line
+
+    edge = partner.relationships.get(actor.ID)
+    romance = getattr(edge, "romance", 0)
+    trust = getattr(edge, "trust", 0)
+    like = getattr(edge, "like", 0)
+    opening = ("“I've thought about what you told me last time,” {partner} says. "
+               if remembered else
+               "“I keep wishing I could spend more time with you,” you admit. " if context.get("courting") else
+               "“I've started to think of you as more than a friend,” you admit. ")
+    if romance >= 15 and trust >= 12:
+        prompt = line(CRUSH_RECIPROCAL, partner, actor, context["tick"],
+                      "“I think I feel the same way.” {partner} takes a small step toward you.")
+        return scene("romance_confession", opening + prompt,
+                     reply("reciprocate", "Tell them you want to explore these feelings together",
+                           "“I’d like us to see each other like this.” {partner} brushes their cheek against yours. “So would I.”", romance=6, trust=3),
+                     reply("wait", "Suggest you take things slowly",
+                           "“We don’t need to decide everything tonight.” {partner} nods, looking relieved.", respect=3, trust=2))
+    if like >= 25 and trust >= 15:
+        prompt = line(CRUSH_UNCERTAIN, partner, actor, context["tick"],
+                      "{partner} looks taken aback, then their expression softens. “I hadn't really thought about us that way. Maybe I could.”")
+        return scene("romance_curiosity",
+                     opening + prompt,
+                     reply("explore", "Let them know there is no rush",
+                           "“We could see how we feel as we spend more time together.” {partner} hesitates, then purrs. “I’d like that.”", romance=5, trust=2),
+                     reply("friends", "Reassure them that you still value their friendship",
+                           "“You don’t owe me anything.” {partner} relaxes, and the two of you turn to a new topic.", trust=3, respect=2))
+    prompt = line(CRUSH_DECLINED, partner, actor, context["tick"],
+                  "{partner} is quiet for a moment. “I like being your friend. I don’t think I feel anything more than that.”")
+    return scene("romance_declined", opening + prompt,
+                 reply("accept", "Respect their feelings",
+                       "“Thank you for being honest with me.” {partner} gives a small nod. “I hope we can still see each other.”", respect=3),
+                 reply("space", "Say you need a little space to think",
+                       "You explain that you need some time. {partner} lets you walk away without trying to stop you."))
+
+
+def mate_proposal(context, partner, actor, *, initiated_by):
+    from .relationship_voice import ACCEPTANCES, DEFERRALS, PROPOSALS, line
+
+    tick = context["tick"]
+    if initiated_by == "player" and not context.get("can_promise"):
+        answer = line(DEFERRALS, partner, actor, tick,
+                      "{partner} takes a moment before answering. “I care about what we have. I'm not ready to make that promise yet.”")
+        return scene("mate_proposal_declined",
+                     "“Would you like to be my mate?” you ask. " + answer,
+                     reply("wait", "Tell them that you can wait", "“All right. We can keep getting to know each other.” {partner} gives you a relieved purr.", trust=3, respect=2),
+                     reply("hurt", "Admit that you're disappointed", "You tell {partner} that you'd hoped for a different answer. They quietly acknowledge how you feel.", respect=1))
+    if initiated_by == "partner":
+        prompt = line(PROPOSALS, partner, actor, tick,
+                      "{partner} gives a nervous purr. “Every time I come here, I find myself wishing I could call you my mate. Would you like that?”")
+    else:
+        answer = line(ACCEPTANCES, partner, actor, tick,
+                      "{partner} looks up, whiskers trembling. “Yes. I've been hoping you'd ask.”")
+        prompt = "“Would you like to be my mate?” you ask. " + answer
+    return dict(scene("mate_proposal", prompt,
+                      reply("become_mates", "Agree to become mates",
+                            "You touch noses and settle close together, savoring the moment. Whatever comes next, you're both glad to have found each other.", romance=5, trust=4, comfort=3),
+                      reply("wait", "Say you need more time",
+                            "You explain that you still need time before making that promise. {partner} nods. “I don't want you to agree before you're ready.”", respect=3, trust=1),
+                      reply("not_ready", "Say you prefer things as they are",
+                            "You tell {partner} that you're happy to keep seeing each other, but don't want to become mates right now. They look disappointed, then let out a quiet sigh.", comfort=-2)),
+                initiated_by=initiated_by)
 
 
 def eligible(context, previous=None):
@@ -302,6 +537,12 @@ def recollection(scene_id, choice):
         ("boundary", "tease"): "tail",
         ("boundary", "respect"): "line",
         ("home", "miss"): "goodnight",
+        ("romance_curiosity", "explore"): "romantic_curiosity",
+        ("romance_confession", "reciprocate"): "romantic_confession",
+        ("waiting_for_you", "glad"): "date_promise",
+        ("separate_nests", "plan"): "next_meeting",
+        ("parallel_hunt", "join"): "challenge",
+        ("childhood", "share"): "childhood_memory",
     }.get((scene_id, choice))
 
 
@@ -334,6 +575,44 @@ def recall(last, context, partner, actor):
     tone = temperament(partner)
     close = disposition(partner, actor) in ("devoted", "close")
     tense = strained(context, partner, actor)
+    if not tense and memory == "became_mates" and context["mates"]:
+        return scene("first_mates_visit",
+                     "{partner} greets you with a purr. “I still get excited thinking about it. You're my mate now.”",
+                     reply("happy", "Tell them how happy you are together",
+                           "You settle close to {partner}. “I wish this feeling would never wear off.” They rest their chin against your shoulder.", romance=4, comfort=3),
+                     reply("future", "Talk about what being mates will mean",
+                           "The two of you talk about the ordinary things you hope to share, even while living in separate Clans.", trust=4, comfort=2))
+    if not tense and context.get("romance_open") and not context["mates"]:
+        if memory == "romantic_curiosity":
+            return romantic_interest(context, partner, actor, remembered=True)
+        if memory in ("romantic_confession", "date_promise") and context.get("courting"):
+            return scene("new_courtship",
+                         "{partner} greets you with an unusually wide smile. “I've been thinking about what we said last time.”",
+                         reply("close", "Settle beside them and talk about your new relationship",
+                               "“I still feel the same way.” {partner} purrs. “Good. I was hoping you would.”", romance=4, comfort=3),
+                         reply("slow", "Let the relationship develop at its own pace",
+                               "You agree to keep discovering things about one another, with no pressure to decide your future tonight.", trust=4, respect=2))
+    if not tense and memory == "challenge" and context["border"]:
+        return scene("rematch_hunt",
+                     "{partner} pads up to the scent line without so much as a rustle. “I've been practicing. Ready for our rematch?”",
+                     reply("join", "Challenge them again",
+                           "The two of you creep along the border. When you finally look up, {partner} has already disappeared behind a bush. They reappear, laughing.", like=4, respect=2),
+                     reply("praise", "Compliment their improvement",
+                           "“You really have improved.” {partner} beams at the compliment.", like=2, respect=4))
+    if not tense and memory == "childhood_memory":
+        return scene("remembered_kit",
+                     "“I thought about what you told me last time,” {partner} says. “About when you were a kit. I'm glad you trusted me with that.”",
+                     reply("thank", "Thank them for remembering",
+                           "{partner} gives you a soft purr. “I like hearing about the cat you used to be.”", trust=4, comfort=2),
+                     reply("listen", "Invite them to share a memory in return",
+                           "You settle back while {partner} tells you something about their own childhood.", like=3, trust=3))
+    if not tense and memory == "next_meeting" and context["mates"]:
+        return scene("kept_promise",
+                     "“You made it.” {partner} comes to sit close. “I knew I'd see you again, but it still feels good.”",
+                     reply("reassure", "Tell them you would keep making time for them",
+                           "{partner} presses their nose against your cheek. “Then I'll keep making time for you, too.”", romance=4, trust=3),
+                     reply("rest", "Enjoy the time you have together tonight",
+                           "For a while, neither of you mentions when you'll have to leave.", romance=2, comfort=4))
     if memory in ("space", "apology"):
         if memory == "apology":
             line = ("“I heard you say you were sorry. I’m still sore about it.”" if tense else
@@ -485,7 +764,19 @@ def opening(original, context, partner, actor):
                                "“I don’t want to argue.” {partner} flicks an ear. “Then let’s take turns.”", respect=2))
     label = ("Can we start over?" if tense else "Do you ever wish I could come home with you?"
              if context["mates"] else "What’s it like when you go home?")
-    return dict(original, replies=(*original["replies"], reply("linger", label, "")))
+    replies = list(original["replies"])
+    if not tense and context.get("mate_proposal_available") and len(replies) < 4:
+        replies.append(reply("ask_mates", "Ask if they would like to become mates", ""))
+    elif (not tense and context.get("romance_open") and not context["mates"]
+            and len(replies) < 4 and not original["id"].startswith("romance_")):
+        replies.append(reply("romantic_interest",
+                             "Tell them how you feel" if context.get("courting") else "Tell them you might have feelings for them", ""))
+    if (len(replies) < 4 and not tense and context.get("comfortable")
+            and original["id"] != "make_plans"):
+        replies.append(reply("plan_visit", "Arrange another visit", ""))
+    if len(replies) < 4:
+        replies.append(reply("linger", label, ""))
+    return dict(original, replies=tuple(replies))
 
 
 def pause():
@@ -580,7 +871,7 @@ def after_disclosure(actor, partner, pair, owner, game):
 
 
 def continue_talk(choice, context, partner, actor):
-
+    """A player can pursue a topic or take the short way home."""
     from dialogue.voices import disposition, temperament, upbringing
 
     bond = disposition(partner, actor)
@@ -590,6 +881,16 @@ def continue_talk(choice, context, partner, actor):
     home = upbringing(partner)
     close = bond in ("close", "devoted")
     mates = context["mates"]
+    if choice == "plan_visit":
+        return next(row for row in SCENES if row["id"] == "make_plans")
+    if choice == "ask_mates":
+        if strained(context, partner, actor) or not context.get("mate_proposal_available"):
+            return pause()
+        return mate_proposal(context, partner, actor, initiated_by="player")
+    if choice == "romantic_interest":
+        if strained(context, partner, actor) or not context.get("romance_open"):
+            return pause()
+        return romantic_interest(context, partner, actor)
     if choice == "linger":
         if strained(context, partner, actor):
             return scene(

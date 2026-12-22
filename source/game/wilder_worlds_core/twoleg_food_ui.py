@@ -41,12 +41,17 @@ class FoodWitnessWindow(GameWindow):
             if hasattr(backend, "button_labels")
             else ("Keep quiet", "Report to Clan")
         )
-        self.keep = self.button((25, 195, 180, 30), labels[0])
-        self.report = self.button((235, 195, 180, 30), labels[1])
+        if len(labels) == 3:
+            self.buttons = [self.button((17 + i * 137, 195, 132, 30), label)
+                            for i, label in enumerate(labels)]
+        else:
+            self.buttons = [self.button((25, 195, 180, 30), labels[0]),
+                            self.button((235, 195, 180, 30), labels[1])]
+        self.keep, self.report = self.buttons[:2]
         availability = getattr(backend, "choice_availability", None)
         if availability is not None:
             for button, reason in zip(
-                (self.keep, self.report), availability(row, actor, Cat, game)
+                self.buttons, availability(row, actor, Cat, game)
             ):
                 if reason:
                     button.disable()
@@ -78,19 +83,21 @@ class FoodWitnessWindow(GameWindow):
         element = getattr(event, "ui_element", None)
         if (
             event.type == pygame_gui.UI_BUTTON_START_PRESS
-            and element in (self.keep, self.report)
+            and element in self.buttons
             and element.is_enabled
         ):
             worker = getattr(self.screen, "events_thread", None)
             if worker is not None and worker.is_alive():
                 return True
+            selected = (dict(choice=self.buttons.index(element)) if len(self.buttons) == 3
+                        else dict(report=element is self.report))
             self.outcome = self.backend.answer(
                 self.game,
                 Cat,
                 clan=self.clan,
                 witness=self.witness,
                 identifier=self.identifier,
-                report=element is self.report,
+                **selected,
             )
             self.kill()
             if hasattr(self.screen, "update_display_events_lists"):

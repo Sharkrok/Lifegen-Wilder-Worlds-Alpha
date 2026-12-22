@@ -1,3 +1,4 @@
+"""A conversation belongs to one pair and, once expecting, one litter."""
 from copy import deepcopy
 from html import escape
 
@@ -33,6 +34,24 @@ def couple(actor, mate, game):
     return bool(pair and pair["stage"] == "secret_mates")
 
 
+def courting_pair(actor, mate, game):
+    """An established cross-border romance can discuss kits without a mate promise."""
+    if (not actor or not mate or actor is not getattr(game.clan, "your_cat", None)
+            or actor is mate or min(actor.moons, mate.moons) < 14
+            or {actor.gender, mate.gender} != {"male", "female"}):
+        return False
+    from .weekly_meetings import romance_open
+
+    pair = records.find(actor, mate)
+    if not pair or pair["stage"] != "secret_meetings" or not romance_open(actor, mate):
+        return False
+    for cat, other in ((actor, mate), (mate, actor)):
+        tier = getattr(cat.relationships.get(other.ID), "romance_tier", None)
+        if str(getattr(tier, "name", tier)).upper() not in ("FANCIES", "ADORES", "LOVES"):
+            return False
+    return True
+
+
 def pending(actor, mate, game):
     for row in getattr(game.clan, "pregnancy_data", {}).values():
         story = row.get(VISIT)
@@ -45,15 +64,15 @@ def pending(actor, mate, game):
 
 
 def request(actor, mate, game, *, commit=False):
-
-    if not couple(actor, mate, game):
+    """None leaves the ordinary in-camp invitation in charge."""
+    if not (couple(actor, mate, game) or courting_pair(actor, mate, game)):
         return None
     queue = book(actor).get("requests", {})
     story, _ = pending(actor, mate, game)
     if mate.ID in queue:
         return "You’re already planning to ask when you meet."
     if story:
-
+        # Don't tell an unsuspecting parent why the usual conversation is changing.
         if actor.ID == story["mother"] or story.get("shared"):
             return "You can talk about this litter when you meet."
     if min(actor.moons, mate.moons) < 14 or any(getattr(c, "no_kits", False) for c in (actor, mate)):
@@ -120,7 +139,7 @@ def archive(story, mother, father, game, known, kits):
                  reunion=bool(known or story.get("shared")))
     saved.pop("contact", None)
     if not saved.get("shared"):
-
+        # A question asked during pregnancy cannot establish the other parent’s knowledge.
         saved.pop("prompt", None)
         saved.pop("asker", None)
     litters = book(actor, write=True).setdefault("litters", {})
@@ -147,7 +166,7 @@ def confirm_litter(story, actor, mate):
 
 
 def litter_words(story, actor, *, confirmed=False):
-
+    """Keep a distant parent’s first account grounded in the actual litter."""
     from wilder_worlds_core.litter_news import joined_names
 
     if "born" not in story:
@@ -157,7 +176,7 @@ def litter_words(story, actor, *, confirmed=False):
     living = [k for k in kits if k and not k.dead and not k.faded]
     if not living or len(living) != len(kits):
         return "I wanted to talk to you about our litter." if confirmed else "I had our kits."
-
+    # Names are inserted before the dialogue renderer substitutes the partner.
     names = joined_names([str(k.name).replace("{", "{{").replace("}", "}}") for k in living])
     if len(living) == 1:
         return f"We have a kit. I named them {names}." if not confirmed else f"Our kit’s name is {names}."
@@ -270,15 +289,15 @@ def invitation(mate, actor):
 
 
 def opening(actor, mate, game, *, private=True):
-    if not couple(actor, mate, game):
-        return None
     story, public = current(actor, mate, game)
+    if not (couple(actor, mate, game) or (private and (story or courting_pair(actor, mate, game)))):
+        return None
     queued = book(actor).get("requests", {}).get(mate.ID)
     if story and "born" in story and not story.get("reunion") and (
             "broken" not in story or story.get("confronted")) and (
             public or story.get("shared") and story.get("decision")):
-
-
+        # A private family remains in history for a later disclosure, but the
+        # parents have finished this discussion and can plan another litter.
         story = None
     if story is None:
         if queued is None:
@@ -474,7 +493,7 @@ def future_reply(prompt, *, ask_about_border=False):
 
 
 def advance(actor, mate, game, scene_id, answer, *, private=True):
-
+    """Return a further choice or leave the selected reply ready for the visit log."""
     action = answer["id"]
     story, public = current(actor, mate, game)
     if scene_id == "family_invitation":
@@ -674,7 +693,7 @@ def notify(game, actor, text, story, action):
 
 
 def overhear(actor, visitor, game, owner):
-
+    """A Clanmate can mention a litter without knowing the other parent's identity."""
     from .parentage_records import present
 
     if visitor.dead or visitor.faded or visitor is actor:
@@ -692,7 +711,7 @@ def overhear(actor, visitor, game, owner):
                 or current_group(mother, game.clan) != current_group(visitor, game.clan)
                 or tick(game) - story["onset"] < 4 or not getattr(mother, "in_camp", False)):
             continue
-
+        # Only a nursery witness or a confidant the mother trusts can be the source.
         if "born" in story:
             if not any(present(owner.all_cats.get(k), owner, game)
                        and getattr(owner.all_cats[k], "in_camp", False)
@@ -722,7 +741,7 @@ def overhear(actor, visitor, game, owner):
         return line
 
 def external(actor, mate, game, owner, venue):
-
+    """Offer a quiet aside after a real encounter. No private text in a public log."""
     if not actor or not mate or actor is not game.clan.your_cat:
         return False
     if not getattr(game.clan, "pregnancy_data", {}) and not book(actor):

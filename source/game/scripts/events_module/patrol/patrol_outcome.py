@@ -1,3 +1,5 @@
+#!/usr/bin/env python3
+# -*- coding: ascii -*-
 from wilder_worlds_core import npc_patrol_narration as _ww_npc_narration
 from wilder_worlds_core import patrol_dispatch as _ww_dispatch
 from integration.quarter_moon.rewards import reputation as _ww_week_reputation, clan_relations as _ww_week_clan_relations
@@ -32,10 +34,12 @@ from scripts.game_structure.game.switches import switch_get_value, Switch
 from scripts.lifegen_utility import get_cluster
 
 class PatrolOutcome:
-
+    """Holds all info on patrol outcomes, and methods to handle that outcome"""
     NUM_OF_TRAITS = len(Personality.trait_ranges['normal_traits'].keys()) + len(Personality.trait_ranges['kit_traits'].keys())
     NUM_OF_SKILLS = len(SkillPath)
 
+    # LG
+    # ---
     def __init__(self, success: bool=True, antagonize: bool=False, text: str=None, frequency: int=4, exp: int=0, stat_trait: List[str]=None, stat_skill: List[str]=None, stat_cluster: List[str]=None, stat_faith: List[int]=None, stat_residence: List[str]=None, can_have_stat: List[str]=None, dead_cats: List[str]=None, lost_cats: List[str]=None, injury: List[Dict]=None, murder: List[str]=None, convert: List[str]=None, faith_effects: List[str]=None, accessory: List[Dict]=None, history_death: str=None, history_scar: str=None, new_cat: List[List[str]]=None, herbs: List[str]=None, prey: List[str]=None, outsider_rep: Union[int, None]=None, other_clan_rep: Union[int, None]=None, relationship_effects: List[dict]=None, relationship_constraints: List[str]=None, outcome_art: Union[str, None]=None, outcome_art_clean: Union[str, None]=None, stat_cat: Cat=None, future_event: Dict=None, min_max_status: Dict=None):
         self.weight = 1
         self.success = success
@@ -50,15 +54,19 @@ class PatrolOutcome:
             self.weight += len(relationship_constraints) * 8
         self.stat_trait = stat_trait if stat_trait else []
         if self.stat_trait:
+            # exclusionary values!
             if '-' in self.stat_trait[0]:
                 self.weight += len(self.stat_trait)
             else:
+                # inclusionary values get inverse weighting
                 self.weight += int(self.NUM_OF_TRAITS - len(self.stat_trait))
         self.stat_skill = stat_skill if stat_skill else []
         if self.stat_skill:
+            # exclusionary values!
             if '-' in self.stat_skill[0]:
                 self.weight += len(self.stat_skill)
             else:
+                # inclusionary values get inverse weighting
                 self.weight += int(self.NUM_OF_SKILLS - len(self.stat_skill))
         self.can_have_stat = can_have_stat if can_have_stat else []
         self.dead_cats = dead_cats if dead_cats else []
@@ -75,7 +83,9 @@ class PatrolOutcome:
         self.outcome_art = outcome_art
         self.outcome_art_clean = outcome_art_clean
         self.future_event = future_event
+        # This will hold the stat cat, for filtering purposes
         self.stat_cat = stat_cat
+        # LG
         self.stat_cluster = stat_cluster if stat_cluster is not None else []
         self.stat_faith = stat_faith if stat_faith is not None else []
         self.stat_residence = stat_residence if stat_residence is not None else []
@@ -86,7 +96,8 @@ class PatrolOutcome:
 
     @staticmethod
     def prepare_allowed_outcomes(possible_outcomes: List['PatrolOutcome'], patrol: 'Patrol') -> List['PatrolOutcome']:
-
+        """Takes a list of patrol outcomes, and returns those which are possible"""
+        # Determine which outcomes are possible
         allowed_outcomes = []
         for outcome in possible_outcomes:
             if not _ww_border_hunts.permits(patrol, outcome, game):
@@ -119,6 +130,8 @@ class PatrolOutcome:
             if _ww_kit_reception.healer_arrival(patrol.patrol_event, outcome.new_cat) and (not _ww_kit_reception.healer_origins(patrol, game.clan)):
                 continue
             allowed_outcomes.append(outcome)
+        # If there are somehow no possible outcomes, add a single default
+        # outcome. Patrols should be written so this never has to occur
         allowed_outcomes = _ww_border_patrol_cast.prefer_cast_outcomes(patrol, allowed_outcomes)
         if not allowed_outcomes:
             if any((not outcome.success and (not outcome.antagonize) and (_ww_border_marks.source_kind(patrol, outcome) == 'tracks') for outcome in possible_outcomes)):
@@ -128,11 +141,15 @@ class PatrolOutcome:
 
     @staticmethod
     def generate_from_info(info: List[dict], success: bool=True, antagonize: bool=False) -> List['PatrolOutcome']:
-
+        """Factory method generates a list of PatrolOutcome objects based on the dicts"""
         outcome_list = []
         if not isinstance(info, list):
             return outcome_list
         for _d in info:
+            # LG
+            # ---
+            # LG
+            # ---
             outcome_list.append(PatrolOutcome(success=success, antagonize=antagonize, text=_d.get('text'), frequency=_d.get('frequency'), exp=_d.get('exp'), stat_skill=_d.get('stat_skill'), stat_trait=_d.get('stat_trait'), stat_cluster=_d.get('stat_cluster'), stat_faith=_d.get('stat_faith'), stat_residence=_d.get('stat_residence'), can_have_stat=_d.get('can_have_stat'), dead_cats=_d.get('dead_cats'), lost_cats=_d.get('lost_cats'), injury=_d.get('injury'), history_death=_d.get('history_text', {}).get('death'), history_scar=_d.get('history_text', {}).get('scar'), murder=_d.get('murder'), convert=_d.get('convert'), faith_effects=_d.get('faith_effects'), accessory=_d.get('accessory'), new_cat=_d.get('new_cat'), herbs=_d.get('herbs'), prey=_d.get('prey'), outsider_rep=_d.get('outsider_rep'), other_clan_rep=_d.get('other_clan_rep'), relationship_effects=_d.get('relationships'), relationship_constraints=_d.get('relationship_constraint'), outcome_art=_d.get('art'), outcome_art_clean=_d.get('art_clean'), future_event=_d.get('future_event'), min_max_status=_d.get('min_max_status')))
             if 'ww_border_role' in _d:
                 outcome_list[-1]._ww_border_role = _d['ww_border_role']
@@ -146,12 +163,14 @@ class PatrolOutcome:
 
     @staticmethod
     def _profile_link(cat: Cat) -> str:
-
+        """Create a hyperlink to a cat profile from patrol results."""
         return f'<a href="cat://{cat.ID}"><b>{escape(str(cat.name))}</b></a>'
 
     def _ww_injury_reaction_native(self, patrol: 'Patrol', chosen_lifegen_cats=[]) -> Tuple[str, str, list, Optional[str]]:
-
-
+        """
+        Executes the outcome. Returns a tuple with the final outcome text, the results text, and any outcome art
+        :returns: Outcome text, results text, list of created rel logs (might be empty), outcome art (might be None)
+        """
         if _ww_border_apprentice.authored(patrol.patrol_event):
             chosen_lifegen_cats = _ww_border_apprentice.outcome_cast(self, chosen_lifegen_cats)
             patrol.chosen_lifegen_cats = chosen_lifegen_cats
@@ -168,20 +187,26 @@ class PatrolOutcome:
             if not origins:
                 raise ValueError('The healer arrival needs a registered former Clan.')
             patrol._ww_healer_arrival_origin = choice(origins)[1]
+        # This must be done before text processing so that the new cat's pronouns are generated first
         results = [self._handle_new_cats(patrol)]
         outcome_text, foreign_escort = _ww_patrol_escorts.prepare(patrol, self, game, Cat)
+        # the text has to be processed before - otherwise leader might be referenced with their warrior name
         processed_text = event_text_adjust(Cat, outcome_text, patrol_leader=patrol.patrol_leader, random_cat=patrol.random_cat, stat_cat=self.stat_cat, patrol_cats=patrol.patrol_cats, patrol_apprentices=patrol.patrol_apprentices, new_cats=patrol.new_cats, chosen_lifegen_cats=chosen_lifegen_cats, clan=_ww_dispatch.text_clan(patrol, game, _ww_patrol_origin(patrol, game.clan)), clan_officials=_ww_patrol_officials(patrol), other_clan=patrol.other_clan)
         processed_text = _ww_patrol_escorts.render(processed_text, foreign_escort, self._profile_link)
         if healer_arrival:
             processed_text = _ww_kit_reception.settle_healer_arrival(processed_text, patrol, game)
+        # This order is important.
         results.append(self._handle_murder(patrol))
         results.append(self._handle_death(patrol))
         results.append(self._handle_lost(patrol))
+        # LG
         if not get_clan_setting('all accessories'):
             results.append(self._handle_accessories(patrol))
         results.append(self._handle_df_convert(patrol))
         results.append(self._handle_faith_changes(patrol))
+        # ---
         results.append(self._handle_condition_and_scars(patrol))
+        # pronounify the relationship log
         for block in self.relationship_effects:
             if 'log' in block:
                 for group in block['log']:
@@ -195,6 +220,7 @@ class PatrolOutcome:
         results.append(self._handle_herbs(patrol))
         results.append(self._handle_exp(patrol))
         results.append(self._handle_mentor_app(patrol))
+        # Filter out empty results strings
         results = [x for x in results if x]
         processed_text, _ = _ww_kit_reception.new_groups(processed_text, patrol.new_cats, self.new_cat, patrol.patrol_leader, Cat, game, choice, change_relationship_values, clan_group=_ww_arrival_group(patrol), patrol=patrol)
         self._handle_future_event(patrol)
@@ -204,8 +230,9 @@ class PatrolOutcome:
         return (processed_text, ' '.join(results), rel_results, self.get_outcome_art())
 
     def _handle_future_event(self, patrol):
-
-
+        """
+        collects required info and sends it to be prepped
+        """
         if not self.future_event:
             return
         possible_cats = {'p_l': patrol.patrol_leader, 'r_c': patrol.random_cat, 's_c': self.stat_cat}
@@ -216,21 +243,27 @@ class PatrolOutcome:
         prep_future_event(event=self, event_id=patrol.patrol_event.patrol_id, possible_cats=possible_cats)
 
     def _allowed_stat_cat_specific(self, kitty: Cat, patrol: 'Patrol', allowed_specific) -> bool:
-
+        """Helper that handled specific stat cat requirements."""
         if 'any' in allowed_specific:
+            # Special allowed_specific that allows all.
             return True
+        # With allowed_specific empty, that means the stat can can be anyone that's not patrol leader
+        # or stat cat. This can
         if not allowed_specific or 'not_pl_rc' in allowed_specific:
             if kitty in (patrol.patrol_leader, patrol.random_cat):
                 return False
             return True
+        # allow anyone but p_l to be selected as stat cat
         if 'not_pl' in allowed_specific:
             if kitty is patrol.patrol_leader:
                 return False
             return True
+        # allow anyone but r_c to be selected
         if 'not_rc' in allowed_specific:
             if kitty is patrol.random_cat:
                 return False
             return True
+        # Otherwise, check to see if the cat matched any of the specific cats
         if 'p_l' in allowed_specific and kitty == patrol.patrol_leader:
             return True
         if 'r_c' in allowed_specific and kitty == patrol.random_cat:
@@ -244,9 +277,14 @@ class PatrolOutcome:
         return False
 
     def _get_stat_cat(self, patrol: 'Patrol'):
+        """Sets the stat cat. Returns true if a stat cat was found, and False if a stat cat was not found"""
         actual_stat_cats = self._companion_stat_candidates(patrol, trace=True)
         if actual_stat_cats:
+            # LG
+            # Cluster
+            # Faith
             self.stat_cat = choice(actual_stat_cats)
+            # ---
             _ww_patrol_message(f'Found stat cat: {self.stat_cat.name}')
         else:
             _ww_patrol_message('No Stat Cat Found')
@@ -254,7 +292,7 @@ class PatrolOutcome:
         return
 
     def get_outcome_art(self):
-
+        """Return outcome art, if not None. Return's None if there is no outcome art, or if outcome art can't be found."""
         root_dir = 'resources/images/patrol_art/'
         if game_setting_get('gore') and self.outcome_art_clean:
             file_name = self.outcome_art_clean
@@ -264,8 +302,11 @@ class PatrolOutcome:
             return None
         return pygame.image.load(f'{root_dir}{file_name}.png')
 
+    # ---------------------------------------------------------------------------- #
+    #                                   HANDLERS                                   #
+    # ---------------------------------------------------------------------------- #
     def _handle_exp(self, patrol: 'Patrol') -> str:
-
+        """Handle giving exp"""
         if game.clan.game_mode == 'classic':
             gm_modifier = 1
         elif game.clan.game_mode == 'expanded':
@@ -282,6 +323,7 @@ class PatrolOutcome:
         patrol_exp = 2 * self.exp
         gained_exp = patrol_exp + base_exp + max_boost
         gained_exp = max(gained_exp * (1 - 0.1 * len(patrol.patrol_cats)) / gm_modifier, 1)
+        # Apprentice exp, does not depend on success
         if game.clan.game_mode != 'classic':
             app_exp = max(random.randint(1, 7) * (1 - 0.1 * len(patrol.patrol_cats)), 1)
         else:
@@ -297,15 +339,20 @@ class PatrolOutcome:
         return ''
 
     def _handle_death(self, patrol: 'Patrol') -> str:
+        """Handle killing cats"""
         from expansions.beneath_silverpelt.native_protection import corrected_text as _ww_protection_text
-
+        'Handle killing cats'
         if not self.dead_cats:
             return ''
+        # tags that can be included in the cat list, but aren't cats
         extra_tags: set = {'body', 'no_body', 'all_lives', 'some_lives'}
+        # making this into a set so the next bit is easier
         dead_cats = set(self.dead_cats)
+        # grabbing the extra tags out of the dead_cats
         used_extra_tags = dead_cats.intersection(extra_tags)
         from wilder_worlds_core.leader_mortality import patrol_tags
         used_extra_tags = patrol_tags(patrol, used_extra_tags)
+        # now clearing out the extra tags from the dead_cats so that we only have cat tags
         dead_cats.difference_update(extra_tags)
         cats_to_kill = gather_cat_objects(Cat, list(dead_cats), patrol, stat_cat=self.stat_cat, clan_group=_ww_patrol_group(patrol))
         if not cats_to_kill:
@@ -334,6 +381,7 @@ class PatrolOutcome:
                     results.append(event_text_adjust(Cat, i18n.t('cat.history.n_leader_lost_lives', count=1), main_cat=_cat))
             else:
                 catnames.append(self._profile_link(_cat))
+            # Kill Cat
             self.__handle_death_history(_cat, patrol)
             _cat.die(body)
         if catnames:
@@ -341,7 +389,7 @@ class PatrolOutcome:
         return _ww_protection_text(' '.join(results), cats_to_kill)
 
     def _handle_lost(self, patrol: 'Patrol') -> str:
-
+        """Handle losing cats"""
         if not self.lost_cats:
             return ''
         cats_to_lose = gather_cat_objects(Cat, self.lost_cats, patrol, stat_cat=self.stat_cat, clan_group=_ww_patrol_group(patrol))
@@ -352,7 +400,7 @@ class PatrolOutcome:
         return i18n.t('screens.patrol.lost_cats', count=len(cats_to_lose), cats=adjust_list_text([self._profile_link(cat) for cat in cats_to_lose]))
 
     def _handle_df_convert(self, patrol: 'Patrol') -> str:
-
+        """ Handle converting cats to the DF in DF patrols """
         if not self.convert:
             return ''
         cats_to_convert = gather_cat_objects(Cat, self.convert, patrol, self.stat_cat, clan_group=_ww_patrol_group(patrol))
@@ -369,37 +417,44 @@ class PatrolOutcome:
         return ' '.join(results)
 
     def _handle_faith_changes(self, patrol: 'Patrol') -> str:
-
+        """ Handle changing a cats faith in patrols """
         if not self.faith_effects:
             return ''
         results = []
         for block in self.faith_effects:
             faith_cat = block.get('faith_cat', ())
             amount = block.get('amount')
+            # Gather acual cat objects:
             faith_cat_ob = gather_cat_objects(Cat, faith_cat, patrol, self.stat_cat, clan_group=_ww_patrol_group(patrol))
             if None in faith_cat_ob:
                 faith_cat_ob.remove(None)
             for _cat in faith_cat_ob:
+                # results.append(f"{_cat.name}'s faith has changed.")
                 _ww_week_reward_apply(game, _cat, 'faith', amount)
+                # quick corrections if a cats faith passes the max amount from the patrol block
                 if _cat.faith < -9:
                     _cat.faith = -9
                 elif _cat.faith > 9:
                     _cat.faith = 9
+        # return " ".join(results)
         return ' '
 
     def _handle_murder(self, patrol: 'Patrol') -> str:
+        """ cat killin each other on patrol. just dark forest right now"""
         from expansions.beneath_silverpelt.native_protection import corrected_text as _ww_protection_text
-
+        ' cat killin each other on patrol. just dark forest right now'
         if not self.murder:
             return ''
         results = []
         for block in self.murder:
             murderer = block.get('murderer', ())
             victim = block.get('victim', ())
+            # Gather acual cat objects:
             murderer_ob = gather_cat_objects(Cat, murderer, patrol, self.stat_cat, clan_group=_ww_patrol_group(patrol))
             victim_ob = gather_cat_objects(Cat, victim, patrol, self.stat_cat, clan_group=_ww_patrol_group(patrol))
             murderer_ob = [c for c in murderer_ob if c is not None]
             victim_ob = [c for c in victim_ob if c is not None]
+            # skip if we don't have both a murderer and a victim to work with
             if not murderer_ob or not victim_ob:
                 continue
             if victim_ob[-1].status.is_leader and (not victim_ob[-1].dead):
@@ -412,7 +467,7 @@ class PatrolOutcome:
         return ' '.join(results)
 
     def _handle_condition_and_scars(self, patrol: 'Patrol') -> str:
-
+        """ Handle injuring cats, or giving scars """
         if not self.injury:
             return ''
         results = []
@@ -433,7 +488,9 @@ class PatrolOutcome:
             lethal = True
             if 'non_lethal' in injury:
                 lethal = False
+            # Injury or scar the cats
             for _cat in cats:
+                # give condition
                 if not possible_injuries:
                     continue
                 old_injuries = list(_cat.injuries.keys())
@@ -443,6 +500,7 @@ class PatrolOutcome:
                     _ww_patrol_message('WARNING: All possible conditions are already on this cat! (poor kitty)')
                     continue
                 give_injury = choice(possible_injuries)
+                # If the cat already has this injury, reroll it to get something new
                 while give_injury in old_injuries or give_injury in old_illnesses or give_injury in old_perm_cond:
                     give_injury = choice(possible_injuries)
                 if give_injury in INJURIES:
@@ -458,17 +516,19 @@ class PatrolOutcome:
                 given_conditions.extend([x for x in _cat.injuries.keys() if x not in old_injuries])
                 given_conditions.extend([x for x in _cat.illnesses.keys() if x not in old_illnesses])
                 given_conditions.extend([x for x in _cat.permanent_condition.keys() if x not in old_perm_cond])
+                # History is also ties to "no_results"
                 if not block.get('no_results'):
                     for given_condition in given_conditions:
                         self.__handle_condition_history(_cat, given_condition, patrol)
                     combined_conditions = ', '.join(given_conditions)
                     results.append(f'{self._profile_link(_cat)} got: {combined_conditions}.')
                 else:
+                    # If no results are shown, assume the cat didn't get the patrol history. Default override.
                     self.__handle_condition_history(_cat, give_injury, patrol, default_override=True)
         return ' '.join(results)
 
     def _handle_accessories(self, patrol: 'Patrol') -> str:
-
+        """ cats getting accessories """
         if not self.accessory:
             return ''
         results = []
@@ -479,13 +539,13 @@ class PatrolOutcome:
                 _ww_patrol_message(f'something is wrong with accessory - {block}')
                 continue
             for _cat in cats:
-                if self.__handle_accs(_cat, accessory):
+                if self.__handle_accs(_cat, accessory, _ww_patrol_giver(self, patrol, _cat, Cat, game)):
                     if not block.get('no_results'):
                         results.append(f'{_cat.name} got an accessory!')
         return ' '.join(results)
 
     def _handle_rep_changes(self, patrol=None) -> str:
-
+        """ Handles any changes in outsider rep"""
         if not isinstance(self.outsider_rep, int):
             return ''
         _ww_patrol_rep_effect(patrol, game, _ww_week_reputation, change_clan_reputation, self.outsider_rep)
@@ -497,7 +557,7 @@ class PatrolOutcome:
             return i18n.t('screens.patrol.outsider_rep_worsened')
 
     def _handle_other_clan_relations(self, patrol: 'Patrol') -> str:
-
+        """Handles relations changes with other clans"""
         if not isinstance(self.other_clan_rep, int) or patrol.other_clan is None:
             return ''
         change = _ww_border_effect(patrol, game, _ww_week_clan_relations, change_clan_relations, self.other_clan_rep)
@@ -511,7 +571,7 @@ class PatrolOutcome:
             return i18n.t('screens.patrol.clan_rep_worsened', clan=_ww_border_label(patrol))
 
     def _handle_herbs(self, patrol: 'Patrol') -> str:
-
+        """Handle giving herbs"""
         if not self.herbs or game.clan.game_mode == 'classic':
             return ''
         remainder_before = _ww_herb_remainder(game)
@@ -522,7 +582,9 @@ class PatrolOutcome:
             large_bonus = True
         patrol_size_modifier = round(len(patrol.patrol_cats) * 0.8)
         if 'random_herbs' in self.herbs:
+            # get random herbs, add to storage, and get patrol outcome msg
             list_of_herb_strs, found_herbs = game.clan.herb_supply.get_found_herbs(med_cat=patrol.patrol_leader, general_amount_bonus=large_bonus, specific_quantity_bonus=patrol_size_modifier)
+        # now we grab any other herbs that were tagged
         additional_herbs = {}
         for herb in [x for x in self.herbs if x not in ['many_herbs', 'random_herbs']]:
             amount = choices([2, 3, 4], weights=[2, 1, 1], k=1)[0]
@@ -530,8 +592,11 @@ class PatrolOutcome:
             if large_bonus:
                 amount *= 2
             additional_herbs[herb] = amount
+        # add found_herbs to storage and get patrol outcome msg
         additional_strs, additional_herbs = game.clan.herb_supply.handle_found_herbs_outcomes(additional_herbs)
+        # extend this list in case we already grabbed a bunch of random herbs
         list_of_herb_strs.extend([x for x in additional_strs if x not in list_of_herb_strs])
+        # update the original found_herbs dict, again just in case we've already grabbed a bunch of random herbs
         for _h in additional_herbs:
             if _h not in found_herbs:
                 found_herbs[_h] = additional_herbs[_h]
@@ -547,7 +612,7 @@ class PatrolOutcome:
         return i18n.t('screens.patrol.herbs_gathered', count=full_amount_count, herbs=herb_string)
 
     def _handle_prey(self, patrol: 'Patrol') -> str:
-
+        """Handle giving prey"""
         if not FRESHKILL_ACTIVE:
             return ''
         if not self.prey or game.clan.game_mode == 'classic':
@@ -579,6 +644,7 @@ class PatrolOutcome:
                 if tier > highest_hunter_tier:
                     highest_hunter_tier = tier
                 total_amount += int(HUNTER_EXP_BONUS[level] * (HUNTER_BONUS[str(tier)] / 10 + 1))
+        # additional hunter buff for expanded mode
         if game.clan.game_mode == 'expanded' and highest_hunter_tier:
             total_amount = int(total_amount * (HUNTER_BONUS[str(highest_hunter_tier)] / 20 + 1))
         results = ''
@@ -590,7 +656,7 @@ class PatrolOutcome:
         return results
 
     def _handle_new_cats(self, patrol: 'Patrol') -> str:
-
+        """Handles creating a new cat. Add any new cats to patrol.new_cats"""
         _ww_rogue_existing_ids = set(Cat.all_cats) if getattr(patrol, '_ww_rogue_track_active', None) is not None else set()
         if self.new_cat in ([[_ww_border_foundlings.RESCUE]], [[_ww_border_foundlings.HANDOFF]]):
             if not _ww_border_patrol_cast.authored(patrol.patrol_event) or patrol.patrol_event.patrol_id not in _ww_border_patrol_cast.FOUNDLING_ENCOUNTERS:
@@ -633,12 +699,14 @@ class PatrolOutcome:
             dead = []
             outside = []
             new = []
+            # LG
             encountered = []
             first_encountered = []
             for cat in patrol.new_cats[-1]:
                 if 'unknown' in attribute_list:
                     continue
                 if cat.dead:
+                    # LIFEGEN --------------------------------------------------------------------------
                     if cat.history and cat.history.beginning and ('encountered' in cat.history.beginning) and (cat.history.beginning['encountered'] is True):
                         if cat.ID in _ww_dispatch.actor(patrol, game).mate:
                             cat.thought = f'Is missing {_ww_dispatch.actor(patrol, game).name}'
@@ -648,7 +716,9 @@ class PatrolOutcome:
                             encountered.append(str(cat.name))
                             results.append(_ww_npc_narration.meeting_message(patrol, game, cat, False))
                     else:
+                        # a different message for these guys so it doesnt imply they just died
                         dead.append(self._profile_link(cat))
+                # -----------------------------------------------------------------------------------
                 elif not _ww_npc_narration.local_member(patrol, game, cat, _ww_patrol_local_member):
                     outside.append(self._profile_link(cat))
                 else:
@@ -660,16 +730,20 @@ class PatrolOutcome:
             if cat.ID not in _ww_existing_encounter_ids:
                 if cat.ID not in _ww_rogue_existing_ids:
                     cat.pelt.inventory = []
+        # Check to see if any young litters joined with alive parents.
+        # If so, see if recovering from birth condition is needed
+        # and give the condition
         for sub in patrol.new_cats:
             if sub[0].moons < 3:
+                # Search for parent
                 for sub_sub in patrol.new_cats:
                     if sub_sub[0] != sub[0] and (sub_sub[0].gender == 'female' or get_clan_setting('same sex birth')) and (sub_sub[0].ID in (sub[0].parent1, sub[0].parent2)) and (not (sub_sub[0].dead or sub_sub[0].status.is_outsider)):
                         sub_sub[0].get_injured('recovering from birth')
-                        break
+                        break  # Break - only one parent ever gives birth
         return ' '.join(results)
 
     def _handle_mentor_app(self, patrol: 'Patrol') -> str:
-
+        """Handles mentor influence on apprentices"""
         for cat in patrol.patrol_cats:
             if Cat.fetch_cat(cat.mentor) in patrol.patrol_cats:
                 mentor = Cat.fetch_cat(cat.mentor)
@@ -683,8 +757,11 @@ class PatrolOutcome:
                     _ww_patrol_message(str(cat.name), affect_skills)
         return ''
 
+    # ---------------------------------------------------------------------------- #
+    #                                   HELPERS                                    #
+    # ---------------------------------------------------------------------------- #
     def __handle_scarring(self, cat: Cat, scar_list: str, patrol: 'Patrol'):
-
+        """Add scar and scar history. Returns scar given"""
         if len(cat.pelt.scars) >= 4:
             return None
         scar_list = [x for x in scar_list if x in Pelt.all_scars and x not in cat.pelt.scars]
@@ -698,6 +775,7 @@ class PatrolOutcome:
         history_text = _ww_rogue_tracks.history_text(self, patrol, history_text)
         history_text = _ww_border_patrol_cast.render_history(patrol, history_text, opponent)
         if history_text and isinstance(history_text, str):
+            # I'm not 100% sure which one is supposed to be which...
             history_text = history_text if 'm_c' not in history_text else history_text.replace('m_c', str(cat.name))
             history_text = history_text if 'r_c' not in history_text else history_text.replace('r_c', str(patrol.random_cat.name))
             history_text = _ww_patrol_history(patrol, history_text, game.clan)
@@ -707,7 +785,7 @@ class PatrolOutcome:
         return chosen_scar
 
     def __handle_condition_history(self, cat: Cat, condition: str, patrol: 'Patrol', default_override=False) -> None:
-
+        """Handles adding potential history to a cat. default_override will use the default text for the condition."""
         if not (self.history_death and self.history_scar):
             _ww_patrol_message('WARNING: Injury occurred, but some death or scar history is missing.')
         final_death_history = self.history_death
@@ -728,7 +806,7 @@ class PatrolOutcome:
         cat.history.add_possible_history(condition=condition, death_text=final_death_history, scar_text=history_scar, other_cat=opponent)
 
     def __handle_death_history(self, cat: Cat, patrol: 'Patrol', murderer=None) -> None:
-
+        """Handles adding death history, for dead cats."""
         from expansions.beneath_silverpelt.native_protection import protected_history
         if protected_history(cat):
             return
@@ -744,12 +822,14 @@ class PatrolOutcome:
         final_death_history = _ww_rogue_tracks.history_text(self, patrol, final_death_history)
         final_death_history = _ww_border_patrol_cast.render_history(patrol, final_death_history, opponent)
         final_death_history = _ww_coastal_patrols.history(patrol, final_death_history, game)
+        # LG
+        # patrol murders!
         cat.history.add_death(death_text=final_death_history, other_cat=murderer or opponent)
         if murderer:
             murderer.history.add_murder(murderer_id=murderer.ID, victim=cat)
             murderer.history.reveal_murder(victim=cat, murderer_id=murderer.ID, clan_reveal=False)
 
-    def __handle_accs(self, cat: Cat, acc_list: str) -> str:
+    def __handle_accs(self, cat: Cat, acc_list: str, giver=None) -> str:
         if game_setting_get('lifegen_sprite_changes'):
             acc_categories = Pelt.lifegen_acc_categories
         else:
@@ -766,13 +846,13 @@ class PatrolOutcome:
         resolved = [acc for acc in resolved if acc not in cat.pelt.inventory]
         if not resolved:
             return None
-        chosen_acc = choice(resolved)
+        chosen_acc = _ww_choose_gift(giver, cat, resolved, game.clan.your_cat, choice)
         cat.pelt.inventory.append(chosen_acc)
         cat.pelt.accessory = cat.pelt.accessory + (chosen_acc,)
         return chosen_acc
 
     def _companion_stat_candidates(self, patrol, trace=False):
-
+        """Sets the stat cat. Returns true if a stat cat was found, and False if a stat cat was not found"""
         if trace:
             _ww_patrol_message('---')
         if trace:
@@ -837,6 +917,10 @@ class PatrolOutcome:
         return actual_stat_cats
 
     def execute_outcome(self, patrol, chosen_lifegen_cats=[]):
+        """
+        Executes the outcome. Returns a tuple with the final outcome text, the results text, and any outcome art
+        :returns: Outcome text, results text, list of created rel logs (might be empty), outcome art (might be None)
+        """
         patrol._ww_public_patrol_outcome = self
         from wilder_worlds_core.leader_injury_reactions import patrol as react
         return _ww_coastal_patrols.execute(self, patrol, game, Cat, lambda: react(self, patrol, chosen_lifegen_cats, game, self._ww_injury_reaction_native))
@@ -889,3 +973,17 @@ from copy import deepcopy as _ww_rogue_track_copy
 from wilder_worlds_core import rogue_tracks as _ww_rogue_tracks
 _ww_rogue_tracks.install_outcome(PatrolOutcome, Cat, game)
 from wilder_worlds_core.patrol_routes import relationship_effects as _ww_patrol_effects
+
+from wilder_worlds_core.accessory_talk import choose_gift as _ww_choose_gift, patrol_giver as _ww_patrol_giver
+
+# Original LifeGen notes for source that has since changed.
+# Grab any specific stat cat requirements:
+# Special default behavior for patrols less than two cats.
+# Patrol leader is the only one allowed to be stat_cat in patrols equal to or less than than two cats
+# LIFEGEN EDIT: only in clangen patrols buster
+# this is lifegen stuff to add random abbrevs to the list for stat cat possibilities
+# so its not just cats in the patrol
+# for kitty in patrol.patrol_cats: # clangen
+# First, the blanket requirements
+# Then, move on the specific requirements.
+# Residence

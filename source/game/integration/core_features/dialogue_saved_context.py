@@ -15,6 +15,9 @@ SUPPORTED=frozenset({'recent_war_patrol_return','all_public_parents_away','away_
 def participant_pool(alias, spec, relationships, candidates, player, speaker):
     if relationships or spec or alias not in ('y_c', 't_c'):
         return candidates
+    # The player and speaker already have their parts. They still need to
+    # pass the scene's checks. Keep the full pool when standing can roll
+    # chance, or a later shuffle would draw from a different sequence.
     chosen = player if alias == 'y_c' else speaker
     if chosen is None:
         return candidates

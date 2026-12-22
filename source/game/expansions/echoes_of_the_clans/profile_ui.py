@@ -55,8 +55,8 @@ def buttons(screen, game):
     from .roster_groups import ALL, attendees
 
     visit = game._echoes_profile_context
-
-
+    # Keep the arrows in the list the player opened, even when two Clans
+    # have the same name. Other views can browse the whole Gathering.
     group = ALL
     if visit["view"] == "delegates":
         group = visit["view_states"]["delegates"]["roster_group"]

@@ -14,17 +14,20 @@ default_pronouns: Dict[str, Dict[str, Dict[str, Union[str, int]]]] = {}
 
 
 def get_pronouns(cat: "Cat"):
-
+    """Get a cat's pronoun even if the cat has faded to prevent crashes (use gender-neutral pronouns when the cat has faded)"""
     if not cat.pronouns:
-
+        # since get_new_pronouns returns a list with length 1
         return get_new_pronouns("default")[0]
     else:
         return choice(cat.pronouns)
 
 
 def get_new_pronouns(genderalign: str) -> List[Dict[str, Union[str, int]]]:
-
-
+    """
+    Handles getting the right pronoun set for the language.
+    :param genderalign: The cat's gender alignment
+    :return: The default list of pronouns for the cat's genderalign in the selected lang
+    """
     config = get_lang_config()["pronouns"]
     if game_setting_get("they them default"):
         pronouns = config["sets"].get("default")
@@ -47,7 +50,11 @@ def get_new_pronouns(genderalign: str) -> List[Dict[str, Union[str, int]]]:
 
 
 def determine_plural_pronouns(cat_list: List[Dict[str, Union[str, int]]]):
-
+    """
+    Returns the correct plural pronoun for the provided list
+    :param cat_list: The pronouns for every cat in the plural
+    :return: the correct plural pronoun
+    """
 
     genders = [str(pronoun["gender"]) for pronoun in cat_list]
 

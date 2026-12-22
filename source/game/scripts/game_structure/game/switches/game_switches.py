@@ -6,6 +6,12 @@ from strenum import StrEnum
 from scripts.screens.enums import GameScreen
 
 
+# TO ADD A NEW SWITCH:
+# 1. Add the name to the Enum class (so it can be autocompleted in calls)
+# 2. Make sure its value is auto()
+# 3. Add the name and actual default value to __switches dict below
+
+
 class Switch(StrEnum):
     cat = auto()
     clan_name = auto()
@@ -17,9 +23,9 @@ class Switch(StrEnum):
     biome = auto()
     camp_bg = auto()
 
-
+    # LG
     current_camp_bg = auto()
-
+    # this stores the current bg of your cat
     rogue_group_bg = auto()
     loner_group_bg = auto()
     household_bg = auto()
@@ -41,7 +47,7 @@ class Switch(StrEnum):
     new_leader = auto()
     switch_clan = auto()
 
-
+    # LG
     attended_half_moon = auto()
     other_meds = auto()
     patrolled = auto()
@@ -61,7 +67,7 @@ class Switch(StrEnum):
     talk_category = auto()
     accomplices = auto()
 
-
+    # the group the MC is attempting to switch to
     change_group = auto()
 
 
@@ -96,7 +102,7 @@ _switches: Dict[str, Union[str, int, bool, list, dict, None]] = {
     "new_leader": None,
     "switch_clans": False,
 
-
+    # LIFEGEN
     "attended_half_moon": False,
     "other_meds": [],
     "patrolled": [],
@@ -118,45 +124,63 @@ _switches: Dict[str, Union[str, int, bool, list, dict, None]] = {
     "change_group": None
 
 }
+"""If you are somehow accessing this from outside game_switches.py, something has gone terribly wrong."""
 
 
 def switch_get_value(name: Switch):
-
-
+    """
+    Get a game switch
+    :param name: The name of the switch.
+    :return: The switch value
+    """
     return _switches[name]
 
 
 def switch_set_value(name: Switch, value):
-
+    """
+    Set a game switch
+    :param name: The name of the switch
+    :param value: The new value
+    :return:
+    """
 
     _switches[name] = value
 
 
 def switch_set_dict_value(name: Switch, key: str, value):
-
-
+    """
+    Change the value of a nested dictionary
+    :param name: The switch to change
+    :param key: The dictionary key
+    :param value: New dictionary value
+    :return: None
+    """
     if not isinstance(_switches[name], dict):
         raise TypeError(f"Switch {name} is not a dict")
     _switches[name][key] = value
 
 
 def switch_append_list_value(name: Switch, value):
-
-
+    """Used to append a value to a switch of type list
+    :param name: The name of the switch
+    :param value: Value to append to list
+    :raises: TypeError if name argument does not correspond to a list"""
     if not isinstance(_switches[name], list):
         raise TypeError(f"Switch {name} is not a list")
     _switches[name].append(value)
 
 
 def switch_remove_list_value(name: Switch, value):
-
+    """Used to remove a value from a switch of type list"""
     if not isinstance(_switches[name], list):
         raise TypeError(f"Switch {name} is not a list")
     _switches[name].remove(value)
 
 
 def switch_generator() -> Generator[Tuple[str, Any], None, None]:
-
-
+    """
+    Iterate through the switch keys and values. Made for debug, try to avoid using
+    :return:
+    """
     for key, value in _switches.items():
         yield key, value

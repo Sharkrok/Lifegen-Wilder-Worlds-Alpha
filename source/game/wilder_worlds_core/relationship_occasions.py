@@ -180,7 +180,7 @@ def private_thinker(line):
 
 
 def earlier_thought(text, roles, *, shared_log=False):
-
+    """Identify the observer in an older two-cat interaction without a saved viewpoint."""
     if not isinstance(text, str) or set(roles) != {"m_c", "r_c"}:
         return None
     from html import unescape
@@ -304,7 +304,7 @@ def inner_voice(line, observer, subject):
 
 
 def private_scene(game, relation, line):
-
+    """Resolve an unspoken thought before applying any shared encounter effects."""
     role = private_thinker(line)
     if role is None:
         return None
@@ -399,8 +399,8 @@ def shared(row, owner, game):
 
 
 def account(row):
-
-
+    # Keep the rest of the ceremony record at home. It can name cats who
+    # missed the ceremony and explain why they were in the medicine den.
     return dict(
         kind="congratulations", world=row["world"], tick=row["tick"],
         occasion=row["id"], role=row["ceremony"]["origin"]["role"],
@@ -695,8 +695,8 @@ def install(cls, game, rng):
                         ),
                         None,
                     )
-
-
+                    # Congratulating a new warrior doesn't mean you heard
+                    # the healer's announcement at the ceremony itself.
                     if (
                         fact is not None
                         and "absence_contract" not in fact["origin"]

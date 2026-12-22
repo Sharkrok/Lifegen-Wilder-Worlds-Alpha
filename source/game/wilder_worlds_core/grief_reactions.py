@@ -1,3 +1,5 @@
+"""Individual reactions keyed by the original event so shared grief keeps its identity."""
+
 from hashlib import sha256
 
 
@@ -8,7 +10,7 @@ def wording(template, key=None):
 
 
 REACTIONS = {
-
+    # child comfort
     "bd298a8b5e2c0c8584fc594e61bb53c71f220910167ab45e7c5b51b5d881aeaa": (
         "Whenever someone died, r_c would find m_c and curl up close. Where can r_c go this time?"
     ),
@@ -33,15 +35,15 @@ REACTIONS = {
     "a69e3d684ae7d424235dccf7a9f1b99da52ec372677fb082fc908c07a061e60b": (
         "r_c tries to tell a story about how m_c always knew just what to say. Halfway through, r_c turns to m_c for help out of habit. That’s when the tears come."
     ),
-
+    # child like
     "dab732795769325c38ae9acb2f619b39da954d82b67117ee330c0717af4a214f": (
         "“How am I supposed to do this without you?” At the vigil for m_c, r_c means to whisper. It comes out almost as a wail."
     ),
-
+    # child neg comfort
     "10db5fb41bbfdc1ffe462580de6c2237b6ca1db4d01e356ada53d06911689bca": (
         "r_c nods politely while a Clanmate talks about the comfort of having a parent to turn to. What a strange way to remember m_c."
     ),
-
+    # child neg like
     "e8911ba19cd73928c500cb7897254e8b92adc0936b404d78c03117a378c6d0fe": (
         "“But m_c was your parent,” a Clanmate says. r_c turns away. “Only when someone was watching.”"
     ),
@@ -51,7 +53,7 @@ REACTIONS = {
     "ebaee0bb415ba7153eafaac609667dc17193225f0382360e1f14434126f5a0ef": (
         "“When did m_c ever look after me?” r_c refuses to sit vigil."
     ),
-
+    # child neg respect
     "56e7f94799079fba2e2a4fef95fb284d39f7dd15e04f5d3bb957f245f4cee158": (
         "As the vigil ends, another voice in c_n pipes up about how m_c will live on through r_c. Just once, it would be nice to hear a compliment without a comparison."
     ),
@@ -64,11 +66,11 @@ REACTIONS = {
     "9e328dfbc7ed26f1ffd2078ebe46b3813203102bbe403fec39eacb2be52b47f2": (
         "r_c studies the body of m_c without a trace of grief. Is this the sort of death everyone will expect of {PRONOUN/r_c/object}, too?"
     ),
-
+    # child neg trust
     "0c4d15c7341152b1d3b25fad626d43633fd70276105e108fbae678f765d14425": (
         "From across the clearing, r_c looks at the body of m_c. At least there won’t be any more lies."
     ),
-
+    # child respect
     "2d72098cfe653618f9750a6814791a622064af6c517f7e57ae33a2f46f3d63ec": (
         "r_c crouches beside the body of m_c. “You always knew what to do. What’s going to happen to c_n now?”"
     ),
@@ -93,7 +95,7 @@ REACTIONS = {
     "da1b40adf4a3757e36df5acb9f3cd67f5cbfd8b980fe26a78a84908443708fde": (
         "r_c stares at the body of m_c. How can c_n carry on without the one cat who always seemed to hold it together?"
     ),
-
+    # child trust
     "74c72891d3fd11b6923a3cc82fc4894805cd48baa2c6a2212609c079dd6a1e46": (
         "r_c always thought there’d be another day to spend with m_c. Now every missed chance hurts."
     ),
@@ -112,7 +114,7 @@ REACTIONS = {
     "6dd0984a87a77b38be1c894e20d986b988fb157c8eb4daac099b08d67a6b2682": (
         "r_c used to think nothing bad could happen as long as m_c was nearby. It’s hard to feel safe now."
     ),
-
+    # general comfort
     "22b51035a37fb1254b7f9e5f640c3f9df790c5e6a7bd6b5d9e0393bd2e0ec220": (
         "“How do we keep this from happening again?” r_c asks. It’s easier to think about that than to think about losing m_c."
     ),
@@ -176,7 +178,7 @@ REACTIONS = {
     "556eda7de306882f57ffa9e1e7286716309dd6fa5e65cb99f61056627a97aa62": (
         "“I won’t forget you, m_c.” r_c barely gets the last word out."
     ),
-
+    # general like
     "9571ce890389e8ed14e558e380915b7868cad564a6221cac234415b75497df7a": (
         "r_c tries to tell a Clanmate that m_c is gone. Each time, the first word comes out as a sob."
     ),
@@ -201,7 +203,7 @@ REACTIONS = {
     "b3e09463c1207726d47c07fdd42cb4a58f34b4f3e65f0a793bd001b773d3a45e": (
         "r_c starts to speak about m_c, voice steady at first. Then comes a sharp intake of breath. “Can someone else take over?”"
     ),
-
+    # general neg like
     "f313447711b78e9deba5161d674df3c366eb45dab75156d90e8d7b23d13e47c6": (
         "As word of the death spreads through c_n, r_c scoffs. “Since when did everyone care so much about m_c?”"
     ),
@@ -223,7 +225,7 @@ REACTIONS = {
     "d1be74104c88f360ffb047c51a96c343e8f8b9b85662f7728379003816f68c45": (
         "r_c walks past the vigil for m_c without slowing down."
     ),
-
+    # general neg respect
     "0d3a7a471ac593584bdc8dcb22292dffcacda270992c31662cb6f49d4aafee09": (
         "r_c steps out into the sun. For once, there’s no shadow of m_c to stand in."
     ),
@@ -239,14 +241,14 @@ REACTIONS = {
     "27abd49bc5ce10fdc97ff1c677b8e5eaf8bdfafbd1887e6ef411e9d35acde59b": (
         "r_c gazes down at m_c. Who’s left to beat now? It never seemed possible to miss a rival this much."
     ),
-
+    # general neg trust
     "1271b858297e134910f5ecd1889c73cb5cc70fe085a54eb880900f866ea2e246": (
         "r_c never trusted m_c. That doesn’t mean the Clanmates who did should have to grieve alone."
     ),
     "f1931084c97b00c6ebfaa2ed6702f8f0f3bbacf66d67eef6c6011b9385629885": (
         "r_c watches the body of m_c for the smallest twitch. “You can stop pretending now. You’ve fooled me long enough.”"
     ),
-
+    # general respect
     "767c75cf8ad055e22b3ee9f788afe4b988b087d6604f02b7eb59c16d29abc266": (
         "Someday the nursery will be full of kits who never knew m_c. r_c resolves to make sure they hear the best stories."
     ),
@@ -268,7 +270,7 @@ REACTIONS = {
     "ae2a2d35e62e74674724d3950a2a48d91fc597cbb3fd222f4da2851117ef3c1d": (
         "Whenever r_c felt like giving up, the example of m_c made it easier to try again. Today it’s hard to know where to start."
     ),
-
+    # general romance
     "c15810022fc13bc6b0c7ddcea3abd9ae1cceaa724289b8cba865ac40ea4c4bf6": (
         "r_c lies awake with a thought too frightening to say aloud. What if m_c simply got tired of all this and left?"
     ),
@@ -284,37 +286,37 @@ REACTIONS = {
     "963aa60cfa55fc1836bcef8916e87502546f2188d87dc7edcb333ce3e211c82d": (
         "r_c looks down at m_c and thinks of all the places they meant to visit together. They’d thought they had a lifetime."
     ),
-
+    # general trust
     "3ee72fc3d9ef40f75149ca18d768f57705c7c2ab80d39d6e17a5761ec789fc22": (
         "r_c can’t look away from the body of m_c. How can someone so steady look so small?"
     ),
-
+    # mate comfort
     "ece28beb7f5bc5ced182f29226f1201cc7edccf8065700a83956f055793c70c8": (
         "“Rest easy, love,” r_c whispers to m_c."
     ),
     "508f52c5f1f1995baa5225228dd450cfc62e27cc683be21196f7a3ac40ce79e7": (
         "There’s no body to bury. All r_c wants is to touch noses with m_c one last time."
     ),
-
+    # mate neg comfort
     "2ead705c4bdeb3b13977cc7c3869084f51f7245b22809f23abdd2682ecf2a2a8": (
         "Everyone expects r_c to be heartbroken. How could they understand that for the first time since taking m_c as a mate, it feels safe to relax?"
     ),
-
+    # mate neg like
     "b6f10f3766526f76e9abaa77d78af53e88cab3bebfd8e944b4c2efdb194d1fb6": (
         "Everyone seems to expect tears from r_c. How could anyone understand what a relief it is to be free of m_c?"
     ),
     "86eb2daadcd078f8b41664447b22b7a3e17c598168409c080400f644fc839f21": (
         "r_c tries to remember a good day with m_c. It takes a while, but one comes to mind."
     ),
-
+    # mate neg respect
     "e4ec70e474c7656e2f04dc8233b6964b4f428594ab0e22536976181df819fd7c": (
         "r_c tries to put jealousy aside for one night. “Whatever happened between us, m_c was my mate. I’ll stay for the vigil.”"
     ),
-
+    # mate respect
     "eac135010f80edc8a7ff6e7d9b7f0074d1d8df7df744ac127c2761aefb35eda0": (
         "At the vigil, r_c tries to explain what it was about m_c that first felt like love. One story turns into three."
     ),
-
+    # mate romance
     "0b6359f2a33e0b26c3ced50d55f3a91ca64cd0fe5e5ce52ffb3353113a9c02f8": (
         "r_c checks on the other mourners first. Only when everyone’s settled does r_c dare lie down beside m_c, nose pressed to a mate’s cold pelt."
     ),
@@ -366,7 +368,7 @@ REACTIONS = {
     "fea541b872b553357e2b5e8db3768cc428f10dbe123345dfb9c07a91e68f2b2d": (
         "In the days after m_c dies, Clanmates share their meals with r_c. Tonight there’s fresh moss in the nest, too. It helps to know someone noticed."
     ),
-
+    # mate trust
     "7c28826c7216801d3f062e3bdc0503049d6a76b8dff6dec8b7732cf69bca5fc4": (
         "Halfway through a painful thought, r_c decides to tell m_c. Then it all comes back. Who else would understand?"
     ),
@@ -382,7 +384,7 @@ REACTIONS = {
     "11098f1d94143fe1b387eb278c191b8733e8f75bd36259b8efeef38b5ef40b6b": (
         "r_c meant to speak at the vigil. The trouble is, m_c was the only cat who could be trusted with those words."
     ),
-
+    # parent comfort
     "bf3e4746c17f12d906bb87e373407c1ece80ef8631b60c8d6acf8dc7bafd5a5a": (
         "“I was happy just to see m_c coming,” r_c says softly. “Right from the first day.”"
     ),
@@ -392,18 +394,18 @@ REACTIONS = {
     "223b1dc26018bead2e6f06f7d865a0c5b8f1273f2944929c1d1126fc333a187a": (
         "r_c remembers sitting with m_c for hours without saying a word. The quiet felt different then."
     ),
-
+    # parent like
     "b379ac127afe14962f7a414131868c06b7b4a9fc553f1cecce988852763b9ced": (
         "Every trail through c_n territory reminds r_c of little paws racing ahead and all the things m_c meant to do one day."
     ),
     "f228ecfee98f095208b33a89d098fb2b57679f15ea07bb850e17fba291e2b29b": (
         "r_c stops halfway through a story about m_c as a kit. A shaky breath, then another. “No, let me finish. This was the best part.”"
     ),
-
+    # parent neg comfort
     "4133e00c54ebc04e65b322722c05e47ec3c40a2a69717a575211cb56cc523d93": (
         "r_c won’t sleep. Without a body, how can anyone be sure m_c isn’t out there planning something worse? It takes half the night for the others to convince r_c that m_c is gone."
     ),
-
+    # parent neg like
     "44316563ec63c6c2f0232955e25de6bab1a1f55c43ea33cc6b28dead693f896c": (
         "r_c looks down at m_c and waits for the tears. Nothing. Just the familiar sting of being let down."
     ),
@@ -413,18 +415,18 @@ REACTIONS = {
     "b67981e3db35e7e7a0317c94de8f77d3be99edcb876a32333558ac27c164af90": (
         "r_c grooms the fur of m_c and sits through the vigil. It’s what a parent should do. Why is it so hard to feel what a parent should feel?"
     ),
-
+    # parent neg respect
     "c41e1ad7da4fe98e44be419497bace89f194f20ecc8ab58652fc3808d1001784": (
         "r_c feels a stab of guilt. Even now, it’s hard to let go of the resentment toward m_c. Should a parent ever feel that way?"
     ),
-
+    # parent neg trust
     "f2297ecb33712eeacee9eac1bae3f03c6212d0f05b8f79863f663bc6dd984922": (
         "r_c searches every place m_c used to hide as a kit. “You’ve lied to me before. Please, just this once, let it be another lie.”"
     ),
     "0e6fab5c48c8f6f588d35a37033d1cb90d830427dae13b2835de0fda14b85318": (
         "r_c looks down at the body of {PRONOUN/r_c/poss} own kit, m_c. Instead of grief there’s relief. No more lies."
     ),
-
+    # parent respect
     "cab71dd17b1119b78f157cb6b429498795dfb99966d8e0a88024e74df9e9d1b4": (
         "Every kind word about m_c brings a little swell of pride. “That’s my kit,” r_c murmurs. “I just wanted a little longer.”"
     ),
@@ -434,14 +436,14 @@ REACTIONS = {
     "8e08c5b0eb671d9ebb978888c35aabd8b7c80b00710b9fb30059ae758b715609": (
         "“Did I tell you often enough?” r_c whispers at the vigil for m_c. “How proud I was of you?”"
     ),
-
+    # parent trust
     "0c12a386ff78c994c6dadcf4be91aa612effb4398b44a2e92117c64faf3c407a": (
         "Wherever m_c is now, r_c hopes one thing was never in doubt. “I was so proud to call you my kit.”"
     ),
     "a356322efbcdf67bcc864f3de915c4a04129f9b8fa43eeec92fcb21a77de5c42": (
         "Before c_n buries m_c, r_c leans in for one last nuzzle. For a moment, every triumph comes rushing back."
     ),
-
+    # sibling comfort
     "8671b17e2956c048bda3700828fca04ed9d23989815858b2b149c0662ad4fc01": (
         "r_c turns to share a thought with m_c. For a heartbeat it seems so strange that no one’s there."
     ),

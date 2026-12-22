@@ -86,6 +86,61 @@ def timetable(owner, game, people, *, source=None, expected=None, summary=None):
         raise medicine.MedicineError(str(error)) from error
 
 
+def compare_conditions(active, previous):
+    severity = {"minor": 0, "major": 1, "severe": 2}
+    old = {(row["kind"], row["name"]): row for row in previous if isinstance(row, dict)
+           and isinstance(row.get("kind"), str) and isinstance(row.get("name"), str)
+           and isinstance(row.get("severity"), str)}
+    changes = []
+    for row in active:
+        before = old.pop((row["kind"], row["name"]), None)
+        status = "new"
+        if before is not None:
+            if type(row.get("onset")) is int and type(before.get("onset")) is int:
+                if row["onset"] == before["onset"]:
+                    difference = severity.get(row["severity"], 0) - severity.get(before["severity"], 0)
+                    status = "worsened" if difference > 0 else "improved" if difference < 0 else "continuing"
+                else:
+                    status = "new episode"
+            else:
+                status = "seen again"
+        changes.append(dict(row, status=status))
+    for row in old.values():
+        changes.append(dict(row, status="resolved"))
+    return changes
+
+
+def followup_patients(record, residents, owner, game, group, now):
+    previous = {}
+    for round_ in reversed(record["rounds"]):
+        if round_["group"] != group or not 0 < now - round_["tick"] <= 4:
+            continue
+        for case in round_["patients"]:
+            if isinstance(case, dict) and isinstance(case.get("cat"), str) and isinstance(case.get("conditions"), list):
+                previous.setdefault(case["cat"], case["conditions"])
+    result = []
+    for patient in residents:
+        if not present(patient, owner, game):
+            continue
+        active = conditions(patient)
+        old = previous.get(patient.ID, [])
+        if active or old:
+            result.append(dict(cat=patient.ID, conditions=active, followups=compare_conditions(active, old)))
+    return result
+
+
+def case_summary(patient):
+    changes = patient.get("followups")
+    if changes is None:
+        return ", ".join(condition["name"] for condition in patient["conditions"])
+    labels = {
+        "new": "first check", "new episode": "new episode", "seen again": "seen again",
+        "continuing": "ongoing", "improved": "less severe", "worsened": "more severe", "resolved": "no longer present",
+    }
+    return ", ".join(f"{row['name']} ({labels[row['status']]})" if row["status"] == "resolved"
+                     else f"{row['name']} ({row['severity']}; {labels[row['status']]})" for row in changes)
+
+
 def proposal(owner, game):
     from .medical_care import residents
 
@@ -106,11 +161,8 @@ def proposal(owner, game):
     timing, reason = timetable(owner, game, people)
     if reason:
         return None, reason
-    patients = [
-        dict(cat=cat.ID, conditions=conditions(cat))
-        for cat in residents(owner, game, actor)
-        if present(cat, owner, game) and conditions(cat)
-    ]
+    group = str(actor.status.group_ID)
+    patients = followup_patients(record, residents(owner, game, actor), owner, game, group, now)
     if not patients:
         return (
             None,
@@ -119,7 +171,7 @@ def proposal(owner, game):
     return dict(
         completed=False,
         tick=now,
-        group=str(actor.status.group_ID),
+        group=group,
         actor=actor.ID,
         crew=[cat.ID for cat in people],
         patients=patients,
@@ -168,7 +220,6 @@ def practice_preview(value, choice, cat, owner, game):
 
 
 def narrative(value, choice, owner):
-    names = [str(owner.all_cats[row["cat"]].name) for row in value["patients"]]
     if value["pupil"]:
         teacher = owner.all_cats[value["crew"][1]]
         text = f"You make the rounds beside {teacher.name}. " + (
@@ -182,11 +233,10 @@ def narrative(value, choice, owner):
             if choice == "review"
             else "You ask your apprentice to describe the changes they notice, then explain what to watch for and when to call you. "
         )
-    text += (
-        "You check on "
-        + ", ".join(names)
-        + " and discuss the care they currently need. "
-    )
+    text += " You record the findings from each check."
+    for patient in value["patients"]:
+        name = owner.all_cats[patient["cat"]].name
+        text += f" {name}: {case_summary(patient)}."
     text += (
         "The lesson gives you practice observing real cases. " if value["pupil"] else ""
     )
@@ -246,6 +296,8 @@ def commit(owner, game, shown, choice):
                     "care-observation:" + condition["kind"] + ":" + condition["name"]
                     for condition in patient["conditions"]
                 ]
+                topics.extend("care-followup:" + condition["kind"] + ":" + condition["name"] + ":" + condition["status"]
+                              for condition in patient["followups"])
                 require(
                     learn(
                         cat,
@@ -258,6 +310,7 @@ def commit(owner, game, shown, choice):
                             tick=current["tick"],
                             supervisor=crew[1].ID if current["pupil"] else actor.ID,
                             conditions=deepcopy(patient["conditions"]),
+                            followups=deepcopy(patient["followups"]),
                         ),
                         preserve_history=True,
                     ),
@@ -286,6 +339,23 @@ def commit(owner, game, shown, choice):
                             key: episode.get(key) for key in ("kind", "name", "onset")
                         },
                     )
+        patient_changes = {}
+        for patient in current["patients"]:
+            cat = owner.all_cats[patient["cat"]]
+            if cat.moons < 2:
+                continue
+            changes = {}
+            for healer in crew:
+                if healer is cat:
+                    continue
+                opinion = cat.relationships.get(healer.ID)
+                if opinion is not None and opinion.like < -20:
+                    continue
+                recovered = any(item["status"] in ("resolved", "improved") for item in patient["followups"])
+                changes[healer.ID] = change(cat, healer, (("trust", 2 if recovered else 1),),
+                                            f"{healer.name} checked {cat.name}'s condition during medicine-den rounds.")
+            if changes:
+                patient_changes[cat.ID] = changes
         row = dict(
             schema=1,
             tick=current["tick"],
@@ -298,6 +368,7 @@ def commit(owner, game, shown, choice):
             text=text,
             experience=experience,
             changes=effects,
+            patient_changes=patient_changes,
             clinical_practice=practice,
         )
         history_beginning(actor).setdefault(KEY, dict(schema=1, rounds=[]))[
@@ -323,7 +394,19 @@ def commit(owner, game, shown, choice):
             recipients=current["crew"],
             observers=current["crew"],
         )
-        game.cur_events_list.append(
-            Single_Event(escape(text), ["health"], [cat.ID for cat in participants])
-        )
+        for case in current["patients"]:
+            patient = owner.all_cats[case["cat"]]
+            people = list({cat.ID: cat for cat in [*crew, patient]}.values())
+            if len(people) < 2:
+                continue
+            clinicians = ", ".join(str(cat.name) for cat in crew if cat is not patient)
+            account = f"{clinicians} checked on {patient.name}: {case_summary(case)}."
+            brook_record_life(people, game.clan.age, game.clan.name, "Patient check-in", account,
+                              dict(ww_tick=current["tick"], patient=patient.ID, crew=current["crew"],
+                                   followups=deepcopy(case["followups"]), private=True,
+                                   relationship_changes=patient_changes.get(patient.ID, {})),
+                              key=source + "|case|" + patient.ID, observers=[cat.ID for cat in people])
+        event = Single_Event(escape(text), ["health"], [cat.ID for cat in participants])
+        event._ww_event_unknown_fields = {"ww_clinic_witnesses": current["crew"]}
+        game.cur_events_list.append(event)
         return deepcopy(row)

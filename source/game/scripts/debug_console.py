@@ -1,3 +1,7 @@
+"""
+Stores the DebugMenu class and the DebugMode class
+"""
+
 import pygame
 import pygame_gui
 import html
@@ -12,7 +16,9 @@ from scripts.ui.theme import get_text_box_theme
 
 
 class DebugMenu(UIWindow):
-
+    """
+    The ClanGen debug menu, useful for debugging.
+    """
 
     def __init__(self, rect, manager):
         super().__init__(
@@ -67,15 +73,17 @@ class DebugMenu(UIWindow):
         self.process_event(ev)
 
     def process_command(self, raw_command: str):
-
-
+        """
+        Processes a string containing the command and it's arguments and calls
+        the appropriate command's callback.
+        """
         command_list = raw_command.split(" ")
         args = command_list[1:]
         command = command_list[0]
 
         commandFound = False
         for cmd in commandList:
-            if command in cmd._aliases:
+            if command in cmd._aliases:  # pylint: disable=protected-access
                 commandFound = True
                 if not cmd.bypass_conjoined_strings:
                     _args = []
@@ -100,8 +108,8 @@ class DebugMenu(UIWindow):
                     for subcommand in cmd.sub_commands:
                         if (
                             args[0]
-                            in subcommand._aliases
-                        ):
+                            in subcommand._aliases  # pylint: disable=protected-access
+                        ):  # pylint: disable=protected-access
                             args = args[1:]
                             cmd = subcommand
                             break
@@ -143,13 +151,15 @@ class DebugMenu(UIWindow):
         return super().process_event(event)
 
     def push_line(self, line: str):
-
-
+        """
+        Appends a string and a newline to the command log.
+        """
         self.log.append_html_text(html.escape(line + "\n"))
 
     def push_multiline(self, lines: str):
-
-
+        """
+        Appends multiple lines to the command log.
+        """
         for line in lines.split("\n"):
             self.push_line(line)
 
@@ -158,7 +168,10 @@ class DebugMenu(UIWindow):
 
 
 class DebugMode:
-
+    """
+    A utility class that stores the debug menu and other debugging related
+    UI elements.
+    """
 
     debug_menu: DebugMenu = None
     coords_display = None
@@ -168,8 +181,9 @@ class DebugMode:
         self.rebuild_console()
 
     def toggle_debug_mode(self):
-
-
+        """
+        Toggles the debug menu.
+        """
         if self.debug_menu.visible == 0:
             self.debug_menu.show()
             self.debug_menu.command_line.focus()
@@ -177,8 +191,9 @@ class DebugMode:
             self.debug_menu.hide()
 
     def rebuild_console(self):
-
-
+        """
+        Rebuilds the debug menu and other debugging related UI elements.
+        """
         self.coords_display = pygame_gui.elements.UILabel(
             pygame.Rect((0, 0), (-1, -1)),
             "(0, 0)",
@@ -201,8 +216,11 @@ class DebugMode:
         )
 
     def pre_update(self, clock):
+        """
+        Updates *before* the UI has been drawn.
+        """
 
-
+        # Showcoords
         if game.debug_settings["showcoords"]:
             if self.coords_display.visible == 0:
                 self.coords_display.show()
@@ -230,7 +248,9 @@ class DebugMode:
                 self.fps_display.hide()
                 self.fps_display.set_text("(0, 0)")
 
+        # Showbounds
 
+        # visual_debug_mode
         if game.debug_settings["visualdebugmode"]:
             if not MANAGER.visual_debug_active:
                 MANAGER.set_visual_debug_mode(True)
@@ -239,8 +259,9 @@ class DebugMode:
                 MANAGER.set_visual_debug_mode(False)
 
     def post_update(self, screen):
-
-
+        """
+        Updates *after* the UI has been drawn.
+        """
         self.debug_menu.window_stack.move_window_to_front(self.debug_menu)
         if game.debug_settings["showbounds"]:
             elements = MANAGER.ui_group.visible

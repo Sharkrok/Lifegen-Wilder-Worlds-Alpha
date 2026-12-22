@@ -6,6 +6,8 @@ def back_screen(screen, game):
 
     dens = (GameScreen.LEADER_DEN, GameScreen.WARRIOR_DEN, GameScreen.MED_DEN)
     previous = game.last_screen_forupdate
+    # Visiting another den replaces the shared previous-screen field. Returning
+    # to that den would make its Back button send the player straight here again.
     if (previous is None or previous == screen.name or previous in dens
             or previous == GameScreen.PROFILE and game.last_screen_forProfile in dens):
         return GameScreen.CAMP

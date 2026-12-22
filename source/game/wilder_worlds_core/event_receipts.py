@@ -1,3 +1,5 @@
+"""Neutral immutable event provenance; no feature modules or game imports."""
+
 from copy import deepcopy
 from hashlib import sha256
 import json

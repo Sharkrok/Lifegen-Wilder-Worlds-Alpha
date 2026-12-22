@@ -1,3 +1,4 @@
+"""Observe committed native interaction boundaries without replaying effects."""
 from collections import Counter
 from functools import wraps
 import logging
@@ -103,7 +104,7 @@ class Boundary:
                 state.extra['interaction_sequence'] = sequence
                 state.dirty = True
         except Exception:
-
+            # Observability must never fail a completed native interaction.
             logger.exception('Interaction result could not be recorded')
         return False
 

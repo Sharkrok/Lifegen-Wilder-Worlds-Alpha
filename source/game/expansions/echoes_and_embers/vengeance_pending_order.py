@@ -60,6 +60,8 @@ def dispatch(villain, key, owner, game, rng, *, record=None):
 
         if advance(villain, key, owner, game, record=record):
             return True
+        # A sick traveller or a booked night can delay one household for weeks.
+        # Leave their choice in place while other Clan business continues.
         field = next((job[1] for job in ready if job[1] != "pending_escape_choices"), None)
         if field is None:
             return None

@@ -64,6 +64,8 @@ def checked(root, relative):
 
 
 def direct_path(value):
+    # A short Windows name and its full spelling can point at the same
+    # folder. Check the path for links before expanding the existing part.
     path = Path(value).absolute()
     if ".." in path.parts:
         raise ValueError("Save migration scopes must be direct absolute paths")
@@ -84,6 +86,7 @@ def direct_path(value):
 
     if existing is None:
         raise ValueError("The drive containing your saves is unavailable.")
+    # The Clan folder and its metadata need not exist on the first save.
     return existing.resolve(strict=True) / path.relative_to(existing)
 
 
@@ -107,6 +110,7 @@ def scopes(values):
 
 def inventory(values):
     def unreadable(error):
+        # A skipped folder would look like a deletion during rollback.
         raise error
 
     result = []
@@ -150,6 +154,8 @@ def source_path(values, row):
 
 
 def _replace(source, target):
+    # Windows may still have a handle open on a freshly written backup.
+    # Retry just the rename. Running the save again could advance the Clan twice.
     for delay in (0.02, 0.05, 0.1, 0.2):
         try:
             return os.replace(source, target)
@@ -171,6 +177,8 @@ def write_json(path, value):
 
 
 def _pump_window():
+    # A manual save runs on the display thread. Let Windows repaint while
+    # the disk is busy, but leave game input for the next frame.
     if threading.current_thread() is threading.main_thread():
         pygame = sys.modules.get("pygame")
         if pygame is not None and pygame.display.get_init():
@@ -198,6 +206,8 @@ def file_batch():
             finish_one()
         pending.append(pool.submit(callback, *args))
 
+    # All disk writes must stop before the surrounding transaction can
+    # compare files or put the original save back after an error.
     with ThreadPoolExecutor(max_workers=12, thread_name_prefix="ClanSave") as pool:
         try:
             yield schedule
@@ -224,6 +234,8 @@ def cat_files(writer, encode, relationships=None):
 
     with file_batch() as schedule:
         def save_file(path, record):
+            # Relationships and histories can change as we move to the next
+            # cat. Only send the finished text to the disk workers.
             text = record if type(record) is str else encode(record, indent=4)
             stale.discard(Path(path))
             schedule(write_changed, path, text)
@@ -275,6 +287,8 @@ def locked(parent):
 def _save_snapshot(folder, values, rows):
     from zipfile import ZipFile
 
+    # Manual saves discard the backup on success. One uncompressed file
+    # lets the disk commit the whole snapshot in a single flush.
     path = io_path(checked(folder, "snapshot.zip"))
     with path.open("xb") as stream:
         with ZipFile(stream, "w") as archive:
@@ -296,6 +310,8 @@ def _open_snapshot(folder, values, rows):
     snapshot = checked(folder, "snapshot")
     if io_path(snapshot).exists():
         return
+    # Recovery can be interrupted too. Publish a complete directory only
+    # after all files have been read. The normal recovery checks follow.
     scratch = checked(folder, "unpacking-" + uuid.uuid4().hex)
     io_path(scratch).mkdir()
     with ZipFile(io_path(checked(folder, "snapshot.zip"))) as archive:
@@ -442,6 +458,8 @@ def run(
                     != backup_parent
                 ):
                     raise ValueError("Committed backup left the recovery directory")
+                # A short recovery folder can contain much longer cat history
+                # paths. Use the same Windows path form we used to copy them.
                 shutil.rmtree(io_path(folder))
             except (OSError, ValueError):
                 logger.warning(

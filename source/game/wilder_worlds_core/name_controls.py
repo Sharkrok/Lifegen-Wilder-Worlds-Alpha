@@ -47,6 +47,8 @@ def identities(widget, value, cats, game):
         elif value != widget.text and not widget.text_kwargs:
             ids = ()
         else:
+            # A plain control has one hit area. A sentence mentioning several cats
+            # needs individual text links before it can offer a reliable preview.
             ids = cards.bindings(widget, cats).get(value.strip(), ())
     return ids
 

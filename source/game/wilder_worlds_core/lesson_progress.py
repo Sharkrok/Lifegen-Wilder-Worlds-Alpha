@@ -185,3 +185,71 @@ def lesson_reward(
         experience_cap=cap,
         skill_cap=skill_cap,
     )
+
+
+RECALLED = "ww_last_skill_recall"
+ARCHIVE = "ww_skill_archive"
+
+
+def archived_points(cat):
+    raw = (cat.history.beginning or {}).get(ARCHIVE, {})
+    if not isinstance(raw, dict):
+        return {}
+    return {path: points for path, points in raw.items()
+            if isinstance(path, str) and type(points) is int and 0 < points <= 29}
+
+
+def remember_specialties(cat):
+    from scripts.cat.skills import SkillPath
+
+    prior = archived_points(cat)
+    saved = dict(prior)
+    for skill in (cat.skills.primary, cat.skills.secondary):
+        if skill and not skill.interest_only and skill.path not in (SkillPath.STAR, SkillPath.DARK):
+            saved[skill.path.name] = max(saved.get(skill.path.name, 0), skill.points)
+    if saved != prior:
+        history_beginning(cat)[ARCHIVE] = saved
+
+
+
+def recall_offer(cat, game, path):
+    """Use a cat's own recorded practice to recover a previously learned skill."""
+    from scripts.cat.skills import Skill, SkillPath, GROUP_UNIQUE_SKILLS
+    from integration.quarter_moon.clock import Calendar
+
+    if (cat is not game.clan.your_cat or cat.dead or cat.moons < 12
+            or getattr(game, "_ww_weekly_turn_processing", False)):
+        return None
+    if path in (SkillPath.STAR, SkillPath.DARK) or any(
+            skill and skill.path == path for skill in (cat.skills.primary, cat.skills.secondary)
+    ):
+        return None
+    for group, unique in GROUP_UNIQUE_SKILLS.items():
+        if path in unique and cat.status.group != group:
+            return None
+    row = practice_records(cat).get(path.name, {})
+    points = max(row.get("points", 0), archived_points(cat).get(path.name, 0))
+    if points < Skill.tier_ranges[0][0]:
+        return None
+    history = cat.history.beginning or {}
+    now = Calendar.load(game.clan.age, getattr(game.clan, "_ww_weekly_clock", None)).tick
+    if history.get(RECALLED) == now:
+        return None
+    old = cat.skills.secondary
+    return dict(path=path.name, points=min(points, Skill.point_range[1]),
+                tick=now, replaces=old.path.name if old else None)
+
+
+def recall_skill(cat, game, path, expected):
+    from scripts.cat.skills import Skill
+    from scripts.game_structure.game.switches import Switch, switch_set_value
+
+    offer = recall_offer(cat, game, path)
+    if offer is None or offer != expected:
+        return False
+    remember_specialties(cat)
+    history = history_beginning(cat)
+    cat.skills.secondary = Skill(path, points=offer["points"], interest_only=False)
+    history[RECALLED] = offer["tick"]
+    switch_set_value(Switch.saved_clan, False)
+    return True

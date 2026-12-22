@@ -1,3 +1,5 @@
+"""Retained native family escape planning/effects; provenance retained privately."""
+
 from . import vengeance_clans as vclans
 from .vengeance_rules import vengeance_companions
 

@@ -1,3 +1,4 @@
+"""Read-only name ideas from native cat objects. No random draws or save access."""
 from dataclasses import dataclass
 from itertools import zip_longest
 import re
@@ -25,7 +26,7 @@ TRIBUTES = {
 
 CATEGORIES = ('Appearance', 'Family', 'Personality', 'Skills', 'Litter story')
 
-
+# Creative associations with the recorded trait, not new personality scores.
 PERSONALITY_THEMES = (
     ('kind|compassionate|loving|sweet|trusting|sincere|honest|polite|humble', ('Dove', 'Bloom', 'Clover', 'Honey', 'Willow', 'Soft')),
     ('fierce|bloodthirsty|bold|daring|fearless|bullying|vengeful|competitive', ('Flame', 'Thorn', 'Hawk', 'Blaze', 'Storm', 'Lion')),
@@ -81,7 +82,7 @@ def personality_prefixes(cat):
 
 
 def skill_prefixes(cat):
-
+    # Native newborn naming shows ??? instead of skill labels before one moon.
     if getattr(cat, 'moons', 1) < 1:
         return []
     groups = []
@@ -118,8 +119,11 @@ def suffixes(cat, custom_suffix=False):
 
 
 def name_ideas(cat, cats, custom_suffix=False, limit=8, hidden=None, category=None):
+    """Bounded ancestry walk; IDs, not names, determine relatives.
 
-
+    Suggestions are creative associations, not inheritance claims. Missing
+    ancestors are skipped; generating suggestions never loads or creates cats.
+    """
     if limit <= 0:
         return ()
     if category is not None and category not in CATEGORIES:
@@ -171,8 +175,8 @@ def name_ideas(cat, cats, custom_suffix=False, limit=8, hidden=None, category=No
         if re.search(pattern, eyes.upper()):
             prefixes.extend((part, f'Inspired by {eyes.lower()} eyes.') for part in values)
             break
-
-
+    # Cycle through inspirations so a six-button view does not hide every eye or
+    # marking idea behind six coat ideas. Family is first when records exist.
     groups = (prefixes[:family_end], prefixes[family_end:coat_end],
               prefixes[coat_end:markings_end], prefixes[markings_end:])
     prefixes = [item for row in zip_longest(*groups) for item in row if item is not None]
@@ -187,8 +191,8 @@ def name_ideas(cat, cats, custom_suffix=False, limit=8, hidden=None, category=No
     elif category == 'Litter story':
         from .litter_experiences import ideas
         prefixes = ideas(cat, hidden)
-
-
+    # All loaded records participate: a tribute must not accidentally impersonate
+    # an existing relative or reuse the target's current name.
     used = {str(other.name).casefold() for other in cats.values()}
     seen_prefixes = set()
     themed = []

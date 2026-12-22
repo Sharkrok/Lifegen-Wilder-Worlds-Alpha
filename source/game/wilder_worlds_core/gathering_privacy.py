@@ -26,6 +26,8 @@ def death_subjects(facts):
 
 
 def needs_speaker(fact, deaths):
+    # The death itself is public. A second account of the attack can give
+    # away the cause before the leader has even been asked.
     key = fact.get("key", "")
     if not isinstance(key, str):
         return False
@@ -48,6 +50,8 @@ def visible_facts(report):
     for fact in report.get("facts", ()):
         if private(fact):
             continue
+        # Older reports may have a second copy of a warning in the bulletin.
+        # The speaker's decision is the one that counts.
         if "disclosures" in report and needs_speaker(fact, deaths):
             continue
         yield fact

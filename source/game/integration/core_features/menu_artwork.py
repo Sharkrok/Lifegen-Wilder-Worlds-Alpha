@@ -6,13 +6,8 @@ import random
 import tempfile
 import time
 
-COLLECTIONS = (('polish', 'Polish Covers'), ('lifegen', 'LifeGen artwork'))
+COLLECTIONS = (('lifegen', 'LifeGen artwork'),)
 UPSTREAM_MENUS = ('.feather.brain..png', '.feather.brain.2.png', 'anvil.png', 'artistictrashpanda.png', 'bandit_wcue.png', 'catpaw616.png', 'catskeepmealive.png', 'crystalclear_emma.jpg', 'freakyyyyyfrost.png', 'hexamoron.png', 'iirxkatrii.png', 'maracutz.jpg', 'mightyguncat.png', 'natamalchance.png', 'omniscient_lynx.jpg', 'orvidfanatic.jpg', 'smightyguncat.png', 'spiral_kitty.png', 'spiral_kitty2.png', 'st.rmii.png', 'sxns_the_skeleton.png', 'sxns_the_skeleton2.png', 'thainalan.png', 'thatonesleepychild.png')
-POLISH_EXCLUDED = ('brook_official_Cover-006-0.png', 'brook_official_Cover-101-0.png',
- 'brook_official_Cover-103-0.png', 'brook_official_Cover-104-0.png',
- 'brook_official_Cover-032-0.png', 'brook_official_Cover-033-0.png',
- 'brook_official_Cover-140-0.png', 'brook_official_Cover-143-0.png',
- 'brook_official_Cover-145-0.png', 'brook_official_Cover-136-0.png')
 
 
 def preference_path():
@@ -22,17 +17,17 @@ def preference_path():
 
 def normalize(enabled):
     if not isinstance(enabled, (list, tuple, set)):
-        return ('polish',)
+        return ('lifegen',)
     result = tuple(key for key, _ in COLLECTIONS if key in enabled)
-    return result or ('polish',)
+    return result or ('lifegen',)
 
 
 def load_preferences(path=None):
     try:
         data = json.loads((Path(path) if path is not None else preference_path()).read_text(encoding='utf-8'))
-        return normalize(data.get('enabled')) if isinstance(data, dict) else ('polish',)
+        return normalize(data.get('enabled')) if isinstance(data, dict) else ('lifegen',)
     except (OSError, ValueError, TypeError):
-        return ('polish',)
+        return ('lifegen',)
 
 
 def save_preferences(enabled, path=None):
@@ -52,10 +47,7 @@ def save_preferences(enabled, path=None):
 
 def eligible_names(files, enabled):
     enabled = normalize(enabled)
-    return sorted(name for name in files if
-        ('polish' in enabled and name.startswith(('brook_official_Cover-', 'brook_official_Polish-'))
-         and name.endswith('.png') and name not in POLISH_EXCLUDED)
-        or ('lifegen' in enabled and name in UPSTREAM_MENUS))
+    return sorted(name for name in files if 'lifegen' in enabled and name in UPSTREAM_MENUS)
 
 
 def installed_collections(files):

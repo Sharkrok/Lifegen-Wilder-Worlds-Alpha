@@ -2,6 +2,8 @@ from enum import Enum
 
 
 class Herb(Enum):
+    yew_berries = "yew_berries"
+    honey = "honey"
     elder_leaves = "elder_leaves"
     cobwebs = "cobwebs"
     daisy = "daisy"

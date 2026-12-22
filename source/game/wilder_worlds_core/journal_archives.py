@@ -1,3 +1,4 @@
+"""Inspect immutable journal branches without rewriting historical identities."""
 from copy import deepcopy
 import hashlib
 import json
@@ -14,8 +15,11 @@ def is_archive(name):
 
 
 def inspect_archives(save_directory, *, decoder=None):
+    """Verify content addresses and, in a native worker, the full journal schema.
 
-
+    Decode at the branch's own latest observation, not the current save date.
+    A retained future belongs to its historical owner even after a save copy.
+    """
     root = Path(save_directory).absolute()
     if root.resolve() != root:
         raise ValueError('Linked journal archive directory requires review')
@@ -58,7 +62,7 @@ def inspect_archives(save_directory, *, decoder=None):
         if any(type(moon) is not int or moon < 0 for moon in clock):
             raise ValueError('Malformed journal archive observation date')
         if decoder is not None:
-
+            # Native decoder owns health, actors, roles, ordering and week rules.
             state = decoder(deepcopy(document), document['clan'], max(clock),
                             deepcopy(document.get('snapshot', {})), week=3)
             if state.error or state.backup is not None:

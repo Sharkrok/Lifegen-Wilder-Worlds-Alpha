@@ -55,7 +55,19 @@
             "DRY HERBS": "body",
             "DRY CATMINT": "head",
             "DRY NETTLES": "head",
-            "DRY LAURELS": "head"
+            "DRY LAURELS": "head",
+            "CREEPING ZINNIA BRACELET": "paw",
+            "VINE BRACELET": "paw",
+            "PINECONE": "head",
+            "SHINING BEDSTRAW": "head",
+            "CREEPING ZINNIA": "head",
+            "GREEK VALERIAN": "head",
+            "LARKSPUR": "head"
+        },
+        {
+            "GHOST ORCHID": "head",
+            "PINE PINK ORCHID": "head",
+            "ACORN": "head"
         }
     ]
 }

@@ -1,3 +1,4 @@
+"""Exact dates for weekly kit proposals; legacy moon-only dates stay imprecise."""
 from integration.quarter_moon.clock import Calendar
 from integration.quarter_moon.persistence import CAT_KEY
 from .legacy_kit_chronology import LegacyChronology,KEY as LEGACY_KEY

@@ -4,7 +4,7 @@ import pygame_gui
 
 from scripts.game_structure import game
 from scripts.game_structure.screen_settings import MANAGER
-from scripts.ui.scale import ui_scale, ui_scale_value
+from scripts.ui.scale import ui_scale
 from scripts.ui.windows.window_base_class import GameWindow
 from scripts.ui.elements.surface_image_button import UISurfaceImageButton
 from scripts.ui.generate_button import get_button_dict, ButtonStyles
@@ -67,48 +67,50 @@ def close(owner):
 
 
 def attach(owner):
-    flirt = owner.profile_elements.get("flirt")
-    if flirt is None:
-        return
     first, second = game.clan.your_cat, owner.the_cat
-    cross = policy.cross_request(first, second, game)
-    reason = policy.reason(first, second, game, Pregnancy_Events, get_clan_setting)
-    is_affair = cross is None and policy.affair(first, second)
-    if reason and cross is None and not policy.direct(first, second):
+    if (first is None or second is None or first is second or first.dead or second.dead
+            or min(first.moons, second.moons) < 14):
         return
-    title = "Affair" if is_affair else "Mate"
-    tip = reason or ("Talk about kits when you next meet." if cross is not None else "")
-    rect = flirt.relative_rect.copy()
-    rect.x -= rect.width + ui_scale_value(6)
-    icon = pygame.Surface((34, 34), pygame.SRCALPHA)
-    cream, dark = (235, 226, 190), (105, 101, 86)
-    pygame.draw.rect(icon, cream, (6, 7, 22, 18))
-    pygame.draw.polygon(icon, cream, [(8, 24), (8, 29), (14, 24)])
-    heart = [
-        (0, 1),
-        (1, 0),
-        (3, 0),
-        (4, 1),
-        (5, 0),
-        (7, 0),
-        (8, 1),
-        (8, 4),
-        (4, 8),
-        (0, 4),
-    ]
-    for x in (8, 18):
-        pygame.draw.polygon(icon, dark, [(x + px, 11 + py) for px, py in heart])
-    images = {
-        key: surface.copy()
-        for key, surface in get_button_dict(ButtonStyles.ICON, (34, 34)).items()
-    }
-    for key, surface in images.items():
-        glyph = pygame.transform.scale(icon, surface.get_size())
-        if key == "disabled":
-            glyph.set_alpha(110)
-        surface.blit(glyph, (0, 0))
-        if key == "hovered":
-            surface.fill((215, 215, 215, 255), special_flags=pygame.BLEND_RGBA_MULT)
+    cross = policy.cross_request(first, second, game)
+    direct = policy.direct(first, second)
+    if cross is None and not direct and not (
+        first.is_dateable(second, age_restriction=False)
+        and second.is_dateable(first, age_restriction=False)
+    ):
+        return
+    reason = policy.reason(first, second, game, Pregnancy_Events, get_clan_setting)
+    # Show eligible adult interactions even when the current week or bond blocks them.
+    is_affair = not reason and cross is None and policy.affair(first, second)
+    title = "Affair" if is_affair else "Mate / Kits"
+    tip = reason or ("Talk about kits when you next meet." if cross is not None else "Ask about having kits.")
+    rect = ui_scale(pygame.Rect((300, 148), (34, 34)))
+    from scripts.game_structure import image_cache
+
+    # Use the same button frame, palette and two-pixel grid as the native flirt icon.
+    images = {}
+    for state, filename in (("normal", "flirt.png"), ("hovered", "flirt_hover.png"),
+                            ("selected", "flirt_hover.png"), ("disabled", "flirt_unavailable.png")):
+        surface = image_cache.load_image("resources/images/buttons/" + filename).copy()
+        cream = (239, 229, 207, 255)
+        background = surface.get_at((6, 16))
+        for y in range(surface.get_height()):
+            for x in range(surface.get_width()):
+                if surface.get_at((x, y)) == cream:
+                    surface.set_at((x, y), background)
+        bubble = ("..#########..", ".###########.", "#############",
+                  "#############", "#############", "#############",
+                  ".###########.", "..#########..", "...##........", "...#.........")
+        for y, line in enumerate(bubble, 3):
+            for x, pixel in enumerate(line, 2):
+                if pixel == "#":
+                    pygame.draw.rect(surface, cream, (x * 2, y * 2, 2, 2))
+        heart = (".#.#.", "#####", ".###.", "..#..")
+        for start in (3, 9):
+            for y, line in enumerate(heart, 5):
+                for x, pixel in enumerate(line, start):
+                    if pixel == "#":
+                        pygame.draw.rect(surface, background, (x * 2, y * 2, 2, 2))
+        images[state] = surface
     button = UISurfaceImageButton(
         rect,
         "",
@@ -116,9 +118,9 @@ def attach(owner):
         manager=MANAGER,
         tool_tip_text=title + (" · " + escape(tip) if tip else ""),
         object_id="@buttonstyles_icon",
-        container=flirt.ui_container,
-        starting_height=flirt._layer,
+        starting_height=2,
     )
+    button._ww_partner_action_title = title
     owner.profile_elements[KEY] = button
     if reason:
         button.disable()

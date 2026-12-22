@@ -7,7 +7,8 @@ from .hearing_jurisdiction import current_group
 
 KEY = "ww_recent_camp_scenes"
 
-
+# All four cats gain respect for the organizer and like them a bit less.
+# They can see the point of the job and still wish someone else had done it.
 CHORES = (
     "m_c wakes r_c1, r_c2, r_c3, and r_c4 for stretches. Nobody else thinks they need to start before dawn.",
     "r_c1, r_c2, r_c3, and r_c4 finally get the last thorn out of the bedding. m_c finds another one.",
@@ -19,7 +20,7 @@ CHORES = (
     "r_c1, r_c2, r_c3, and r_c4 spend ages trying to creep past m_c. Even the slightest rustle means starting over.",
 )
 
-
+# Here all five gain comfort and like for each other.
 COMPANY = (
     "m_c, r_c1, r_c2, r_c3, and r_c4 stretch out together and trade stories until their jaws ache from yawning.",
     "r_c1 starts a story and m_c, r_c2, r_c3, and r_c4 take turns making up the ending.",
@@ -30,7 +31,8 @@ COMPANY = (
     "r_c4 digs a little hollow for a pebble game. m_c, r_c1, r_c2, and r_c3 stay for one more round, then another.",
 )
 
-
+# These are alternate tellings of the same interaction. Keep the cast,
+# constraints and direction of the original relationship changes.
 SCENES = {
     "morning_stretches": CHORES,
     "group_5_pos_chillstretches": COMPANY,
@@ -73,8 +75,8 @@ def _fits(condition, weather):
 
 
 def _recent(book, group, tick):
-
-
+    # Keep template numbers, never the speakers or the words they used.
+    # The last four weeks also cover a moon skip interrupted by a choice.
     history = book.extra.setdefault(KEY, {})
     if not isinstance(history, dict):
         return None
@@ -91,6 +93,8 @@ def _recent(book, group, tick):
     return recent
 
 
+# The camp roll knows how the two cats feel about each other. Only the
+# Gathering report knows who actually went. Keep the same relationship effect.
 GATHERING_LINES = {
     "m_c and r_c heckled another Clan at the Gathering together.": (
         "m_c and r_c spend half the night trying to make each other laugh.",
@@ -202,7 +206,8 @@ def scene_line(game, actor, interaction, choose, *, other=None):
     if group is None or not isinstance(getattr(book, "extra", None), dict):
         return render(choose(lines))
 
-
+    # Use the same single draw as the original scene. Picking a different
+    # line shouldn't reroll the next cat's day.
     first = choose(range(len(lines)))
     tick = weekly_weather.tick(game)
     choices = SCENES.get(interaction.id)
@@ -215,8 +220,8 @@ def scene_line(game, actor, interaction, choose, *, other=None):
                 "m_c, r_c1, and r_c2 took a sunbath and had a little small talk.",
             )
         if stock:
-
-
+            # A two-line scene only rolls 0 or 1. Rotate the starting pair
+            # so the other lines get a turn even in a small Clan.
             if len(choices) > len(lines):
                 first += tick % len(choices)
             lines = choices
@@ -243,7 +248,8 @@ def scene_line(game, actor, interaction, choose, *, other=None):
         if best is None or when < best[0]:
             best = (when, key, line)
 
-
+    # A custom interaction might only have one line. It can carry a
+    # specific injury or consequence, so keep its account intact.
     if best is None:
         return render(lines[first % len(lines)])
     _, key, line = best

@@ -1,3 +1,4 @@
+"""Isolate native record projections, RNG and family caches for reviewed changes."""
 from contextlib import contextmanager
 from copy import copy,deepcopy
 import random,sys,threading
@@ -7,7 +8,7 @@ _active=False
 
 @contextmanager
 def native_random(seed):
-
+    """Route only native cat-generation modules to a private generator."""
     rng=random.Random(seed);changed=[]
     methods={id(getattr(random,name)):getattr(rng,name) for name in
         ('random','randint','randrange','choice','choices','sample','shuffle','uniform','getrandbits')}
@@ -44,7 +45,7 @@ def isolated_generation(parents,seed):
             Cat._living_clan_cache=None;Cat._living_clan_cache_len=-1
             Cat.id_iter=copy(saved['id_iter'])
             native_names.prefix_history=list(prefix_history)
-
+            # Native coat inheritance reads the parent pelt. Isolate that input.
             for identifier in parents:
                 parent=copy(Cat.all_cats[identifier]);parent.pelt=deepcopy(parent.pelt);parent.status=deepcopy(parent.status)
                 Cat.all_cats[identifier]=parent
@@ -110,3 +111,5 @@ def offices(game):
     return dict(leader=identifier(clan.leader),deputy=identifier(clan.deputy),medicine_cat=identifier(clan.medicine_cat),
         leader_lives=clan.leader_lives,med_cat_list=list(clan.med_cat_list),med_cat_number=clan.med_cat_number,
         just_died=[identifier(v) for v in game.just_died],to_grieve=[identifier(v) for v in game.dead_cats_to_grieve])
+
+

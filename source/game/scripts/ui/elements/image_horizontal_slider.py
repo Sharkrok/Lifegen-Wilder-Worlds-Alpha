@@ -6,7 +6,11 @@ from scripts.ui.scale import ui_scale_value
 
 
 class UIImageHorizontalSlider(pygame_gui.elements.UIHorizontalSlider):
-
+    """
+    a subclass of UIHorizontalSlider, this is really only meant for one size and appearance of slider, though could
+    be modified to allow for more customizability.  As we currently only use horizontal sliders in one spot and I
+    don't foresee future additional sliders, I will leave it as is for now.
+    """
 
     def __init__(
         self,
@@ -39,7 +43,7 @@ class UIImageHorizontalSlider(pygame_gui.elements.UIHorizontalSlider):
         self.right_limit_position = self.scrollable_width
         self.scroll_position = self.scrollable_width / 2
 
-
+        # kill the sliding button that the UIHorizontalSlider class makes, then make it again
         self.sliding_button.kill()
         self.sliding_button = UIImageButton(
             pygame.Rect(
@@ -55,12 +59,12 @@ class UIImageHorizontalSlider(pygame_gui.elements.UIHorizontalSlider):
             visible=self.visible,
         )
 
-
+        # reset start value, for some reason it defaults to 50 otherwise
         self.set_current_value(start_value)
-
+        # set hold range manually since using UIImageButton breaks it?
         self.sliding_button.set_hold_range((self.background_rect.width, 100))
 
-
+        # kill and remake the left button
         self.left_button.kill()
         self.left_button = UIImageButton(
             pygame.Rect((0, 0), (self.arrow_button_width, self.background_rect.height)),
@@ -74,7 +78,7 @@ class UIImageHorizontalSlider(pygame_gui.elements.UIHorizontalSlider):
             visible=self.visible,
         )
 
-
+        # kill and remake the right button
         self.right_button.kill()
         self.right_button = UIImageButton(
             pygame.Rect(

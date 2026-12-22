@@ -14,7 +14,7 @@ from scripts.ui.scale import ui_scale, ui_scale_value
 
 
 class SelectFocusClansWindow(GameWindow):
-
+    """This window allows the user to select the clans to be sabotaged, aided or raided in the focus setting."""
 
     def __init__(self, *, draft=None):
         super().__init__(
@@ -37,7 +37,7 @@ class SelectFocusClansWindow(GameWindow):
         self.checkboxes = {}
         self.refresh_checkboxes()
 
-
+        # Text
         self.texts = {}
         self.texts["prompt"] = pygame_gui.elements.UITextBox(
             "windows.focus_prompt",

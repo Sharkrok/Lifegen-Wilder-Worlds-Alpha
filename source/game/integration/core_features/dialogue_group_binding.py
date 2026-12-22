@@ -1,3 +1,4 @@
+"""Preserve native realm policy while enforcing concrete saved group identity."""
 from functools import wraps
 
 

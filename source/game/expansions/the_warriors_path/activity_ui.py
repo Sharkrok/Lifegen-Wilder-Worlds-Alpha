@@ -301,12 +301,34 @@ def status_label(row, owner, game, *, past=False):
             "Unavailable" if activities.request_error(owner, game, row) else "Available"
         )
     if player.ID in row["participants"]:
-        return (
-            "Assigned"
-            if row["kind"] in ("camp", "rest") or player.ID in row["mentors"]
-            else "Booked"
-        )
+        requested = row["requests"].get(player.ID, {}).get("status") == "approved"
+        return "Booked" if requested or row.get("optional") else "Assigned"
     return "Scheduled"
+
+
+def next_personal(value, player, group):
+    if not value:
+        return None
+    candidates = [
+        row for row in value["plans"] + value.get("personal_outings", [])
+        if row["group"] == group and player.ID in row["participants"]
+        and row["status"] in ("planned", "active") and time_slots.reserved(row)
+    ]
+    return min(candidates, key=lambda row: (row["status"] != "active", time_slots.PERIODS.index(row["period"]), row["id"]), default=None)
+
+
+def agenda_text(owner, game, value):
+    player = game.clan.your_cat
+    row = next_personal(value, player, current_group(player, game.clan))
+    if row:
+        leader = owner.all_cats.get(row["leader"])
+        partner = " with " + str(leader.name) if leader and leader is not player else ""
+        action = "Continue" if row["status"] == "active" else "Next: " + time_slots.LABELS[row["period"]] + " —"
+        return f"{action} {activity_title(row)}{partner}."
+    free = [time_slots.LABELS[period] for period in time_slots.PERIODS if time_slots.occupant(player, period, game) is None]
+    if free:
+        return "No outstanding duties. Free time: " + ", ".join(free) + "."
+    return "You've finished your plans for the week. You can advance when ready."
 
 
 def needs_reminder(owner, game, value):
@@ -314,8 +336,8 @@ def needs_reminder(owner, game, value):
 
     player = game.clan.your_cat
     group = current_group(player, game.clan)
-
-
+    # The weekly simulation already runs assigned lessons. Don't stop the
+    # skip for an invitation to a different group when a lesson is booked.
     training = auto_train() and any(
         row["kind"] == "training" and row["status"] == "planned"
         and row["group"] == group and player.ID in row["participants"]
@@ -329,6 +351,8 @@ def needs_reminder(owner, game, value):
             continue
         if row["status"] == "active" and player.ID in row["participants"]:
             return True
+        if player.ID not in row["participants"] or not time_slots.reserved(row):
+            continue
         if training and (
             player.ID not in row["participants"]
             or row["kind"] == "training" and not row.get("mentor_lesson")
@@ -415,7 +439,9 @@ class WeeklyActivities:
         self.meetings = values[5] if len(values) > 5 else False
         self.advancing = values[3] if len(values) > 3 else advancing
         activity_native.ensure(game, owner)
-        own = activities.assigned(game.clan.your_cat, game)
+        own = next_personal(activities.current(game), game.clan.your_cat, current_group(game.clan.your_cat, game.clan))
+        if saved is None and own is not None:
+            self.selected = own["id"]
         self.period = (
             values[4]
             if len(values) > 4
@@ -660,10 +686,11 @@ class WeeklyActivities:
             self.rows.sort(
                 key=lambda row: (
                     self.game.clan.your_cat.ID not in row["participants"],
+                    row["status"] != "active",
+                    row["status"] != "planned",
                     bool(activities.request_error(self.owner, self.game, row))
                     if not self.past
                     else False,
-                    row["status"] != "planned",
                     row["period"],
                     row["id"],
                 )
@@ -675,7 +702,7 @@ class WeeklyActivities:
                 if self.past
                 else "Choose dusk or night to meet a mate or a trusted friend across the border."
                 if self.meetings
-                else "Choose one activity for each part of the day. You can leave time free."
+                else agenda_text(self.owner, self.game, value)
             )
         except activities.ActivityError as error:
             self.rows = []
@@ -714,7 +741,7 @@ class WeeklyActivities:
             + "</b>",
             container=left,
         )
-
+        # Let a long party take more room instead of cutting off the last name.
         entries = []
         height = 0
         for row in self.rows:
@@ -775,7 +802,7 @@ class WeeklyActivities:
                 if self.past
                 else "No one can meet you then. You can get to know cats from other Clans at Gatherings."
                 if self.meetings
-                else "No activities or invitations at this time.",
+                else "No group is planned for this time. Talk to Clanmates in camp, arrange an outing, or leave it free.",
                 container=left,
             )
         row = next((row for row in self.rows if row["id"] == self.selected), None)

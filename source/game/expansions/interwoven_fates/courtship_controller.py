@@ -77,15 +77,15 @@ def _advance(owner, game, rng):
             logging.getLogger(__name__).warning(
                 "Lunar meeting retained for review: %s", error
             )
-    group = current_group(game.clan.your_cat, game.clan)
     actors = []
     for actor in roster:
         try:
+            group = current_group(actor, game.clan)
             beginning = actor.history.beginning
             if beginning is not None and not isinstance(beginning, dict):
                 raise ValueError("Unsupported encounter actor history")
             if (
-                member(actor, group)
+                group is not None and member(actor, group)
                 and actor.moons >= 6
                 and available(actor, game)
                 and (beginning or {}).get("brook_cross_encounter_checked_moon")
@@ -233,6 +233,7 @@ def encounter(game, actor, *, expected_clan, expected_tick, rng=random):
     partner = participants[0]
     if (
         not courtship.valid(actor, partner)
+        or partner is game.clan.your_cat and actor is not game.clan.your_cat
         or records.find(actor, partner) is not None
         or not available(partner, game)
     ):

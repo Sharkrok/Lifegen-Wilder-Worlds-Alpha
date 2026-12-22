@@ -409,7 +409,7 @@ def known_goal(mentor, pupil, game):
 
 
 def lesson_words(account, own):
-
+    """Report the words to the listener without replaying the original scene."""
     pupil = account["names"][account["learner"]]
     teacher = account["names"][account["assessor"]]
     if account["training_check"]:
@@ -451,7 +451,7 @@ def open_topic(speaker, player, owner, game, offered):
         words = lesson if offered.get("result_known") else f"{status} {lesson}"
         full = f"“{words}” {speaker.name} tells you." if receiving else f"“{words}” you tell {speaker.name}."
     else:
-
+        # Older saves may describe the event in narration rather than a quote.
         full = ("" if offered.get("result_known") else report + " ") + details(account)
     block = {
         ui.META: dict(lesson=deepcopy(offered), lesson_completed=False),

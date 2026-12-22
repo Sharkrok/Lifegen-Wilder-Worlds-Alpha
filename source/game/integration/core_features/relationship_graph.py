@@ -1,3 +1,4 @@
+"""Stage revived links, neutral missing records and native family caches off-line."""
 from contextlib import contextmanager
 from copy import copy,deepcopy
 from dataclasses import dataclass
@@ -103,10 +104,10 @@ class RelationshipLinks:
 
 
 def refresh_family(actors):
-
+    """Rebuild existing actors as native loading does, without newborn updates."""
     from scripts.cat_relations.inheritance import Inheritance
-
-
+    # Preserve caches for unavailable faded actors; current actors receive fresh
+    # constructors. The surrounding graph context restores the live cache map.
     Inheritance.all_inheritances={i:c for i,c in Inheritance.all_inheritances.items() if i not in actors}
     current=list(actors.values())
     for cat in current:cat.inheritance=None
@@ -129,8 +130,10 @@ def stage(game,original,*,lifecycle,living_only=False,record_overrides=None):
                 from integration.quarter_moon.social import KEY as weekly_key
                 if weekly_key in saved:row[weekly_key]=deepcopy(saved[weekly_key])
                 else:row.pop(weekly_key,None)
-
-
+    # A living review without mate changes does not change family ties.
+    # Mentor and apprentice links are not part of native inheritance. Rebuilding every cat's inheritance graph here is unnecessary
+    # and blocks the profile for large saves. Native materialization still
+    # validates every changed relationship at commit time.
     if living_only and not any('mate' in changes for changes in plan.actors.values()):
         from .interaction_repair import relation as validate_relation
         for owner, rows in plan.relationships.items():
@@ -152,8 +155,8 @@ def stage(game,original,*,lifecycle,living_only=False,record_overrides=None):
                 relation._ww_weekly_social=deepcopy(getattr(relation,'_ww_weekly_social',None))
                 relation.cat_from=actors[owner];relation.cat_to=actors[other]
                 relation.mate=row['mates'];relation.family=row['family']
-
-
+                # Native setters append tier metadata and can adjust neutral
+                # scores. Load the reviewed values before restoring that metadata.
                 relation.no_longer_neutral=[]
                 for field in repair.STATS:setattr(relation,field,row[field])
                 relation.log=deepcopy(row['log']);relation.no_longer_neutral=deepcopy(row['no_longer_neutral'])

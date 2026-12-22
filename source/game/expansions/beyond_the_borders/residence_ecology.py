@@ -19,7 +19,7 @@ def identity_seed(scope):
 
 
 def review(state, supported=None):
-
+    """Validate generated ownership/provenance without changing saved data."""
     ecology = state.get("ecology")
     if ecology is None:
         if any(
@@ -100,7 +100,7 @@ def propose(state, supported):
     known = {
         site["biome"].casefold()
         for site in state["sites"].values()
-        if site["biome"].casefold() not in ("unknown", "afterlife")
+        if not site.get("region") and site["biome"].casefold() not in ("unknown", "afterlife")
     }
     if known - set(allowed):
         raise ValueError(

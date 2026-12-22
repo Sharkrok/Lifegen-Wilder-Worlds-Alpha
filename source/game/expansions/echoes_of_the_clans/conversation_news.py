@@ -6,8 +6,8 @@ PREFIXES = {"rank": "role", "litter": "litter", "death": "death"}
 
 
 def audience(report):
-
-
+    # A place in the proposed delegation isn't proof the cat went.
+    # Check the final roll for that same Clan, even if the cat has moved since.
     attendance = report.get("attendance")
     if not isinstance(attendance, dict):
         return []
@@ -26,7 +26,7 @@ def audience(report):
 
 
 def announced_cause(report, item, announcer):
-
+    """Only the decision for this death and this speaker can supply an answer."""
     key = item["key"] + "|cause"
     if key not in (report.get("shared_disclosures") or ()):
         return None
@@ -68,7 +68,7 @@ def facts(speaker, owner, game):
         listeners = audience(report)
         if speaker.ID not in listeners:
             continue
-
+        # Conversations and the Gathering bulletin share the same privacy rules.
         rows = [item for item in report.get("facts", ()) if isinstance(item, dict)]
         for item in visible_facts(dict(report, facts=rows)):
             if not isinstance(item.get("key"), str):

@@ -1,3 +1,5 @@
+"""Edit the current Clan's name lists without rolling any cats or changing a save on Cancel."""
+
 from . import feature_ui as ui
 from . import name_generation as policy
 

@@ -87,6 +87,10 @@ def install_cats(owner, game):
         if local_death(cat, game):
             if cat not in game.dead_cats_to_grieve:
                 game.dead_cats_to_grieve.append(cat)
+            if body:
+                from .event_records import announce_death
+
+                announce_death(game, cat, group)
         else:
             game.dead_cats_to_grieve[:] = [
                 cause for cause in game.dead_cats_to_grieve if cause is not cat
@@ -116,8 +120,8 @@ def bind_clan(text, cats):
 
 
 def _weekly_notice(text, match, cats, claim):
-
-
+    # The vigil decides who stays, and sometimes there's no body to bury.
+    # Only shorten the stock announcement that assumes a funeral took place.
     if not text.endswith(" final resting place.") or "circle of mourners" not in text:
         return None
     single = len(cats) == 1

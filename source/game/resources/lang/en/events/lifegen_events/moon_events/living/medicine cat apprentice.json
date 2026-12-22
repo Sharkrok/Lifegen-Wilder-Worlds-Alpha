@@ -651,7 +651,7 @@
         "types": [
             "general"
         ],
-        "event": "You hide an injury that you recieved while gathering herbs, not wanting to waste them when other cats might need them more."
+        "event": "You hide an injury that you received while gathering herbs, not wanting to waste them when other cats might need them more."
     },
     "rare32": {
         "cats": {

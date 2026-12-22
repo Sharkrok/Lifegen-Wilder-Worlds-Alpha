@@ -1,3 +1,4 @@
+"""Optional local customs. Only the cats who heard something react to it."""
 from copy import deepcopy
 
 from .clan_relations import groups
@@ -60,8 +61,8 @@ def witness(game, cat, rule, *, kept=False, claim=None, subject=None, words=None
     group = current_group(actor, game.clan)
     if not group or cat is actor or current_group(cat, game.clan) != group:
         return
-
-
+    # A false claim can come to light weeks later. Never reconstruct an old
+    # law from today's settings, including on saves from before this record.
     if rule == "testimony":
         if not claim or claim.get("truth_required") is not True:
             return
@@ -93,7 +94,7 @@ BREACHES = {
 
 
 def breaches(actor, group, game):
-
+    """Only use rules the listener actually saw broken in this Clan."""
     book = (actor.history.beginning or {}).get(HONOR, {})
     history = book.get(group, {}) if isinstance(book, dict) else {}
     entries = history.get("entries") if isinstance(history, dict) else None
@@ -119,7 +120,7 @@ def settled(entry, game):
         return False
     if "accepted" in reply:
         return reply["accepted"] is True
-
+    # Older replies only saved the change in trust.
     return type(reply.get("trust")) in (int, float) and reply["trust"] > 0
 
 
@@ -214,7 +215,7 @@ def answer(owner, game, action):
 
 
 def review(owner, game, index, button, x, y):
-
+    """Shared by the leader's den and the player's Clan stories."""
     rows = recent(game)
     if not rows:
         return "There’s nothing to look back on yet."

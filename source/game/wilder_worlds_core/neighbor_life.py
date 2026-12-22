@@ -245,9 +245,16 @@ def after_week(game, owner, rng=None):
         _social(world, tick, a, b, clans, native, rng)
     from .neighbor_company import advance as camp_company
 
-    camp_company(world, tick, rosters, native, owner, game, _event)
-    for group, roster in neighboring_rosters(owner, clans).items():
+    rosters = neighboring_rosters(owner, clans)
+    for group, roster in rosters.items():
         mentors(owner, group, roster=roster)
+    from . import camp_life, faith_reflections, war_council
+
+    stories = camp_life.advance(world, tick, owner, game, native)
+    occupied = {identifier for story in stories for identifier in story["actors"]}
+    camp_company(world, tick, rosters, native, owner, game, _event, occupied=occupied)
+    war_council.advance(world, tick, owner, game, native)
+    faith_reflections.advance(owner, game, tick)
     observe(world, game, owner.all_cats)
     world["last_tick"] = tick
     write(game.clan, world)

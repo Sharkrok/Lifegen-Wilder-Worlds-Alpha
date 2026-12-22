@@ -16,6 +16,8 @@ def residents(owner, group):
 
 
 def neighboring_rosters(owner, groups):
+    # Keep registry order for the weekly draw. Take a fresh snapshot after
+    # encounters, since a cat may have moved or died in the meantime.
     rosters = {group: [] for group in groups}
     for cat in owner.all_cats.values():
         if cat.dead or cat.faded or getattr(cat, "example", False) or cat.moons < 0:
@@ -27,6 +29,8 @@ def neighboring_rosters(owner, groups):
 
 
 def population(home_size, season, rng):
+    # Use the selected Clan's actual roster, rather than giving every neighbor
+    # the same large population regardless of the world the player chose.
     size = max(8, round(max(8, home_size) * rng.uniform(0.8, 1.2)))
     apprentices = rng.randint(max(1, size // 12), max(2, size // 5))
     kit_limit = max(2, size // (8 if season == "Leaf-bare" else 5))
@@ -182,6 +186,8 @@ def ensure(game, owner, *, initialize=None):
                     parents = rng.choice(suitable) if suitable else ()
                     if parents:
                         used_parents.update(parent.ID for parent in parents)
+                    # Littermates share an age; unrelated pupils need not form
+                    # one identical age cohort in every Clan.
                     litter = min(remaining, rng.randint(1, 3))
                     for _ in range(litter):
                         create(role, age, parents)

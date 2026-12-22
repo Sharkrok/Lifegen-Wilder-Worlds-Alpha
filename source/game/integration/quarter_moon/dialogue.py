@@ -1,3 +1,8 @@
+"""Reviewed English dialogue revisions for the weekly campaign clock.
+
+Past memories, ages, Gatherings and explicit lunar plans remain in moons.
+Only these exact scene lines change; filters, choices and effects are retained.
+"""
 from copy import deepcopy
 from functools import wraps
 

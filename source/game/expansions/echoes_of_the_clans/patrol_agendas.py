@@ -29,6 +29,8 @@ SEASONS = {
 }
 PATROLS = {"hunting": "hunting patrol", "border": "border patrol", "med": "herb patrol"}
 
+# These are questions the Clans can ask before anyone has gone out.
+# Only the patrol journal can tell us what the cats actually found.
 QUESTIONS = {
     "Newleaf": (
         "Where is prey starting to return?",
@@ -100,6 +102,8 @@ def _empty_pile(report):
 
 
 def _missing_herbs(report):
+    # Herb keys end in the missing plants and the moon. A neighboring
+    # Clan also has its group ID in front of the plant names.
     for row in report.get("facts", ()):
         if row.get("group") != player_group(report):
             continue
@@ -136,6 +140,8 @@ def _heard_warning(state, warning, home, partner):
 
 
 def _boundary(state, report, partners):
+    # Keep the two sides of a dispute together. An agreement on another
+    # stretch of the same border doesn't tell us where this line runs.
     home = player_group(report)
     latest = {}
     for row in state.get("patrol_reports", ()):
@@ -150,6 +156,7 @@ def _boundary(state, report, partners):
         ):
             continue
         site = (other, row["territory"])
+        # The journal records weeks, so a tie can't prove the dispute ended.
         stamp = (row["moon"], row["week"], row["boundary"] in UNSETTLED)
         if site not in latest or stamp > latest[site][0]:
             latest[site] = stamp, row
@@ -167,6 +174,7 @@ def _scouting_source(row, kind):
         return False
     finding = border_accounts.far_border(row)
     if kind == "hunting":
+        # Only the outer border can be picked on the hunting screen.
         return row.get("border_kind") == "outer" and finding in border_accounts.HUNTING_SIGNS
     return kind == "border" and finding in border_accounts.UNFINISHED
 
@@ -185,6 +193,7 @@ def _scouting(state, report, kind):
             or not 0 <= report["moon"] - row["moon"] <= 2
         ):
             continue
+        # A second patrol might have finished the route before the Gathering.
         if kind == "border" and any(
             later.get("group") == home and later.get("border_site") == row["border_site"]
             and border_accounts.far_border(later) in border_accounts.COVERED
@@ -294,6 +303,8 @@ def _matches(plan, patrol):
 
 
 def _in_time(plan, patrol, meeting, reports):
+    # A patrol can meet its deadline even if the Clans have to wait until
+    # next season to trade news. Never reopen a request that already expired.
     due = plan["due_moon"]
     heard = meeting["moon"]
     return (
@@ -741,6 +752,8 @@ def _sighting(plan, patrol):
 def _answer(plan, candidates, reports):
     if plan["kind"] == "border":
         if "warning" in plan:
+            # An unrelated patrol on this route can report back, but only
+            # a matching encounter tells the Clans more about the animal.
             return max(
                 candidates,
                 key=lambda row: (_sighting(plan, row), row["moon"], row["week"]),
@@ -752,6 +765,8 @@ def _answer(plan, candidates, reports):
                 row["moon"], row["week"],
             ))
         if "boundary_report" in plan:
+            # A patrol may renew the scent after the two sides met.
+            # Only their meeting tells us what they agreed to.
             return max(
                 candidates,
                 key=lambda row: (
@@ -766,6 +781,8 @@ def _answer(plan, candidates, reports):
     wanted = set(_missing_herbs(origin)) if not _outbreak(origin) else set()
 
     def relevance(row):
+        # A later outing can answer a question the first patrol couldn't.
+        # If no one brought anything back, the last search still counts.
         found = row["effects"].get("gathered", {})
         if plan["kind"] == "hunting":
             match = int(bool(found.get("prey")))
@@ -848,6 +865,8 @@ def prepare(owner, game, report, *, automatic=False):
             effect = effect_text([str(speaker.name), str(listener.name)], changes)
             if clan_change:
                 effect += " Relations between their Clans improve."
+            # Keep the full account in Plans even when the same patrol has
+            # already given a warning in Clan news.
             account = f"{speaker.name} reports {patrol_account(patrol, game.clan)}".rstrip()
             text = f"{shared} {account} {effect}"
             announced = patrol["id"] in published_patrols(game, report)

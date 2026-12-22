@@ -107,7 +107,15 @@ class QueenScreen(Screens):
         self.previous_page_button = UISurfaceImageButton(ui_scale(pygame.Rect((125, 579), (34, 34))), Icon.ARROW_LEFT, get_button_dict(ButtonStyles.ICON, (34, 34)), object_id='@buttonstyles_icon', starting_height=0)
         self.next_page_button = UISurfaceImageButton(ui_scale(pygame.Rect((291, 579), (34, 34))), Icon.ARROW_RIGHT, get_button_dict(ButtonStyles.ICON, (34, 34)), object_id='@buttonstyles_icon', starting_height=0)
         self.activity_text = pygame_gui.elements.UITextBox('Choose an activity!', ui_scale(pygame.Rect((55, 110), (400, 40))), object_id=get_text_box_theme('#text_box_34_horizcenter'), manager=MANAGER)
+        # CHECKMERGE redo. this screen lol
+        # self.activities = UIDropDown(
+        #     pygame.Rect((60, 150), (150, 35)),
         self.activities = pygame_gui.elements.UIDropDownMenu(['mossball', 'playfight', 'lecture', 'clean', 'tell story', 'scavenger hunt'], self.activity, ui_scale(pygame.Rect((100, 150), (150, 35))), manager=MANAGER)
+        #     parent_text=self.activity,
+        #     item_list=["mossball", "playfight", "lecture", "clean", "tell story", "scavenger hunt"],
+        #     manager=MANAGER,
+        #     starting_selection=["mossball"]
+        # )
         self.confirm_mentor = UISurfaceImageButton(ui_scale(pygame.Rect((290, 150), (104, 34))), 'Play!', get_button_dict(ButtonStyles.SQUOVAL, (104, 34)), object_id='@buttonstyles_squoval', starting_height=0)
         self.activity_box = pygame_gui.elements.UITextBox('', ui_scale(pygame.Rect((100, 180), (300, 200))), object_id=get_text_box_theme('#text_box_26'), manager=MANAGER)
         self.activity_highlight = None
@@ -127,7 +135,7 @@ class QueenScreen(Screens):
                 self.press_activity_arrow(self.activities.current_state.open_button)
                 if highlight is not None:
                     self.highlight_activity(highlight)
-        self.update_selected_cat()
+        self.update_selected_cat()  # Updates the image and details of selected cat
         self.update_cat_list()
 
     def exit_screen(self):
@@ -264,6 +272,7 @@ class QueenScreen(Screens):
     def get_success(self):
         queen = self.the_cat
         kit = self.selected_cat
+        #influences on success chances: exp, relationship, skill
         chance = 50
         if queen.experience_level == 'untrained':
             chance = 40
@@ -313,7 +322,7 @@ class QueenScreen(Screens):
         return text
 
     def update_selected_cat(self):
-
+        """Updates the image and information on the currently selected mentor"""
         for ele in self.selected_details:
             self.selected_details[ele].kill()
         self.selected_details = {}
@@ -327,16 +336,19 @@ class QueenScreen(Screens):
             self.selected_details['selected_image'] = pygame_gui.elements.UIImage(ui_scale(pygame.Rect((425, 150), (150, 150))), pygame.transform.scale(self.selected_cat.sprite, (150, 150)), manager=MANAGER)
             stats = f'Courage: {self.selected_cat.courage}\nCompassion: {self.selected_cat.compassion} \nIntelligence: {self.selected_cat.intelligence} \nEmpathy: {self.selected_cat.empathy}'
             self.selected_details['selected_info'] = pygame_gui.elements.UITextBox(stats, ui_scale(pygame.Rect((580, 162), (105, 125))), object_id='#text_box_22_horizcenter_vertcenter_spacing_95', manager=MANAGER)
-            name = str(self.selected_cat.name)
-            if 11 <= len(name):
+            name = str(self.selected_cat.name)  # get name
+            if 11 <= len(name):  # check name length
                 short_name = str(name)[0:9]
                 name = short_name + '...'
             self.selected_details['mentor_name'] = pygame_gui.elements.ui_label.UILabel(ui_scale(pygame.Rect((445, 115), (110, 30))), name, object_id='#text_box_34_horizcenter', manager=MANAGER)
 
     def update_cat_list(self):
-
+        """Updates the cat sprite buttons. """
         valid_mentors = self.chunks(self.get_valid_cats(), 15)
+        # If the number of pages becomes smaller than the number of our current page, set
+        #   the current page to the last page
         self.current_page = max(1, min(self.current_page, len(valid_mentors)))
+        # Handle which next buttons are clickable.
         if len(valid_mentors) <= 1:
             self.previous_page_button.disable()
             self.next_page_button.disable()
@@ -352,6 +364,7 @@ class QueenScreen(Screens):
         display_cats = []
         if valid_mentors:
             display_cats = valid_mentors[self.current_page - 1]
+        # Kill all the currently displayed cats.
         for ele in self.cat_list_buttons:
             self.cat_list_buttons[ele].kill()
         self.cat_list_buttons = {}
@@ -373,7 +386,9 @@ class QueenScreen(Screens):
             i += 1
 
     def get_valid_cats(self):
+        """Get a list of valid mates for the current cat"""
         group = self.nursery_group()
+        # Behold! The uglest list comprehension ever created!
         return [cat for cat in Cat.all_cats_list if _ww_activity_kit(cat, group)]
 
     def on_use(self):

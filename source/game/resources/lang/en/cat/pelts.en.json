@@ -137,6 +137,36 @@
         "FAWN": {
             "one": "fawn",
             "many": "fawn"
-        }
+        },
+        "SOOT": {
+            "one": "gray",
+            "many": "gray"
+        },
+        "HONEY": {
+            "one": "honey-gold",
+            "many": "honey-gold"
+        },
+        "SUNSHINE": {
+            "one": "golden",
+            "many": "golden black"
+        },
+        "MALLOW": {
+            "one": "brown",
+            "many": "light brown"
+        },
+        "BLOSSOM": {
+            "one": "cream",
+            "many": "cream"
+        },
+        "DAWN": {
+            "one": "cream",
+            "many": "bimetallic"
+        },
+        "RUST": {
+            "one": "brown",
+            "many": "rusted brown"
+        },
+        "Freckled": "freckled",
+        "Freckled_long": "unusually dotted %{color}"
     }
 }

@@ -1,3 +1,4 @@
+"""Run save checks with the game that requested the copy."""
 import hashlib
 import os
 from pathlib import Path
@@ -15,7 +16,7 @@ def command(executable, env):
 
 
 def snapshot(validate):
-
+    """Use the launcher's verified cache, or fingerprint standalone source."""
     if getattr(sys, "frozen", False) or os.environ.get("WILDER_WORLDS_CONTRIBUTOR_ROOT"):
         return validate(os.environ["WILDER_WORLDS_CONTRIBUTOR_ROOT"])
     return source_snapshot(Path(__file__).resolve().parents[1])

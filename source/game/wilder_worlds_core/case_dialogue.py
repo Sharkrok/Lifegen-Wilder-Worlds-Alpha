@@ -1,8 +1,9 @@
+"""Private replies on the trail of a Clanmate's death."""
 from dialogue.voices import disposition, temperament, upbringing
 
 
 def willing(cat, player):
-
+    """A cat with second thoughts can keep a secret even if they still like you."""
     rel = cat.relationships.get(player.ID)
     return (rel is not None and rel.trust >= 25 and rel.like >= 20
             and disposition(cat, player) not in ("hostile", "guarded"))
@@ -22,7 +23,7 @@ def help_offer(cat, player, victim):
 
 
 def reply(cat, player, victim, culprit, *, share=False, repeat=False):
-
+    """Only pass a name through to speech when the speaker can actually share it."""
     feeling = disposition(cat, player)
     manner = temperament(cat)
     name = cat.name
@@ -56,7 +57,7 @@ def reply(cat, player, victim, culprit, *, share=False, repeat=False):
 
 
 def challenge(cat, player, victim):
-
+    # A failed challenge should never identify the murderer by the response alone.
     feeling = disposition(cat, player)
     if feeling in ("close", "devoted"):
         return f"{cat.name} takes a step back. “You really think I could do that? After everything you and I have been through?”"
@@ -101,7 +102,7 @@ def stand(cat, player, victim, killer, informed, promised):
 
 
 def reluctance(cat, player, killer):
-
+    """Someone protecting a loved one may hesitate even with a friend."""
     if cat is killer:
         return 25 if temperament(cat) == "blunt" else 15
     if disposition(cat, killer) in ("close", "devoted"):
@@ -142,7 +143,7 @@ def listen(cat, player, victim):
 
 
 def compare(cat, player, matches):
-
+    """Compare only what the MC has actually collected. Never certify a suspect."""
     if not receptive(cat, player):
         return f"“Find somebody else to do your sniffing.” {cat.name} flicks the hairs back at you."
     if not matches:

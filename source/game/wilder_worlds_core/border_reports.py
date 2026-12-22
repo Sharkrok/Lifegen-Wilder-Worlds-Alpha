@@ -859,7 +859,7 @@ def _pending_reports(owner, game):
 def receive_returned(owner, game):
     from .read_queries import scope
 
-
+    # Delivery can change who knows what. Finish checking the roster first.
     with scope(game):
         pending = _pending_reports(owner, game)
     if not pending:

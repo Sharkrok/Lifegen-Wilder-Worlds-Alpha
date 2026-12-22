@@ -1,3 +1,5 @@
+"""Short nursery scenes for the parents who are here this week."""
+
 _MEMORIES = {}
 
 
@@ -6,6 +8,8 @@ def _moment(story, memory):
     return story
 
 
+# Keep the parent slots in the text. A kit might know just one of two
+# parents, and either of them can be the one who stayed in camp.
 STORIES = {
     "moon_2_one_parent": [
         _moment(

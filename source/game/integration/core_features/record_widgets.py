@@ -1,3 +1,4 @@
+"""Shared native text and button construction for record dialogs."""
 from html import escape
 import pygame
 import pygame_gui

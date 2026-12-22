@@ -1,3 +1,5 @@
+#!/usr/bin/env python3
+# -*- coding: ascii -*-
 from re import sub
 from typing import Dict, Union
 
@@ -229,6 +231,7 @@ class ChangeGenderScreen(Screens):
             manager=MANAGER,
         )
 
+        # In what case would a cat have no genderalign? -key
         if not self.the_cat.genderalign:
             text = self.the_cat.gender_string
         else:
@@ -249,6 +252,7 @@ class ChangeGenderScreen(Screens):
             anchors={"centerx": "centerx"},
         )
 
+        # Save Confirmation
         self.selected_cat_elements["identity_changed"] = pygame_gui.elements.UITextBox(
             "screens.change_gender.identity_changed_confirmation",
             ui_scale(pygame.Rect((385, 247), (400, 40))),
@@ -301,6 +305,7 @@ class ChangeGenderScreen(Screens):
             anchors={"centerx": "centerx"},
         )
 
+        # List the various pronouns
         self.removalboxes_text[
             "container_general"
         ] = pygame_gui.elements.UIScrollingContainer(
@@ -323,6 +328,7 @@ class ChangeGenderScreen(Screens):
             )
             short_name = shorten_text_to_fit(displayname, 170, 13)
 
+            # Create block for each pronounset
             block_rect = ui_scale(pygame.Rect((0, 0), (272, 45)))
             self.elements[f"cat_pronouns_{n}"] = pygame_gui.elements.UIPanel(
                 block_rect,
@@ -346,6 +352,7 @@ class ChangeGenderScreen(Screens):
             )
             self.elements[f"cat_pronouns_{n}"].rebuild()
 
+            # Create remove button
             button_rect = ui_scale(pygame.Rect((0, 0), (24, 24)))
             button_rect.topright = ui_scale_offset((-10, 0))
             self.removalbuttons[f"cat_pronouns_{n}"] = CatButton(
@@ -360,6 +367,7 @@ class ChangeGenderScreen(Screens):
                 anchors={"centery": "centery", "right": "right"},
             )
 
+            # Create UITextBox for pronoun display with clickable remove button
             text_box_rect = ui_scale(pygame.Rect((-20, 0), (200, -1)))
             self.removalboxes_text[f"cat_pronouns_{n}"] = pygame_gui.elements.UITextBox(
                 short_name,
@@ -370,6 +378,8 @@ class ChangeGenderScreen(Screens):
                 anchors={"center": "center"},
             )
 
+            # check if the pronoun set text had to be shortened, if it did then create a tooltip containing full
+            # pronoun set text
             self.buttons[f"{n}_tooltip_cat_pronouns"] = UIImageButton(
                 self.removalboxes_text[f"cat_pronouns_{n}"].rect,
                 "",
@@ -382,6 +392,7 @@ class ChangeGenderScreen(Screens):
 
             n += 1
 
+        # Disable removing is a cat has only one pronoun.
         if n == 1:
             for button_id in self.removalbuttons:
                 self.removalbuttons[button_id].disable()
@@ -401,6 +412,7 @@ class ChangeGenderScreen(Screens):
             container=self.saved_container,
             anchors={"centerx": "centerx"},
         )
+        # List the various pronouns
         self.removalboxes_text[
             "container_general2"
         ] = pygame_gui.elements.UIScrollingContainer(
@@ -435,6 +447,7 @@ class ChangeGenderScreen(Screens):
             else:
                 dict_name_core = f"custom_pronouns_{n}"
 
+            # Create block for each pronounset
             block_rect = ui_scale(pygame.Rect((0, 0), (272, 45)))
             self.elements[f"{n}"] = pygame_gui.elements.UIPanel(
                 block_rect,
@@ -456,6 +469,7 @@ class ChangeGenderScreen(Screens):
             )
             self.elements[f"{n}"].rebuild()
 
+            # Create remove button for each pronounset with dynamic ycoor
             button_rect = ui_scale(pygame.Rect((0, 0), (24, 24)))
             button_rect.topright = ui_scale_offset((-10, 0))
             self.deletebuttons[dict_name_core] = CatButton(
@@ -469,12 +483,16 @@ class ChangeGenderScreen(Screens):
                 manager=MANAGER,
                 anchors={"centery": "centery", "right": "right"},
             )
+            # though we've made the remove button visible, it needs to be disabled so that the user cannnot remove
+            # the defaults.  button is only visible here for UI consistency
             if pronounset in self.pronouns_dict:
                 self.deletebuttons[dict_name_core].disable()
 
+            # the "add" button
             button_rect = ui_scale(pygame.Rect((0, 0), (56, 28)))
             button_rect.topright = ui_scale_dimensions((-5, 0))
             
+            # TODO: update this to use UISurfaceImageButton
             self.addbuttons[dict_name_core] = CatButton(
                 button_rect,
                 "",
@@ -494,6 +512,7 @@ class ChangeGenderScreen(Screens):
             if pronounset in self.the_cat.pronouns:
                 self.addbuttons[dict_name_core].disable()
 
+            # Create UITextBox for pronoun display and create tooltip for full pronoun display
             self.removalboxes_text[dict_name_core] = pygame_gui.elements.UITextBox(
                 short_name,
                 ui_scale(pygame.Rect((-20, 0), (200, -1))),
@@ -505,6 +524,8 @@ class ChangeGenderScreen(Screens):
 
             self.removalboxes_text[dict_name_core].disable()
 
+            # check if the pronoun set text had to be shortened, if it did then create a tooltip containing full
+            # pronoun set text
             self.buttons["tooltip_" + dict_name_core] = UIImageButton(
                 self.removalboxes_text[dict_name_core].rect,
                 "",
@@ -527,6 +548,7 @@ class ChangeGenderScreen(Screens):
         )
 
     def reset_buttons_and_boxes(self):
+        # kills everything when switching cats
         for ele in self.elements:
             self.elements[ele].kill()
         for ele in self.selected_cat_elements:
@@ -554,6 +576,7 @@ class ChangeGenderScreen(Screens):
         if popup is not None and popup.alive():
             popup.kill()
         self._ww_pronoun_window = None
+        # kill everything
         self.back_button.kill()
         del self.back_button
         self.next_cat_button.kill()

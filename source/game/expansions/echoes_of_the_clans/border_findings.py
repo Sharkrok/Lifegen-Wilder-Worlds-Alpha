@@ -1,3 +1,5 @@
+# An apprentice can cross a perfectly clear border. Only reports about
+# the scent line itself tell us whether the Clans agree on its location.
 OPEN = ("disputed", "unclear")
 MARKS = (*OPEN, "agreed", "renewed", "flood")
 

@@ -260,6 +260,9 @@ def after_week(game, following):
         result = after_turn(game, turn)
     else:
         opportunities.refresh(game)
+        from .npc_weekly_contacts import advance as advance_contacts
+
+        advance_contacts(game)
     from .flirt_runtime import advance as advance_flirting
 
     advance_flirting(game)

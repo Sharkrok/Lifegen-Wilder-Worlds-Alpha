@@ -16,6 +16,7 @@ APPRENTICES = frozenset(
 
 
 def is_kit(actor):
+    # The native profile opens Leave Clan at one moon.
     return rank(actor) == "kitten" and 1 <= actor.moons < 6
 
 
@@ -130,11 +131,14 @@ def ask(
                 "The private parent conversation returned an invalid account."
             )
         key = refuge_family.answer_key(row, parent.ID)
+        # This key ties the answer to the occupation, destination and parent.
+        # Reopening the conversation must not reroll the same parent's decision.
         first = key not in refuge_family._answers(actor)
         answer = refuge_family.reply(actor, parent, row, rng)
         history_beginning(actor).setdefault(refuge_family.ANSWERS, {})[key] = deepcopy(
             answer
         )
+        # A second parent's refusal doesn't cancel the first parent's offer.
         previous = saved(actor)
         if answer["agreed"] or not (previous and previous["agreed"]):
             history_beginning(actor)[KEY] = dict(

@@ -104,7 +104,8 @@ class SkillPath(Enum):
         "unshakable Dark Forest link",
     )
 
-
+    # NEW SKILLS --
+    
     EXPLORER = (
         "curious wanderer",
         "knowledgeable explorer",
@@ -232,7 +233,9 @@ class SkillPath(Enum):
         "green nose"
     )
 
+    # LG: outsider-unique skill paths feel free to change the descriptions
 
+    # Kittypet-unique
     TWOLEGCARE = (
         "patient with housefolk",
         "housefolk friend",
@@ -252,7 +255,7 @@ class SkillPath(Enum):
         "show-perfect"
     )
 
-
+    # Loner-unique
     WANDERER = (
         "restless paws",
         "well-traveled",
@@ -272,7 +275,7 @@ class SkillPath(Enum):
         "unbreakable"
     )
 
-
+    # Rogue-unique
     BRAWLER = (
         "scrappy",
         "street brawler",
@@ -292,9 +295,11 @@ class SkillPath(Enum):
         "invisible ambusher"
     )
 
+    STEALTH = ("soft steps", "quiet walker", "silent stalker", "moves like a shadow")
     @staticmethod
     def get_random(exclude: list = (), cat_group: "CatGroup" = None):
-
+        """Get a random path, with more uncommon paths being less common.
+        """
 
         all_unique = set()
         matching_unique = ()
@@ -327,7 +332,7 @@ class SkillPath(Enum):
             for i in list(SkillPath)
             if i not in blocked and i not in uncommon_paths
         ]
-
+        # matching outsider-unique skills get extra weight
         weighted = list(common_paths)
         for skill in matching_unique:
             if skill in common_paths:
@@ -335,6 +340,8 @@ class SkillPath(Enum):
         return random.choice(weighted)
 
 
+# Outsider-group-locked skills. Cats from these groups can roll them; cats
+# from other groups can only get them from a parent.
 GROUP_UNIQUE_SKILLS = {
     CatGroup.HOUSEHOLD: (
         SkillPath.TWOLEGCARE,
@@ -352,6 +359,7 @@ GROUP_UNIQUE_SKILLS = {
         SkillPath.AMBUSHER,
     ),
 }
+    
 
 
 class HiddenSkillEnum(Enum):
@@ -370,7 +378,7 @@ class SkillTypeFlag(Flag):
 
 
 class Skill:
-
+    """Skills handling functions mostly"""
 
     tier_ranges = ((0, 9), (10, 19), (20, 29))
     point_range = (0, 29)
@@ -428,6 +436,7 @@ class Skill:
         SkillPath.SURVIVOR: "surviving",
         SkillPath.BRAWLER: "brawling",
         SkillPath.INTIMIDATOR: "intimidating",
+        SkillPath.STEALTH: "stealth",
         SkillPath.AMBUSHER: "ambushing",
     }
 
@@ -445,13 +454,15 @@ class Skill:
         return f"<Skill: {self.path}, {self.points}, {self.tier}, {self.interest_only}>"
 
     def get_short_skill_string(self):
-
-
+        """
+        Returns a localized short string descriptor of the skill
+        :return: string representing the skill
+        """
         return i18n.t(f"cat.skills.{Skill.short_strings.get(self.path, 'unknown')}")
 
     @staticmethod
     def generate_from_save_string(save_string: str):
-
+        """Generates the skill from the save string in the cat data"""
         if not save_string:
             return None
 
@@ -471,7 +482,8 @@ class Skill:
         interest_only=False,
         cat_group: "CatGroup" = None,
     ):
-
+        """Generates a random skill. If wanted, you can specify a tier for the points
+        value to be randomized within."""
 
         if isinstance(points, int):
             points = points
@@ -503,17 +515,17 @@ class Skill:
 
     @property
     def skill(self):
-
+        """Skill property"""
         return self.path.value[self.tier]
 
     @skill.setter
     def skill(self):
-
+        """Can't set the skill directly with this setter"""
         print("Can't set skill directly")
 
     @property
     def tier(self):
-
+        """Returns the tier level of the skill"""
         if self.interest_only:
             return 0
         for _ran, i in zip(Skill.tier_ranges, range(1, 4)):
@@ -527,30 +539,37 @@ class Skill:
         print("Can't set tier directly")
 
     def get_points_to_tier(self, tier:int):
-
-
+        """This is separate from the tier setter, since it will booonly allow you
+        to set points to tier 1, 2, or 3, and never 0. Tier 0 is retricted to interest_only
+        skills"""
+        
+        # Make sure it in the right range. If not, return.
         if not (1 <= tier <= 3):
             return
-
-
+        
+        # Adjust to 0-indexed ranges list
         return Skill.tier_ranges[tier - 1][0]
 
     def set_points_to_tier(self, tier: int):
+        """This is separate from the tier setter, since it will only allow you
+        to set points to tier 1, 2, or 3, and never 0. Tier 0 is restricted to interest_only
+        skills"""
 
-
+        # Make sure it in the right range. If not, return.
         if not (1 <= tier <= 3):
             return
 
-
+        # Adjust to 0-indexed ranges list
         self.points = Skill.tier_ranges[tier - 1][0]
 
     def get_save_string(self):
-
+        """Gets the string that is saved in the cat data"""
         return f"{self.path.name},{self.points},{self.interest_only}"
-
+    
     def get_skill_from_string(self, string, interest=False, skill_object_only=False):
+        """Returns a SkillPath given a string skill"""
 
-
+        # LG
         if interest:
             interest_string = "True"
         else:
@@ -561,13 +580,17 @@ class Skill:
                 if skill_object_only:
                     return skill
                 return self.generate_from_save_string(f"{skill.name},{Skill.get_points_to_tier(self, tier=max(1,index))},{interest_string}")
-
+            
         return "String not found in any Enum"
 
 
 class CatSkills:
+    """
+    Holds the cats skills, and handled changes in the skills.
+    """
 
-
+    # Mentor Inflence groups.
+    # pylint: disable=unsupported-binary-operation
     influence_flags = {
         SkillPath.TEACHER: SkillTypeFlag.STRONG
         | SkillTypeFlag.AGILE
@@ -629,9 +652,11 @@ class CatSkills:
         SkillPath.SURVIVOR: SkillTypeFlag.STRONG | SkillTypeFlag.SMART,
         SkillPath.BRAWLER: SkillTypeFlag.STRONG | SkillTypeFlag.AGILE,
         SkillPath.INTIMIDATOR: SkillTypeFlag.STRONG | SkillTypeFlag.SOCIAL,
+        SkillPath.STEALTH: SkillTypeFlag.AGILE | SkillTypeFlag.OBSERVANT,
         SkillPath.AMBUSHER: SkillTypeFlag.AGILE | SkillTypeFlag.OBSERVANT,
     }
 
+    # pylint: enable=unsupported-binary-operation
 
     def __init__(
         self,
@@ -672,7 +697,7 @@ class CatSkills:
         hidden_skill: HiddenSkillEnum = None,
         cat_group: "CatGroup" = None,
     ):
-
+        """Generates a new skill"""
         new_skill = CatSkills()
 
         new_skill.hidden = hidden_skill
@@ -724,6 +749,15 @@ class CatSkills:
     def get_skill_dict(self):
         return opaque_records.saved(self,{'primary': self.primary.get_save_string() if self.primary else None, 'secondary': self.secondary.get_save_string() if self.secondary else None, 'hidden': self.hidden.name if self.hidden else None},'skills')
 
+    @staticmethod
+    def _interest_description(skill):
+        if not skill.interest_only or i18n.config.get("locale") != "en":
+            return i18n.t(f"cat.skills.{skill.skill}")
+        subject = skill.get_short_skill_string().lower()
+        if skill.points >= 10:
+            return f"practising {subject}"
+        return i18n.t(f"cat.skills.{skill.skill}")
+
     def skill_string(self, short=False):
         output = []
 
@@ -734,9 +768,9 @@ class CatSkills:
                 output.append(self.secondary.get_short_skill_string())
         else:
             if self.primary:
-                output.append(i18n.t(f"cat.skills.{self.primary.skill}"))
+                output.append(self._interest_description(self.primary))
             if self.secondary:
-                output.append(i18n.t(f"cat.skills.{self.secondary.skill}"))
+                output.append(self._interest_description(self.secondary))
 
         if not output:
             return "???"
@@ -745,12 +779,14 @@ class CatSkills:
         return out
 
     def mentor_influence(self, mentor):
-
+        """Handles mentor influence on the cat's skill
+        :param mentor: the mentor's cat object
+        """
 
         if not mentor:
             return
 
-
+        # Determine if any skills can be effected
         mentor_tags = (
             CatSkills.influence_flags[mentor.skills.primary.path]
             if mentor.skills.primary
@@ -768,7 +804,7 @@ class CatSkills:
             else False
         )
 
-
+        # If nothing can be effected, just return as well.
         if not (can_primary or can_secondary):
             return
 
@@ -791,12 +827,17 @@ class CatSkills:
         return mentor.ID, path, amount_effect
 
     def progress_skill(self, the_cat):
-
-
+        """
+        this function should be run every moon for every cat to progress their skills accordingly
+        :param the_cat: the cat object for affected cat
+        """
+        if the_cat.moons >= 12 and not the_cat.dead and getattr(the_cat, "history", None) is not None:
+            from wilder_worlds_core.lesson_progress import remember_specialties
+            remember_specialties(the_cat)
         if the_cat.status.rank == CatRank.NEWBORN or the_cat.moons <= 0:
             return
 
-
+        # Give a primary is there isn't one already, and the cat is older than one moon.
         if not self.primary:
             parents = [
                 the_cat.fetch_cat(i)
@@ -807,7 +848,7 @@ class CatSkills:
                 i.skills.primary.path for i in parents if i.skills.primary
             ] + [i.skills.secondary.path for i in parents if i.skills.secondary]
 
-
+            # If there are parental paths, flip a coin to determine if they will get a parents path
             if parental_paths and random.randint(0, 1):
                 self.primary = Skill(
                     random.choice(parental_paths),
@@ -825,9 +866,9 @@ class CatSkills:
 
         if the_cat.status.is_clancat:
             if the_cat.status.rank == CatRank.KITTEN:
-
+                # Check to see if the cat gains a secondary
                 if not self.secondary and not int(random.random() * 22):
-
+                    # if there's no secondary skill, try to give one!
                     self.secondary = Skill.get_random_skill(
                         points=0,
                         interest_only=True,
@@ -835,7 +876,7 @@ class CatSkills:
                         cat_group=the_cat.status.group,
                     )
 
-
+                # if the the_cat has skills, check if they get any points this moon
                 if not int(random.random() * 4):
                     amount_effect = random.randint(1, 4)
                     if self.primary and self.secondary:
@@ -847,9 +888,9 @@ class CatSkills:
                         self.primary.points += amount_effect
 
             elif the_cat.status.rank.is_any_apprentice_rank():
-
+                # Check to see if the cat gains a secondary
                 if not self.secondary and not int(random.random() * 22):
-
+                    # if there's no secondary skill, try to give one!
                     self.secondary = Skill.get_random_skill(
                         points=0,
                         interest_only=True,
@@ -857,7 +898,7 @@ class CatSkills:
                         cat_group=the_cat.status.group,
                     )
 
-
+                # Check if they get any points this moon
                 if not int(random.random() * 4):
                     amount_effect = random.randint(2, 5)
                     if self.primary and self.secondary:
@@ -869,7 +910,7 @@ class CatSkills:
                         self.primary.points += amount_effect
 
             elif the_cat.moons > 120:
-
+                # for old cats, we want to check if the skills start to degrade at all, age is the great equalizer
 
                 self.primary.interest_only = False
                 if self.secondary:
@@ -878,13 +919,13 @@ class CatSkills:
                 chance = max(1, 160 - the_cat.moons)
                 if not int(
                     random.random() * chance
-                ):
+                ):  # chance increases as the_cat ages
                     self.primary.points -= 1
                     if self.secondary:
                         self.secondary.points -= 1
             else:
-
-
+                # If they are still in "interest" stage, there is a change to swap primary and secondary
+                # If they are still in "interest" but reached this part, they just graduated.
                 if self.primary.interest_only and self.secondary:
                     flip = random.choices(
                         [False, True],
@@ -899,7 +940,8 @@ class CatSkills:
                 if self.secondary:
                     self.secondary.interest_only = False
 
-
+                # If a cat doesn't can a secondary, have a small change for them to get one.
+                # but, only a first-tier skill.
                 if not self.secondary and not int(random.random() * 300):
                     self.secondary = Skill.get_random_skill(
                         exclude=self.primary.path,
@@ -907,12 +949,14 @@ class CatSkills:
                         cat_group=the_cat.status.group,
                     )
 
-
+                # There is a change for primary to continue to improve throughout life
+                # That chance decreases as the cat gets older.
+                # This is to simulate them reaching their "peak"
                 if not int(random.random() * int(the_cat.moons / 4)):
                     self.primary.points += 1
         else:
-
-
+            # For outside cats, just check interest and flip it if needed.
+            # Going on age, rather than status here.
             if the_cat.age not in (CatAge.KITTEN, CatAge.ADOLESCENT):
                 self.primary.interest_only = False
                 if self.secondary:
@@ -921,10 +965,15 @@ class CatSkills:
     def meets_skill_requirement(
         self, path: Union[str, SkillPath, HiddenSkillEnum], min_tier: int = 0
     ) -> bool:
+        """Check if a cat meets a given skill requirement.
 
+        :param Union[str, SkillPath, HiddenSkillEnum] path: todo: someone describe this amalgam
+        :param int min_tier: the lowest tier of skill that will pass this test
+        :return bool: True if cat meets skill requirement
+        """
 
         if isinstance(path, str):
-
+            # Try to conter to Skillpath or HiddenSkillEnum
             try:
                 path = SkillPath[path]
             except KeyError:
@@ -938,7 +987,7 @@ class CatSkills:
                 return True
         elif isinstance(path, SkillPath):
             if self.primary:
-
+                # LG
                 if min_tier == -1:
                     if path != self.primary.path and (
                         (
@@ -948,12 +997,12 @@ class CatSkills:
                     ):
                         return True
                 else:
-
+                # --
                     if path == self.primary.path and self.primary.tier >= min_tier:
                         return True
 
             if self.secondary:
-
+                # LG
                 if min_tier == -1:
                     if path != self.secondary.path and (
                         (
@@ -963,15 +1012,18 @@ class CatSkills:
                     ):
                         return True
                 else:
-
+                # --
                     if path == self.secondary.path and self.secondary.tier >= min_tier:
                         return True
 
         return False
 
     def check_skill_requirement_list(self, skill_list: list) -> int:
-
-
+        """Takes a whole list of skill requirements in the form
+        [ "SKILL_PATH,MIN_TIER" ... ] and determines how many skill
+        requirements are met. The list format is used in all patrol and event skill
+        restrictions. Returns an integer value of how many skills requirements are met.
+        """
         skills_meet = 0
         min_tier = 0
         for _skill in skill_list:
@@ -993,7 +1045,7 @@ class CatSkills:
 
     @staticmethod
     def get_skills_from_old(old_skill, rank: CatRank, age: CatAge):
-
+        """Generates a CatSkill object"""
         new_skill = CatSkills()
         conversion = {
             "strong connection to StarClan": (SkillPath.STAR, 2),
@@ -1048,3 +1100,6 @@ class CatSkills:
 
 from wilder_worlds_core.specialist_roles import install_skills as _ww_specialist_install_skills
 _ww_specialist_install_skills(CatSkills,Skill,SkillPath)
+
+from wilder_worlds_core.faith_skills import install_skills as _ww_install_faith_skills
+_ww_install_faith_skills(CatSkills, Skill, SkillPath)

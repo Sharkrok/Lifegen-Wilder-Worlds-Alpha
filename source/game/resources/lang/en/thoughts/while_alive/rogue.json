@@ -217,5 +217,12 @@
         "main_trait_constraint": [
             "vengeful"
         ]
+    },
+    {
+        "id": "ww_daily_rogue",
+        "thoughts": [
+            "Is looking for somewhere sheltered to spend the night",
+            "Is listening for approaching paws before settling down"
+        ]
     }
 ]

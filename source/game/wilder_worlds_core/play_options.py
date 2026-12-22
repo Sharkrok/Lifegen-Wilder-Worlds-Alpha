@@ -1,5 +1,6 @@
 PATROL_CONTROL = "mc patrol permissions"
 AUTO_TRAIN = "auto train"
+RANDOM_MENTORS = "random mentor assignment"
 
 
 def register(display):
@@ -34,8 +35,20 @@ def register(display):
         "Give each Clan its own color in events and on the Cats screen.",
         locale="en",
     )
+    display["clan"]["clan_focus"].setdefault("mentor_practice", False)
+    i18n.add_translation("settings.mentor_practice", "Mentor practice", locale="en")
+    i18n.add_translation("settings.mentor_practice_tooltip",
+                         "Give available NPC apprentices a little supervised practice with their own mentors this week. Player lessons remain under Clan Activities.",
+                         locale="en")
     display["clan"]["role"].setdefault(PATROL_CONTROL, False)
     display["clan"]["role"].setdefault(AUTO_TRAIN, False)
+    display["clan"]["role"].setdefault(RANDOM_MENTORS, False)
+    i18n.add_translation("settings." + RANDOM_MENTORS, "Random mentor assignments", locale="en")
+    i18n.add_translation(
+        "settings." + RANDOM_MENTORS + "_tooltip",
+        "Choose new mentors from all eligible cats. Existing assignments and a leader’s explicit ceremony plans stay in place.",
+        locale="en",
+    )
     display["clan"]["role"].setdefault("queen role", False)
     i18n.add_translation("settings.queen role", "Allow the Queen role", locale="en")
     i18n.add_translation(

@@ -41,31 +41,39 @@ class ChooseAdoptiveParentScreen(Screens):
         self.adoptive_parents_tab_button = None
         self.birth_parents_tab_button = None
         self.potential_parents_tab_button = None
+        # Keep track of all the cats we want to display
         self.all_adoptive_parents = []
         self.all_potential_parents = []
+        # Keep track of the current page on all three tabs
         self.adoptive_page = 0
         self.potential_parents_page = 0
         self.birth_parents_buttons = {}
         self.adoptive_parents_buttons = {}
         self.potential_parents_buttons = {}
+        # Tab containers.
         self.adoptive_container = None
         self.birth_container = None
         self.potential_container = None
         self.list_frame = None
         self.center_icon = None
+        # Filter toggles
         self.mates_current_parents = False
         self.unrelated_only = False
         self.mates_current_parents_text = None
         self.adoptive_page_display = None
         self.potential_page_display = None
+        # Keep track of the open tab
+        # Can be "potential" for the potential mates tab, "offspring"
+        # for the offspring tab, and "mates" for the mate tab.
         self.open_tab = 'potential'
         self.tab_buttons = {}
         self.work_thread = PropagatingThread()
 
     def handle_event(self, event):
-
+        """Handles events."""
         if event.type == pygame_gui.UI_BUTTON_START_PRESS:
             self.mute_button_pressed(event)
+            # Cat buttons list
             if event.ui_element == self.back_button:
                 self.selected_mate_index = 0
                 self.change_screen(GameScreen.PROFILE)
@@ -85,12 +93,14 @@ class ChooseAdoptiveParentScreen(Screens):
                     self.update_current_cat_info()
                 else:
                     print('invalid next cat', self.next_cat)
+            # Checkboxes
             elif event.ui_element == self.checkboxes.get('mates_current_parents'):
                 self.mates_current_parents = not self.mates_current_parents
                 self.update_potential_parents_container()
             elif event.ui_element == self.checkboxes.get('unrelated_only'):
                 self.unrelated_only = not self.unrelated_only
                 self.update_potential_parents_container()
+            # Next and last page buttons
             elif event.ui_element == self.potential_next_page:
                 self.potential_parents_page += 1
                 self.update_potential_mates_container_page()
@@ -120,7 +130,7 @@ class ChooseAdoptiveParentScreen(Screens):
                 self.change_screen(GameScreen.PROFILE)
 
     def screen_switches(self):
-
+        """Sets up the elements that are always on the page"""
         super().screen_switches()
         self.show_mute_buttons()
         list_frame = get_box(BoxStyles.ROUNDED_BOX, (650, 194))
@@ -134,21 +144,29 @@ class ChooseAdoptiveParentScreen(Screens):
         self.next_cat_button = UISurfaceImageButton(ui_scale(pygame.Rect((622, 25), (153, 30))), 'buttons.next_cat', get_button_dict(ButtonStyles.SQUOVAL, (153, 30)), object_id='@buttonstyles_squoval', manager=MANAGER, sound_id='page_flip')
         self.previous_cat_button = UISurfaceImageButton(ui_scale(pygame.Rect((25, 25), (153, 30))), 'buttons.previous_cat', get_button_dict(ButtonStyles.SQUOVAL, (153, 30)), object_id='@buttonstyles_squoval', manager=MANAGER, sound_id='page_flip')
         self.back_button = UISurfaceImageButton(ui_scale(pygame.Rect((25, 60), (105, 30))), 'buttons.back', get_button_dict(ButtonStyles.SQUOVAL, (105, 30)), object_id='@buttonstyles_squoval', manager=MANAGER)
+        # Tab containers:
         contain_rect = ui_scale(pygame.Rect((85, 400), (630, 219)))
         self.adoptive_container = pygame_gui.core.UIContainer(contain_rect, MANAGER)
+        # All the perm elements the exist inside self.mates_container
         self.adoptive_next_page = UISurfaceImageButton(ui_scale(pygame.Rect((366, 179), (34, 34))), Icon.ARROW_RIGHT, get_button_dict(ButtonStyles.ICON, (34, 34)), object_id='@buttonstyles_icon', container=self.adoptive_container)
         self.adoptive_last_page = UISurfaceImageButton(ui_scale(pygame.Rect((230, 179), (34, 34))), Icon.ARROW_LEFT, get_button_dict(ButtonStyles.ICON, (34, 34)), object_id='@buttonstyles_icon', container=self.adoptive_container)
         self.birth_container = pygame_gui.core.UIContainer(contain_rect, MANAGER)
         self.potential_container = pygame_gui.core.UIContainer(contain_rect, MANAGER)
+        # All the perm elements the exist inside self.potential_container
         self.potential_next_page = UISurfaceImageButton(ui_scale(pygame.Rect((366, 179), (34, 34))), Icon.ARROW_RIGHT, get_button_dict(ButtonStyles.ICON, (34, 34)), object_id='@buttonstyles_icon', container=self.potential_container)
         self.potential_last_page = UISurfaceImageButton(ui_scale(pygame.Rect((230, 179), (34, 34))), Icon.ARROW_LEFT, get_button_dict(ButtonStyles.ICON, (34, 34)), object_id='@buttonstyles_icon', container=self.potential_container)
         self.potential_seperator = pygame_gui.elements.UIImage(ui_scale(pygame.Rect((497, 0), (10, 176))), pygame.transform.scale(image_cache.load_image('resources/images/vertical_bar.png'), ui_scale_dimensions((20, 352))), container=self.potential_container)
+        # Checkboxes and text
         self.mates_current_parents_text = pygame_gui.elements.UITextBox('screens.choose_adoptive_parent.mates_current_parents', ui_scale(pygame.Rect((510, 5), (120, -1))), object_id='#text_box_26_horizcenter', container=self.potential_container)
         self.unrelated_only_text = pygame_gui.elements.UITextBox('screens.choose_adoptive_parent.unrelated', ui_scale(pygame.Rect((510, 85), (120, -1))), object_id='#text_box_26_horizcenter', container=self.potential_container)
+        # Page numbers
         self.adoptive_page = 0
         self.potential_parents_page = 0
+        # This may be deleted and changed later.
         self.toggle_adoptive_parent = UISurfaceImageButton(ui_scale(pygame.Rect((303, 310), (192, 30))), 'screens.choose_adoptive_parent.set_parent', get_button_dict(ButtonStyles.SQUOVAL, (192, 30)), object_id='@buttonstyles_squoval')
         self.open_tab = 'potential'
+        # This will set up everything else on the page. Basically everything that changed with selected or
+        # current cat
         self.update_current_cat_info()
 
     def display_change_save(self):
@@ -175,7 +193,7 @@ class ChooseAdoptiveParentScreen(Screens):
         self.update_selected_cat()
 
     def change_adoptive_parent(self):
-
+        """Make adoptive parent changes"""
         if not self.selected_cat:
             return
         if self.selected_cat.ID not in self.the_cat.adoptive_parents:
@@ -184,15 +202,15 @@ class ChooseAdoptiveParentScreen(Screens):
             self.the_cat.unset_adoptive_parent(self.selected_cat)
 
     def update_after_change(self):
-
+        """Updates that need to be run after setting an adoptive parent"""
         self.draw_tab_button()
         self.update_toggle_button()
         self.update_potential_parents_container()
         self.update_adoptive_parents_container()
 
     def update_birth_container(self):
-
-
+        """Updates everything in the mates container, including the list of current mates,
+        and the page"""
         for ele in self.birth_parents_buttons:
             self.birth_parents_buttons[ele].kill()
         self.birth_parents_buttons = {}
@@ -210,14 +228,15 @@ class ChooseAdoptiveParentScreen(Screens):
                 x_pos += 115
 
     def update_adoptive_parents_container(self):
-
-
+        """Updates everything in the mates container, including the list of current mates, checkboxes
+        and the page"""
         self.all_adoptive_parents = self.chunks([Cat.fetch_cat(i) for i in self.the_cat.adoptive_parents if isinstance(Cat.fetch_cat(i), Cat)], 30)
         self.update_adoptive_parents_container_page()
 
     def update_adoptive_parents_container_page(self):
-
-
+        """Updates just the current page for the mates container, does
+        not refresh the list. It will also update the disable status of the
+        next and last page buttons"""
         for ele in self.adoptive_parents_buttons:
             self.adoptive_parents_buttons[ele].kill()
         self.adoptive_parents_buttons = {}
@@ -258,8 +277,9 @@ class ChooseAdoptiveParentScreen(Screens):
             i += 1
 
     def update_potential_parents_container(self):
-
-
+        """Updates everything in the potential mates container, including the list of current mates, checkboxes
+        and the page"""
+        # Update checkboxes
         if 'mates_current_parents' in self.checkboxes:
             self.checkboxes['mates_current_parents'].kill()
         if self.mates_current_parents:
@@ -279,8 +299,9 @@ class ChooseAdoptiveParentScreen(Screens):
         self.update_potential_mates_container_page()
 
     def update_potential_mates_container_page(self):
-
-
+        """Updates just the current page for the mates container, does
+        not refresh the list. It will also update the disable status of the
+        next and last page buttons"""
         for ele in self.potential_parents_buttons:
             self.potential_parents_buttons[ele].kill()
         self.potential_parents_buttons = {}
@@ -371,8 +392,8 @@ class ChooseAdoptiveParentScreen(Screens):
         self.adoptive_page_display = None
 
     def update_current_cat_info(self, reset_selected_cat=True):
-
-
+        """Updates all elements with the current cat, as well as the selected cat.
+        Called when the screen switched, and whenever the focused cat is switched"""
         self.the_cat = Cat.all_cats[switch_get_value(Switch.cat)]
         self.next_cat, self.previous_cat = self.the_cat.determine_next_and_previous_cats()
         self.next_cat_button.disable() if self.next_cat == 0 else self.next_cat_button.enable()
@@ -385,8 +406,8 @@ class ChooseAdoptiveParentScreen(Screens):
         self.selected_cat_elements = {}
         self.current_cat_elements['heading'] = pygame_gui.elements.UITextBox('screens.choose_adoptive_parent.heading', ui_scale(pygame.Rect((150, 25), (500, 40))), object_id=get_text_box_theme('#text_box_34_horizcenter'), text_kwargs={'m_c': self.the_cat})
         self.current_cat_elements['image'] = pygame_gui.elements.UIImage(ui_scale(pygame.Rect((600, 150), (150, 150))), pygame.transform.scale(self.the_cat.sprite, ui_scale_dimensions((150, 150))))
-        name = str(self.the_cat.name)
-        if 11 <= len(name):
+        name = str(self.the_cat.name)  # get name
+        if 11 <= len(name):  # check name length
             short_name = str(name)[0:9]
             name = short_name + '...'
         self.current_cat_elements['name'] = pygame_gui.elements.ui_label.UILabel(ui_scale(pygame.Rect((620, 115), (120, 30))), name, object_id='#text_box_34_horizcenter')
@@ -394,6 +415,7 @@ class ChooseAdoptiveParentScreen(Screens):
         self.current_cat_elements['info'] = pygame_gui.elements.UITextBox(info, ui_scale(pygame.Rect((500, 175), (94, 100))), object_id='#text_box_22_horizcenter_vertcenter_spacing_95', manager=MANAGER)
         if reset_selected_cat:
             self.selected_cat = None
+            # Protection against faded
             for x in self.the_cat.adoptive_parents:
                 parent_ob = Cat.fetch_cat(x)
                 if not parent_ob.faded:
@@ -405,8 +427,8 @@ class ChooseAdoptiveParentScreen(Screens):
         self.update_adoptive_parents_container()
 
     def draw_tab_button(self):
-
-
+        """Draw the tab buttons, and will switch the currently open tab if the button is
+        not supposed to show up."""
         for x in self.tab_buttons:
             self.tab_buttons[x].kill()
         self.tab_buttons = {}
@@ -466,7 +488,7 @@ class ChooseAdoptiveParentScreen(Screens):
             self.toggle_adoptive_parent = UISurfaceImageButton(ui_scale(pygame.Rect((303, 310), (192, 30))), 'screens.choose_adoptive_parent.set_parent', get_button_dict(ButtonStyles.SQUOVAL, (192, 30)), object_id='@buttonstyles_squoval')
 
     def update_selected_cat(self):
-
+        """Updates all elements of the selected cat"""
         for ele in self.selected_cat_elements:
             self.selected_cat_elements[ele].kill()
         self.selected_cat_elements = {}
@@ -478,7 +500,7 @@ class ChooseAdoptiveParentScreen(Screens):
         self.center_icon.show()
         self.selected_cat_elements['image'] = pygame_gui.elements.UIImage(ui_scale(pygame.Rect((50, 150), (150, 150))), pygame.transform.scale(self.selected_cat.sprite, ui_scale_dimensions((150, 150))))
         name = str(self.selected_cat.name)
-        if 11 <= len(name):
+        if 11 <= len(name):  # check name length
             short_name = str(name)[0:9]
             name = short_name + '...'
         self.selected_cat_elements['name'] = pygame_gui.elements.ui_label.UILabel(ui_scale(pygame.Rect((65, 115), (110, 30))), name, object_id='#text_box_34_horizcenter')
@@ -490,13 +512,23 @@ class ChooseAdoptiveParentScreen(Screens):
         self.loading_screen_on_use(self.work_thread, self.update_after_change)
 
     def get_valid_adoptive_parents(self):
-
-        valid_parents = [inter_cat for inter_cat in Cat.all_cats_list if inter_cat.status.group_ID == self.the_cat.status.group_ID and inter_cat.ID != self.the_cat.ID and (inter_cat.moons - self.the_cat.moons >= 14) and (inter_cat.ID not in self.the_cat.mate) and (inter_cat.ID not in self.the_cat.get_parents()) and (not inter_cat.no_kits) and self.not_related_to_mate(inter_cat) and (not self.mates_current_parents or self.is_parent_mate(self.the_cat, inter_cat)) and (not self.unrelated_only or inter_cat.ID not in self.the_cat.get_relatives())]
+        """Get a list of valid parents for the current cat"""
+        # Can't be your own adoptive parent
+        # Adoptive parent must be at least 14 moons older. -> own child can't adopt you
+        # Can't set your mate your adoptive parent.
+        # Adoptive parents can't already be their parent
+        # quick fix TODO: change / remove later
+        # Toggle for only mates of current parents
+        # Toggle for only not-closely-related.
+        valid_parents = [inter_cat for inter_cat in Cat.all_cats_list if inter_cat.status.group_ID == self.the_cat.status.group_ID and inter_cat.ID != self.the_cat.ID and (inter_cat.moons - self.the_cat.moons >= 14) and (inter_cat.ID not in self.the_cat.mate) and (inter_cat.ID not in self.the_cat.get_parents()) and (not inter_cat.no_kits) and self.not_related_to_mate(inter_cat) and (not self.mates_current_parents or self.is_parent_mate(self.the_cat, inter_cat)) and (not self.unrelated_only or inter_cat.ID not in self.the_cat.get_relatives())]  # Adoptive parents must be part of the same group
         return valid_parents
 
     def not_related_to_mate(self, possible_parent) -> bool:
-
-
+        """
+        This should prevent weird combinations, till the pop-up is implemented.
+        It checks the potential parent is a relative of your mate.
+        Return if the cat is a possible adoptive parent.
+        """
         if len(self.the_cat.mate) > 0:
             for mate_id in self.the_cat.mate:
                 mate = Cat.fetch_cat(mate_id)
@@ -507,7 +539,7 @@ class ChooseAdoptiveParentScreen(Screens):
 
     @staticmethod
     def is_parent_mate(the_cat: Cat, other_cat: Cat):
-
+        """Checks to see if other_cat is the mate of any of current parents"""
         for x in _ww_adoption_visibility.display_parents(the_cat):
             ob = Cat.fetch_cat(x)
             if not isinstance(ob, Cat):

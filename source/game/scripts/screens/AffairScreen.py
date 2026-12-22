@@ -63,6 +63,7 @@ class AffairScreen(Screens):
             elif event.ui_element == self.confirm_mentor and self.selected_cat in self.get_valid_cats():
                 if self.selected_cat.status.alive_in_your_cat_group:
                     self.change_cat(self.selected_cat)
+                    # resetting selected cat so theyre not still in the box when reentering the affair screen next moon
                     self.selected_cat = None
             elif event.ui_element == self.back_button:
                 self.change_screen(GameScreen.PROFILE)
@@ -152,7 +153,7 @@ class AffairScreen(Screens):
         self.change_screen(GameScreen.EVENTS)
 
     def is_success(self, affair_cat):
-
+        """Calculates affair success rate based on relationships"""
         chance = constants.CONFIG['lifegen']['gen']['affair_success_chance']
         for i in game.clan.your_cat.mate:
             mate = Cat.fetch_cat(i)
@@ -202,6 +203,7 @@ class AffairScreen(Screens):
         random_warrior = None
         mate_options = [mate for mate in game.clan.your_cat.mate if Cat.fetch_cat(mate) and Cat.fetch_cat(mate).status.alive_in_your_cat_group]
         if not mate_options:
+            # fall back to any mate that can still be fetched
             mate_options = [mate for mate in game.clan.your_cat.mate if Cat.fetch_cat(mate)]
         random_mate = Cat.fetch_cat(choice(mate_options)) if mate_options else affair_cat
         warriors = [cat for cat in Cat.all_cats.values() if not cat.dead and (not cat.faded) and (cat.status.rank == CatRank.WARRIOR) and cat.status.alive_in_your_cat_group and (cat is not game.clan.your_cat) and (cat is not affair_cat) and (cat.ID not in game.clan.your_cat.mate)]
@@ -221,7 +223,7 @@ class AffairScreen(Screens):
         return txt
 
     def update_selected_cat(self):
-
+        """Updates the image and information on the currently selected mentor"""
         for ele in self.selected_details:
             self.selected_details[ele].kill()
         self.selected_details = {}
@@ -233,21 +235,24 @@ class AffairScreen(Screens):
             self.selected_details['selected_image'] = pygame_gui.elements.UIImage(ui_scale(pygame.Rect((140, 150), (135, 135))), pygame.transform.scale(self.selected_cat.sprite, (135, 135)), manager=MANAGER)
             info = self.selected_cat.status.rank + '\n' + self.selected_cat.genderalign + '\n' + self.selected_cat.personality.trait + '\n' + self.selected_cat.skills.skill_string(short=True)
             self.selected_details['selected_info'] = pygame_gui.elements.UITextBox(info, ui_scale(pygame.Rect((285, 162), (105, 125))), object_id='#text_box_22_horizcenter_vertcenter_spacing_95', manager=MANAGER)
-            name = str(self.selected_cat.name)
-            if 11 <= len(name):
+            name = str(self.selected_cat.name)  # get name
+            if 11 <= len(name):  # check name length
                 short_name = str(name)[0:9]
                 name = short_name + '...'
             self.selected_details['mentor_name'] = pygame_gui.elements.ui_label.UILabel(ui_scale(pygame.Rect((145, 115), (110, 30))), name, object_id='#text_box_34_horizcenter', manager=MANAGER)
 
     def update_cat_list(self):
-
+        """Updates the cat sprite buttons. """
         candidates = self.get_valid_cats()
         if self.selected_cat is not None and self.selected_cat not in candidates:
             self.selected_cat = None
             self.update_selected_cat()
         valid_mentors = self.chunks(candidates, 30)
+        # If the number of pages becomes smaller than the number of our current page, set
+        #   the current page to the last page
         if self.current_page > len(valid_mentors):
             self.current_page = max(1, len(valid_mentors))
+        # Handle which next buttons are clickable.
         if len(valid_mentors) <= 1:
             self.previous_page_button.disable()
             self.next_page_button.disable()
@@ -263,6 +268,7 @@ class AffairScreen(Screens):
         display_cats = []
         if valid_mentors:
             display_cats = valid_mentors[self.current_page - 1]
+        # Kill all the currently displayed cats.
         for ele in self.cat_list_buttons:
             self.cat_list_buttons[ele].kill()
         self.cat_list_buttons = {}
@@ -284,7 +290,7 @@ class AffairScreen(Screens):
             i += 1
 
     def get_valid_cats(self):
-
+        """Get a list of valid mates for the current cat"""
         valid_mates = [i for i in Cat.all_cats_list if not i.faded and self.the_cat.is_potential_mate(i, for_love_interest=False, age_restriction=False, ignore_no_mates=True) and (i.status.is_outsider == self.the_cat.status.is_outsider) and (i.status.group_ID == self.the_cat.status.group_ID) and (i.ID not in self.the_cat.mate)]
         return valid_mates
 

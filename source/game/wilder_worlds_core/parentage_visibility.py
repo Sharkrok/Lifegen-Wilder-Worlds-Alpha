@@ -218,3 +218,58 @@ def projection_masks(hidden, cats, *, partial=False):
         for cat in cats
     )
     return HiddenAncestry(hidden, partial=partial)
+
+
+def include_known_siblings(view, cat):
+    from scripts.game_structure import game
+    from scripts.cat_relations.inheritance import RelationType
+    from .family_reunions import known_siblings
+    from .found_parentage import row_for
+
+    viewer = game.clan.your_cat
+    if viewer is None:
+        return view
+    siblings = set(known_siblings(cat, viewer))
+    litter = row_for(cat)
+    littermates = set()
+    if litter and viewer.ID in litter['members'] and cat.ID in litter['members']:
+        littermates.update(litter['members'])
+        siblings.update(littermates)
+    siblings.discard(cat.ID)
+    for identifier in sorted(siblings):
+        if identifier in view.siblings or view.cat.fetch_cat(identifier) is None:
+            continue
+        view.siblings[identifier] = {
+            'type': RelationType.RELATED,
+            'additional': ['litter mates'] if identifier in littermates else [],
+        }
+        if identifier not in view.all_involved:
+            view.all_involved.append(identifier)
+        if identifier not in view.all_but_cousins:
+            view.all_but_cousins.append(identifier)
+    return view
+
+
+class RelationshipFamilyView:
+    def __init__(self):
+        from scripts.cat.cats import Cat
+        from scripts.game_structure import game
+        from integration.core_features.family_visibility import DisplayGraph, display_edges
+        from integration.core_features.family_records import save_root
+
+        self.owner = Cat
+        hidden = display_edges(Cat.all_cats)
+        self.graph = DisplayGraph(Cat.all_cats, hidden, save_root(game)) if hidden else None
+        self.inheritances = {}
+
+    def query(self, source, kind, target, *args):
+        if self.graph is None:
+            return getattr(source, kind)(target, *args)
+        projected = self.graph.resolve(source.ID)
+        other = self.graph.resolve(target.ID)
+        if projected is None or other is None:
+            return False
+        if source.ID not in self.inheritances:
+            self.inheritances[source.ID] = include_known_siblings(self.graph.inheritance(source.ID), source)
+        projected.inheritance = self.inheritances[source.ID]
+        return getattr(self.owner, kind)(projected, other, *args)

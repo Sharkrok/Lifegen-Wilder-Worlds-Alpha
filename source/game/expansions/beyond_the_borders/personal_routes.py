@@ -3,6 +3,7 @@ from . import flood_routes
 
 from integration.quarter_moon.clock import Calendar
 from wilder_worlds_core.clan_relations import groups
+from wilder_worlds_core.outsider_regions import location, same_region
 from .moonplace_guidance import ghost_visitors
 from .patrol_locations import site_fits
 from .realm_outings import former_clan, watch_plan
@@ -48,6 +49,7 @@ def dateable(cat, player, residence, *, site=None):
             or cat.status.group
             or not cat.in_camp
             or cat.not_working()
+            or not same_region(cat, player)
         ):
             return False
         shared = meeting_clans(residence, cat)
@@ -111,6 +113,9 @@ class PersonalRoutes:
             and not flood_routes.restriction(self.host.game, state, site)
         ]
         scope = state.get("residence_scope")
+        if scope and scope.get("kind") == "outside":
+            place = location(self.host.game.clan.your_cat)
+            sites = [site for site in sites if not site.get("region") or place and site["region"] == place[0]]
         if kind == "date" and scope and independent(scope):
             player = self.host.game.clan.your_cat
             residence = read_residence(self.host.owner, self.host.game)
@@ -148,6 +153,8 @@ class PersonalRoutes:
             return False
         if residence["group"] is None and cat is not player:
             return False
+        if residence["kind"] == "outside" and not same_region(cat, player):
+            return False
         return (
             residence["kind"] == "realm" or bool(cat.in_camp) and not cat.not_working()
         )
@@ -166,6 +173,10 @@ class PersonalRoutes:
         residence = context["residence"]
         npc = context.get("npc_dispatch", False)
         focal = context.get("focal_ref", player)
+        if residence["kind"] == "outside" and context["site"].get("region"):
+            place = location(focal)
+            if not place or context["site"]["region"] != place[0]:
+                raise ValueError("The outing location is now in another region.")
         if (
             sorted(cat.ID for cat in cats) != sorted(context["cat_ids"])
             or any(owner.all_cats.get(cat.ID) is not cat for cat in cats)
@@ -261,6 +272,10 @@ class PersonalRoutes:
             focal, focal, residence
         ):
             raise ValueError("The player is unavailable for this outing.")
+        if residence["kind"] == "outside" and site.get("region"):
+            place = location(focal)
+            if not place or site["region"] != place[0]:
+                raise ValueError("Travel to this region before arranging an outing there.")
         slots = self.slots()
         if not isinstance(slots, list) or any(
             not isinstance(value, str) or value not in ("1", "2", "3", "4")

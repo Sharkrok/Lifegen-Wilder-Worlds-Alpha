@@ -298,7 +298,7 @@ def start(actor, owner, game, expected):
 
 
 def private_accounts(actor, owner, game, row):
-
+    """A leader can revisit their own conduct without identifying any voter."""
     from . import clan_customs as code
 
     group = row["group"]
@@ -332,8 +332,8 @@ def answer(actor, owner, game, identifier, key, choice):
         ):
             raise ValueError("You can’t discuss that incident here anymore.")
         code.answer(owner, game, ("answer", key, choice))
-
-
+        # The next review will use the witness's current judgment. Keep the
+        # conversation out of the public record and preserve the original tally.
         journal(game).dirty = True
 
 
@@ -563,8 +563,8 @@ def advance(owner, game):
     for group in groups(game.clan):
         if _active(data, group):
             continue
-
-
+        # Count opposition once for a quiet Clan. Individual eligibility still
+        # uses the same rules as a challenge started by the player.
         leader = officer(owner, game, group, "leader")
         if leader is None:
             continue

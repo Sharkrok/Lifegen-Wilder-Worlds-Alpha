@@ -1,3 +1,4 @@
+"""Weekly native feeding; retain native rationing, priorities and nutrition."""
 from functools import wraps
 from .clock import Calendar
 
@@ -28,7 +29,8 @@ def advance(game, cats, *, age_prey=True):
     calendar = Calendar.load(game.clan.age, game.clan._ww_weekly_clock)
     if age_prey and calendar.week == 0:
         previous = 0
-        for key, value in pile.active_pile.items():
+        for key in ("expires_in_4", "expires_in_3", "expires_in_2", "expires_in_1"):
+            value = pile.active_pile[key]
             pile.active_pile[key] = previous
             previous = value
             if key == 'expires_in_1' and value > 0:
@@ -59,7 +61,7 @@ def install_condition(owner, game):
     owner.handle_nutrient = staticmethod(nutrient)
 
 def feeding_rank(cat):
-
+    """Use a kit's age for food needs without changing its outsider rank."""
     rank = cat.status.rank
     if rank.is_baby() or cat.moons >= 6:
         return rank

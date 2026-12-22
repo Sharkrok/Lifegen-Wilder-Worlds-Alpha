@@ -383,6 +383,22 @@ def record_territory(actor, receipt, event_key, text):
             "scout": "route scouting",
             "forage": "herb gathering",
             "commune": "ancestral visit",
+            "hunt": "hunting for prey",
+            "travel": "regional travel",
+            "greet_clan": "meeting a Clan patrol",
+            "offer_prey": "sharing prey with a Clan",
+            "assist_clan": "helping a Clan cat",
+            "trespass": "crossing a Clan border",
+            "request_join": "asking to join a Clan",
+            "join_clan": "joining a Clan",
+            "meet_faction": "meeting a City group",
+            "join_faction": "asking to join a City group",
+            "leave_faction": "leaving a City group",
+            "raid_faction": "fighting over a City district",
+            "peace_faction": "negotiating a City truce",
+            "confront_faction": "confronting a personal rival",
+            "revenge_faction": "taking revenge",
+            "forgive_faction": "making peace with a personal rival",
         }[receipt["action"]],
         status="completed",
         native_patrol=event_key,
@@ -648,8 +664,8 @@ def lesson_details(row, owner, game):
 
 
 def dispatch_note(row, game, schedule=None):
-
-
+    # A cat who saw the crew leave knows the assignment, even if no one
+    # shares the outcome. Keep encounter details out of this account.
     actor = game.clan.your_cat
     if (
         not row.get("week_end_crew")
@@ -1075,7 +1091,7 @@ def _report_transaction(patrol, row, owner, game):
     people = binding["people"]
     player = game.clan.your_cat
     if not binding["automatic"] or player.ID in row["participants"]:
-
+        # A patrol you joined can also change your memories of other cats.
         with savepoint(
             owner,
             game,
@@ -1093,7 +1109,8 @@ def _report_transaction(patrol, row, owner, game):
         switch_set_value,
     )
 
-
+    # The hunt has already happened. If its report fails, keep the catch
+    # and the outcome so retrying can publish the same result exactly once.
     if (owner.all_cats.get(player.ID) is not player
             or any(owner.all_cats.get(cat.ID) is not cat for cat in people)
             or {cat.ID for cat in people} != set(row["participants"])):
@@ -1107,8 +1124,8 @@ def _report_transaction(patrol, row, owner, game):
         graph.visit(cat.injuries)
         graph.visit(cat.illnesses)
         history = cat.history
-
-
+        # A report appends one event and replaces the knowledge entry.
+        # Earlier memories and maps in the same history stay untouched.
         graph.shallow(vars(history))
         graph.shallow(history.beginning)
         if history.beginning:
@@ -1317,7 +1334,7 @@ def participant_time_error(owner, game, people, period):
 
 def refuge_task_time(owner, game, people, period, *, purpose="task"):
     if purpose == "escape":
-
+        # A family may leave without the player. Only the travellers' duties matter.
         for cat in people:
             for row in time_slots.appointments(cat, game):
                 if row["status"] == "active" or row["period"] == period:
@@ -1411,7 +1428,7 @@ def assigned_patrol_execution(patrol, owner, game, people, kind):
 
 
 def apprentice_cleared(cat, game, category, period):
-    if not needs_permission(cat, game):
+    if category == "df" or not needs_permission(cat, game):
         return True
     if category == "clangen":
         if cat is not game.clan.your_cat:
@@ -1566,9 +1583,8 @@ def install_patrol(cls, owner, game):
             )
             period = (
                 "night"
-                if dream
-                else getattr(patrol, "_ww_activity_period", None)
-                or ("night" if category_name == "df" else "daytime")
+                if dream or category_name == "df"
+                else getattr(patrol, "_ww_activity_period", None) or "daytime"
             )
             guard(people, game, period)
             if category_name == "clangen" and any(
@@ -2028,8 +2044,8 @@ def new_week():
     from wilder_worlds_core import hub_reports
 
     hub_reports.receive_returned(game, owner)
-
-
+    # The same cats hear this batch of reports. Each crew still has to
+    # decide whether it can share its own account.
     audiences = {}
     value = activities.read(game)
     if value:
@@ -2404,7 +2420,7 @@ def save_guard():
 
 
 def _start_outing(screen, row):
-
+    # A mentor field lesson has a separate formation step.
     if "mentor_lesson" in row or screen.patrol_stage != "choose_cats":
         return
     button = screen.elements.get("patrol_start")

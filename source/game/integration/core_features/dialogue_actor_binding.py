@@ -1,3 +1,4 @@
+"""Keep explicitly supplied actors stable through native eligibility filtering."""
 from contextvars import ContextVar
 from copy import deepcopy
 from functools import wraps
@@ -32,7 +33,7 @@ def install(module):
         if abbrev in pinned:
             chosen = pinned[abbrev]
             possible = [cat for cat in possible if cat is chosen]
-
+        # Native rank, health, realm, group and standing predicates still run.
         result=native_validate(abbrev, block, possible, your_cat, the_cat)
         spec=block.get(abbrev,{})
         if SERIOUS not in spec:return result
@@ -44,8 +45,9 @@ def install(module):
         for alias, cat in ((to_abbrev, to_cat), (from_abbrev, from_cat)):
             if alias in cat_dict and (cat_dict[alias] is not cat or not current(cat)):
                 return False
-
-
+        # Native previously refused every supplied alias, even the same actor.
+        # Remove only these validated pins from that blanket refusal; keep all
+        # other uniqueness and player/target checks in the native predicate.
         remaining = {key: value for key, value in cat_dict.items() if key not in (to_abbrev, from_abbrev)}
         return native_check(to_abbrev, to_cat, from_abbrev, from_cat, selected, your_cat, the_cat, remaining)
 
@@ -57,8 +59,9 @@ def install(module):
         if ('y_c' in pinned and pinned['y_c'] is not your_cat
                 or 't_c' in pinned and pinned['t_c'] is not the_cat):
             return {}
-
-
+        # The pinned native selector uses a module-global scratch table. Give
+        # each call its own table and restore it for nested callers; serialize
+        # access so UI and event generation cannot share partially filled pools.
         with lock:
             previous = module.possible_cats_dict
             module.possible_cats_dict = {}

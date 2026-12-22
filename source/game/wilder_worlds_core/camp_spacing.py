@@ -316,7 +316,7 @@ def separate(screen, layout_name, den_labels):
         local_seats = authored.get(area, set())
         local_overflow = overflow.get(area, set())
 
-
+        # A full den can spill into the clearing, but never into another den.
         fallback = "clearing" if clan_camp else None
         options = [
             (local_seats, bounds),

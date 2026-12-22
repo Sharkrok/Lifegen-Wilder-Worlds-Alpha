@@ -6,6 +6,8 @@ from .records import require
 from wilder_worlds_core.personal_knowledge_ui import render_experiences
 
 
+# Older saves validate the original report summaries word for word. Render
+# the remembered reaction from the recorded kind, never from today's trust.
 _REPLIES = {
     "named": (
         "Wait, you mean me? Tell me exactly what you saw. Then let me have my say.",

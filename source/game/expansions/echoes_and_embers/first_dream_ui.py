@@ -1,3 +1,4 @@
+"""Queue a dream at the end of a real week, after other decisions have cleared."""
 from functools import wraps
 from html import escape
 import random

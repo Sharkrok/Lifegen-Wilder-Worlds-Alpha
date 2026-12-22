@@ -28,7 +28,10 @@
     ],
     "greencough": [
         "m_c has gotten greencough.",
-        "m_c is sick with greencough."
+        "m_c is sick with greencough.",
+        "A harsh coughing fit keeps m_c awake. By morning, the medicine den has made room for another patient.",
+        "m_c tries to finish ordinary duties but keeps stopping to catch a breath. The Clan learns that greencough has taken hold.",
+        "A cough that seemed minor has become worse overnight. m_c is asked to rest with the other greencough patients."
     ],
     "yellowcough": [
         "m_c has gotten yellowcough.",
@@ -47,4 +50,4 @@
         "m_c has tick fever.",
         "m_c is sick with tick fever."
     ]
-    }
+}

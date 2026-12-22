@@ -1,3 +1,7 @@
+"""Spoken openings for scenes with a known grief episode."""
+
+# These lines belong to an existing cast. The name goes to the cat in that
+# mourner's own grief record, which isn't always the first supporting cat.
 MOURNING = {
     "Grief_gen_H1": "I turned round just now to tell r_c:0 something. I’ve forgotten what it was.",
     "Grief_meditator_H1": "When you sit between two cats who won’t speak to each other, how do you get the first word out? I could use a little help with mine.",
@@ -146,7 +150,8 @@ KITS = {
     "mcgrievingonly_kitten_H1": "I brought my best moss-ball. When I’m sad I like to squeeze it.",
 }
 
-
+# First encounters with a spirit and reunions with a cat the MC mourned.
+# No one learns another cat's destination from these lines.
 VISITS = {
     "newborn_J1": "[A tiny nose brushes your chin. t_c starts to purr.]",
     "newborn_J2": "[The faintest rumble trembles against your paw.]",

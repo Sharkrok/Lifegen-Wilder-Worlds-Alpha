@@ -1,23 +1,42 @@
+"""Starting interests for a custom kitten. Both use the normal skill save format."""
+
 import random
 
 
-def compatible(first, second):
+def faith_interests():
     from scripts.cat.skills import SkillPath
 
-    if first in ('None', 'Random') or second in ('None', 'Random'):
+    return {SkillPath.STAR.value[0], SkillPath.DARK.value[0]}
+
+
+def regular_choices(screen):
+    excluded = faith_interests()
+    if screen.skill in excluded:
+        screen.skill = "Random"
+    if screen.second_skill in excluded:
+        screen.second_skill = "Random"
+    return [choice for choice in screen.skills if choice not in excluded]
+
+
+def compatible(first, second):
+    if first in faith_interests() or second in faith_interests():
+        return False
+    if first in ("None", "Random") or second in ("None", "Random"):
         return True
-    return first != second and {first, second} != {SkillPath.STAR.value[0], SkillPath.DARK.value[0]}
+    return first != second
 
 
 def options(screen):
-    if screen.current_selection == 'second_skill':
-        return ['None', *screen.skills]
-    return screen.skills
+    choices = regular_choices(screen)
+    if screen.current_selection == "second_skill":
+        return ["None", *choices]
+    return choices
 
 
 def available(screen):
-    other = screen.skill if screen.current_selection == 'second_skill' else screen.second_skill
-    return [choice for choice in options(screen) if compatible(choice, other)]
+    choices = options(screen)
+    other = screen.skill if screen.current_selection == "second_skill" else screen.second_skill
+    return [choice for choice in choices if compatible(choice, other)]
 
 
 def select(screen, value):
@@ -47,15 +66,18 @@ def label(value):
 
 
 def summary(screen):
+    regular_choices(screen)
     return f"First skill: {label(screen.skill)}<br>Second skill: {label(screen.second_skill)}"
 
 
 def assign(screen):
     from scripts.cat.skills import Skill
 
+    choices = regular_choices(screen)
+
     def resolve(choice, other):
         if choice == 'Random':
-            return random.choice([s for s in screen.skills if s != 'Random' and compatible(s, other)])
+            return random.choice([s for s in choices if s != 'Random' and compatible(s, other)])
         return choice
 
     first = resolve(screen.skill, screen.second_skill)

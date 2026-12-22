@@ -1,3 +1,5 @@
+"""Remember an exercise both cats actually did. Never quote a private report."""
+
 from html import escape
 
 from wilder_worlds_core import death_episodes
@@ -31,7 +33,7 @@ def records(cat):
 
 
 def shared(first, second, until):
-
+    """Require the same completed record and explicit witnesses on both sides."""
     kinds = ("Weekly activity", "Group battle training", KIND)
     other = {r["key"]: r for r in records(second)
              if r.get("kind") in kinds and isinstance(r.get("key"), str)}
@@ -77,7 +79,7 @@ def drills(teacher, former, until, game):
         elif row["kind"] == "Weekly activity" and details.get("kind") == "training":
             pairs = details.get("lesson_pairs")
             if pairs is None:
-
+                # Older reports give the roster but omit the teacher for each learner.
                 lesson = (teacher.history.beginning or {}).get("training_hollow")
                 if (not isinstance(lesson, dict) or lesson.get("mentor") != former.ID
                         or lesson.get("activity") != details["activity"]
@@ -89,7 +91,7 @@ def drills(teacher, former, until, game):
             promises = details.get("kept_promises", [])
             yield focus, row["key"], isinstance(promises, list) and teacher.ID in promises
 
-
+    # Lessons in camp have a separate journal with sealed roles and progress.
     def credits(cat):
         rows = (cat.history.beginning or {}).get("ww_mentor_lessons")
         if isinstance(rows, list):
@@ -105,7 +107,7 @@ def drills(teacher, former, until, game):
     try:
         sessions = mentor_lessons.data(game)["sessions"]
     except ValueError:
-
+        # Unverified journals must not block a ceremony or expose an unproven lesson.
         return
     for session in sessions.values():
         if (session["mentor"] != former.ID or session["pupil"] != teacher.ID

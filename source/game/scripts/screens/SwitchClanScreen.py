@@ -7,6 +7,7 @@ import pygame
 import pygame_gui
 from pygame_gui.core import ObjectID
 from pygame_gui.elements import UIImage
+# for lifegen
 import os
 import ujson
 from scripts.housekeeping.datadir import get_save_dir
@@ -34,8 +35,14 @@ logger = logging.getLogger(__name__)
 class SwitchClanScreen(Screens):
     
 
+    """
+    TODO: DOCS
+    """
     def handle_event(self, event):
         
+        """
+        TODO: DOCS
+        """
         if self._ww_delete_confirmation is not None and self._ww_delete_confirmation.alive():
             if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE and game_setting_get('keybinds'):
                 self._ww_delete_confirmation.kill()
@@ -59,6 +66,7 @@ class SwitchClanScreen(Screens):
                     index = self.clan_buttons[self.page].index(event.ui_element)
                     self.change_screen(GameScreen.START)
                     Clan.switch_clans(self.clan_name[self.page][index], False)
+                    # rebuild to update menu scheme differences between game modes
                     rebuild_core()
         elif event.type == pygame.KEYDOWN and game_setting_get('keybinds'):
             if event.key == pygame.K_ESCAPE:
@@ -66,6 +74,9 @@ class SwitchClanScreen(Screens):
 
     def exit_screen(self):
         
+        """
+        TODO: DOCS
+        """
         if self._ww_delete_confirmation is not None and self._ww_delete_confirmation.alive():
             self._ww_delete_confirmation.kill()
         self._ww_delete_confirmation = None
@@ -75,18 +86,19 @@ class SwitchClanScreen(Screens):
         del self.current_clan
         self.clans_frame.kill()
         del self.clans_frame
+        # del self.screen  # No need to keep that in memory.
         for page in self.your_cat_buttons:
             for button in page:
                 button.kill()
-                del button
+                del button  # pylint: disable=modified-iterating-list
         for page in self.clan_buttons:
             for button in page:
                 button.kill()
-                del button
+                del button  # pylint: disable=modified-iterating-list
         for page in self.delete_buttons:
             for button in page:
                 button.kill()
-                del button
+                del button  # pylint: disable=modified-iterating-list
         self.next_page_button.kill()
         del self.next_page_button
         self.previous_page_button.kill()
@@ -100,6 +112,9 @@ class SwitchClanScreen(Screens):
 
     def screen_switches(self):
         
+        """
+        TODO: DOCS
+        """
         super().screen_switches()
         self.set_bg('default', 'mainmenu_bg')
         self.show_mute_buttons()
@@ -116,6 +131,8 @@ class SwitchClanScreen(Screens):
         self.clan_display_names = [[]]
         self.delete_buttons = [[]]
         self.your_cat_buttons = [[]]
+        # cursed math o clock!
+        # i am exceedingly sorry for this abomination
         core_frame_dimensions = 375 - 49
         core = ceil(ui_scale_value(core_frame_dimensions) / 8) * 8
         item_height = core / 8
@@ -134,6 +151,7 @@ class SwitchClanScreen(Screens):
             clan_age = 0
             you = None
             try:
+                # LIFEGEN: grabbing mc names for QOL display -------------------
                 clan_json_path = f'{get_save_dir()}/{clan}clan.json'
                 if os.path.exists(clan_json_path):
                     with open(clan_json_path, 'r') as read_file:
@@ -150,6 +168,7 @@ class SwitchClanScreen(Screens):
                         clan_cats_json = ujson.loads(read_file.read())
                     for item in clan_cats_json:
                         if item['ID'] == you:
+                            # if theres a better way to do this Keep it to yourself
                             if isinstance(item['status'], dict):
                                 rank = item['status']['group_history'][-1]['rank']
                             else:
@@ -166,6 +185,7 @@ class SwitchClanScreen(Screens):
                             break
             except Exception as e:
                 print('Error finding save information:', e)
+            # ---------------------------------------------------------------------
             self.clan_name[-1].append(clan)
             save = self._ww_save_labels[clan]
             self.clan_display_names[-1].append(save['name'])
@@ -179,6 +199,7 @@ class SwitchClanScreen(Screens):
                 tooltext = None
             tooltext = (tooltext + '<br>' if tooltext else '') + _ww_save_details(clan, self._ww_save_labels[clan])
             self.your_cat_buttons[-1].append(UIImageButton(pygame.Rect((ui_scale_value(513), -0.59 * (item_height + ui_scale_value(22))), ui_scale_dimensions((34, 34))), '', object_id='#help_button', manager=MANAGER, starting_height=2, tool_tip_text=tooltext if tooltext else None, anchors={'top_target': self.clan_buttons[-1][-1]}))
+            # welcome to another bit of jank that I am embarrassed to put my name to!
             self.delete_buttons[-1].append(UIImageButton(pygame.Rect((ui_scale_value(470), -0.5 * (item_height + ui_scale_value(22))), ui_scale_dimensions((22, 22))), '', object_id='#exit_window_button', manager=MANAGER, starting_height=2, anchors={'top_target': self.clan_buttons[-1][-1]}))
         self.next_page_button = UISurfaceImageButton(ui_scale(pygame.Rect((456, 540), (34, 34))), Icon.ARROW_RIGHT, get_button_dict(ButtonStyles.ICON, (34, 34)), object_id='@buttonstyles_icon', manager=MANAGER)
         self.previous_page_button = UISurfaceImageButton(ui_scale(pygame.Rect((310, 540), (34, 34))), Icon.ARROW_LEFT, get_button_dict(ButtonStyles.ICON, (34, 34)), object_id='@buttonstyles_icon')
@@ -187,6 +208,7 @@ class SwitchClanScreen(Screens):
         self.update_page()
 
     def set_save_button_label(self, button, label):
+        # The delete control starts 70 native pixels to the right of row center.
         width = ui_scale_value(132)
         if button.font.size(label)[0] > width:
             low, high = 0, len(label)
@@ -241,6 +263,9 @@ class SwitchClanScreen(Screens):
 
     def update_page(self):
         
+        """
+        TODO: DOCS
+        """
         if self.page == 0:
             self.previous_page_button.disable()
         else:
@@ -256,18 +281,25 @@ class SwitchClanScreen(Screens):
         for page in self.delete_buttons:
             for button in page:
                 button.hide()
+        # LG
         for page in self.your_cat_buttons:
             for button in page:
                 button.hide()
+        # ---
         for button in self.clan_buttons[self.page]:
             button.show()
         for button in self.delete_buttons[self.page]:
             button.show()
+        # LG
         for button in self.your_cat_buttons[self.page]:
             button.show()
 
+    # ---
     def on_use(self):
         
+        """
+        TODO: DOCS
+        """
         super().on_use()
 
 from wilder_worlds_core.save_selector_ui import install as _ww_saved_clan_cards

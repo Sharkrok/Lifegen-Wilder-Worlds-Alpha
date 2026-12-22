@@ -1,3 +1,4 @@
+"""Reviewed lesson selection with saved voices and recorded context."""
 from copy import deepcopy
 from hashlib import sha256
 import json
@@ -94,8 +95,8 @@ def select(game, state, receipt, actor, target, options):
                 if not compatible(candidate,profiles):return None
             else: return None
             if existing['text'] != expected:
-
-
+                # A saved scene can predate a wording change. Match its exact former
+                # line with the original names, after checking the speaker and voice.
                 if existing.get('revision') != REVISION or 'previous_text' not in candidate:
                     return None
                 previous = dict(candidate, text=candidate['previous_text'])
@@ -115,6 +116,7 @@ def select(game, state, receipt, actor, target, options):
         from .lesson_support import clock
         stamp = list(clock(game))
         if receipt.get('kind') in ('social_action','confidence_scene','camp_activity','visit_scene','repair_scene','sibling_scene','parent_lesson','mentor_lesson','mentor_peer','family_names'):
+
 
 
             now = stamp[1] if stamp[0] == 'week' else stamp[1] * 4

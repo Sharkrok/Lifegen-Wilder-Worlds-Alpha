@@ -1,3 +1,4 @@
+
 from contextvars import ContextVar
 from functools import wraps
 
@@ -132,7 +133,8 @@ def event_candidates(validate):
         if batch is None or _STATE.get() is not batch[0] or len(possible_cats) < 2:
             return validate(abbrev, cat_block, possible_cats, your_cat, the_cat)
 
-
+        # Most stories ask for a Clanmate or a personality. Anything more
+        # specific can depend on the scene, including who knows a secret.
         spec = cat_block[abbrev]
         if spec and (len(spec) != 1 or not isinstance(spec.get("cluster"), list)
                      or not all(isinstance(tag, str) for tag in spec["cluster"])):
@@ -141,7 +143,7 @@ def event_candidates(validate):
         _, pools, _ = batch
         roster = tuple(map(id, possible_cats))
         if roster not in pools:
-
+            # Shunned cats roll their chance for each scene. Never reuse that roll.
             pools[roster] = None if any(cat.status.is_shunned() for cat in possible_cats) else {}
         choices = pools[roster]
         if choices is None:
@@ -149,8 +151,8 @@ def event_candidates(validate):
         key = (abbrev, id(your_cat), id(the_cat), tuple(spec["cluster"]) if spec else None)
         if key not in choices:
             choices[key] = tuple(validate(abbrev, cat_block, possible_cats, your_cat, the_cat))
-
-
+        # The caller removes cats as it assigns roles. Keep the original order
+        # and a fresh list so each story still gets its own shuffle.
         return list(choices[key])
 
     @wraps(validate)
@@ -166,8 +168,8 @@ def event_candidates(validate):
 
 
 def event_selector(select):
-
-
+    # Only the candidates for this one event draw share a family tree.
+    # The next draw may follow a birth, adoption or a parentage reveal.
     families = []
     pools = {}
 

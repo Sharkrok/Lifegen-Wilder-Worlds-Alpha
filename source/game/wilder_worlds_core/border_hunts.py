@@ -290,6 +290,8 @@ def project_public(patrol, value):
 
 
 def witnesses(row):
+    # Older saves counted the passing cat as a witness. They only came into
+    # view after the patrol had already decided to leave the rabbit alone.
     return row["participants"] if row["kind"] == "stop" else row["witnesses"]
 
 
@@ -374,6 +376,8 @@ def confidences(speaker, player, owner, game):
             tick=row["tick"],
             source_contract=row["source_contract"],
         )
+        # Keep the speaker in the record so a confidence can be traced back
+        # to them, but don't offer it again through another patrol member.
         if any(news.knows(player, news.seal(dict(origin, speaker=who))) for who in witnesses(row)):
             continue
         from .border_report_facts import described

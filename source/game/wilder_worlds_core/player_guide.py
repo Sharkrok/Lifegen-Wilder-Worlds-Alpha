@@ -1,7 +1,9 @@
+"""Player reference, opened from the main menu or the Events screen."""
+
 from functools import wraps
 from html import escape
 
-
+# Each chapter has room for nine topics. Only list paths a player can open.
 CHAPTERS = {
     "Start": (
         ("From LifeGen", "What’s different in Wilder Worlds?",
@@ -57,6 +59,10 @@ CHAPTERS = {
         ("Life stories", "A Thousand Moons",
          "Open History on a cat’s profile, then Cat records and Life stories. Browse their major life events and the other categories. You can read moments your cat knows about, with the moon they happened.",
          "Choose Remembrance under Cat records to look back on the cats and losses they remember."),
+        ("Everyday time", "A little time with your Clanmates",
+         "Open a Clanmate’s profile and choose Talk. Spend time together may offer grooming, a game, bedding or a quiet visit. These short conversations leave your outing slots free.",
+         "Adult cats can ask an experienced Clanmate about a shared skill. Look for Ask about in Talk when you know someone with more experience in one of your skills.",
+         "Clanmates remember time spent together. Look for the same cat again in later weeks to continue a friendship or talk through a disagreement."),
     ),
     "Patrols": (
         ("Pick a team", "Sending cats out",
@@ -67,6 +73,7 @@ CHAPTERS = {
          "With manual control on, you get first pick. When you skip, available warriors you didn’t send can still go out. Look under Patrols to see what came back to camp. As a kit you can ask a Clanmate about it."),
         ("Clan activities", "Who’s going where?",
          "Open Clan activities on Events. Pick Dawn, Day, Dusk or Night. Each box on the left lists one activity, the cats going and whether you’re expected.",
+         "The next outstanding commitment is selected when you open the board. Check the free periods once your duties are finished.",
          "Choose the activity to read the details on the right. Check the names even if two groups are doing the same thing. Ask to join if there’s room in your day.",
          "An invitation doesn’t take up your time until you accept it. Last week shows what happened on the outings you missed."),
         ("Time and risk", "Before you go",
@@ -81,6 +88,7 @@ CHAPTERS = {
          "If you’re expected elsewhere, finish your assigned work first. A free afternoon doesn’t mean someone else has one too."),
         ("Territory", "Beyond camp",
          "Open Territory to see where the Clan can go. Check the route and which cats are available before setting out.",
+         "Observe a location to check its conditions. If your cat notices a trail, return to the same place and choose Follow the trail when scouting is available. The survey notes keep track of your clue.",
          "At the border, another cat’s scent might be old. Read what your patrol actually saw before deciding what happened."),
     ),
     "Cats": (
@@ -110,6 +118,7 @@ CHAPTERS = {
         ("Mates and kits", "Family and relationships",
          "Check Relations and the family tree before choosing a partner. A cat can already have a mate or be unavailable. Flirting doesn’t guarantee a relationship.",
          "The two hearts beside Flirt let you ask about kits. You can both say no.",
+         "When you spend time with an adult relative or a mate, you may ask how things have been. They can ask for more time together or space, and may remember what you agreed to do.",
          "If you don’t know who your birth parents are, you may meet one of them as you grow up. Listen for details that match your own memories. It can take several meetings before you’re sure enough to ask.",
          "Once a parent tells you the truth, you can keep it private or use About my family in Talk to tell a Clanmate you trust. If you both want to stay in touch, you can keep meeting even if you live apart."),
         ("Investigate", "Looking into a death",
@@ -130,6 +139,7 @@ CHAPTERS = {
          "Try a hunting patrol before you skip. A full patrol is no guarantee of a full pile."),
         ("Medicine", "Caring for sick Clanmates",
          "Check Health on a cat’s profile to see what’s keeping them from work. Check the herb stores before you send a patrol out for more.",
+         "Open the medicine den and Care & knowledge to browse Illnesses, Remedies and Herbs or choose Care & study. Patient rounds let qualified cats record what they see, compare symptoms at later checks and follow up with recovering patients.",
          "Medicine cats and their apprentices can attend a half-moon meeting when the Clan is 6, 12, 18 moons old and so on. Look for the moon on your profile while you’re in camp and well enough to travel."),
         ("Prophecies", "Beneath Silverpelt",
          "In the medicine den, open Prophecies and journeys. Current signs shows the active prophecy, if there is one. Ask the healers for their interpretations as the signs change.",
@@ -154,9 +164,14 @@ CHAPTERS = {
         ("Disputes", "Who knows what happened?",
          "There’s a difference between hearing a rumor and seeing something yourself. When a dispute comes up, check who made the claim and what the witnesses know.",
          "Being accused, shunned or exiled doesn’t prove a cat committed a murder."),
+        ("War and peace", "When the Clans are fighting",
+         "Ask Clanmates about the war through Talk. Cats with different experiences or personalities may favor defending their border, pressing their claim or seeking peace.",
+         "With Echoes of the Clans enabled, a Clan leader can issue border orders, or consider advice from Clanmates. A proposed peace meeting still needs representatives from both sides.",
+         "When hostilities end, cats may bring up earlier conversations about the war."),
         ("After death", "StarClan or the Dark Forest?",
          "A recorded murder, a deliberate murder attempt by your cat or willingly helping in one sends that cat to the Dark Forest. Faith can’t cancel it. A dark dream or a cruel thought alone doesn’t count.",
-         "Otherwise your Clan’s guide, faith and past actions influence where you go. Kits normally follow their guide. Outsiders without a Clan and exiles may go to the Unknown Residence."),
+         "Otherwise your Clan’s guide, faith and past actions influence where you go. Kits normally follow their guide. Outsiders without a Clan and exiles may go to the Unknown Residence.",
+         "In Talk, ask a trusted cat, elder or mentor about the ancestors. You can reflect on a sign you saw, a loss you know about or your beliefs. Your responses respect any faith setting you chose for your cat."),
         ("A bad dream", "Who can I tell?",
          "After a frightening visit, open History, Cat records and Clan stories on your profile. Choose After the dream within four weeks.",
          "You can keep it to yourself or confide in a current or former mentor you trust. Sharing a bad dream won’t give away the name of a cat you met there.",
@@ -204,12 +219,47 @@ def open_guide(screen):
             self.sections = {}
             self.tabs = {}
             self.page = None
+            self.tool_widgets = []
+            self.tool_actions = {}
+            self.controls_button = ui.button(self, (208, 525, 210, 30), "Keyboard controls")
+            self.report_button = ui.button(self, (430, 525, 210, 30), "Bug report")
             for i, name in enumerate(CHAPTERS):
                 button = ui.button(self, (15 + 120*i, 57, 119, 34), name)
                 self.sections[button] = name
             self.chapter("Start")
 
+        def clear_tools(self):
+            for widget in self.tool_widgets:
+                widget.kill()
+            self.tool_widgets.clear()
+            self.tool_actions.clear()
+
+        def tool_page(self, kind):
+            from . import player_controls as controls
+            self.clear_tools()
+            if self.page is not None:
+                self.page.kill()
+                self.page = None
+            if kind == "keys":
+                self.page = ui.text(self, (208, 105, 516, 60),
+                                    "<b>Events keyboard controls</b><br>Select a key to change it. The Keybindings setting still controls whether shortcuts are active.")
+                value = controls.preferences()
+                for i, (name, (label, _)) in enumerate(controls.BINDINGS.items()):
+                    button = ui.button(self, (215, 175 + 45*i, 505, 36), label + "  ·  " + value[name].upper())
+                    self.tool_widgets.append(button)
+                    self.tool_actions[button] = ("key", name)
+                button = ui.button(self, (215, 452, 505, 35), "Restore default controls")
+                self.tool_widgets.append(button)
+                self.tool_actions[button] = ("reset",)
+            else:
+                self.page = ui.text(self, (208, 105, 516, 295),
+                                    "<b>Report an issue</b><br><br>" + escape(controls.bug_report(game)).replace("\n", "<br>"))
+                button = ui.button(self, (215, 435, 505, 35), "Copy bug report")
+                self.tool_widgets.append(button)
+                self.tool_actions[button] = ("copy",)
+
         def chapter(self, name):
+            self.clear_tools()
             for button, label in self.sections.items():
                 button.select() if label == name else button.unselect()
             for button in self.tabs:
@@ -222,6 +272,7 @@ def open_guide(screen):
             self.show_page(next(iter(self.tabs)))
 
         def show_page(self, selected):
+            self.clear_tools()
             if self.page is not None:
                 self.page.kill()
             for button in self.tabs:
@@ -235,6 +286,29 @@ def open_guide(screen):
                 self.kill()
                 return True
             if ev.type == pygame_gui.UI_BUTTON_START_PRESS:
+                from . import player_controls as controls
+                if ev.ui_element is self.controls_button:
+                    self.tool_page("keys")
+                    return True
+                if ev.ui_element is self.report_button:
+                    self.tool_page("report")
+                    return True
+                if ev.ui_element in self.tool_actions:
+                    action = self.tool_actions[ev.ui_element]
+                    try:
+                        if action[0] == "key":
+                            controls.cycle(action[1])
+                            self.tool_page("keys")
+                        elif action[0] == "reset":
+                            controls.reset()
+                            self.tool_page("keys")
+                        else:
+                            message = controls.copy_report(game)
+                            self.tool_page("report")
+                            self.tool_widgets.append(ui.text(self, (210, 474, 510, 42), escape(message), small=True))
+                    except (OSError, RuntimeError, ValueError) as exc:
+                        self.tool_widgets.append(ui.text(self, (210, 474, 510, 42), escape(str(exc)), small=True))
+                    return True
                 if ev.ui_element in self.sections:
                     self.chapter(self.sections[ev.ui_element])
                     return True

@@ -1,3 +1,4 @@
+"""Optional investigations. A suspicion never changes the actual murder record."""
 import random
 
 from .hearing_jurisdiction import current_group
@@ -34,7 +35,7 @@ def remember(cat, owner, game):
     group = cat.status.get_last_living_group() if cat.dead else cat.status.group_ID
     if not home or str(group) != home or actor.moons < 6 or not present(actor, owner, game):
         return
-
+    # Freeze the eligible roster before the next week's births and arrivals.
     local = [c.ID for c in owner.all_cats.values()
              if c is not cat and c.moons >= 6 and current_group(c, game.clan) == home
              and present(c, owner, game)]
@@ -66,7 +67,7 @@ def cases(owner, game):
 
 
 def facts(victim, owner, row=None):
-
+    """Match the latest death, including its place among repeated deaths that moon."""
     from .death_disclosure import matching
     from .hearing_jurisdiction import disclosure_groups
     from .hearings import confirmed_killing
@@ -78,7 +79,7 @@ def facts(victim, owner, row=None):
     moon = (row or {}).get("moon", death.get("moon"))
     if deaths and (type(moon) is not int or death.get("moon") != moon):
         return None, {}
-
+    # Older notebooks didn't keep a death index. Still require both histories.
     records = (victim.history.murder or {}).get("is_victim", [])
     if not isinstance(records, list):
         return None, {}
@@ -113,7 +114,8 @@ def facts(victim, owner, row=None):
             return None
         return revealed
 
-
+    # Hearing follow-ups use the victim's original disclosure object. Merging
+    # witness lists could turn a later listener into an earlier witness.
     known = read(entry)
     if known is None:
         return None, {}
@@ -149,7 +151,7 @@ def find_clue(victim, killer, row, owner, actor):
         return f"At the edge of a scuffed patch of earth, you find {texture} snagged on a root."
     if killer.ID not in row["roster"]:
         return "The scent fades at the edge of camp. There’s no telling who else passed this way."
-
+    # Never single out the actual killer when the visible evidence fits multiple cats.
     matches = [str(cat.name) for cid in row["roster"] if (cat := owner.all_cats.get(cid))
                and cat is not actor and not getattr(cat, "faded", False)
                and trace(cat) == (color, length)]

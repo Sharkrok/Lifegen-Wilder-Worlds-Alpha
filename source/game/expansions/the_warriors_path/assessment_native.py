@@ -709,6 +709,8 @@ def practice(cat, row, experience):
     return result
 
 
+# The same words go into the apprentice's history and the assessor's account.
+# Keep them separate from the scene definitions used by in-progress assessments.
 _FIELD_NOTES = {
     "patient_bird": (
         "You waited for the bird to settle, and you knew when to let go.",

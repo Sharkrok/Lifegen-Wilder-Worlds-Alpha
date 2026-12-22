@@ -292,7 +292,7 @@
                             "comfort"
                         ],
                         "amount": 10,
-                        "log":{}
+                        "log": {}
                     }
                 ]
             }
@@ -747,7 +747,10 @@
         "min_max_status": {},
         "random_cats": {
             "y_c": {
-                "rank": ["medicine cat", "medicine cat apprentice"]
+                "rank": [
+                    "medicine cat",
+                    "medicine cat apprentice"
+                ]
             }
         },
         "frequency": 4,
@@ -1246,7 +1249,9 @@
         "min_max_status": {},
         "random_cats": {
             "y_c": {
-                "rank": ["df_trainee"]
+                "rank": [
+                    "df_trainee"
+                ]
             }
         },
         "frequency": 4,
@@ -1303,7 +1308,9 @@
         "min_max_status": {},
         "random_cats": {
             "y_c": {
-                "rank": ["df_trainee"]
+                "rank": [
+                    "df_trainee"
+                ]
             }
         },
         "frequency": 4,
@@ -1359,7 +1366,9 @@
         "min_max_status": {},
         "random_cats": {
             "y_c": {
-                "rank": ["df_trainee"]
+                "rank": [
+                    "df_trainee"
+                ]
             }
         },
         "frequency": 4,
@@ -2361,7 +2370,9 @@
         "random_cats": {
             "y_c": {},
             "r_c:0": {
-                "rank": ["kitten"]
+                "rank": [
+                    "kitten"
+                ]
             }
         },
         "intro_text": "You watch from across camp as r_c works hard to help set a haunted den up for the kits. You wonder if {PRONOUN/r_c/subject}{VERB/r_c/'re/'s} distracted enough to allow for you sneak out of camp to find {PRONOUN/r_c/object} a gift.",
@@ -2820,6 +2831,318 @@
                         "log": {}
                     }
                 ]
+            }
+        ]
+    },
+    {
+        "patrol_id": "ww_date_forest",
+        "biome": [
+            "forest"
+        ],
+        "season": [
+            "any"
+        ],
+        "types": [
+            "lifegen"
+        ],
+        "tags": [],
+        "patrol_art": "date_sunrise",
+        "min_cats": 2,
+        "max_cats": 2,
+        "min_max_status": {},
+        "frequency": 3,
+        "chance_of_success": 65,
+        "intro_text": "p_l spots a hollow beneath a spreading willow with enough space for two. The branches hide it from the path.",
+        "decline_text": "p_l keeps walking with r_c, leaving the little hollow undisturbed.",
+        "success_outcomes": [
+            {
+                "text": "r_c follows p_l under the branches. The two curl up together and listen to rain pattering on the leaves.",
+                "exp": 0,
+                "frequency": 1,
+                "relationships": [
+                    {
+                        "cats_from": [
+                            "p_l"
+                        ],
+                        "cats_to": [
+                            "r_c"
+                        ],
+                        "mutual": true,
+                        "values": [
+                            "romance",
+                            "comfort"
+                        ],
+                        "amount": 5,
+                        "log": {}
+                    }
+                ]
+            }
+        ],
+        "fail_outcomes": [
+            {
+                "text": "r_c looks at the damp ground and suggests somewhere drier. The two continue their walk.",
+                "exp": 0,
+                "frequency": 1
+            }
+        ]
+    },
+    {
+        "patrol_id": "ww_date_plains",
+        "biome": [
+            "plains"
+        ],
+        "season": [
+            "any"
+        ],
+        "types": [
+            "lifegen"
+        ],
+        "tags": [],
+        "patrol_art": "date_sunrise",
+        "min_cats": 2,
+        "max_cats": 2,
+        "min_max_status": {},
+        "frequency": 3,
+        "chance_of_success": 65,
+        "intro_text": "A patch of bright flowers stretches across a sheltered corner of the grassland. p_l catches r_c looking at the blossoms.",
+        "decline_text": "The two admire the flowers from the trail and carry on.",
+        "success_outcomes": [
+            {
+                "text": "p_l picks a fallen blossom and tucks it beside r_c’s ear. r_c chooses another for p_l, carefully matching the colours.",
+                "exp": 0,
+                "frequency": 1,
+                "relationships": [
+                    {
+                        "cats_from": [
+                            "p_l"
+                        ],
+                        "cats_to": [
+                            "r_c"
+                        ],
+                        "mutual": true,
+                        "values": [
+                            "romance",
+                            "comfort"
+                        ],
+                        "amount": 5,
+                        "log": {}
+                    }
+                ]
+            }
+        ],
+        "fail_outcomes": [
+            {
+                "text": "p_l offers r_c a flower, but r_c sneezes and shakes it free. They agree to admire the blooms from a distance.",
+                "exp": 0,
+                "frequency": 1
+            }
+        ]
+    },
+    {
+        "patrol_id": "ww_date_beach",
+        "biome": [
+            "beach"
+        ],
+        "season": [
+            "any"
+        ],
+        "types": [
+            "lifegen"
+        ],
+        "tags": [],
+        "patrol_art": "date_sunrise",
+        "min_cats": 2,
+        "max_cats": 2,
+        "min_max_status": {},
+        "frequency": 3,
+        "chance_of_success": 65,
+        "intro_text": "Beyond the high tide line, p_l finds a sheltered patch of sand scattered with small shells. r_c pauses beside them.",
+        "decline_text": "p_l and r_c leave the shells in the sand.",
+        "success_outcomes": [
+            {
+                "text": "p_l chooses a little shell and r_c finds one with a similar spiral. They press them side by side into the sand before settling together.",
+                "exp": 0,
+                "frequency": 1,
+                "relationships": [
+                    {
+                        "cats_from": [
+                            "p_l"
+                        ],
+                        "cats_to": [
+                            "r_c"
+                        ],
+                        "mutual": true,
+                        "values": [
+                            "romance",
+                            "comfort"
+                        ],
+                        "amount": 5,
+                        "log": {}
+                    }
+                ]
+            }
+        ],
+        "fail_outcomes": [
+            {
+                "text": "r_c is more interested in finding shelter from the wind. p_l lets the shell fall back and follows.",
+                "exp": 0,
+                "frequency": 1
+            }
+        ]
+    },
+    {
+        "patrol_id": "ww_date_mountainous",
+        "biome": [
+            "mountainous"
+        ],
+        "season": [
+            "any"
+        ],
+        "types": [
+            "lifegen"
+        ],
+        "tags": [],
+        "patrol_art": "date_sunrise",
+        "min_cats": 2,
+        "max_cats": 2,
+        "min_max_status": {},
+        "frequency": 3,
+        "chance_of_success": 65,
+        "intro_text": "An overlook offers a view of the territory far below. Away from the loose stones, p_l notices a warm patch of rock.",
+        "decline_text": "p_l decides to stay on the familiar trail.",
+        "success_outcomes": [
+            {
+                "text": "r_c joins p_l on the warm rock. As the light shifts across the valley, the two sit in comfortable silence, tails entwined.",
+                "exp": 0,
+                "frequency": 1,
+                "relationships": [
+                    {
+                        "cats_from": [
+                            "p_l"
+                        ],
+                        "cats_to": [
+                            "r_c"
+                        ],
+                        "mutual": true,
+                        "values": [
+                            "romance",
+                            "comfort"
+                        ],
+                        "amount": 5,
+                        "log": {}
+                    }
+                ]
+            }
+        ],
+        "fail_outcomes": [
+            {
+                "text": "r_c worries about the narrow approach and asks to turn back. p_l follows at an easier pace.",
+                "exp": 0,
+                "frequency": 1
+            }
+        ]
+    },
+    {
+        "patrol_id": "ww_date_wetlands",
+        "biome": [
+            "wetlands"
+        ],
+        "season": [
+            "any"
+        ],
+        "types": [
+            "lifegen"
+        ],
+        "tags": [],
+        "patrol_art": "date_sunrise",
+        "min_cats": 2,
+        "max_cats": 2,
+        "min_max_status": {},
+        "frequency": 3,
+        "chance_of_success": 65,
+        "intro_text": "Beyond the flooded trails, a patch of dry grass rises above the reeds. p_l can hear frogs calling from the water.",
+        "decline_text": "The two keep to the beaten path.",
+        "success_outcomes": [
+            {
+                "text": "r_c settles beside p_l on the dry grass, listening to the calls. When one answers especially loudly, they both break into laughter.",
+                "exp": 0,
+                "frequency": 1,
+                "relationships": [
+                    {
+                        "cats_from": [
+                            "p_l"
+                        ],
+                        "cats_to": [
+                            "r_c"
+                        ],
+                        "mutual": true,
+                        "values": [
+                            "romance",
+                            "comfort"
+                        ],
+                        "amount": 5,
+                        "log": {}
+                    }
+                ]
+            }
+        ],
+        "fail_outcomes": [
+            {
+                "text": "r_c flicks a wet paw and admits the marsh feels too chilly to sit still. The pair keep moving.",
+                "exp": 0,
+                "frequency": 1
+            }
+        ]
+    },
+    {
+        "patrol_id": "ww_date_desert",
+        "biome": [
+            "desert"
+        ],
+        "season": [
+            "any"
+        ],
+        "types": [
+            "lifegen"
+        ],
+        "tags": [],
+        "patrol_art": "date_sunrise",
+        "min_cats": 2,
+        "max_cats": 2,
+        "min_max_status": {},
+        "frequency": 3,
+        "chance_of_success": 65,
+        "intro_text": "The day's heat is fading. p_l spots a sheltered patch beneath a low rock where two cats could watch the sky change colour.",
+        "decline_text": "p_l and r_c return along the trail while there is still light.",
+        "success_outcomes": [
+            {
+                "text": "r_c rests a shoulder against p_l. The rocks turn rose-coloured as the sun lowers, and neither is in a hurry to leave.",
+                "exp": 0,
+                "frequency": 1,
+                "relationships": [
+                    {
+                        "cats_from": [
+                            "p_l"
+                        ],
+                        "cats_to": [
+                            "r_c"
+                        ],
+                        "mutual": true,
+                        "values": [
+                            "romance",
+                            "comfort"
+                        ],
+                        "amount": 5,
+                        "log": {}
+                    }
+                ]
+            }
+        ],
+        "fail_outcomes": [
+            {
+                "text": "r_c admits that the chill coming on makes them want to go home. p_l agrees and the two leave together.",
+                "exp": 0,
+                "frequency": 1
             }
         ]
     }

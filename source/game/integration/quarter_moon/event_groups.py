@@ -6,6 +6,7 @@ from wilder_worlds_core.litter_news import joined_names
 from wilder_worlds_core import name_mentions
 
 
+# Only combine subjects when the rest of the sentence can stay the same.
 _PREDICATES = {
     "is": "are",
     "has": "have",
@@ -72,7 +73,7 @@ def grouped(events, cats):
     for (_, verb, rest), (index, names, count) in groups.items():
         if count < 2:
             continue
-
+        # The Journal, choices and cat histories still use the original events.
         entry = result[index] = copy(result[index])
         if len(names) > 1:
             subjects = list(names.values())
@@ -89,7 +90,7 @@ _BEDDING = " with assigned duties around camp, tending the dens and clearing awa
 
 
 def _story(event):
-
+    # The relationship log still holds the full effect and its intensity.
     if ("relation" not in event.types or "interaction" not in event.types
             or not isinstance(event.text, str)):
         return event
@@ -146,14 +147,14 @@ def _camp_team(event, cats):
                 and event.text == bedding_text(saved)):
             return (parts[1], parts[2]), dict(zip(ids, saved))
         return None
-
+    # Never replace an extra line about a substitute mentor or a personal outcome.
     suffix = (" helps" if len(names) == 1 else " help") + _BEDDING
     if not isinstance(event.text, str) or not event.text.endswith(suffix):
         return None
     roster = event.text[:-len(suffix)]
     if roster != ", ".join(names):
-
-
+        # An apprentice may earn a new name before the moon recap opens.
+        # Keep each name at the time of the event, in its original ID order.
         names = roster.split(", ")
         if len(names) != len(ids) or not all(re.fullmatch(r"[\w’'-]+", name) for name in names):
             return None
@@ -178,9 +179,9 @@ def _camp_notices(events, cats, player):
         teams[key] = len(result), names
         blocks.append(teams[key])
         result.append(copy(event))
-
+    # A second block may be needed for a big Clan or two cats with one name.
     for index, people in blocks:
-
+        # Bind by ID before a namesake can take over a former apprentice name.
         subjects = ["You"] if player in people else []
         for uid, name in people.items():
             if uid == player:
@@ -194,7 +195,7 @@ def _camp_notices(events, cats, player):
 
 
 def group_visible(screen, game):
-
+    # Apply filters first. A hidden event must never add a cat to a visible one.
     cats = getattr(getattr(game, "cat_class", None), "all_cats", {})
     player = getattr(getattr(getattr(game, "clan", None), "your_cat", None), "ID", None)
     for field in (*_FIELDS, "_ww_local_events"):

@@ -22,6 +22,7 @@ SURPRISE_TEXT = (
     "{PRONOUN/m_c/poss} tail before {PRONOUN/m_c/subject} can pull free and escape."
 )
 ANIMALS = {
+    # "Fox-dung!" is a complaint. "Fox dung" can still be a real sign.
     "fox": r"fox(?:es)?(?!(?:[- ]lengths?|-(?:dung|heart(?:ed)?))\b)|vixens?",
     "badger": r"badgers?",
     "dog": r"(?<!prairie )(?<!prairie-)dogs?",
@@ -83,6 +84,8 @@ def encounter(text, *, harmful=False):
 
 @lru_cache(maxsize=8192)
 def _encounter(text, harmful, patterns):
+    # Most patrol lines mention no animal. Only check for dreams, jokes and
+    # signs of danger once there's a possible sighting to explain.
     if patterns == _BASE_PATTERNS and not _ANIMAL_MENTION.search(text):
         return ()
     text = " ".join(

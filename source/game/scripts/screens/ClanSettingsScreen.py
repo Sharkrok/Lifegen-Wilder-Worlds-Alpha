@@ -1,3 +1,4 @@
+# pylint: disable=line-too-long
 from scripts.game_structure import game
 from wilder_worlds_core import clan_statistics as _ww_clan_stats
 import logging
@@ -31,12 +32,20 @@ logger = logging.getLogger(__name__)
 settings_dict = DISPLAY_SETTINGS['clan']
 
 class ClanSettingsScreen(Screens):
-
-
+    """
+    Screen handles all Clan-specific settings
+    """
     sub_menu = 'general'
+    # This is set to the current settings when the screen is opened.
+    # All edits are made directly to settings, however, when you
+    #  leave the screen, settings will be reverted based on this variable
+    #   However, if settings are saved, edits will also be made to this variable.
     settings_at_open = {}
+    # Have the settings been changed since the page was open or since settings were saved?
     settings_changed = False
+    # Contains the checkboxes
     checkboxes = {}
+    # Contains the text for the checkboxes.
     checkboxes_text = {}
 
     def __init__(self, name):
@@ -44,7 +53,10 @@ class ClanSettingsScreen(Screens):
         self.opens = {'general': self.open_general_settings, 'relation': self.open_relation_settings, 'role': self.open_roles_settings}
 
     def handle_event(self, event):
-
+        
+        """
+        TODO: DOCS
+        """
         if event.type == pygame_gui.UI_TEXT_BOX_LINK_CLICKED:
             if platform.system() == 'Darwin':
                 subprocess.Popen(['open', '-u', event.link_target])
@@ -77,7 +89,10 @@ class ClanSettingsScreen(Screens):
             self.mute_button_pressed(event)
 
     def handle_checkbox_events(self, event):
-
+        
+        """
+        TODO: DOCS
+        """
         if event.ui_element in self.checkboxes.values():
             for key, value in self.checkboxes.items():
                 if value == event.ui_element:
@@ -90,6 +105,7 @@ class ClanSettingsScreen(Screens):
                     dependencies = settings_dict['nests'].get(self.sub_menu, {})
                     if not any((key in required for required in dependencies.values())):
                         break
+                    # self.update_save_button()
                     scroll_pos = None
                     if 'container_general' in self.checkboxes_text and self.checkboxes_text['container_general'].vert_scroll_bar:
                         scroll_pos = self.checkboxes_text['container_general'].vert_scroll_bar.start_percentage
@@ -100,7 +116,10 @@ class ClanSettingsScreen(Screens):
                     break
 
     def screen_switches(self):
-
+        
+        """
+        TODO: DOCS
+        """
         super().screen_switches()
         self.settings_changed = False
         self.show_menu_buttons()
@@ -147,7 +166,10 @@ class ClanSettingsScreen(Screens):
                 panel.vert_scroll_bar.set_scroll_from_start_percentage(scroll)
 
     def exit_screen(self):
-
+        
+        """
+        TODO: DOCS
+        """
         self.clear_sub_settings_buttons_and_text()
         self.general_settings_button.kill()
         del self.general_settings_button
@@ -164,7 +186,7 @@ class ClanSettingsScreen(Screens):
         del self.game_settings_button
 
     def open_general_settings(self):
-
+        """Opens and draws general_settings"""
         self.enable_all_menu_buttons()
         self.general_settings_button.disable()
         self.clear_sub_settings_buttons_and_text()
@@ -172,7 +194,7 @@ class ClanSettingsScreen(Screens):
         self.refresh_checkboxes()
 
     def open_roles_settings(self):
-
+        """Opens and draws relation_settings"""
         self.enable_all_menu_buttons()
         self.role_settings_button.disable()
         self.clear_sub_settings_buttons_and_text()
@@ -180,7 +202,7 @@ class ClanSettingsScreen(Screens):
         self.refresh_checkboxes()
 
     def open_relation_settings(self):
-
+        """Opens and draws relation_settings"""
         self.enable_all_menu_buttons()
         self.relation_settings_button.disable()
         self.clear_sub_settings_buttons_and_text()
@@ -188,7 +210,10 @@ class ClanSettingsScreen(Screens):
         self.refresh_checkboxes()
 
     def refresh_checkboxes(self):
-
+        
+        """
+        TODO: DOCS
+        """
         container_name = f'container_{self.sub_menu}'
         self.checkboxes_text[container_name] = UIModifiedScrollingContainer(ui_scale(pygame.Rect((0, 245), (700, 300))), allow_scroll_x=False, allow_scroll_y=True, manager=MANAGER)
         nests = settings_dict['nests'].get(self.sub_menu)
@@ -211,7 +236,10 @@ class ClanSettingsScreen(Screens):
         self.checkboxes_text['instr'] = pygame_gui.elements.UITextBox('Choose how cats and their names appear in this Clan.' if self.sub_menu == 'customization' else f'screens.clan_settings.{self.sub_menu}_info', ui_scale(pygame.Rect((100, 185), (600, 50))), object_id=get_text_box_theme('#text_box_30_horizcenter'), manager=MANAGER)
 
     def clear_sub_settings_buttons_and_text(self):
-
+        
+        """
+        TODO: DOCS
+        """
         for checkbox in self.checkboxes.values():
             checkbox.kill()
         self.checkboxes = {}
@@ -220,13 +248,19 @@ class ClanSettingsScreen(Screens):
         self.checkboxes_text = {}
 
     def enable_all_menu_buttons(self):
-
+        
+        """
+        TODO: DOCS
+        """
         self.general_settings_button.enable()
         self.relation_settings_button.enable()
         self.role_settings_button.enable()
 
     def on_use(self):
-
+        
+        """
+        TODO: DOCS
+        """
         super().on_use()
 _ww_refresh_relationship_settings = ClanSettingsScreen.refresh_checkboxes
 _ww_relationship_settings_event = ClanSettingsScreen.handle_event
@@ -292,6 +326,7 @@ clan_colors.install(ClanSettingsScreen)
 from wilder_worlds_core.conception_sources import setting_caption as _ww_parentage_setting_caption, setting_tooltip as _ww_parentage_setting_tooltip
 
 def clan_totals():
+    # Stats determination time.
     faded_cats = _ww_clan_stats.faded_count(game, Cat, save_load.get_faded_ids())
     living_cats = 0
     med_cats = 0

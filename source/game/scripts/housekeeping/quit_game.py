@@ -7,8 +7,9 @@ from scripts.game_structure.game.settings import game_settings_save
 
 
 def quit_game(savesettings=False, clearevents=False):
-
-
+    """
+    Quits the game, avoids a bunch of repeated lines
+    """
     if savesettings:
         game_settings_save(None)
     if clearevents:

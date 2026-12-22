@@ -1,3 +1,4 @@
+"""Reviewed ordinary Flirt and Insult responses."""
 POOLS = ({'action': 'flirt',
   'all': ('accept', 'playful', 'sick'),
   'expansion': None,

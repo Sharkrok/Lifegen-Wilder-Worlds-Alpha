@@ -300,6 +300,7 @@ def emit(game,value,saved,session,one,two,stage,fallback,*,metadata=None,kind='c
     return emit_event(game,value,saved,session,one,two,event,stage,fallback)
 
 
+# Recall what the pair tried, even if the hunt or search came up empty.
 CAMP_MEMORIES = {
     'gather': 'when we went looking for bedding',
     'inspect_den': 'when we checked the den',

@@ -113,6 +113,7 @@ class ThoughtSchemaItem(BaseModel):
         description="Constrains the thought if r_c has a specific outside role.",
     )
 
+    # LG
     main_faith_constraint: Union[List[str], MISSING] = Field(
         MISSING,
         description="Contraints the thought to m_c with a specific faith range."

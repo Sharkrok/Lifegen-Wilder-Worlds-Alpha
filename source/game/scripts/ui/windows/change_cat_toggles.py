@@ -13,7 +13,7 @@ from scripts.ui.scale import ui_scale
 
 
 class CatToggleWindow(GameWindow):
-
+    """This window allows the user to edit various cat behavior toggles"""
 
     FAITH_LOCK_ORDER = ["flexible", "starclan", "dark forest", "neutral"]
 
@@ -26,7 +26,7 @@ class CatToggleWindow(GameWindow):
         self.checkboxes = {}
         self.refresh_checkboxes()
 
-
+        # Text
         self.text_1 = pygame_gui.elements.UITextBox(
             "windows.prevent_fading",
             ui_scale(pygame.Rect(55, 25, -1, 32)),
@@ -87,7 +87,7 @@ class CatToggleWindow(GameWindow):
             x.kill()
         self.checkboxes = {}
 
-
+        # Prevent Fading
         if self.the_cat == game.clan.instructor:
             box_type = "@checked_checkbox"
             tool_tip = "windows.prevent_fading_tooltip_guide"
@@ -98,7 +98,7 @@ class CatToggleWindow(GameWindow):
             box_type = "@unchecked_checkbox"
             tool_tip = "windows.prevent_fading_tooltip"
 
-
+        # Fading
         self.checkboxes["prevent_fading"] = UIImageButton(
             ui_scale(pygame.Rect((22, 25), (34, 34))),
             "",
@@ -110,7 +110,7 @@ class CatToggleWindow(GameWindow):
         if self.the_cat == game.clan.instructor:
             self.checkboxes["prevent_fading"].disable()
 
-
+        # No Kits
         self.checkboxes["prevent_kits"] = UIImageButton(
             ui_scale(pygame.Rect((22, 50), (34, 34))),
             "",
@@ -121,7 +121,7 @@ class CatToggleWindow(GameWindow):
             tool_tip_text="windows.prevent_kits_tooltip",
         )
 
-
+        # No Retire
         self.checkboxes["prevent_retire"] = UIImageButton(
             ui_scale(pygame.Rect((22, 75), (34, 34))),
             "",
@@ -136,7 +136,7 @@ class CatToggleWindow(GameWindow):
             ),
         )
 
-
+        # No mates
         self.checkboxes["prevent_mates"] = UIImageButton(
             ui_scale(pygame.Rect((22, 100), (34, 34))),
             "",
@@ -147,7 +147,7 @@ class CatToggleWindow(GameWindow):
             tool_tip_text="windows.prevent_romance_tooltip",
         )
 
-
+        # No faith
         self.checkboxes["no_faith"] = UIImageButton(
             ui_scale(pygame.Rect((22, 125), (34, 34))),
             "",

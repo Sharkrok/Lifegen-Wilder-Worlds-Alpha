@@ -1,3 +1,4 @@
+"""Integer weekly clocks, independent biological ages and explicit cadences."""
 from dataclasses import dataclass
 from math import expm1,log1p,ceil
 
@@ -37,7 +38,7 @@ class Calendar:
     @classmethod
     def load(cls,native_moon,data=None):
         integer(native_moon,'saved Clan moon')
-        if data is None:return cls(native_moon)
+        if data is None:return cls(native_moon) # Preserve legacy ages, never divide them.
         if not isinstance(data,dict) or set(data)!={'schema','moon','week'} or type(data['schema']) is not int or data['schema']!=1:
             raise ValueError('Quarter-moon clock schema needs review')
         clock=cls(data['moon'],data['week'])
@@ -46,24 +47,24 @@ class Calendar:
 
 
 def age_step(moons,week):
-
+    """A cat born between Clan boundaries still ages after four own weeks."""
     return divmod(Calendar(moons,week).tick+1,WEEKS_PER_MOON)
 
 
 def monthly_probability(value):
-
+    """Equal four-week survival, not four independent full monthly risks."""
     if type(value) not in (int,float) or not 0<=value<=1:raise ValueError('Invalid monthly probability')
     if value==1:return 1.0
     return -expm1(log1p(-value)/WEEKS_PER_MOON)
 
 
 def lunar_cooldown(moons):
-
+    """Use only for an audited cooldown whose original unit really is moons."""
     return integer(moons,'lunar cooldown')*WEEKS_PER_MOON
 
 
 def retime_remaining(remaining,elapsed,new_total):
-
+    """Explicit migration preserving recovery fraction, with no random re-roll."""
     integer(remaining,'remaining duration');integer(elapsed,'elapsed duration')
     integer(new_total,'new total duration',1)
     if remaining==0:return 0

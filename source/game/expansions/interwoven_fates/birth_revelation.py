@@ -28,7 +28,7 @@ def apply(
         pair = disclose(pair, mother, father, owner, game)
     if decision == "kept_secret":
         if not birth_outside and not hears_birth_news(game, mother, birth_group):
-
+            # The birth record stays with the family until news reaches the player.
             return pair, decision
         living = [kit for kit in kits if not kit.dead]
         litter = "kit stays" if len(living) == 1 else "kits stay"

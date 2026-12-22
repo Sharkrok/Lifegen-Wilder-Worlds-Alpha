@@ -1,3 +1,4 @@
+"""Explicit optional UI providers; Core never discovers feature code on presence."""
 from importlib import import_module
 from pathlib import Path
 import json,os,re,hashlib

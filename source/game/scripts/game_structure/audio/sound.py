@@ -24,7 +24,7 @@ class Sound:
         self.sound_dict = {}
 
     def load_sounds(self):
-
+        # open up the sound dictionary
         try:
             with open("resources/audio/sounds.json", "r", encoding="utf-8") as f:
                 sound_data = ujson.load(f)
@@ -45,8 +45,13 @@ class Sound:
                 logger.exception("Failed to load sound")
 
     def handle_sound_events(self, event):
-
-
+        """
+        assigns universal sound effects to event.type objects
+        SHOULD NOT BE USED FOR INDIVIDUAL UNIQUE BUTTON SOUNDS
+        UIImageButtons have a sound_id parameter for assigning unique sounds to individual buttons
+        :param event: the event that is taking place
+        """
+        # This makes sounds play using UI_BUTTON_PRESSED, instead of UI_BUTTON_START_PRESS
         try:
             if event.ui_element.sound_id in ["timeskip"]:
                 if event.type == pygame_gui.UI_BUTTON_PRESSED:
@@ -66,8 +71,12 @@ class Sound:
             self.pressed = None
 
     def play(self, sound, button: Union[UISurfaceImageButton, UIImageButton] = None):
-
-
+        """
+        Plays the given sound, if an ImageButton is passed through then the sound_id of the ImageButton will be
+        used instead
+        :param sound: The sound to play
+        :param button: If included, sound played will be the sound_id of the button
+        """
         if self.muted or not pygame.mixer.get_init():
             return
 
@@ -88,14 +97,17 @@ class Sound:
             logger.exception("Could not play sound (mixer error)")
 
     def change_volume(self, new_volume: int):
-
-
+        """
+        changes the volume
+        :param new_volume: The new volume to set music to, int given should be between 0 and 100
+        """
+        # make sure given volume is between 0 and 100
         if new_volume > 100:
             new_volume = 100
         elif new_volume < 0:
             new_volume = 0
 
-
+        # convert to a float and change volume accordingly
         self.volume = new_volume / 100
         game_setting_set("sound_volume", new_volume)
         for sound in self.sound_dict:

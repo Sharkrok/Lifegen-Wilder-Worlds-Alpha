@@ -1,3 +1,6 @@
+"""Patrol suggestions use only skills and roles visible on the cat's profile."""
+
+# A suggestion never grants access to a patrol or changes a roll.
 TASKS = {
     "hunting": ("Hunt", {
         "HUNTER": "stalks prey", "TRACKER": "tracks prey", "FISHER": "catches fish",
@@ -29,7 +32,7 @@ def suggestion(cat, kind, team, player):
         return ""
     medicine = rank in ("medicine cat", "medicine cat apprentice")
     if medicine:
-
+        # Adding a medicine cat changes the whole patrol to herb gathering.
         kind = "med"
     own_lesson = (
         str(player.status.rank) in ("leader", "deputy", "warrior")
@@ -53,7 +56,7 @@ def suggestion(cat, kind, team, player):
     if kind in ("general", "training") and rank == "apprentice" and own_lesson:
         return "Train · still learning"
 
-
+    # Use the strongest relevant skill. An interest isn't an ability yet.
     skills = (cat.skills.primary, cat.skills.secondary)
     duties = ("hunting", "border", "training") if kind == "general" else (kind,)
     best = ""

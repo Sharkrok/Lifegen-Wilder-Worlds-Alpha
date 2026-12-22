@@ -495,9 +495,9 @@ _TANGENTS = (
 
 
 def reading(quest, quality, rng, saved, stage):
-
+    """Keep the meaning of the omen separate from the instructions for the journey."""
     if quality == "mistaken":
-
+        # The caller picks a quest from another enabled family.
         return "Could it have something to do with " + quest["destination"] + "? I keep coming back to that place, though I can’t quite say why."
     if quality == "tangential":
         options = _TANGENTS

@@ -98,7 +98,17 @@ class ResidenceActions:
 
         if permission(self.owner, self.game, actor, period):
             return False
+        current = residence(self.owner, self.game)
+        if action == "hunt":
+            return current["kind"] == "outside" and getattr(self.game.clan, "freshkill_pile", None) is not None
+        if action == "travel":
+            from wilder_worlds_core.outsider_regions import travel_error
+
+            return current["kind"] == "outside" and not travel_error(actor, self.game.clan.age)
+        if action == "offer_prey":
+            pile = getattr(self.game.clan, "freshkill_pile", None)
+            return current["kind"] == "outside" and pile is not None and sum(pile.active_pile.values()) >= 1
         return not (
             action == "forage"
-            and residence(self.owner, self.game)["group_type"] == "household"
+            and current["group_type"] == "household"
         )

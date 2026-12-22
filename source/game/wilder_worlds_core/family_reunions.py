@@ -301,19 +301,38 @@ def heard_rows(viewer):
             yield row
 
 
-def known_parents(cat, viewer):
+def visible_reunions(cat, viewer):
     if viewer is None:
-        return ()
+        return
     anchored = {row["id"]: row for row in book(cat) or ()}
     rows = [
         row for row in book(viewer) or () if viewer.ID in row["source"]["witnesses"]
     ]
     rows.extend(heard_rows(viewer))
-    known = set()
     for row in rows:
-        if anchored.get(row["id"]) != row:
-            continue
-        for child, parent in row["source"]["edges"]:
+        if anchored.get(row["id"]) == row:
+            yield row["source"]
+
+
+def known_siblings(cat, viewer):
+    # A reunion can reveal a sibling without telling anyone who their parents are.
+    siblings = set()
+    for source in visible_reunions(cat, viewer):
+        subject = source["subject"]
+        for relative in source["family"]:
+            if relative["role"] != "sibling":
+                continue
+            if cat.ID == subject:
+                siblings.add(relative["cat"])
+            elif cat.ID == relative["cat"]:
+                siblings.add(subject)
+    return siblings
+
+
+def known_parents(cat, viewer):
+    known = set()
+    for source in visible_reunions(cat, viewer):
+        for child, parent in source["edges"]:
             if child == cat.ID and parent in (cat.parent1, cat.parent2):
                 known.add(parent)
     return tuple(i for i in (cat.parent1, cat.parent2) if i in known)

@@ -26,6 +26,7 @@ file_names = [
     "young elder"
 ]
 
+# TODO: aauugh
 file_path_convert = {
     "apprentice": {
         "file": "adolescent",
@@ -136,6 +137,7 @@ with open("scripts/events_module/dialogue/reformat_resources/abbrev_convert.json
 with open("scripts/events_module/dialogue/reformat_resources/all_resources.json", 'r') as read_file:
     resources = json.loads(read_file.read())
 
+# assign variables from resources
 cluster_addons = resources["cluster_addons"]
 skill_addons = resources["skill_addons"]
 
@@ -193,6 +195,7 @@ for folder in folder_names:
                 for abbrev, abbrev_info in check.items():
                     if abbrev in event_string:
                         full_abbrev, rel, cluster = get_matches(abbrev, event_string)
+                        # get new r_c abbrev
                         new_abbrev = f"r_c:{random_cat_count}"
                         random_cat_count += 1
                         event_string = event_string.replace(full_abbrev, new_abbrev)
@@ -256,6 +259,7 @@ for folder in folder_names:
                                 )
                                 
 
+                # get key and block for final writing
                 new_event_key = key.split(" ")[0] + str(event_count)
                 new_event_block = {
                     "cats": cats_block,

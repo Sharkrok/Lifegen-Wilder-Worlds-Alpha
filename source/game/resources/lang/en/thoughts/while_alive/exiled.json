@@ -25,5 +25,12 @@
             "Is wondering if {PRONOUN/m_c/poss} Clanmates will remember {PRONOUN/m_c/object}",
             "Is wandering too far out of {PRONOUN/m_c/poss} familiar territory"
         ]
+    },
+    {
+        "id": "ww_daily_exiled",
+        "thoughts": [
+            "Is trying to get accustomed to sleeping without the familiar camp sounds",
+            "Wonders how the old Clan has fared"
+        ]
     }
 ]

@@ -12,21 +12,21 @@ def environment():
     return game, getattr(owner, "all_cats", {})
 
 
-def roster_menu_open():
+def dropdown_menu_open():
     game, _ = environment()
-    navigation = sys.modules.get("scripts.screens.Screens")
-    menu = getattr(getattr(navigation, "Screens", None), "menu_buttons", {})
-    territory = menu.get("dens")
-    if getattr(territory, "visible", False) and getattr(territory, "is_open", False):
-        return True
-    if getattr(game, "current_screen", None) != "list_screen":
+    current = str(getattr(game, "current_screen", "")).replace(" ", "_")
+    screens = getattr(game, "all_screens", None)
+    if screens is None:
+        module = sys.modules.get("scripts.screens.all_screens")
+        screens = getattr(module, "screen_dict", {})
+    screen = screens.get(current)
+    if screen is None:
         return False
-    screens = sys.modules.get("scripts.screens.all_screens")
-    roster = getattr(screens, "screen_dict", {}).get("list_screen")
-    return any(
-        getattr(getattr(roster, key, None), "is_open", False)
-        for key in ("choose_group_dropdown", "sort_by_dropdown")
-    )
+    menus = list(getattr(screen, "menu_buttons", {}).values())
+    menus.extend(getattr(screen, key, None)
+                 for key in ("choose_group_dropdown", "sort_by_dropdown"))
+    return any(getattr(menu, "is_open", False) and getattr(menu, "visible", True)
+               for menu in menus)
 
 
 def unregister(widget):
@@ -43,8 +43,9 @@ def bindings(widget, cats):
     value = getattr(widget, "_ww_name_context", None)
     if value is False:
         return {}
+    game, _ = environment()
+    creating_clan = str(getattr(game, "current_screen", "")).casefold().replace(" ", "_") == "make_clan_screen"
     if isinstance(value, tuple):
-        game, _ = environment()
         if getattr(widget, "_ww_name_context_world", None) != id(game.clan):
             return {}
         heard = getattr(widget, "_ww_heard_names", None)
@@ -54,12 +55,12 @@ def bindings(widget, cats):
                 cats, involved=list(heard),
             )
         selected = mentions.catalog({i: cats[i] for i in value if i in cats})
-        if getattr(widget, "_ww_name_whole", False):
+        if creating_clan or getattr(widget, "_ww_name_whole", False):
             return selected
         result = mentions.catalog(cats)
         result.update(selected)
         return result
-    return mentions.catalog(cats)
+    return {} if creating_clan else mentions.catalog(cats)
 
 
 def set_context(widget, people, *, whole=True, heard=None):
@@ -265,7 +266,7 @@ def place(bounds, size, anchor, gap):
     import pygame
 
     x, y = anchor
-
+    # Leave the whole line readable while the player moves into the card.
     clearance = gap * 2
     if y + clearance + size[1] <= bounds.bottom:
         top = y + clearance
@@ -427,7 +428,7 @@ class Controller:
                         hits.append((widget, chunk.href))
         if not hits:
             return None
-
+        # The last visible widget on a layer is the one the player can see.
         if len(hits) > 1:
             stack = self.manager.get_sprite_group().sprites()
             hits.sort(key=lambda pair: stack.index(pair[0]))
@@ -435,7 +436,7 @@ class Controller:
 
     def update(self, dt):
         game, _ = environment()
-        if roster_menu_open() or getattr(getattr(game, "clan", None), "your_cat", None) is None:
+        if dropdown_menu_open() or getattr(getattr(game, "clan", None), "your_cat", None) is None:
             if self.source is not None:
                 self.close()
             return
@@ -470,7 +471,7 @@ class Controller:
     def event(self, event):
         import pygame, pygame_gui
 
-        if roster_menu_open():
+        if dropdown_menu_open():
             if self.source is not None:
                 self.close()
             return False
@@ -490,7 +491,7 @@ class Controller:
             hit = self.hit(point)
             if hit:
                 widget, href = hit
-
+                # A sprite button still performs its usual action. Its name pins the card.
                 if not isinstance(widget, pygame_gui.elements.UIButton):
                     now = pygame.time.get_ticks()
                     previous = self.last_click

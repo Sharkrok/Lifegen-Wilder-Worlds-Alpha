@@ -854,5 +854,14 @@
         "random_living_status": [
             "living"
         ]
+    },
+    {
+        "id": "ww_daily_kitten",
+        "thoughts": [
+            "Wants to tell a parent about a very important beetle",
+            "Is trying to make a den out of a single piece of moss",
+            "Hopes the grown cats will stop arguing near the nursery",
+            "Wonders why the warriors get to leave camp without asking"
+        ]
     }
 ]

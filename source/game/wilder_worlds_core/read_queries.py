@@ -119,6 +119,8 @@ def _write_patrol_log(log):
 
 
 def patrol_message(*args, file=None, flush=False, **kwargs):
+    # The game flushes both output streams for every part of a print call.
+    # Save the text while the deputy sends crews out, including partial lines.
     log = _PATROL_LOG.get()
     if log is None or file is not None:
         return print(*args, file=file, flush=flush, **kwargs)
@@ -152,6 +154,8 @@ def weekly_patrols():
 
 
 def _weekly_resources(load):
+    # Keep just the last season's tables. A crew can change the rows it gets,
+    # so only the templates stay here. The patrol still rolls its own event.
     last = None
 
     @wraps(load)

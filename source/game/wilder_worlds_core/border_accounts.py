@@ -1,6 +1,8 @@
 from .border_patrol_cast import SECRET_MATES
 
 
+# Some patrols share an ending. Check the opening and the choice too,
+# so a new use of that line cannot start a fight at a Gathering.
 _OPENINGS = {
     "gen_bord_allies_otherclankits1": "d4b78fba07e0d7d93b6c696906d9856a3304ccb83ea35277a4ffbcf4298042a1",
     "gen_bord_ambush_hostile_disaster1": "aadb3a0a245f1b2dd67e70ecaa597e4694c87802cdc907aab2ff8da8206e10ab",
@@ -564,6 +566,7 @@ def far_border(row):
 
 
 def private(row):
+    # Older journals can have public=True even for a secret visit.
     event = row.get("patrol_id")
     return event == SECRET_MATES or (event, row.get("source_contract")) in _PRIVATE
 

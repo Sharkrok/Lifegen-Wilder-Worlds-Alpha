@@ -9,6 +9,7 @@ class PatrolType(Enum):
     border = "border"
     training = "training"
 
+    # LG
     lifegen = "lifegen"
     df = "df"
     date = "date"

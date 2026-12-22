@@ -84,9 +84,9 @@ class UIScrollingButtonList(UIModifiedScrollingContainer):
             self.vert_scroll_bar.hide()
 
     def update(self, time_delta: float):
-
+        # updates our selection list
         for name, button in self.buttons.items():
-
+            # multiple choice
             if button.pressed and self.multiple_choice:
                 if self.disable_selection:
                     button.disable()
@@ -98,7 +98,7 @@ class UIScrollingButtonList(UIModifiedScrollingContainer):
                 )
                 break
 
-
+            # single choice
             elif button.pressed and not self.multiple_choice:
                 if name in self.selected_list:
                     self.selected_list.clear()
@@ -113,7 +113,8 @@ class UIScrollingButtonList(UIModifiedScrollingContainer):
 
         super().update(time_delta)
 
-
+        # don't ask me why the scroll bar doesn't obey the container's visibility, updating it after the super().update
+        # fixes it and that's all I want to know
         if not self.visible:
             self.vert_scroll_bar.hide()
 
@@ -125,8 +126,10 @@ class UIScrollingButtonList(UIModifiedScrollingContainer):
                 self.buttons[item].disable()
 
     def new_item_list(self, item_list):
-
-
+        """
+        Replace the old item_list with a new one. This kills and then rebuilds the child buttons.
+        """
+        # destroy old buttons and clear selected list
         for button in self.buttons.values():
             button.kill()
         self.buttons.clear()

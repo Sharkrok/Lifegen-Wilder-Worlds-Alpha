@@ -10,6 +10,32 @@
         "thoughts": [
             "Is snuggled safe in the nursery"
         ],
-        "main_status_constraint": ["kitten", "newborn"]
+        "main_status_constraint": [
+            "kitten",
+            "newborn"
+        ]
+    },
+    {
+        "id": "ww_arrival_adult",
+        "thoughts": [
+            "Is trying to remember where the fresh-kill pile is",
+            "Hopes someone will show them where they are expected to sleep",
+            "Is listening carefully to the unfamiliar way cats address one another"
+        ],
+        "main_age_constraint": [
+            "-newborn",
+            "-kitten"
+        ]
+    },
+    {
+        "id": "ww_arrival_kit",
+        "thoughts": [
+            "Is looking for a familiar face in the new nursery",
+            "Wants to explore this strange nest before falling asleep"
+        ],
+        "main_status_constraint": [
+            "kitten",
+            "newborn"
+        ]
     }
 ]

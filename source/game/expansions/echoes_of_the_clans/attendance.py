@@ -18,6 +18,8 @@ def grieving_official(cat):
 
 
 def _unwell(cat):
+    # Grief can keep a leader off patrol without keeping them from the Gathering.
+    # Check injuries separately so a broken leg still keeps them in camp.
     if grieving_official(cat):
         return any(
             condition.get("severity") != "minor"
@@ -185,6 +187,8 @@ def select(owner, game, rng, *, duty_active=None):
             if str(getattr(c, "mentor", None)) in {str(m.ID) for m in medics}
         ]
         required += medical_apps
+        # Rule out mentors whose apprentices attended recently before choosing
+        # substitutes. Otherwise an apprentice can end up with no way to go.
         blocked = {
             str(c.mentor)
             for c in roster

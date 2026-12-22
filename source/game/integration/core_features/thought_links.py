@@ -1,3 +1,4 @@
+"""Link explicit newly generated thought references to their actual saved actors."""
 from contextvars import ContextVar
 from functools import wraps
 from html.parser import HTMLParser

@@ -1,4 +1,4 @@
-from random import choice
+from random import choices
 
 from wilder_worlds_core.clan_relations import FOUNDING_GROUP, groups
 from wilder_worlds_core.hearing_jurisdiction import current_group, official
@@ -107,6 +107,24 @@ def _encounter(player, cat, game, response):
                             topic="border", response=response)
 
 
+def invitation_line(patrol, game, player, cat):
+    if "interwoven-fates" not in getattr(getattr(game, "_wilder_worlds_runtime", None), "selected", ()):
+        return ""
+    outcome = getattr(patrol, "_ww_public_patrol_outcome", None)
+    if (outcome is None or not outcome.success or any(getattr(outcome, field, None)
+            for field in ("injury", "dead_cats", "lost_cats", "new_cat", "murder"))):
+        return ""
+    event = patrol.patrol_event
+    if not hasattr(event, "_ww_border_invite_line"):
+        from expansions.interwoven_fates.weekly_meetings import invite_from_border
+        from .relationship_options import remember_conversation
+
+        remember_conversation(player, cat, player=player)
+        route = getattr(patrol, "_ww_territory_route", None) or {}
+        event._ww_border_invite_line = invite_from_border(player, cat, game, site=route.get("site")) or ""
+    return event._ww_border_invite_line
+
+
 def recognize(patrol, game, result):
     event = patrol.patrol_event
     if not authored(event):
@@ -133,13 +151,17 @@ def recognize(patrol, game, result):
     if not note:
         if getattr(event, "chosen_lifegen_cats", None):
             _encounter(player, cat, game, "greeted")
+            invitation = invitation_line(patrol, game, player, cat)
+            if invitation:
+                return (result[0] + " " + invitation, *result[1:])
         return result
     if pair != (note["home"], note["neighbor"]):
         return result
     event._ww_greeting_answered = True
     note.update(response="answered", week=tick(game))
+    invitation = invitation_line(patrol, game, player, cat)
     return (f"Two flicks of a tail. It’s {cat.name}! You flick yours twice in answer. "
-            + result[0], *result[1:])
+            + result[0] + (" " + invitation if invitation else ""), *result[1:])
 
 
 def choose_friend(patrol, event, game, owner):
@@ -156,7 +178,12 @@ def choose_friend(patrol, event, game, owner):
     if not candidates:
         return {}
     promised = [cat for cat in candidates if signal(player, cat, game)]
-    friend = choice(promised or candidates)
+    pool = promised or candidates
+    weights = []
+    for cat in pool:
+        edge = cat.relationships.get(player.ID)
+        weights.append(1 + max(0, edge.like + edge.trust + edge.romance) / 45 if edge else 1)
+    friend = choices(pool, weights=weights, k=1)[0]
     event._ww_location_actors = {"r_c:0": friend}
     if official(owner, game.clan, home, "leader") is None:
         from integration.core_features.patrol_choices import apply_outcome_subset

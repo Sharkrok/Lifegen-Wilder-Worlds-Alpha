@@ -30,7 +30,7 @@ class CatSocial(StrEnum):
 
 
 class CatRank(StrEnum):
-
+    # clan ranks
     NEWBORN = "newborn"
     KITTEN = "kitten"
     APPRENTICE = "apprentice"
@@ -45,7 +45,7 @@ class CatRank(StrEnum):
     LEADER = "leader"
     ELDER = "elder"
 
-
+    # outsider ranks
     LONER = "loner"
     ROGUE = "rogue"
     KITTYPET = "kittypet"
@@ -58,7 +58,7 @@ class CatRank(StrEnum):
 
     def is_any_mediator_rank(self) -> bool:
         return self in (self.MEDIATOR, self.MEDIATOR_APPRENTICE)
-
+    
     def is_any_queen_rank(self) -> bool:
         return self in (self.QUEEN, self.QUEENS_APPRENTICE)
 
@@ -74,7 +74,7 @@ class CatRank(StrEnum):
         return self in (self.WARRIOR, self.DEPUTY, self.LEADER)
 
     def is_allowed_to_patrol(self, cat) -> bool:
-
+        # newborn is not included in this because the constants.CONFIG["fun"] needs extra checks
         if cat.status.alive_in_your_cat_group:
             if cat.status.group.is_any_clan_group():
                 if self.is_any_clancat_rank() and self not in (
@@ -118,7 +118,7 @@ class CatStanding(StrEnum):
     KNOWN = "known"
     UNKNOWN = "unknown"
 
-
+    # LG
     SHUNNED = "shunned"
     DAYLIGHT = "daylight"
 
@@ -138,7 +138,7 @@ class CatGroup(StrEnum):
     UNKNOWN_RESIDENCE_ID = "3"
     DARK_FOREST_ID = "4"
 
-
+    # LG
     ROGUE_GROUP = "rogue_group"
     LONER_GROUP = "loner_group"
     HOUSEHOLD = "household"
@@ -155,11 +155,13 @@ class CatGroup(StrEnum):
             self.PLAYER_CLAN,
             self.OTHER_CLAN,
         )
-
-
+    
+    # LG
     def get_all_outside_groups_IDs(self):
-
-
+        """ 
+        Returns a list of groups that the specified cat is NOT a part of. 
+        Called from a cat's group object
+        """
         return_groups= []
         all_groups = {
             CatGroup.PLAYER_CLAN: CatGroup.PLAYER_CLAN_ID,
@@ -196,5 +198,5 @@ class CatThought(StrEnum):
     ON_AFTERLIFE_CHANGE = "on_afterlife_change"
     ON_RANK_CHANGE = "on_rank_change"
 
-
+    # LG
     IS_DF_GUIDE = "is_df_guide"

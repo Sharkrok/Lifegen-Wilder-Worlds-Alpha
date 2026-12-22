@@ -35,12 +35,31 @@ class UIDropDown(UIDropDownContainer):
         starting_selection: list = None,
         open_on_hover: bool = False,
 
-
+        # LG
         your_cat=None,
         clan_name=""
     ):
+        """
+        Class to handle the creation and management of non-scrolling dropdowns. It's recommended to use the on_use()
+        screen func to check for changes to the selected_list attribute rather than handle_event()
 
-
+        :param relative_rect: The rect for the parent button, by default these dimensions are also used for the child
+        buttons. All positioning is based off this rect's position. THIS SHOULD NOT BE UI_SCALED
+        :param parent_text: The text to display on the parent button.
+        :param item_list: The list of options that will become child buttons.
+        :param child_dimensions: This overrides the relative_rect dimensions for the child buttons, allowing you to create
+        parent and child buttons with differing dimensions
+        :param center_children: Set True if child buttons should be centered beneath the parent button, rather than anchored to the parent's left side. Only useful if child dimensions are larger than the parent's. Defaults to False.
+        :param parent_style: The button style to use for the parent button, defaults to DROPDOWN
+        :param parent_override: This isn't best practice to use, but it's an exception added for the filter dropdown
+        :param parent_reflect_selection: When a selection is made, the parent text changes to reflect the selection.
+        :param child_style: The button style to use for the child buttons, defaults to DROPDOWN
+        :param multiple_choice: If the selected_list should hold multiple selections, defaults to False
+        :param disable_selection: If the clicked child_button should be disabled, defaults to True
+        :param child_trigger_close: If clicking a child_button should close the dropdown, defaults to True
+        :param starting_selection: Items from item_list that should begin selected.
+        :param open_on_hover: Dropdown will open while being hovered and close once unhovered
+        """
         self.selected_list = (
             [item for item in starting_selection if starting_selection]
             if starting_selection
@@ -51,7 +70,7 @@ class UIDropDown(UIDropDownContainer):
         self.parent_text = parent_text
         self.parent_reflect_selection = parent_reflect_selection
 
-
+        # LG
         self.your_cat = your_cat
         self.clan_name = clan_name
 
@@ -72,7 +91,7 @@ class UIDropDown(UIDropDownContainer):
             (relative_rect.x, 0), (relative_rect.width, relative_rect.height)
         )
 
-
+        # create parent button
         if not parent_override:
             self.parent_button = UISurfaceImageButton(
                 ui_scale(rect),
@@ -109,7 +128,7 @@ class UIDropDown(UIDropDownContainer):
             ),
         )
 
-
+        # create child buttons
         if child_dimensions:
             self.child_dimensions = child_dimensions
         else:
@@ -122,8 +141,8 @@ class UIDropDown(UIDropDownContainer):
         self.manager = manager
 
         for child in item_list:
-
-
+            # LG
+            # display text change for your_cat's group
             display_text = i18n.t(
                 child,
                 your_group=your_cat.status.get_group_heading_text() if your_cat else "",
@@ -154,8 +173,10 @@ class UIDropDown(UIDropDownContainer):
         self.close()
 
     def new_item_list(self, item_list):
-
-
+        """
+        Replace the old item_list with a new one. This kills and then rebuilds the child buttons.
+        """
+        # destroy old buttons and clear selected list
         for button in self.child_button_dicts.values():
             button.kill()
         self.child_button_dicts.clear()
@@ -163,8 +184,8 @@ class UIDropDown(UIDropDownContainer):
 
         prev_element = None
         for child in item_list:
-
-
+            # LG
+            # display text change for your_cat's group
             display_text = i18n.t(
                 child,
                 your_group=self.your_cat.status.get_group_heading_text()
@@ -199,7 +220,7 @@ class UIDropDown(UIDropDownContainer):
             self.parent_button.set_text(new_list[0])
 
     def update(self, time_delta: float):
-
+        # updates our selection list
         for name, button in self.child_button_dicts.items():
             if not button.pressed:
                 continue
@@ -207,7 +228,7 @@ class UIDropDown(UIDropDownContainer):
             if self.child_trigger_close:
                 self.close()
 
-
+            # multiple choice
             if self.multiple_choice:
                 if name in self.selected_list:
                     self.selected_list.remove(name)
@@ -219,7 +240,7 @@ class UIDropDown(UIDropDownContainer):
 
                 break
 
-
+            # single choice
             elif not self.multiple_choice:
                 if self.selected_list and self.selected_list[0] == name:
                     self.selected_list.clear()

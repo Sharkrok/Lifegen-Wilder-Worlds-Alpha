@@ -6,7 +6,7 @@ import random
 from wilder_worlds_core.clan_relations import groups
 from wilder_worlds_core.hearing_jurisdiction import current_group, official
 from wilder_worlds_core.services import optional_callback
-from . import weekly_meetings as meetings, meeting_scenes, cross_clan_records as records
+from . import courtship, weekly_meetings as meetings, meeting_scenes, cross_clan_records as records
 from .courtship_controller import _opinions, _apply
 from .joining_native import _event, _credit_exchange
 from .transfer_transaction import moving
@@ -49,7 +49,7 @@ def session(row):
     return saved
 
 
-def place(game, row, first, second):
+def place(game, row, first, second, plan=None):
     runtime = game._wilder_worlds_runtime
     if "beyond-the-borders.patrol-sites" in runtime.capabilities:
         sites = runtime.get("beyond-the-borders.patrol-sites")("life")
@@ -61,7 +61,9 @@ def place(game, row, first, second):
             and site.get("neighbor") == current_group(second, game.clan)
         ]
         if shared:
-            site = sorted(shared, key=lambda site: site["id"])[0]
+            site = next((site for site in shared if plan and site["id"] == plan.get("site")), None)
+            if site is None:
+                site = sorted(shared, key=lambda site: site["id"])[0]
             return dict(id=site["id"], name=site["name"], border=True)
     clan = groups(game.clan)[row["group"]]
     return dict(
@@ -101,7 +103,7 @@ def preview(owner, game, row):
             cat.ID: str(cat.name) for cat in (first, second, guard) if cat is not None
         },
         guard=guard.ID if guard is not None else None,
-        place=place(game, row, first, second),
+        place=place(game, row, first, second, meetings.next_visit(pair)),
         wet=ground["wet"],
         cold=ground["frozen"] or ground["snow"],
         night=row["period"] == "night",
@@ -109,6 +111,8 @@ def preview(owner, game, row):
         apprentice="apprentice" in str(second.status.rank),
         official=str(second.status.rank) in ("leader", "deputy"),
         mates=pair["ww_meeting_kind"] == "mates",
+        courting=pair["ww_meeting_kind"] == "courtship",
+        romance_open=meetings.romance_open(first, second),
         comfortable=all(getattr(cat.relationships.get(other.ID), "comfort", 0) >= 25
                         for cat, other in ((first, second), (second, first))),
         strained=getattr(first.relationships.get(second.ID), "trust", 0) < 0,
@@ -117,6 +121,23 @@ def preview(owner, game, row):
     )
     context["neighbor"] = current_group(second, game.clan)
     context["public_bond"] = bool(pair.get("revealed"))
+    context["mate_proposal_available"] = (context["courting"] and context["romance_open"]
+                                          and min(first.moons, second.moons) >= 14 and pair.get("trials") is None)
+    context["can_promise"] = context["mate_proposal_available"] and courtship.can_promise(pair, first, second)
+    previous_proposal = (pair.get(meetings.KEY) or {}).get("mate_proposal_tick", -8)
+    opinion = second.relationships.get(first.ID)
+    context["npc_proposal"] = (context["can_promise"] and pair.get("meetings", 0) >= 2
+                               and type(previous_proposal) is int and row["tick"] - previous_proposal >= 4
+                               and opinion.romance >= 55 and opinion.trust >= 35 and opinion.comfort >= 25)
+    from wilder_worlds_core.clan_wars import at_war_with, duration
+
+    context["war"] = at_war_with(game.clan, row["group"], context["neighbor"])
+    context["war_duration"] = duration(game.clan, row["group"]) if context["war"] else 0
+    since = pair.get("mates_since")
+    context["anniversary"] = (context["mates"] and type(since) is int
+                              and game.clan.age - since >= 12
+                              and (game.clan.age - since) % 12 == 0
+                              and pair.get("ww_mate_anniversary") != game.clan.age)
     neighbor = groups(game.clan).get(context["neighbor"])
     if neighbor is not None and not context["public_bond"]:
         from .bond_announcements import reaction
@@ -172,7 +193,7 @@ def _people(owner, game, row):
 
 def _finish(owner, game, row, *, met, text, effects=None, shared_text=None):
     saved, context, first, second = _people(owner, game, row)
-    if met and context["mates"]:
+    if met:
         from . import family_plans
         family_plans.finish(first, second, game)
     pair = meetings.bond(first, second, game)
@@ -184,12 +205,23 @@ def _finish(owner, game, row, *, met, text, effects=None, shared_text=None):
             and context["mates"] == (pair["ww_meeting_kind"] == "mates")):
         revision = pair.get("revision", 0)
         updated = deepcopy(pair)
+        updated.pop("ww_meeting_kind", None)
         if met and effects and saved["log"]:
             last = saved["log"][-1]
             memory = meeting_scenes.recollection(last.get("scene"), last.get("choice"))
             if memory:
                 receipt.update(memory=memory, speaker=first.ID, mates=context["mates"])
         previous = pair.get(meetings.KEY) or {}
+        if isinstance(previous.get("war_conversation"), dict):
+            receipt["war_conversation"] = deepcopy(previous["war_conversation"])
+        if type(previous.get("mate_proposal_tick")) is int:
+            receipt["mate_proposal_tick"] = previous["mate_proposal_tick"]
+        plan = meetings.next_visit(pair)
+        updated.pop(meetings.BORDER_INVITATION, None)
+        if plan and (not met or context["tick"] < plan["due"]):
+            receipt["next_visit"] = deepcopy(plan)
+            if context["tick"] == plan["due"] and not met:
+                receipt["next_visit"]["attempted"] = True
         recent = previous.get("recent_topics", [])
         topics = [topic for topic in recent if isinstance(topic, str)] if isinstance(recent, list) else []
         if met:
@@ -212,13 +244,38 @@ def _finish(owner, game, row, *, met, text, effects=None, shared_text=None):
                     receipt.pop("keep_private", None)
                 if key[0] == "broken_confidence":
                     receipt.pop("broken_by", None)
+                if key[0] in meeting_scenes.WAR_SCENES:
+                    receipt["war_conversation"] = dict(scene=key[0], choice=key[1], tick=context["tick"],
+                                                        duration=context.get("war_duration", 0))
+                if key[0] in ("mate_proposal", "mate_proposal_declined"):
+                    receipt["mate_proposal_tick"] = context["tick"]
+                if key[0] == "make_plans" and key[1] in ("dusk", "night"):
+                    receipt["next_visit"] = dict(due=context["tick"] + 1, period=key[1])
+                elif key in (("planned_reunion", "again"), ("separate_nests", "plan")):
+                    receipt["next_visit"] = dict(due=context["tick"] + 1, period=context["period"])
         updated[meetings.KEY] = receipt
         if met:
             updated.update(
                 last_meeting_moon=game.clan.age, meetings=updated.get("meetings", 0) + 1
             )
-        if not context["mates"]:
+        if met and saved.get("romance_declared") and pair["stage"] == "friends":
+            updated["stage"] = "secret_meetings"
+            updated.pop("ww_platonic_meetings", None)
+        elif pair["stage"] == "friends" and not context["mates"]:
             updated["ww_platonic_meetings"] = True
+        if met and saved.get("mate_promise"):
+            from .courtship_native import apply_promise
+
+            proposer, recipient = (second, first) if saved["mate_promise"] == "partner" else (first, second)
+            receipt.update(memory="became_mates", speaker=first.ID, mates=True)
+            updated = apply_promise(updated, proposer, recipient, game)
+            updated.pop("ww_platonic_meetings", None)
+        if met:
+            anniversary = next((exchange for exchange in saved["log"] if exchange.get("scene") == "anniversary"), None)
+            if anniversary:
+                updated["ww_mate_anniversary"] = game.clan.age
+                if anniversary.get("choice") in ("memory", "vows"):
+                    updated["ww_mate_tradition"] = anniversary["choice"]
         records.store(updated, first, second, expected_revision=revision)
     details = dict(
         activity=row["id"],
@@ -295,6 +352,37 @@ def watch_dialogue(guard, actor, approach, approved):
     return f"“I need a little air,” you tell {guard.name}. They shift aside. {line}"
 
 
+def family_farewell(saved, first, second, row, *, interrupted=False):
+    """Only narrate intimacy after the cat has actually agreed to try for kits."""
+    context = saved["context"]
+    exchanges = [(entry.get("scene"), entry.get("choice")) for entry in saved["log"]]
+    if not any(scene in ("family_future", "family_future_reply") for scene, _ in exchanges):
+        return ""
+    if min(first.moons, second.moons) < 14:
+        return ""
+    from dialogue.voices import disposition, private_farewell
+
+    if interrupted:
+        # Ending a pending reply never implies consent or an extended visit.
+        outcome = "interrupted"
+    elif exchanges[-1] == ("family_future_reply", "together"):
+        outcome = "agreed"
+    elif ("family_future", "ask_kits") in exchanges and saved["scene"]["id"] == "family_future":
+        edge = second.relationships.get(first.ID)
+        refused = (context.get("war") or getattr(edge, "trust", 0) < 20
+                   or disposition(second, first) in ("hostile", "guarded")
+                   or any(getattr(cat, "no_kits", False) for cat in (first, second)))
+        outcome = "declined" if refused else "wait"
+    else:
+        outcome = "wait"
+    return private_farewell(
+        first, second, outcome, row["id"] + "|family farewell|" + str(exchanges),
+        period=context["period"], border=True,
+        discussed_border=("family_future_reply", "border") in exchanges,
+        war=context.get("war", False),
+    )
+
+
 def step(owner, game, row, choice, *, revision=None, rng=random):
     saved, context, first, second = _people(owner, game, row)
     if revision is not None and revision != saved["revision"]:
@@ -302,7 +390,8 @@ def step(owner, game, row, choice, *, revision=None, rng=random):
     with moving(game, owner, rng=rng):
         if choice == "end" and saved["phase"] == "conversation":
             lines = [*saved.get("exchange", []), saved["scene"]["prompt"].format(partner=str(second.name))]
-            lines.append(f"You say goodnight to {second.name} and head home.")
+            farewell = family_farewell(saved, first, second, row, interrupted=True)
+            lines.append(farewell or f"You say goodnight to {second.name} and head home.")
             text = "\n\n".join(lines)
             return _finish(owner, game, row, met=True, text=saved["departure"] + "\n\n" + text, shared_text=text)
         if choice == "end":
@@ -437,6 +526,9 @@ def step(owner, game, row, choice, *, revision=None, rng=random):
                     + getattr(edge, "like", 0) / 800,
                 ),
             )
+            plan = meetings.next_visit(pair)
+            if plan and plan["due"] == context["tick"] and plan["period"] == context["period"]:
+                chance = min(.99, chance + .12)
             roll = rng.random()
             saved["arrival"] = dict(chance=chance, roll=roll)
             if roll >= chance:
@@ -451,11 +543,21 @@ def step(owner, game, row, choice, *, revision=None, rng=random):
             choices = meeting_scenes.eligible(context, pair.get(meetings.KEY))
             seed = sha256((row["id"] + "|conversation").encode()).digest()
             from . import family_plans
-            selected = family_plans.opening(first, second, game) if context["mates"] else None
+            selected = family_plans.opening(first, second, game)
             if selected is None:
                 selected = meeting_scenes.broken_confidence(pair, context, second, first)
             if selected is None and context["mates"]:
                 selected = meeting_scenes.after_disclosure(first, second, pair, owner, game)
+            if selected is None and context.get("anniversary") and not meeting_scenes.strained(context, second, first):
+                selected = meeting_scenes.anniversary(pair)
+            if selected is None:
+                selected = meeting_scenes.war_conversation(pair.get(meetings.KEY), context, second, first)
+            if (selected is None and context.get("npc_proposal") and not context.get("war")
+                    and not meeting_scenes.strained(context, second, first)
+                    and int.from_bytes(seed[:2], "big") % 3 == 0):
+                selected = meeting_scenes.mate_proposal(context, second, first, initiated_by="partner")
+            if selected is None:
+                selected = meeting_scenes.planned_reunion(plan, context, second, first)
             if selected is None:
                 selected = border_friends.reunion(first, second, game)
             if selected is None:
@@ -503,6 +605,14 @@ def step(owner, game, row, choice, *, revision=None, rng=random):
             if scene != border_friends.reunion(first, second, game):
                 raise ValueError("That conversation has changed. End the visit and try again.")
             border_friends.remember(first, second, game, scene["id"], choice)
+        if scene["id"] == "romance_confession" and choice == "reciprocate":
+            if not meetings.romance_open(first, second):
+                raise ValueError("This cat is no longer available for courtship.")
+            saved["romance_declared"] = True
+        if scene["id"] == "mate_proposal" and choice == "become_mates":
+            if not meetings.romance_open(first, second) or not courtship.can_promise(pair, first, second):
+                raise ValueError("This cat is no longer available to become your mate.")
+            saved["mate_promise"] = scene["initiated_by"]
         intimate = (scene["id"], choice) in (
             ("mates", "affection"), ("together", "tender"), ("family_future_reply", "together")
         )
@@ -543,11 +653,15 @@ def step(owner, game, row, choice, *, revision=None, rng=random):
                 )
         effects = _apply(first, second, opinions, "share a private conversation")
         saved["log"].append(dict(scene=scene["id"], choice=choice))
-        if (context["mates"] and intimate
-                and getattr(first, "gender", None) in ("male", "female")
-                and getattr(second, "gender", None) in ("male", "female")):
+        farewell = family_farewell(saved, first, second, row)
+        if farewell:
+            conversation += "\n\n" + farewell
+            text = saved["departure"] + "\n\n" + conversation
+        courtship_attempt = (context["courting"] and (scene["id"], choice) == ("family_future_reply", "together"))
+        if ((context["mates"] and intimate or courtship_attempt)
+                and {getattr(first, "gender", None), getattr(second, "gender", None)} == {"male", "female"}):
             from .cross_clan_pregnancy import private_visit
-            private_visit(pair, first, second, owner, game, rng)
+            private_visit(pair, first, second, owner, game, rng, courtship_attempt=courtship_attempt)
         return _finish(
             owner,
             game,

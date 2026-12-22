@@ -4,12 +4,12 @@ from math import ceil
 
 from integration.quarter_moon.clock import Calendar
 from wilder_worlds_core.services import rank
-from .patrol_locations import REALM_SITES
+from .patrol_locations import REALM_SITES, site_fits
 from . import territory_surveys as surveys
 from . import flood_routes
 
 
-SURVEYS_ENABLED = False
+SURVEYS_ENABLED = True
 
 
 class TerritoryWindow:
@@ -211,6 +211,13 @@ class TerritoryWindow:
             self.focus_action(self.keyboard_choice)
             return
         if self.mode == "map":
+            scope = self.snapshot.get("residence_scope") or {}
+            outside = scope.get("kind") == "outside"
+            place = None
+            if outside:
+                from wilder_worlds_core.outsider_regions import location
+
+                place = location(self.player)
             sites = [
                 site
                 for site in self.snapshot["sites"].values()
@@ -220,18 +227,22 @@ class TerritoryWindow:
             per_page = 11
             pages = max(1, ceil(len(sites) / per_page))
             self.page = max(0, min(self.page, pages - 1))
-            self.text((20, 43, 740, 30), "Choose a place to see its resources, routes and recent visits."
-                      if sites else "You haven’t mapped any places here yet.", centered=True)
-            for x, width, title in ((22, 260, "Location"), (293, 125, "Habitat"),
+            prompt = "Choose a place to see its resources, routes and recent visits."
+            if place:
+                prompt = f"You are in {place[0]}, near {place[1]}."
+            self.text((20, 43, 740, 30), prompt if sites else "You haven’t mapped any places here yet.", centered=True)
+            for x, width, title in ((22, 260, "Location"), (293, 125, "Region" if outside else "Habitat"),
                                     (430, 226, "Access"), (664, 84, "Visits")):
                 self.text((x, 77, width, 30), title, bold=True, centered=True)
             offset = self.page * per_page
             for n, site in enumerate(sites[offset:offset + per_page]):
                 y = 110 + n * 36
                 self.named_button((22, y, 260, 31), site["name"], ("site", site["id"]))
-                self.text((293, y, 125, 32), site["category"].replace("_", " ").title(), centered=True)
+                self.text((293, y, 125, 32), site.get("region") or site["category"].replace("_", " ").title(), centered=True)
                 access = "Closed" if not site["available"] else (
                     flood_routes.restriction(self.game, self.snapshot, site) or "Open")
+                if place and site.get("region") and site["region"] != place[0] and access == "Open":
+                    access = "Travel there"
                 self.text((430, y, 226, 32), access, centered=True)
                 self.text((664, y, 84, 32), str(len(site["visits"])), centered=True)
             if pages > 1:
@@ -340,7 +351,21 @@ class TerritoryWindow:
             if reason and not self.notice:
                 self.notice = reason
             names = [("Observe", "observe")]
-            if site["category"] == "water":
+            outside = (self.snapshot.get("residence_scope") or {}).get("kind") == "outside"
+            remote = False
+            if outside and actor:
+                from wilder_worlds_core.outsider_regions import location, travel_error
+
+                place = location(actor)
+                remote = bool(place and site.get("region") and site["region"] != place[0])
+                if remote:
+                    if travel_reason := travel_error(actor, clock.moon, site["region"]):
+                        self.notice = travel_reason
+            if outside and site_fits(site, "hunting"):
+                names.append(("Hunt", "hunt"))
+            if site["category"] == "water" or (
+                outside and site.get("region") == "Farm" and site_fits(site, "med")
+            ):
                 names.append(("Forage", "forage"))
             if site["category"] == "moonplace":
                 names = [("Visit ancestors", "commune")]
@@ -351,11 +376,49 @@ class TerritoryWindow:
                 and row["category"] not in (*REALM_SITES, "meeting", "realm")
                 for row in self.snapshot["sites"].values()
             )
-            names.append(("Scout new routes", "scout"))
+            clue = surveys.clue_for(self.snapshot, clock.tick, actor.ID, site["id"]) if actor else None
+            names.append(("Follow the trail" if clue else "Scout new routes", "scout"))
+            if remote:
+                names = [("Travel to " + site["region"], "travel")]
+            elif outside and actor and site.get("region") == "Wildwood":
+                names.append(("Find wildcats", "search_wildcat"))
+            elif outside and actor and site.get("region") == "City":
+                from wilder_worlds_core.outsider_factions import ACTIONS, claim, faction_for, grievance, rivalry
+
+                faction = claim(self.clan, site["id"])
+                if faction:
+                    belonging = faction_for(self.clan, actor)
+                    actions = ["meet_faction"]
+                    if record := grievance(actor, faction):
+                        actions = [
+                            "confront_faction" if record["stage"] == "fresh" else "revenge_faction",
+                            "forgive_faction",
+                        ]
+                    if belonging is faction:
+                        actions.append("leave_faction")
+                    elif belonging is None:
+                        actions.append("join_faction")
+                    else:
+                        state = rivalry(belonging, faction)
+                        if clock.tick >= state["truce_until"]:
+                            actions.append("raid_faction")
+                        if state["war"]:
+                            names = [(label, key) for label, key in names if key != "scout"]
+                            actions.append("peace_faction")
+                    names.extend((ACTIONS[key], key) for key in actions)
+            if site["category"] == "clan_contact":
+                from wilder_worlds_core.outsider_reputation import ACTIONS, approval
+
+                names = [(label, action) for action, label in ACTIONS.items()]
+                if actor and approval(actor, site["contact_clan"]):
+                    names[-1] = ("Join Clan", "join_clan")
             if closure:
                 names = [(closure, "observe")] if closure == flood_routes.CHECK else []
             if not SURVEYS_ENABLED:
                 names = [(label, key) for label, key in names if key not in ("observe", "scout")]
+            step, width = (145, 137) if len(names) > 4 else (180, 165) if len(names) > 3 else (235, 215)
+            if len(names) > 5:
+                step, width = 120, 112
             for n, (label, action) in enumerate(names):
                 enabled = (
                     ready
@@ -377,14 +440,19 @@ class TerritoryWindow:
                         "medicine cat apprentice",
                     )
                 self.button(
-                    (20 + n * 235, 470, 215, 35),
+                    (20 + n * step, 470, width, 35),
                     label,
                     ("act", action),
                     enabled,
-                    tooltip="One scouting attempt for this residence per moon; may reveal a nearby route."
+                    tooltip=("Return along the trail this cat noticed here to discover where it leads." if clue else
+                             "One scouting trip per moon; observe a location first to look for a trail.")
                     if action == "scout"
                     else "Records current habitat and conditions; prepares this route for later field patrols this week."
                     if action == "observe"
+                    else "Hunt local prey and bring your catch back to your current residence."
+                    if action == "hunt"
+                    else "Move to this region. You can travel between regions once per moon."
+                    if action == "travel"
                     else None,
                 )
         self.footer(game_setting_get("keybinds"))
@@ -530,6 +598,9 @@ class TerritoryWindow:
                     + survey["period"].replace("daytime", "day")
                     + ". Up to +5 chance for later hunting, border and herb patrols here this week; does not stack."
                 )
+            clue = surveys.clue_for(self.snapshot, clock.tick, self.player.ID, site["id"])
+            if clue:
+                text += "\n\nYou noticed " + surveys.clue_text(self.snapshot, clue) + ". Return here to follow the trail."
         else:
             origin = site.get("discovery_source") or site.get("source") or "exploration"
             origin = {
@@ -715,6 +786,14 @@ class TerritoryWindow:
             if not SURVEYS_ENABLED and action[1] in ("observe", "scout"):
                 return
             try:
+                if action[1] == "join_clan":
+                    from wilder_worlds_core.outsider_reputation import join
+
+                    self.notice = join(self.player, self.snapshot["sites"][self.site_id]["contact_clan"],
+                                       self.owner, self.game, self.period)
+                    self.on_change()
+                    self.close()
+                    return True
                 ok, self.notice = self.provider("territory-action")(
                     self.snapshot,
                     self.site_id,
@@ -724,6 +803,12 @@ class TerritoryWindow:
                 )
                 if ok:
                     self.on_change()
+                    if action[1] in ("observe", "scout") and "interwoven-fates" in self.runtime.selected:
+                        from expansions.interwoven_fates import private_sightings
+
+                        if private_sightings.pending(self.game, self.owner):
+                            self.private_sighting = True
+                            return True
             except ValueError as error:
                 self.notice = str(error)
         if keyboard:
@@ -808,6 +893,12 @@ def install_camp(screen_class):
         if open_map is not None:
             if open_map.window.alive():
                 open_map.handle(event)
+                if getattr(open_map, "private_sighting", False):
+                    from expansions.interwoven_fates import private_sightings
+
+                    open_map.close()
+                    screen._ww_territory_window = None
+                    private_sightings.refresh(screen, game, force=True)
                 return
             screen._ww_territory_window = None
         if (

@@ -6,10 +6,12 @@ REACTIONS = {
     "welcoming": (
         " The nursery cats offer to make room, and talk soon turns to who will help with the kits.",
         " The camp greets the news warmly. Before long, someone is already fetching fresh moss for the nursery.",
+        " The nearest Clanmates offer congratulations before the announcement is even finished. The nursery cats begin discussing where to make room.",
     ),
     "wary": (
         " A few cats offer congratulations. Others trade glances and quietly wonder about the other parent.",
         " The nursery offers a place for the kits, though questions about their parentage ripple through camp.",
+        " Some Clanmates congratulate the expectant parent. Others wait to see whether the leader will ask another question.",
     ),
     "hostile": (
         " The clearing falls quiet. A few cats ask sharply about the other parent, while others insist the kits should have a place here.",
@@ -111,8 +113,9 @@ def reception_line(observer, parent, kind, leader, earlier):
     name, who = escape(str(observer.name)), escape(str(parent.name))
     bond = observer.relationships.get(parent.ID)
     close = bond is not None and min(bond.like, bond.trust) >= 30
-
-
+    trait = str(getattr(getattr(observer, "personality", None), "trait", ""))
+    # Each cat hears the earlier replies in this announcement. No one needs
+    # the private pregnancy record to respond to what was said in camp.
     if kind == "welcoming":
         if "welcoming" in earlier:
             if earlier.count(kind) == 2:
@@ -124,6 +127,10 @@ def reception_line(observer, parent, kind, leader, earlier):
             return f"“Kits!” {name} presses cheek to cheek with {who}. “Can I help you pick out a nest?”"
         if observer is leader:
             return f"“Congratulations, {who}.” {name} purrs. “Let’s make some room in the nursery.”"
+        if trait in ("playful", "childish", "charismatic"):
+            return f"“I call first turn telling stories!” {name} announces, grinning at {who}."
+        if trait in ("careful", "responsible", "thoughtful"):
+            return f"{name} looks toward the nursery. “I'll make sure there’s space before you move in.”"
         return f"{name} brushes shoulders with {who}. “I know just where to find the softest moss.”"
     if kind == "hostile":
         if earlier.count(kind) == 2:
@@ -134,6 +141,10 @@ def reception_line(observer, parent, kind, leader, earlier):
             return f"“Out with it, {who},” {name} snaps. “What aren’t you telling us?”"
         if observer is leader:
             return f"“And who’s the other parent, {who}?” {name} demands."
+        if trait in ("quiet", "reserved", "lonesome"):
+            return f"{name} steps back from the gathering and says nothing. Their tail is lashing."
+        if trait in ("strict", "righteous", "responsible"):
+            return f"“We need to know where we stand,” {name} insists. “This concerns the whole Clan.”"
         return f"{name} narrows their eyes at {who}. “Why the secrecy?”"
     if "hostile" in earlier or kind in earlier:
         if earlier.count(kind) == 2:
@@ -181,7 +192,7 @@ def publish(event, parent, owner, game, clan, *, rng):
     if public_partner(parent, owner.all_cats, clan, pairs):
         event.text = announcement(event, parent, game)
         from .event_records import camp_announcement
-        camp_announcement(event, game, group)
+        camp_announcement(event, game, group, public=True)
         return
     mood = reaction(roster, len(pairs))
     candidates = [
@@ -270,7 +281,7 @@ def publish(event, parent, owner, game, clan, *, rng):
             dict.fromkeys([*event.cats_involved, *(cat.ID for cat in selected)])
         )
         from .event_records import camp_announcement
-        camp_announcement(event, game, group)
+        camp_announcement(event, game, group, public=True)
     except BaseException:
         graph.restore()
         rng.setstate(state)

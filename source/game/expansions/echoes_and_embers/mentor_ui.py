@@ -50,13 +50,17 @@ def profile_button(screen, game):
     from scripts.ui.elements.surface_image_button import UISurfaceImageButton
     from scripts.ui.generate_button import ButtonStyles, get_button_dict
 
+    dropdown = getattr(screen, "_ww_settings_scroll", None)
+    size = (150, 34) if dropdown is not None else (172, 36)
+    style = ButtonStyles.LADDER_MIDDLE if dropdown is not None else ButtonStyles.SQUOVAL
     screen._ww_embers_button = UISurfaceImageButton(
-        ui_scale(pygame.Rect((402, 559), (172, 36))),
+        ui_scale(pygame.Rect((2, 0) if dropdown is not None else (402, 559), size)),
         "Dark Forest mentor",
-        get_button_dict(ButtonStyles.SQUOVAL, (172, 36)),
-        object_id="@buttonstyles_squoval",
+        get_button_dict(style, size),
+        object_id="@buttonstyles_" + style.value,
         starting_height=2,
         manager=MANAGER,
+        container=dropdown,
     )
     try:
         screen._ww_embers_profile_frame = frame(screen.the_cat, Cat, game)

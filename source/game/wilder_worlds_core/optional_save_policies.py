@@ -84,5 +84,6 @@ def after_activation(game, values, writer):
     from .first_save import is_creating
 
     if is_creating(next(row["path"] for row in values if row["name"] == "clan")):
+        # Initial creation saves all activated policies together at the end.
         writer = lambda: None
     return activate(values, writer) if activate else None

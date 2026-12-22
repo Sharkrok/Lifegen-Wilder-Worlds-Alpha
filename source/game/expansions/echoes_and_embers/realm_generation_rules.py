@@ -1,3 +1,6 @@
+"""Retained realm generation functions; original source/provenance kept privately."""
+
+
 def dfr_history(cat):
     if cat.history.beginning is None:
         cat.history.beginning = {}

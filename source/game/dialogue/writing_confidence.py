@@ -1,3 +1,4 @@
+"""Retained private conversations with actual consent and context guards."""
 CANDIDATES = {'WW_B045_FRIENDSHIP_FIRST_CONFIDENCE_01': {'guard': 'first_and_empty_clearing',
                                             'milestone': 'pair_first_confidence',
                                             'previous_text': '{actor} waits '

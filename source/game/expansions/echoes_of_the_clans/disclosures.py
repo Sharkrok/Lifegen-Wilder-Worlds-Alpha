@@ -292,6 +292,8 @@ def _include_cause(report, row):
     )
     if not original or not original.get("text", "").endswith(" has died."):
         return False
+    # Different Clans can have cats with the same name. If two lines match,
+    # leave both alone rather than change the wrong leader's announcement.
     lines = report["summary"].split("<br>")
     notice = escape(original["text"])
     if lines.count(notice) != 1:

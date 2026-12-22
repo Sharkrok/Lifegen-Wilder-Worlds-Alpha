@@ -1,3 +1,4 @@
+"""Retained reviewed dialogue for actual mentor lessons and assessments."""
 CANDIDATES = {'WW_ASSESSMENT_VOICE_FAIL_01': {'guard': 'recorded_assigned_mentor_assessment',
                                  'previous_text': 'This tells us what to work '
                                                   "on. We'll take the next "

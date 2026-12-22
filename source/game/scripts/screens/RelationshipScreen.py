@@ -42,7 +42,7 @@ from scripts.game_structure.game.switches import (
 
 
 class RelationshipScreen(Screens):
-    checkboxes = {}
+    checkboxes = {}  # To hold the checkboxes.
     focus_cat_elements = {}
     relation_list_elements = {}
     sprite_buttons = {}
@@ -223,7 +223,7 @@ class RelationshipScreen(Screens):
         relationship = self.the_cat.relationships.get(getattr(self.inspect_cat, "ID", None))
         if relationship is None:
             return
-
+        # The native window disables only controls that are currently enabled.
         self.relationship_order_menu.close()
         self.focus_relationship_sort(None)
         self._relationship_log = RelationshipLogWindow(
@@ -366,8 +366,8 @@ class RelationshipScreen(Screens):
             starting_selection=[self.relationship_order],
         )
         menu = self.relationship_order_menu
-
-
+        # Native dropdown art uses the same image for normal and selected.
+        # Use its hover image for the visible keyboard highlight.
         for button in (menu.parent_button, *menu.child_buttons):
             button._selected_image = button.hovered_image
             button.rebuild()
@@ -412,7 +412,7 @@ class RelationshipScreen(Screens):
             object_id="#text_box_30_horizleft",
         )
 
-
+        # Draw the checkboxes
         self.update_checkboxes()
 
         self.page_number = pygame_gui.elements.UITextBox(
@@ -467,7 +467,7 @@ class RelationshipScreen(Screens):
         )
         self.log_icon.disable()
 
-
+        # Updates all info for the currently focused cat.
         self.update_focus_cat()
         if resume is not None:
             self.restore_relationship_view({"relationship_view": resume})
@@ -529,7 +529,7 @@ class RelationshipScreen(Screens):
         del self.log_icon
 
     def update_checkboxes(self):
-
+        # Remove all checkboxes
         for ele in self.checkboxes:
             self.checkboxes[ele].kill()
         self.checkboxes = {}
@@ -552,7 +552,7 @@ class RelationshipScreen(Screens):
             ),
         )
 
-
+        # LG: only you filter
         if get_clan_setting("show only you"):
             checkbox_type = "@checked_checkbox"
         else:
@@ -571,10 +571,13 @@ class RelationshipScreen(Screens):
             switch_get_value(Switch.cat), game.clan.instructor
         )
 
+        from wilder_worlds_core.parentage_visibility import RelationshipFamilyView
+        self._ww_family_view = RelationshipFamilyView()
+
         self.current_page = 1
         self.inspect_cat = None
 
-
+        # Keep a list of all the relations
         if constants.CONFIG["sorting"]["sort_by_rel_total"]:
             self.all_relations = sorted(
                 self.the_cat.relationships.values(),
@@ -630,7 +633,7 @@ class RelationshipScreen(Screens):
         self.inspect_cat_elements = {}
 
         if self.inspect_cat is not None:
-
+            # NAME LENGTH
             chosen_name = shorten_text_to_fit(str(self.inspect_cat.name), 180, 18)
 
             self.inspect_cat_elements["name"] = pygame_gui.elements.ui_label.UILabel(
@@ -641,7 +644,7 @@ class RelationshipScreen(Screens):
                 anchors={"centerx": "centerx"},
             )
 
-
+            # Cat Image
             self.inspect_cat_elements["image"] = pygame_gui.elements.UIImage(
                 ui_scale(pygame.Rect((0, 0), (150, 150))),
                 pygame.transform.scale(
@@ -652,7 +655,7 @@ class RelationshipScreen(Screens):
             )
 
             related = False
-
+            # Mate Heart
             mates = _ww_mates(self.the_cat)
             if self.inspect_cat.ID in mates:
                 self.inspect_cat_elements["mate"] = pygame_gui.elements.UIImage(
@@ -666,8 +669,8 @@ class RelationshipScreen(Screens):
                     container=self.selected_cat_container,
                 )
             else:
-
-                related = self.the_cat.is_related(
+                # Family Dot
+                related = self._ww_family_view.query(self.the_cat, "is_related", 
                     self.inspect_cat, get_clan_setting("first cousin mates")
                 )
                 if related:
@@ -682,7 +685,29 @@ class RelationshipScreen(Screens):
                         container=self.selected_cat_container,
                     )
 
-
+            # Gender
+            notes = []
+            if self.inspect_cat.ID in mates:
+                notes.append("Mate")
+            elif related:
+                notes.append("Family")
+            bond = self.the_cat.relationships.get(self.inspect_cat.ID)
+            if bond is not None:
+                if bond.trust >= 40:
+                    notes.append("Trusted")
+                if bond.like >= 50:
+                    notes.append("Close friend")
+                elif bond.like <= -20:
+                    notes.append("Strained")
+            if bond is not None:
+                if bond.respect >= 50:
+                    notes.append("Respected")
+                if bond.comfort >= 50:
+                    notes.append("Feels safe")
+                if bond.trust <= -20:
+                    notes.append("Distrusts")
+            if notes:
+                self.inspect_cat_elements["name"].set_tooltip(" / ".join(notes))
             if self.inspect_cat.genderalign == "female":
                 gender_icon = image_cache.load_image(
                     "resources/images/female_big.png"
@@ -700,7 +725,7 @@ class RelationshipScreen(Screens):
                     "resources/images/transmasc_big.png"
                 ).convert_alpha()
             else:
-
+                # Everyone else gets the nonbinary icon
                 gender_icon = image_cache.load_image(
                     "resources/images/nonbi_big.png"
                 ).convert_alpha()
@@ -715,7 +740,7 @@ class RelationshipScreen(Screens):
             )
             del gender_rect
 
-
+            # Column One Details:
             self.inspect_cat_elements["col1"] = pygame_gui.elements.UITextBox(
                 self.inspect_cat.get_info_block(relationship=True),
                 ui_scale(pygame.Rect((7, 185), (100, 70))),
@@ -724,10 +749,10 @@ class RelationshipScreen(Screens):
                 container=self.selected_cat_container,
             )
             self.inspect_cat_elements["col1"].disable()
-
+            # Column Two Details:
             col2 = []
 
-
+            # Mate
             other_mates = _ww_mates(self.inspect_cat)
             if other_mates and self.the_cat.ID not in other_mates:
                 col2.append(i18n.t("general.has_a_mate"))
@@ -736,54 +761,54 @@ class RelationshipScreen(Screens):
             else:
                 col2.append(i18n.t("general.mate_none"))
 
-
+            # Relation info:
             if related:
                 relation = ""
-                if self.the_cat.is_uncle_aunt(self.inspect_cat):
+                if self._ww_family_view.query(self.the_cat, "is_uncle_aunt", self.inspect_cat):
                     if self.inspect_cat.genderalign in ("female", "trans female"):
                         relation = "general.niece"
                     elif self.inspect_cat.genderalign in ("male", "trans male"):
                         relation = "general.nephew"
                     else:
                         relation = "general.siblings_child"
-                elif self.inspect_cat.is_uncle_aunt(self.the_cat):
+                elif self._ww_family_view.query(self.inspect_cat, "is_uncle_aunt", self.the_cat):
                     if self.inspect_cat.genderalign in ("female", "trans female"):
                         relation = "general.aunt"
                     elif self.inspect_cat.genderalign in ("male", "trans male"):
                         relation = "general.uncle"
                     else:
                         relation = "general.parents_sibling"
-                elif self.inspect_cat.is_grandparent(self.the_cat):
+                elif self._ww_family_view.query(self.inspect_cat, "is_grandparent", self.the_cat):
                     if self.inspect_cat.genderalign in ("female", "trans female"):
                         relation = "general.grandmother"
                     elif self.inspect_cat.genderalign in ("male", "trans male"):
                         relation = "general.grandfather"
                     else:
                         relation = "general.grandparent"
-                elif self.the_cat.is_grandparent(self.inspect_cat):
+                elif self._ww_family_view.query(self.the_cat, "is_grandparent", self.inspect_cat):
                     if self.inspect_cat.genderalign in ("female", "trans female"):
                         relation = "general.granddaughter"
                     elif self.inspect_cat.genderalign in ("male", "trans male"):
                         relation = "general.grandson"
                     else:
                         relation = "general.grandchild"
-                elif self.inspect_cat.is_parent(self.the_cat):
+                elif self._ww_family_view.query(self.inspect_cat, "is_parent", self.the_cat):
                     if self.inspect_cat.genderalign in ("female", "trans female"):
                         relation = "general.mother"
                     elif self.inspect_cat.genderalign in ("male", "trans male"):
                         relation = "general.father"
                     else:
                         relation = "general.parent"
-                elif self.the_cat.is_parent(self.inspect_cat):
+                elif self._ww_family_view.query(self.the_cat, "is_parent", self.inspect_cat):
                     if self.inspect_cat.genderalign in ("female", "trans female"):
                         relation = "general.daughter"
                     elif self.inspect_cat.genderalign in ("male", "trans male"):
                         relation = "general.son"
                     else:
                         relation = "general.child"
-                elif self.inspect_cat.is_sibling(
+                elif self._ww_family_view.query(self.inspect_cat, "is_sibling", 
                     self.the_cat
-                ) or self.the_cat.is_sibling(self.inspect_cat):
+                ) or self._ww_family_view.query(self.the_cat, "is_sibling", self.inspect_cat):
                     if self.inspect_cat.genderalign in ("female", "trans female"):
                         relation = "general.sister"
                     elif self.inspect_cat.genderalign in ("male", "trans male"):
@@ -791,15 +816,15 @@ class RelationshipScreen(Screens):
                     else:
                         relation = "general.sibling"
 
-                    if self.inspect_cat.is_littermate(
+                    if self._ww_family_view.query(self.inspect_cat, "is_littermate", 
                         self.the_cat
-                    ) or self.the_cat.is_littermate(self.inspect_cat):
+                    ) or self._ww_family_view.query(self.the_cat, "is_littermate", self.inspect_cat):
                         relation = i18n.t(
                             "general.sibling_littermate", relation=i18n.t(relation)
                         )
                 elif not get_clan_setting(
                     "first cousin mates"
-                ) and self.inspect_cat.is_cousin(self.the_cat):
+                ) and self._ww_family_view.query(self.inspect_cat, "is_cousin", self.the_cat):
                     if self.inspect_cat.genderalign in ("female", "trans female"):
                         relation = "general.cousin_female"
                     elif self.inspect_cat.genderalign in ("male", "trans male"):
@@ -839,14 +864,14 @@ class RelationshipScreen(Screens):
     def relationship_is_family(self, cat):
         focus = self.the_cat
         return cat.ID not in focus.mate and (
-            cat.is_uncle_aunt(focus)
-            or focus.is_uncle_aunt(cat)
-            or cat.is_grandparent(focus)
-            or focus.is_grandparent(cat)
-            or cat.is_parent(focus)
-            or focus.is_parent(cat)
-            or cat.is_sibling(focus)
-            or (not get_clan_setting("first cousin mates") and cat.is_cousin(focus))
+            self._ww_family_view.query(cat, "is_uncle_aunt", focus)
+            or self._ww_family_view.query(focus, "is_uncle_aunt", cat)
+            or self._ww_family_view.query(cat, "is_grandparent", focus)
+            or self._ww_family_view.query(focus, "is_grandparent", cat)
+            or self._ww_family_view.query(cat, "is_parent", focus)
+            or self._ww_family_view.query(focus, "is_parent", cat)
+            or self._ww_family_view.query(cat, "is_sibling", focus)
+            or (not get_clan_setting("first cousin mates") and self._ww_family_view.query(cat, "is_cousin", focus))
         )
 
     def shows_love_interest(self, cat, *, related=None):
@@ -859,7 +884,7 @@ class RelationshipScreen(Screens):
     def apply_cat_filter(self, search_text=None):
         if search_text is None:
             search_text = self.search_bar.get_text()
-
+        # Filter for dead or empty cats
         self.filtered_cats = self.all_relations.copy()
         if not get_clan_setting("show dead relation"):
             self.filtered_cats = list(
@@ -874,13 +899,15 @@ class RelationshipScreen(Screens):
                 )
             )
 
-
+        # LG: you filter
         if get_clan_setting("show only you"):
             self.filtered_cats = list(
                 filter(lambda rel: rel.cat_to.ID == game.clan.your_cat.ID, self.filtered_cats)
             )
+        # ---
 
 
+        # Filter for search
         search_cats = []
         if search_text.strip() != "":
             for cat in self.filtered_cats:
@@ -896,7 +923,7 @@ class RelationshipScreen(Screens):
         ):
             self.inspect_cat = None
             self.update_inspected_relation()
-
+        
         seen = set()
         uniq = []
         for x in self.filtered_cats:
@@ -944,7 +971,7 @@ class RelationshipScreen(Screens):
             )
         self.page_number.set_text(f"{self.current_page} / {max(1, len(all_pages))}")
 
-
+        # Enable and disable page buttons.
         if len(all_pages) <= 1:
             self.previous_page_button.disable()
             self.next_page_button.disable()
@@ -959,8 +986,8 @@ class RelationshipScreen(Screens):
             self.next_page_button.enable()
 
     def generate_relation_block(self, pos, the_relationship: "Relationship", i):
-
-
+        # Generates a relation_block starting at position, from the relationship object "the_relation"
+        # "position" should refer to the top left corner of the *main* relation box, not including the name.
         pos_x = pos[0]
         pos_y = pos[1]
 
@@ -970,8 +997,8 @@ class RelationshipScreen(Screens):
             cat_object=the_relationship.cat_to,
         )
 
-
-        name = str(the_relationship.cat_to.name)
+        # CHECK NAME LENGTH - SHORTEN IF NECESSARY
+        name = str(the_relationship.cat_to.name)  # get name
         short_name = shorten_text_to_fit(name, 90, 13)
         self.relation_list_elements["name" + str(i)] = pygame_gui.elements.UITextBox(
             short_name,
@@ -979,7 +1006,7 @@ class RelationshipScreen(Screens):
             object_id="#text_box_26_horizcenter",
         )
         self.relation_list_elements["name" + str(i)].disable()
-
+        # Gender alignment
         if the_relationship.cat_to.genderalign == "female":
             gender_icon = image_cache.load_image(
                 "resources/images/female_big.png"
@@ -997,7 +1024,7 @@ class RelationshipScreen(Screens):
                 "resources/images/transmasc_big.png"
             ).convert_alpha()
         else:
-
+            # Everyone else gets the nonbinary icon
             gender_icon = image_cache.load_image(
                 "resources/images/nonbi_big.png"
             ).convert_alpha()
@@ -1009,7 +1036,7 @@ class RelationshipScreen(Screens):
 
         other = the_relationship.cat_to
         related = self.relationship_is_family(other)
-
+        # MATE
         if other.ID in _ww_mates(self.the_cat):
             self.relation_list_elements[
                 "mate_icon" + str(i)
@@ -1018,14 +1045,23 @@ class RelationshipScreen(Screens):
                 image_cache.load_image(
                     "resources/images/heart_big.png"
                 ).convert_alpha(),
+            # FAMILY DOT
+            # Only show family dot on cousins if first cousin mates are disabled.
             )
         elif related:
             self.relation_list_elements["relation_icon" + str(i)] = pygame_gui.elements.UIImage(
                 ui_scale(pygame.Rect((pos_x + 5, pos_y + 5), (9, 9))),
                 image_cache.load_image("resources/images/dot_big.png").convert_alpha(),
+            # ------------------------------------------------------------------------------------------------------------ #
+            # RELATION BARS
+            # ROMANTIC LOVE
+            # CHECK AGE DIFFERENCE
             )
 
+        # If they are not both adults, or the same age, OR they are related, don't display any romantic affection,
+        # even if they somehow have some. They should not be able to get any, but it never hurts to check.
         allow_romance = self.shows_love_interest(other, related=related)
+        # Print, just for bug checking. Again, they should not be able to get love towards their relative.
         if the_relationship.romance and related:
             print(f"WARNING: {self.the_cat.name} has {the_relationship.romance} romantic love towards their relative, {other.name}")
 
@@ -1040,7 +1076,7 @@ class RelationshipScreen(Screens):
     def on_use(self):
         super().on_use()
 
-
+        # LOAD UI IMAGES
         screen.blit(self.search_bar_image, ui_scale_blit((535, 90)))
         screen.blit(
             self.details_frame_image,
@@ -1066,6 +1102,7 @@ class RelationshipScreen(Screens):
         ):
             self.focus_relationship_sort(None)
         order, = menu.selected_list
+        # Only update the postions if the search text changes
         query = self.search_bar.get_text()
         order_changed = order != self.relationship_order
         if order_changed:

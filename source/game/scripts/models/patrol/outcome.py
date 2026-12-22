@@ -31,7 +31,7 @@ class Outcome(BaseModel):
             description="Controls how common an outcome is.",
             json_schema_extra={
                 "default": 4
-            },
+            },  # Necessary so that JSON Schema still shows a default without making the field optional
         ),
     ]
     exp: int = Field(..., description="Base exp gain.")
@@ -39,15 +39,27 @@ class Outcome(BaseModel):
         MISSING,
         description="Makes this a stat outcome which can occur if a stat cat can be found.",
     )
+    # stat_trait: Union[List[Trait], MISSING] = Field(
+    #     MISSING,
+    #     description="Makes this a stat outcome which can occur if a stat cat can be found.",
+    # )
 
+    # LG Change: Need kit traits for LG patrols
     stat_trait: Union[List[Union[Trait, KitTrait]], MISSING] = Field(
         MISSING,
         description="Makes this a stat outcome which can occur if a stat cat can be found.",
     )
+    # can_have_stat: Union[List[CanHaveStat], MISSING] = Field(
+    #     MISSING,
+    #     description="Overrides default behavior or adds additional requirements for stat_cat picking.",
+    # )
+    # LG Change: Need r_c:X abbrevs
     can_have_stat: Union[List[Union[CanHaveStat, GatherCat]], MISSING] = Field(
         MISSING,
         description="Overrides default behavior or adds additional requirements for stat_cat picking.",
     )
+    # --
+    # LG
     stat_residence: Union[List[str], MISSING] = Field(
         MISSING,
         description="Dead residence the stat cat must be a part of."
@@ -60,6 +72,7 @@ class Outcome(BaseModel):
         MISSING,
         description="Faith range the stat cat must be a part of."
     )
+    # ---
     prey: Union[List[Prey], MISSING] = Field(
         MISSING, description="Indicates how much prey each cat brings back."
     )
@@ -76,6 +89,7 @@ class Outcome(BaseModel):
         MISSING, description="Indicates which cats get injured and how."
     )
 
+    # LG
     murder: Union[List[dict], MISSING] = Field(
             MISSING, description="Indicates which cats will be murdered and by who."
         )
@@ -92,6 +106,7 @@ class Outcome(BaseModel):
         MISSING, description="Indicates faith effects caused by the outcome."
     )
 
+    # ---
 
     min_max_status: Union[Dict[MinMaxStatusDictKey, Tuple[int, int]], MISSING] = Field(
         MISSING,

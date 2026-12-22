@@ -19,8 +19,30 @@ from scripts.ui.scale import ui_scale_dimensions, ui_scale, ui_scale_value
 class UICatListDisplay(UIContainer):
 
     def __init__(self, relative_rect: RectLike, container: UIContainer, starting_height: int, manager, cat_list: list, cats_displayed: int, x_px_between: int, columns: int, current_page: int, next_button: UIImageButton, prev_button: UIImageButton, object_id: str=None, first_button: UIImageButton=None, last_button: UIImageButton=None, anchors: Optional[dict]=None, rows: int=None, show_names: bool=False, tool_tip_text_list: list=None, tool_tip_name: bool=False, tool_tip_nutrition: bool=False, custom_sprites_object_id: str=None, visible: bool=True, text_theme='#cat_list_text', y_px_between: int=None, allow_selection: bool=False):
-
-
+        """
+        Creates and displays a list of click-able cat sprites.
+        :param relative_rect: The starting size and relative position of the container.
+        :param container: The container this container is within. Defaults to None (which is the root
+                          container for the UI)
+        :param starting_height: The starting layer height of this container above its container.
+                                Defaults to 1.
+        :param object_id: An object ID for this element.
+        :param manager: The UI manager for this element. If not provided or set to None,
+                        it will try to use the first UIManager that was created by your application.
+        :param cat_list: the list of cat objects that need to display
+        :param cats_displayed: the number of cats to display on one page
+        :param x_px_between: the pixel space between each column of cats
+        :param y_px_between: the pixel space between each row of cats. Optional, defaults to x_px_between
+        :param columns: the number of cats in a row before a new row is created
+        :param next_button: the next_button ui_element
+        :param prev_button: the prev_button ui_element
+        :param current_page: the currently displayed page of the cat list
+        :param tool_tip_name: should a tooltip displaying the cat's name be added to each cat sprite, default False
+        :param tool_tip_nutrition: should a tooltip displaying the cat's nutrition status be added to each cat sprite, default False
+        :param visible: Whether the element is visible by default. Warning - container visibility
+                        may override this.
+        :param allow_selection: Whether cats should be selectable.
+        """
         super().__init__(relative_rect=relative_rect, container=container, starting_height=starting_height, object_id=object_id, visible=visible, anchors=anchors, manager=manager)
         self.cat_list = cat_list
         self.cats_displayed = cats_displayed
@@ -48,25 +70,30 @@ class UICatListDisplay(UIContainer):
         self.selection_boxes = {}
         self.selected = []
         self.show_names = show_names
+        # LG: Redone for multiple fav circles
         self._favour_circles = {str(level): pygame.transform.scale(pygame.image.load(f'resources/images/fav_marker_{level}.png').convert_alpha(), ui_scale_dimensions((50, 50))) for level in _ww_favorites.LEVELS}
         for key, image in self._favour_circles.items():
             if game_setting_get('dark mode'):
                 image.set_alpha(150)
+        # ---
         self.generate_grid()
         self._chunk()
         self._display_cats()
 
     def generate_grid(self):
-
-
+        """
+        A wrapper for the grid generation to speed it up significantly.
+        Must be done like this to avoid memory leak.
+        """
         self.boxes = self._generate_grid_cached(self.relative_rect.width // self.columns, self.relative_rect.height // self.rows, self.rows, self.columns, self.ui_manager)
         for box in self.boxes:
             box.set_container(self)
             box.rebuild()
 
     def cache_clear(self):
-
-
+        """
+        Clears the cached grid. This is only necessary for cat lists being displayed on popup windows. I'm not sure *why*, but the cache starts causing crashes. I recommend that we try to keep cat list displays on popup windows to a minimum to avoid lag and, when possible, hide & show the list instead of killing and recreating.
+        """
         self._generate_grid_cached.cache_clear()
 
     @staticmethod
@@ -77,10 +104,13 @@ class UICatListDisplay(UIContainer):
             if i == 0:
                 anchors = {}
             elif i % columns == 0:
+                # first item in a row excluding first
                 anchors = {'top_target': boxes[i - columns]}
             elif i < columns:
+                # top row
                 anchors = {'left_target': boxes[i - 1]}
             else:
+                # all other rows
                 anchors = {'left_target': boxes[i - 1], 'top_target': boxes[i - columns]}
             boxes[i] = UIContainer(pygame.Rect(0, 0, cell_width, cell_height), anchors=anchors, manager=manager)
         return boxes
@@ -95,8 +125,11 @@ class UICatListDisplay(UIContainer):
         self.last_button = None
 
     def update_display(self, current_page: int, cat_list: list):
-
-
+        """
+        updates current_page and refreshes the cat display
+        :param current_page: the currently displayed page
+        :param cat_list: the new list of cats to display, leave None if list isn't changing, default None
+        """
         self.current_page = current_page
         if cat_list != self.cat_list:
             self.cat_list = cat_list
@@ -104,13 +137,15 @@ class UICatListDisplay(UIContainer):
         self._display_cats()
 
     def _chunk(self):
-
-
+        """
+        separates the cat list into smaller chunks to display on each page
+        """
         self.cat_chunks = [self.cat_list[x:x + self.cats_displayed] for x in range(0, len(self.cat_list), self.cats_displayed)]
 
     def _display_cats(self):
-
-
+        """
+        creates the cat display
+        """
         self.current_page = max(1, min(self.current_page, len(self.cat_chunks)))
         self._update_arrow_buttons()
         display_cats = []
@@ -121,10 +156,13 @@ class UICatListDisplay(UIContainer):
         [name.kill() for name in self.cat_names.values()]
         [favor.kill() for favor in self.favor_indicator.values()]
         show_fav = get_clan_setting('show fav')
+        # FAVOURITE ICON
         if show_fav:
             fav_indexes = [display_cats.index(cat) for cat in display_cats if cat.favourite]
             [self.create_favor_indicator(i, self.boxes[i], display_cats[i].favourite) for i in fav_indexes]
+        # CAT SPRITE
         [self.create_cat_button(i, kitty, self.boxes[i]) for i, kitty in enumerate(display_cats)]
+        # CAT NAME
         if self.show_names:
             [self.create_name(i, kitty, self.boxes[i]) for i, kitty in enumerate(display_cats)]
 
@@ -157,11 +195,13 @@ class UICatListDisplay(UIContainer):
         self.cat_names[f'name{i}'] = pygame_gui.elements.UILabel(pygame.Rect((0, 0), (container.rect[2], ui_scale_value(30))), shorten_text_to_fit(str(kitty.name), 220, 30), container=container, object_id=self.text_theme, anchors={'centerx': 'centerx', 'top_target': self.cat_sprites[f'sprite{i}']})
 
     def create_favor_indicator(self, i, container, fav_number):
+        # LG edited to add fav_number argument
         self.favor_indicator[f'favor{i}'] = pygame_gui.elements.UIImage(ui_scale(pygame.Rect((0, 15), (50, 50))), self._favour_circles[str(fav_number)], object_id=f'favor_circle{i}', container=container, starting_height=1, anchors={'centerx': 'centerx'})
 
     def _update_arrow_buttons(self):
-
-
+        """
+        enables/disables appropriate arrow buttons
+        """
         if len(self.cat_chunks) <= 1:
             self.prev_button.disable()
             self.next_button.disable()

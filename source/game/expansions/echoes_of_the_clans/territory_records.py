@@ -227,6 +227,8 @@ def review(value, current_moon):
             and len(set(groups)) == len(groups),
             "agreements.groups",
         )
+        # Original report dates and group identities establish provenance. Do
+        # not extend an expired agreement or infer that a patrol happened.
         require(
             any(
                 report.get("moon") == row["since"]

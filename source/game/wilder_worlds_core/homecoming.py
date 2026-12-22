@@ -1,3 +1,5 @@
+"""A former Clanmate can ask the leader to meet at the border."""
+
 from copy import deepcopy
 from dataclasses import dataclass
 
@@ -46,7 +48,7 @@ def note_exile(status, game):
 
 
 def _ready(cat, now):
-
+    # Older saves have no reliable departure date for a loner.
     departure = cat.status.group_history[-1].get("ww_exiled_at")
     return departure is None or type(departure) is int and 0 <= departure <= now - 4
 
@@ -102,7 +104,7 @@ def _family(cat, owner, group, away):
 
 
 def automatic(cat, owner, game):
-
+    """A random vote must never replace a player's answer or a council sentence."""
     home = FOUNDING_GROUP
     if command(owner, game) == "leader" and current_group(game.clan.your_cat, game.clan) == home:
         return False

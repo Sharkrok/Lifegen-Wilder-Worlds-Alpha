@@ -32,6 +32,13 @@ KNOWN = frozenset(
         "ww_npc_request",
         "ww_cross_births",
         "ww_weekly_meeting",
+        "ww_npc_weekly_contact",
+        "ww_border_visit_invitation",
+        "ww_meeting_kind",
+        "ww_platonic_meetings",
+        "ww_mate_anniversary",
+        "ww_mate_tradition",
+        "ww_mate_discovery_end",
     )
 )
 
@@ -122,6 +129,9 @@ def find(first, second):
                     raise PairError("Conflicting unknown pair fields need review.")
                 result[name] = deepcopy(value)
     result["mate_reactions"] = reactions
+    # Older alpha versions saved the label used to present the meeting. The
+    # actual stage is authoritative, and the next preview derives a fresh label.
+    result.pop("ww_meeting_kind", None)
     return result
 
 
@@ -133,6 +143,7 @@ def store(record, first, second, *, expected_revision):
         raise PairError("The cross-Clan pair changed. Review the choice again.")
     updated = deepcopy(record)
     validate(updated, first, second)
+    updated.pop("ww_meeting_kind", None)
     if updated.get("revision", 0) != expected_revision:
         raise PairError("The proposed cross-Clan record is stale.")
     if current:

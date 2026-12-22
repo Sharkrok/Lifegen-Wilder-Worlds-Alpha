@@ -148,7 +148,7 @@ def counter_suffix(rendered):
 
 
 def public_news(event):
-
+    # A saved notice can have its audience attached before its text is rebuilt.
     extra = getattr(event, "_ww_event_unknown_fields", None) or {}
     if FIELD in extra or PRIVATE in extra:
         return False

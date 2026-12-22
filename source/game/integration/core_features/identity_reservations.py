@@ -1,3 +1,4 @@
+"""Persistent reference namespace; reserved IDs do not represent living/faded cats."""
 from . import record_json as queue
 from .notes_transfer import identifier
 

@@ -8,7 +8,9 @@ from pygame_gui.core.interfaces import IUIManagerInterface
 
 
 class UIModifiedImage(pygame_gui.elements.UIImage):
-
+    """
+    UIImage class modified to prevent it from blocking hover actions in other elements
+    """
 
     def __init__(
         self,
@@ -38,8 +40,18 @@ class UIModifiedImage(pygame_gui.elements.UIImage):
         )
 
     def check_hover(self, time_delta: float, hovered_higher_element: bool) -> bool:
+        """
+        A method that helps us to determine which, if any, UI Element is currently being hovered
+        by the mouse.
 
+        :param time_delta: A float, the time in seconds between the last call to this function
+                           and now (roughly).
+        :param hovered_higher_element: A boolean, representing whether we have already hovered a
+                                       'higher' element.
 
+        :return bool: A boolean that is true if we have hovered a UI element, either just now or
+                      before this method.
+        """
         should_block_hover = False
         if self.alive():
             mouse_x, mouse_y = self.ui_manager.get_mouse_position()
@@ -68,8 +80,9 @@ class UIModifiedImage(pygame_gui.elements.UIImage):
         return should_block_hover
 
     def can_hover(self) -> bool:
-
-
+        """
+        A stub method to override. Called to test if this method can be hovered.
+        """
         if self.alive() and self.is_enabled:
             return True
         else:

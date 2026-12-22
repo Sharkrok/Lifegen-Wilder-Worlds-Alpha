@@ -10,6 +10,7 @@ class RelType(StrEnum):
 
 
 class RelTier(StrEnum):
+    # like
     LOATHES = "loathes"
     HATES = "hates"
     DISLIKES = "dislikes"
@@ -17,6 +18,7 @@ class RelTier(StrEnum):
     LIKES = "likes"
     ENJOYS = "enjoys"
     CHERISHES = "cherishes"
+    # respect
     RESENTS = "resents"
     ENVIES = "envies"
     BEGRUDGES = "begrudges"
@@ -24,6 +26,7 @@ class RelTier(StrEnum):
     PRAISES = "praises"
     RESPECTS = "respects"
     ADMIRES = "admires"
+    # trust
     DISCREDITS = "discredits"
     DISTRUSTS = "distrusts"
     DOUBTS = "doubts"
@@ -31,6 +34,7 @@ class RelTier(StrEnum):
     LISTENS_TO = "listens_to"
     TRUSTS = "trusts"
     CONFIDES_IN = "confides_in"
+    # comfort
     RUNS_FROM = "runs_from"
     FEARS = "fears"
     AVOIDS = "avoids"
@@ -38,6 +42,7 @@ class RelTier(StrEnum):
     RELATES_TO = "relates_to"
     UNDERSTANDS = "understands"
     KNOWS_DEEPLY = "knows_deeply"
+    # romance
     UNINTERESTED = "uninterested"
     FANCIES = "fancies"
     ADORES = "adores"

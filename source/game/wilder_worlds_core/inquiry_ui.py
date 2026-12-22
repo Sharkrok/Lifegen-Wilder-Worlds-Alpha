@@ -1,3 +1,5 @@
+"""Investigation pages in Clan stories. Browsing a lead never takes a turn."""
+
 from . import case_dialogue, claim_corrections, clan_cases, feature_ui as ui
 from .twoleg_food import tick
 
@@ -173,7 +175,7 @@ def draw(view, add, notice):
 
 
 def navigate(view, key):
-
+    """Only return an action to the caller after the player has made a choice."""
     page, kind = view.page, key[0]
     if kind == "back":
         if page == "confirm":

@@ -222,6 +222,8 @@ def advance(owner, game, *, expected_clan, expected_tick, event_factory, rng):
     clock = Calendar.load(game.clan.age, getattr(game.clan, "_ww_weekly_clock", None))
     if not clock.moon_boundary:
         return
+    # Empty histories have no testimony to question or cases to advance.
+    # Leave malformed records to the regular validators inside the savepoint.
     from .murder_confessions import KEY as CONFESSIONS
 
     for cat in owner.all_cats_list:

@@ -142,6 +142,7 @@ _TRIALS = {
 
 
 def trial_scene(quest, party, *, success=False):
+    # Older journeys keep the task that was given when they started.
     key = quest.get("id")
     if key in _TRIALS and quest in templates():
         line = _TRIALS[key][int(success)].format(cat=party[0].name)

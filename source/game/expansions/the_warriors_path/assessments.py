@@ -32,6 +32,8 @@ def hunting_target(cat, game, recovery):
     habitat = profile(biome, getattr(territory, "camp_bg", ""))
     if not habitat:
         return None
+    # A short return-to-duty hunt stays on the ground. The same apprentice
+    # gets the same quarry if the player reloads before this week's assessment.
     small = ("mouse", "vole", "shrew", "pika", "lemming", "gerbil", "chipmunk")
     other = ("rabbit", "cottontail", "squirrel", "pigeon", "sparrow", "quail",
              "lark", "grouse", "thrush", "robin", "sandpiper", "plover", "blackbird")

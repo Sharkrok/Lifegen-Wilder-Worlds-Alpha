@@ -19,6 +19,7 @@ class EditorSaveCheck(GameWindow):
         self.editor_save = editor_save
         self.event_list = event_list
         self.old_event_list = old_event_list
+        # adding a variable for starting_height to make sure that this menu is always on top
 
         self.game_over_message = UITextBoxTweaked(
             "windows.editor_save_check_message",
@@ -52,7 +53,7 @@ class EditorSaveCheck(GameWindow):
         event_json = ujson.dumps(event_list, indent=4)
         event_json = event_json.replace(
             "\\/", "/"
-        )
+        )  # ujson tries to escape "/", but doesn't end up doing a good job.
 
         try:
             with open(path, "w", encoding="utf-8") as write_file:

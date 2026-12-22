@@ -64,8 +64,8 @@ def choose_prefix(name, pool, choose, recent):
     options = settings()
     if name.suffix in STEMS:
         return STEMS[name.suffix]
-
-
+    # A coat or eye name can come from outside the ordinary list. Make sure
+    # the new cat can still receive an ending when only a few are allowed.
     endings = None
     if name.suffix is None and (options.get("only_suffixes") or options.get("skip_suffixes")):
         endings = available(name.names_dict, "suffixes", options)
@@ -132,7 +132,7 @@ def parts(value, prefix):
 
 KINDS = {"prefixes": "Beginnings", "suffixes": "Endings", "clans": "Clan names", "visitors": "Outsiders"}
 VISITOR_POOLS = ("silly_names", "human_names", "loner_names", "normal_prefixes")
-
+# The four lists are independent. A banned warrior prefix can still be a loner's name.
 BIOMES = {
     "Forest": ("Oakmoss, Hazelnut, Shagbark", "bough, frond, burr", "Thicket, Bramblewood", "Fiddlehead, Fir Cone"),
     "Beach": ("Seaglass, Rockpool, Saltwind", "tide, spray, ripple", "Driftwood, Shoal", "Skipjack, Sea Foam"),
@@ -172,7 +172,7 @@ def apply_starting():
 def settings():
     if _DRAFT.get() is not None:
         return _DRAFT.get()
-
+    # Name() also runs while the settings module itself is loading.
     import sys
 
     reader = getattr(sys.modules.get("scripts.clan_package.settings"), "get_clan_setting", None)
@@ -203,7 +203,7 @@ def parse(value, kind):
 
 
 def _filter(original, kind, options):
-
+    """Keep native duplicates for their weights. Never modify the shared dictionaries."""
     if not isinstance(options, dict):
         return original
     extra, skip = options.get(kind, []), options.get("skip_" + kind, [])
@@ -246,12 +246,12 @@ def choose_clan(names, used, choose, options=None):
     taken = {str(name).casefold() for name in used}
     original = clan_pool(names)
     pool = _filter(original, "clans", options)
-
+    # Old saves can already have more neighbors than the current creation limit.
     for candidates in (pool, _filter(original, "clans", {"skip_clans": options.get("skip_clans", [])}), original):
         free = [word for word in candidates if word.casefold() not in taken]
         if free:
             return choose(free)
-
+    # Even an imported save using every bundled name must finish loading.
     suffix = 2
     while f"fern{suffix}" in taken:
         suffix += 1
@@ -332,7 +332,7 @@ def distinguish_kit(kit, litter, choose):
     name = kit.name
     if not name.prefix or name.prefix.casefold() not in used:
         return
-
+    # An intentionally short list can run out. A repeat is better than stalling a birth.
     names = name.names_dict
     _, allowed = pools(names, names["normal_prefixes"], "prefixes")
     free = [word for word in allowed if word.casefold() not in used]

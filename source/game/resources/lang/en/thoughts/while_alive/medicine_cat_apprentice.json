@@ -606,5 +606,13 @@
         "relationship_constraint": [
             "fancies_only"
         ]
+    },
+    {
+        "id": "ww_daily_medicine_cat_apprentice",
+        "thoughts": [
+            "Is reciting herb names under their breath",
+            "Worries about embarrassing the mentor by confusing two bundles",
+            "Feels proud after remembering a lesson correctly"
+        ]
     }
 ]

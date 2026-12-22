@@ -36,15 +36,17 @@ class Music:
         self.load_possible_tracks()
 
     def get_busy(self) -> bool:
-
-
+        """
+        checks if music is currently playing
+        """
         if self.music_timer or self.silence_timer:
             return True
         return False
 
     def load_possible_tracks(self):
-
-
+        """
+        loads up the available_music dict
+        """
         self.available_music = {}
 
         try:
@@ -63,8 +65,10 @@ class Music:
                 logger.exception("Failed to load music lists")
 
     def _clear(self):
-
-
+        """
+        removes music from memory to avoid excessive memory use, this should be done before new music
+        is loaded
+        """
         self.last_track_name = self.current_track_name
         self.current_track_name = None
 
@@ -72,8 +76,9 @@ class Music:
         self.loaded_track = None
 
     def choose(self):
-
-
+        """
+        chooses music from the appropriate playlists and sends it to be loaded
+        """
         self.find_playlist()
 
         if not self.current_playlist:
@@ -91,8 +96,9 @@ class Music:
         print(chosen_track)
 
     def find_playlist(self):
-
-
+        """
+        Sets `self.current_playlist` to an appropriate playlist for the season and biome.
+        """
         screen = switch_get_value(Switch.cur_screen)
         self.current_playlist = []
         if screen in constants.MENU_SCREENS:
@@ -124,32 +130,34 @@ class Music:
                 )
 
     def check(self, should_fade_out: bool = False):
-
-
+        """
+        checks if loaded music is appropriate for the given screen and stops playback if needed
+        :param should_fade_out: Set True if music should fade out, if False, music will stop abruptly
+        """
         screen = switch_get_value(Switch.cur_screen)
-
+        # updates our current playlist
         self.find_playlist()
 
-
+        # sees if the currently playing track is part of our current playlist, and changes it if not!
         if (
             screen in constants.MENU_SCREENS
             and self.current_track_name not in self.available_music["menu_playlist"]
         ):
-
+            # switching music
             if self.current_track_name:
                 self.fade_out(fadeout=3000)
                 switch_timer = Timer(3, self.play)
                 switch_timer.daemon = True
                 switch_timer.start()
             else:
-
+                # if no track was loaded, then we just play
                 self.play()
         elif (
             screen not in constants.MENU_SCREENS
             and self.current_track_name
             and self.current_track_name not in self.current_playlist
         ):
-
+            # stopping music
             self._stop_timers()
             if should_fade_out:
                 self.fade_out()
@@ -158,7 +166,7 @@ class Music:
             self.current_track_name = None
 
     def play(self):
-
+        """Finds and plays appropriate track"""
         self.choose()
         self.loaded_track.set_volume(self.volume)
         if not self.channel:
@@ -170,16 +178,18 @@ class Music:
             self.silence_timer.cancel()
 
     def stop(self):
-
-
+        """
+        Stops music entirely
+        """
         self.channel.fadeout(3000)
         self.channel = None
         self._clear()
         self._stop_timers()
 
     def mute(self):
-
-
+        """
+        pauses the playing track
+        """
         if not self.channel:
             return
         self.channel.pause()
@@ -190,19 +200,25 @@ class Music:
             self.silence_timer.cancel()
 
     def unmute(self):
-
-
+        """
+        unpauses the current music track
+        """
+        # this just acts a bit weird on consecutive mutes/unmutes, not sure why, but if players aren't spam clicking
+        # the mute button it likely won't be noticeable
         self.check()
 
         if self.loaded_track:
             self.channel.unpause()
-
+            # making sure all timers are cleared first
             self._stop_timers()
             self._start_music_timer(self.remaining_time_of_paused_track)
 
     def fade_out(self, fadeout=2000, delay=None):
-
-
+        """
+        fades the music out and begins the silence timer to count down to next track play
+        :param fadeout: length of fadeout in milliseconds
+        :param delay: Dictates the seconds of silence between this track and the next one, including fade time. Default is random duration between 30 and 300 seconds.
+        """
         if not delay:
             delay = randint(30, 250)
         if self.channel and self.channel.get_busy():
@@ -211,8 +227,10 @@ class Music:
             self.music_timer.cancel()
 
     def change_volume(self, new_volume: int):
-
-
+        """
+        changes the volume
+        :param new_volume: The new volume to set music to, int given should be between 0 and 100
+        """
         if new_volume > 100:
             new_volume = 100
         elif new_volume < 0:
@@ -224,8 +242,10 @@ class Music:
             self.loaded_track.set_volume(self.volume)
 
     def _start_music_timer(self, duration=None):
-
-
+        """
+        sets a timer for the length of the track.  When the timer ends, silence timer is activated.
+        :param duration: The duration, in seconds, that the music timer will count down. By default, this will be the length of the track.
+        """
         if self.music_timer and self.music_timer.is_alive():
             return
         if not duration:
@@ -235,8 +255,10 @@ class Music:
         self.music_timer.start()
 
     def _start_silence_timer(self, duration=None):
-
-
+        """
+        Clears old music, then sets a timer for the next track to play.  When the timer ends, new music begins.
+        :param duration: length of silence in seconds, by default this is a random duration between 30 and 300 seconds
+        """
         if self.silence_timer and self.silence_timer.is_alive():
             return
 
@@ -248,8 +270,9 @@ class Music:
         self.silence_timer.start()
 
     def _stop_timers(self):
-
-
+        """
+        Stops any alive timer thread
+        """
         if self.music_timer and self.music_timer.is_alive():
             self.music_timer.cancel()
         if self.silence_timer and self.silence_timer.is_alive():

@@ -1,3 +1,5 @@
+"""A familiar face across the border, and what a friend can tell someone at home."""
+
 from copy import deepcopy
 
 from wilder_worlds_core import border_greeting as greeting

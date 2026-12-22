@@ -28,6 +28,8 @@ def text(container, rect, value, *, heading=False, centered=False, small=False):
     )
 
 
+# The pixel font has a straight apostrophe. Keep the original punctuation
+# in names and stories and use the matching glyph only on buttons.
 _BUTTON_QUOTES = str.maketrans({"\u2018": "'", "\u2019": "'"})
 
 
@@ -72,7 +74,7 @@ def inset_surface(bounds, units, fill="#b0a077"):
 
 
 def inset(container, rect, *, fill="#b0a077"):
-
+    """A flat, single-line panel for closely spaced groups of controls."""
     import pygame
     from pygame_gui.core import UIContainer
     from pygame_gui.elements import UIImage

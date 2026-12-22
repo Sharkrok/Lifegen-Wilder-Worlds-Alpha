@@ -1,3 +1,5 @@
+#!/usr/bin/env python3
+# -*- coding: ascii -*-
 import os
 from typing import TYPE_CHECKING
 import i18n
@@ -66,18 +68,24 @@ class RoleScreen(Screens):
         self.next_cat_button = UISurfaceImageButton(ui_scale(pygame.Rect((622, 25), (153, 30))), 'buttons.next_cat', get_button_dict(ButtonStyles.SQUOVAL, (153, 30)), object_id='@buttonstyles_squoval', sound_id='page_flip', manager=MANAGER)
         self.previous_cat_button = UISurfaceImageButton(ui_scale(pygame.Rect((25, 25), (153, 30))), 'buttons.previous_cat', get_button_dict(ButtonStyles.SQUOVAL, (153, 30)), object_id='@buttonstyles_squoval', sound_id='page_flip', manager=MANAGER)
         self.back_button = UISurfaceImageButton(ui_scale(pygame.Rect((25, 60), (105, 30))), 'buttons.back', get_button_dict(ButtonStyles.SQUOVAL, (105, 30)), object_id='@buttonstyles_squoval', manager=MANAGER)
+        # Create the buttons
         self.bar = pygame_gui.elements.UIImage(ui_scale(pygame.Rect((48, 350), (704, 10))), pygame.transform.scale(image_cache.load_image('resources/images/bar.png'), ui_scale_dimensions((704, 10))), manager=MANAGER)
         self.blurb_background = pygame_gui.elements.UIImage(ui_scale(pygame.Rect((50, 195), (700, 150))), get_box(BoxStyles.ROUNDED_BOX, (700, 150)))
+        # LEADERSHIP
         self.promote_leader = UISurfaceImageButton(ui_scale(pygame.Rect((48, 0), (172, 36))), 'screens.role.promote_leader', get_button_dict(ButtonStyles.LADDER_MIDDLE, (172, 36)), object_id='@buttonstyles_ladder_top', anchors={'top_target': self.bar})
         self.promote_deputy = UISurfaceImageButton(ui_scale(pygame.Rect((48, 0), (172, 36))), 'screens.role.promote_deputy', get_button_dict(ButtonStyles.LADDER_MIDDLE, (172, 36)), object_id='@buttonstyles_ladder_middle', anchors={'top_target': self.promote_leader})
+        # ADULT CAT ROLES
         self.switch_warrior = UISurfaceImageButton(ui_scale(pygame.Rect((225, 0), (172, 36))), 'screens.role.switch_warrior', get_button_dict(ButtonStyles.LADDER_MIDDLE, (172, 36)), object_id='@buttonstyles_ladder_middle', anchors={'top_target': self.bar})
         self.retire = UISurfaceImageButton(ui_scale(pygame.Rect((225, 0), (172, 36))), 'screens.role.retire', get_button_dict(ButtonStyles.LADDER_MIDDLE, (172, 36)), object_id='@buttonstyles_ladder_middle', anchors={'top_target': self.switch_warrior})
         self.switch_med_cat = UISurfaceImageButton(ui_scale(pygame.Rect((402, 0), (172, 52))), 'screens.role.switch_medicine_cat', get_button_dict(ButtonStyles.LADDER_MIDDLE, (172, 52)), object_id='@buttonstyles_ladder_middle', anchors={'top_target': self.bar}, text_is_multiline=True, text_layer_object_id='@buttonstyles_ladder_multiline')
         self.switch_mediator = UISurfaceImageButton(ui_scale(pygame.Rect((402, 0), (172, 36))), 'screens.role.switch_mediator', get_button_dict(ButtonStyles.LADDER_MIDDLE, (172, 36)), object_id='@buttonstyles_ladder_middle', anchors={'top_target': self.switch_med_cat})
+        # LG
         self.switch_queen = UISurfaceImageButton(ui_scale(pygame.Rect((402, 0), (172, 36))), 'switch to queen', get_button_dict(ButtonStyles.LADDER_MIDDLE, (172, 36)), object_id='@buttonstyles_ladder_middle', anchors={'top_target': self.switch_mediator})
+        # In-TRAINING ROLES:
         self.switch_warrior_app = UISurfaceImageButton(ui_scale(pygame.Rect((579, 0), (172, 52))), 'screens.role.switch_app', get_button_dict(ButtonStyles.LADDER_MIDDLE, (172, 52)), object_id='@buttonstyles_ladder_middle', anchors={'top_target': self.bar}, text_is_multiline=True, text_layer_object_id='@buttonstyles_ladder_multiline')
         self.switch_med_app = UISurfaceImageButton(ui_scale(pygame.Rect((579, 0), (172, 52))), 'screens.role.switch_medcat_app', get_button_dict(ButtonStyles.LADDER_MIDDLE, (172, 52)), object_id='@buttonstyles_ladder_middle', anchors={'top_target': self.switch_warrior_app}, text_is_multiline=True, text_layer_object_id='@buttonstyles_ladder_multiline')
         self.switch_mediator_app = UISurfaceImageButton(ui_scale(pygame.Rect((579, 0), (172, 52))), 'screens.role.switch_mediator_app', get_button_dict(ButtonStyles.LADDER_MIDDLE, (172, 52)), object_id='@buttonstyles_ladder_middle', anchors={'top_target': self.switch_med_app}, text_is_multiline=True, text_layer_object_id='@buttonstyles_ladder_multiline')
+        # LG
         self.switch_queen_app = UISurfaceImageButton(ui_scale(pygame.Rect((579, 0), (172, 52))), "switch to queen's\napprentice", get_button_dict(ButtonStyles.LADDER_MIDDLE, (172, 52)), object_id='@buttonstyles_ladder_middle', anchors={'top_target': self.switch_mediator_app}, text_is_multiline=True, text_layer_object_id='@buttonstyles_ladder_multiline')
         self.role_actions = {self.promote_leader: CatRank.LEADER, self.promote_deputy: CatRank.DEPUTY, self.switch_warrior: CatRank.WARRIOR, self.switch_med_cat: CatRank.MEDICINE_CAT, self.retire: CatRank.ELDER, self.switch_mediator: CatRank.MEDIATOR, self.switch_warrior_app: CatRank.APPRENTICE, self.switch_med_app: CatRank.MEDICINE_APPRENTICE, self.switch_mediator_app: CatRank.MEDIATOR_APPRENTICE, self.switch_queen_app: CatRank.QUEENS_APPRENTICE, self.switch_queen: CatRank.QUEEN}
         self.update_selected_cat()
@@ -126,18 +134,22 @@ class RoleScreen(Screens):
         leader_invalid = _ww_role_vacant(Cat, game.clan, group, CatRank.LEADER)
         deputy_invalid = _ww_role_vacant(Cat, game.clan, group, CatRank.DEPUTY)
         if self.the_cat.status.rank == CatRank.APPRENTICE:
+            # LEADERSHIP
             self.promote_leader.disable()
             self.promote_deputy.disable()
+            # ADULT CAT ROLES
             self.switch_warrior.disable()
             self.switch_med_cat.disable()
             self.switch_mediator.disable()
             self.switch_queen.disable()
             self.retire.disable()
+            # In-TRAINING ROLES:
             self.switch_med_app.enable()
             self.switch_warrior_app.disable()
             self.switch_mediator_app.enable()
             self.switch_queen_app.enable()
         elif self.the_cat.status.rank == CatRank.WARRIOR:
+            # LEADERSHIP
             if leader_invalid:
                 self.promote_leader.enable()
             else:
@@ -146,11 +158,13 @@ class RoleScreen(Screens):
                 self.promote_deputy.enable()
             else:
                 self.promote_deputy.disable()
+            # ADULT CAT ROLES
             self.switch_warrior.disable()
             self.switch_med_cat.enable()
             self.switch_mediator.enable()
             self.switch_queen.enable()
             self.retire.enable()
+            # In-TRAINING ROLES:
             self.switch_med_app.disable()
             self.switch_warrior_app.disable()
             self.switch_mediator_app.disable()
@@ -161,11 +175,13 @@ class RoleScreen(Screens):
             else:
                 self.promote_leader.disable()
             self.promote_deputy.disable()
+            # ADULT CAT ROLES
             self.switch_warrior.enable()
             self.switch_med_cat.disable()
             self.switch_mediator.disable()
             self.switch_queen.disable()
             self.retire.enable()
+            # In-TRAINING ROLES:
             self.switch_med_app.disable()
             self.switch_warrior_app.disable()
             self.switch_mediator_app.disable()
@@ -178,6 +194,7 @@ class RoleScreen(Screens):
             self.switch_mediator.enable()
             self.switch_queen.enable()
             self.retire.enable()
+            # In-TRAINING ROLES:
             self.switch_med_app.disable()
             self.switch_warrior_app.disable()
             self.switch_mediator_app.disable()
@@ -190,6 +207,7 @@ class RoleScreen(Screens):
             self.switch_mediator.enable()
             self.switch_queen.disable()
             self.retire.enable()
+            # In-TRAINING ROLES:
             self.switch_med_app.disable()
             self.switch_warrior_app.disable()
             self.switch_mediator_app.disable()
@@ -208,6 +226,7 @@ class RoleScreen(Screens):
             self.switch_mediator.disable()
             self.switch_queen.enable()
             self.retire.enable()
+            # In-TRAINING ROLES:
             self.switch_med_app.disable()
             self.switch_warrior_app.disable()
             self.switch_mediator_app.disable()
@@ -221,11 +240,13 @@ class RoleScreen(Screens):
                 self.promote_deputy.enable()
             else:
                 self.promote_deputy.disable()
+            # ADULT CAT ROLES
             self.switch_warrior.enable()
             self.switch_med_cat.enable()
             self.switch_mediator.enable()
             self.switch_queen.enable()
             self.retire.disable()
+            # In-TRAINING ROLES:
             self.switch_med_app.disable()
             self.switch_warrior_app.disable()
             self.switch_mediator_app.disable()
@@ -233,11 +254,13 @@ class RoleScreen(Screens):
         elif self.the_cat.status.rank == CatRank.MEDICINE_APPRENTICE:
             self.promote_leader.disable()
             self.promote_deputy.disable()
+            # ADULT CAT ROLES
             self.switch_warrior.disable()
             self.switch_med_cat.disable()
             self.switch_mediator.disable()
             self.switch_queen.disable()
             self.retire.disable()
+            # In-TRAINING ROLES:
             self.switch_med_app.disable()
             self.switch_warrior_app.enable()
             self.switch_mediator_app.enable()
@@ -250,6 +273,7 @@ class RoleScreen(Screens):
             self.switch_mediator.disable()
             self.switch_queen.disable()
             self.retire.disable()
+            # In-TRAINING ROLES:
             self.switch_med_app.enable()
             self.switch_warrior_app.enable()
             self.switch_mediator_app.enable()
@@ -257,11 +281,13 @@ class RoleScreen(Screens):
         elif self.the_cat.status.rank == CatRank.MEDIATOR_APPRENTICE:
             self.promote_leader.disable()
             self.promote_deputy.disable()
+            # ADULT CAT ROLES
             self.switch_warrior.disable()
             self.switch_med_cat.disable()
             self.switch_mediator.disable()
             self.switch_queen.disable()
             self.retire.disable()
+            # In-TRAINING ROLES:
             self.switch_med_app.enable()
             self.switch_warrior_app.enable()
             self.switch_mediator_app.disable()
@@ -269,11 +295,13 @@ class RoleScreen(Screens):
         elif self.the_cat.status.is_leader:
             self.promote_leader.disable()
             self.promote_deputy.disable()
+            # ADULT CAT ROLES
             self.switch_warrior.enable()
             self.switch_med_cat.disable()
             self.switch_mediator.disable()
             self.switch_queen.disable()
             self.retire.enable()
+            # In-TRAINING ROLES:
             self.switch_med_app.disable()
             self.switch_warrior_app.disable()
             self.switch_mediator_app.disable()
@@ -281,11 +309,13 @@ class RoleScreen(Screens):
         else:
             self.promote_leader.disable()
             self.promote_deputy.disable()
+            # ADULT CAT ROLES
             self.switch_warrior.disable()
             self.switch_med_cat.disable()
             self.switch_mediator.disable()
             self.switch_queen.disable()
             self.retire.disable()
+            # In-TRAINING ROLES:
             self.switch_med_app.disable()
             self.switch_warrior_app.disable()
             self.switch_mediator_app.disable()
@@ -370,3 +400,7 @@ from wilder_worlds_core.role_management import clan_name as _ww_role_clan_name
 
 from wilder_worlds_core.specialist_roles import install_screen as _ww_specialist_install_screen
 _ww_specialist_install_screen(RoleScreen,Cat,game)
+
+# Original LifeGen notes for source that has since changed.
+# Since you can't "unretire" a cat, apply the skill and trait change
+# here

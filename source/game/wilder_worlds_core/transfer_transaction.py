@@ -17,6 +17,7 @@ CAT_FIELDS = (
     "experience",
     "experience_level",
     "in_camp",
+    "specsuffix_hidden",
 )
 CLAN_FIELDS = (
     "clan_cats",
@@ -35,6 +36,8 @@ CLAN_FIELDS = (
 def moving(game, owner, *, rng, participants=None):
     from scripts.cat_relations.inheritance import Inheritance
 
+    # A first encounter can only change the two cats who meet. A later
+    # meeting can involve witnesses, mates and kin, so keep the full default.
     cats = list(owner.all_cats.values()) if participants is None else list(participants)
     if participants is not None and any(owner.all_cats.get(cat.ID) is not cat for cat in cats):
         raise ValueError("The cats meeting at the border have changed.")

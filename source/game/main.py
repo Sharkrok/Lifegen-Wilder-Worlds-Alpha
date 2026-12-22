@@ -1,6 +1,8 @@
-import init
+# ==== DO NOT MOVE THIS IMPORT!
+# ==== DO NOT ADD ANYTHING BEFORE THIS IMPORT!
+import init  # isort: skip
 
-
+# Load game
 import logging
 import threading
 
@@ -24,14 +26,14 @@ from scripts.game_structure.game.switches import (
 from scripts.game_structure.load_cat import load_cats, version_convert
 from scripts.game_structure.screen_settings import MANAGER, screen, screen_scale
 
-
+# import all screens for initialization (Note - must be done after pygame_gui manager is created)
 from scripts.screens import all_screens
 from scripts.screens.enums import GameScreen
 from scripts.ui.windows.save_check import SaveCheckWindow
 from scripts.ui.windows.save_error import handle_key as _ww_save_error_key
 from scripts.housekeeping.quit_game import quit_game
 
-
+# P Y G A M E
 clock = pygame.time.Clock()
 pygame.display.set_icon(pygame.image.load("resources/images/icon.png"))
 from wilder_worlds_core.feature_routes import profile_name
@@ -41,28 +43,28 @@ game.rpc = _DiscordRPC("1076277970060185701", daemon=True)
 game.rpc.start()
 game.rpc.start_rpc.set()
 
-
+# LOAD cats & clan
 finished_loading = False
 
 
 def load_data():
     global finished_loading
 
-
+    # load audio
     try:
         if not getattr(game, "audio", None):
             game.audio = AudioManager()
             pygame.mixer.pre_init(buffer=44100)
             pygame.mixer.init()
 
-
+            # loading sounds here bc they depend on mixer being initialized
             game.audio.sound.load_sounds()
     except pygame.error:
         print("Failed to initialize audio. Audio will be disabled.")
         game.audio.disabled = True
         game.audio.muted = True
 
-
+    # load in the spritesheets
     sprites.load_all()
 
     try:
@@ -86,11 +88,11 @@ def load_data():
             scripts.screens.screens_core.screens_core.rebuild_core()
         except Exception as e:
             logging.exception("File failed to load")
-            if switch_get_value(Switch.error_message) is None:
+            if not switch_get_value(Switch.error_message):
                 switch_set_value(
-                    Switch.error_message, "There was an error loading the cats file!"
+                    Switch.error_message, "There was an error loading the Clan."
                 )
-                switch_set_value(Switch.traceback, e)
+            switch_set_value(Switch.traceback, e)
 
     finished_loading = True
 
@@ -99,7 +101,7 @@ images = []
 
 
 def loading_animation(scale: float = 1):
-
+    # Load images, adjust color
     color = pygame.Surface((200 * scale, 210 * scale))
     if game_setting_get("dark mode"):
         color.fill(constants.CONFIG["theme"]["light_mode_background"])
@@ -116,7 +118,7 @@ def loading_animation(scale: float = 1):
             images.append(im)
         del im
 
-
+    # Cleanup
     del color
 
     x = screen.get_width() / 2
@@ -125,7 +127,7 @@ def loading_animation(scale: float = 1):
     i = 0
     total_frames = len(images)
     while not finished_loading:
-        clock.tick(8)
+        clock.tick(8)  # Loading screen is 8FPS
 
         if game_setting_get("dark mode"):
             screen.fill(constants.CONFIG["theme"]["dark_mode_background"])
@@ -148,8 +150,12 @@ def loading_animation(scale: float = 1):
 
 
 def load_game():
+    """
+    Performs the functions needed to load the game.
 
-
+    This function is ran when the game loads and whenever the player
+    switches clans.
+    """
     global finished_loading
 
     game.cur_events_list.clear()
@@ -167,7 +173,7 @@ def load_game():
     loading_thread.start()
     loading_animation(screen_scale)
 
-
+    # loading thread should be done by now, so just join it for safety.
     loading_thread.join()
     del loading_thread
 
@@ -176,6 +182,7 @@ load_game()
 
 all_screens.get_screen(GameScreen.START).screen_switches()
 
+# dev screen info now lives in scripts/screens/screens_core
 
 fps = switch_get_value(Switch.fps)
 
@@ -189,12 +196,13 @@ while 1:
 
     if switch_get_value(Switch.switch_clan):
         load_game()
-
+        # have to manually reload errors because it only happens when screen is switched to
         game.all_screens[GameScreen.START].reload_errors()
 
-
+    # Draw screens
+    # This occurs before events are handled to stop pygame_gui buttons from blinking.
     game.all_screens[game.current_screen].on_use()
-
+    # EVENTS
     for event in pygame.event.get():
         cards = getattr(MANAGER, "_ww_name_cards", None)
         if cards is not None and cards.event(event):
@@ -221,7 +229,8 @@ while 1:
         ):
             pass
         else:
-
+            
+            # todo ...shouldn't this be `get_switch(Switch.cur_screen)`?
             all_screens.get_screen(game.current_screen.replace(" ", "_")).handle_event(
                 event
             )
@@ -230,7 +239,7 @@ while 1:
             game.audio.sound.handle_sound_events(event)
 
         if event.type == pygame.QUIT:
-
+            # Don't display if on the start screen or there is no clan.
             if (
                 switch_get_value(Switch.cur_screen)
                 in (
@@ -245,7 +254,7 @@ while 1:
             else:
                 SaveCheckWindow(switch_get_value(Switch.cur_screen), False, None)
 
-
+        # MOUSE CLICK
         if event.type == pygame.MOUSEBUTTONDOWN:
             game.clicked = True
 
@@ -257,13 +266,13 @@ while 1:
                     print(f"(x: {_[0] * screen_scale}, y: {_[1] * screen_scale})")
                 del _
 
-
+        # F2 turns toggles visual debug mode for pygame_gui, allowed for easier bug fixes.
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_F2:
                 MANAGER.print_layer_debug()
             elif event.key == pygame.K_F3:
                 debug_mode.toggle_debug_mode()
-
+                # debugmode.toggle_console()
             elif event.key == pygame.K_F11:
                 scripts.game_structure.screen_settings.toggle_fullscreen(
                     source_screen=all_screens.screen_dict[
@@ -276,7 +285,7 @@ while 1:
 
     MANAGER.update(time_delta)
 
-
+    # update
     game.update_game()
     if game.switch_screens:
         all_screens.get_screen(
@@ -286,7 +295,7 @@ while 1:
         game.switch_screens = False
 
     debug_mode.pre_update(clock)
-
+    # END FRAME
 
     MANAGER.draw_ui(screen)
 

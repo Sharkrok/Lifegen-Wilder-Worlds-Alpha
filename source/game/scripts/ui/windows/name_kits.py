@@ -52,6 +52,7 @@ class NameKitsWindow(GameWindow):
 
 
     def kill(self):
+        # The native X and outside click close through this path too.
         if self.alive():
             switch_set_value(Switch.window_open, False)
         super().kill()

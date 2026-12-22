@@ -107,10 +107,15 @@ class GroupInteraction:
         self.general_reaction = general_reaction if general_reaction else {}
 
 
+# ---------------------------------------------------------------------------- #
+#                some useful functions related to interactions                 #
+# ---------------------------------------------------------------------------- #
+
+
 def cats_fulfill_single_interaction_constraints(
     main_cat, random_cat, interaction
 ) -> bool:
-
+    """Check if the two cats fulfills the interaction constraints."""
 
     main_constraint_dict = {
         "status": interaction.main_status_constraint,
@@ -160,6 +165,11 @@ def cats_fulfill_single_interaction_constraints(
         return True
 
     return False
+
+
+# ---------------------------------------------------------------------------- #
+#                            BUILD MASTER DICTIONARY                           #
+# ---------------------------------------------------------------------------- #
 
 
 def create_interaction(inter_list) -> list:

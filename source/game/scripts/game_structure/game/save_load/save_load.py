@@ -10,8 +10,13 @@ from scripts.housekeeping.datadir import get_save_dir
 def safe_save(
     path: Union[str, Path], write_data, check_integrity=False, max_attempts: int = 15
 ):
+    """If write_data is not a string, assumes you want this
+    in json format. If check_integrity is true, it will read back the file
+    to check that the correct data has been written to the file.
+    If not, it will simply write the data to the file with no other
+    checks."""
 
-
+    # If write_data is not a string,
     if type(write_data) is not str:
         _data = ujson.dumps(write_data, indent=4)
     else:
@@ -30,14 +35,14 @@ def safe_save(
 
     i = 0
     while True:
-
+        # Attempt to write to the temp file
         with open(temp_file_path, "w", encoding="utf-8") as write_file:
             write_file.write(_data)
             write_file.flush()
             os.fsync(write_file.fileno())
 
         if check_integrity:
-
+            # Read the entire file back in
             with open(temp_file_path, "r", encoding="utf-8") as read_file:
                 _read_data = read_file.read()
 
@@ -58,13 +63,17 @@ def safe_save(
 
 
 def save_clanlist(loaded_clan=None, only_switch=False):
-
-
+    """
+    Save clanlist to file
+    :param loaded_clan: currently loaded clan name
+    :param only_switch: If true, don't save previous clan before switching
+    :return: None
+    """
     currentclan_path = Path(get_save_dir()) / "currentclan.txt"
     if loaded_clan:
         clanlist_path = Path(get_save_dir()) / "clanlist.txt"
         if clanlist_path.exists():
-
+            # we don't need clanlist.txt anymore
             clanlist_path.unlink()
 
         if not only_switch:
@@ -75,32 +84,38 @@ def save_clanlist(loaded_clan=None, only_switch=False):
 
 
 def read_clans():
-
-
+    """
+    Get clan data
+    :return:
+    """
     from wilder_worlds_core.first_save import recover
 
     save_dir = Path(get_save_dir())
     recover(save_dir)
     clanlist_path = Path(get_save_dir()) / "clanlist.txt"
-
+    """save_dir/clanlist.txt"""
     currentclan_path = Path(get_save_dir()) / "currentclan.txt"
+    """save_dir/currentclan.txt"""
 
-
+    # First, we need to make sure the saves folder exists
     if not save_dir.exists():
         save_dir.mkdir(parents=True)
         print("Created saves folder")
         return None
 
-
+    # Now we can get a list of all the folders in the saves folder
+    # An import's retained/staged folders are not Clans. Register a folder only
+    # once its complete header exists; the importer publishes that header last.
     clan_list: List[str] = [
         d.name for d in save_dir.iterdir()
         if d.is_dir() and not d.name.startswith('.import-')
         and ((save_dir / (d.name + 'clan.json')).is_file()
              or (save_dir / (d.name + 'clan.txt')).is_file())
     ]
-    clan_list.sort()
+    clan_list.sort()  # because iterdir doesn't guarantee an order, we guarantee alphabetical here
 
-
+    # the Clan specified in saves/clanlist.txt should be first in the list
+    # so that we can load it automatically
     if clanlist_path.exists():
         with open(clanlist_path, "r", encoding="utf-8") as f:
             loaded_clan = f.read().strip().splitlines()
@@ -121,7 +136,7 @@ def read_clans():
         clan_list.remove(loaded_clan)
         clan_list.insert(0, loaded_clan)
 
-
+    # Now we can return the list of clans
     if not clan_list:
         print("No clans found")
         return None

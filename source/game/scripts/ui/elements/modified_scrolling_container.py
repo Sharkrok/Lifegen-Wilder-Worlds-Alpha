@@ -116,13 +116,20 @@ class UIModifiedScrollingContainer(
         super().set_dimensions(dimensions, clamp_to_container)
 
     def on_contained_elements_changed(self, target: IUIElementInterface) -> None:
+        """
+        Update the positioning of the contained elements of this container. To be called when one of the contained
+        elements may have moved, been resized or changed its anchors.
 
-
+        :param target: the UI element that has been benn moved resized or changed its anchors.
+        """
         self.scrollable_container.on_contained_elements_changed(target)
 
     def _sort_out_element_container_scroll_bars(self):
-
-
+        """
+        This creates, re-sizes or removes the scrollbars after resizing, but not after the scroll
+        bar has been moved. Instead, it tries to keep the scrollbars in the same approximate position
+        they were in before resizing
+        """
         self.scroll_bar_width = self._get_scroll_bar_width()
         super()._sort_out_element_container_scroll_bars()
 
@@ -135,8 +142,9 @@ class UIModifiedScrollingContainer(
             self.horiz_scroll_bar.show()
 
     def _check_scroll_bars(self) -> Tuple[bool, bool]:
-
-
+        """
+        Check if we need a horizontal or vertical scrollbar.
+        """
         self.scroll_bar_width = 0
         self.scroll_bar_height = 0
         need_horiz_scroll_bar = False
@@ -149,7 +157,7 @@ class UIModifiedScrollingContainer(
             need_vert_scroll_bar = True
             self.scroll_bar_width = self._get_scroll_bar_width()
 
-
+        # Need to subtract scrollbar width here to account for when the above statement evaluated to True
         if (
             self.scrolling_width
             > self._view_container.rect.width - self.scroll_bar_width
@@ -158,7 +166,8 @@ class UIModifiedScrollingContainer(
             need_horiz_scroll_bar = True
             self.scroll_bar_height = self._get_scroll_bar_height()
 
-
+            # Needs a second check for the case where we didn't need the vertical scroll bar until after creating a
+            # horizontal scroll bar
             if (
                 self.scrolling_height
                 > self._view_container.rect.height - self.scroll_bar_height
@@ -177,8 +186,11 @@ class UIModifiedScrollingContainer(
         return ui_scale_value(18) + 2
 
     def are_contents_hovered(self) -> bool:
+        """
+        Are any of the elements in the container hovered? Used for handling mousewheel events.
 
-
+        :return: True if one of the elements is hovered, False otherwise.
+        """
         for element in self:
             if any(sub_element.hovered for sub_element in element.get_focus_set()):
                 return True

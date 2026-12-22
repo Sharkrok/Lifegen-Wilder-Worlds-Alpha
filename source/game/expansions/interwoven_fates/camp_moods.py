@@ -1,3 +1,5 @@
+"""Short, private check-ins during ordinary camp conversations."""
+
 from hashlib import sha256
 
 from wilder_worlds_core import death_episodes, death_knowledge
@@ -52,7 +54,7 @@ def reason(cat, player, owner, game, now, group):
                 return "grief", episode
         return None
 
-
+    # Use only the existing family index. Building one here would walk the roster.
     for ident in getattr(getattr(cat, "inheritance", None), "kits", {}) or ():
         kit = owner.all_cats.get(ident)
         if (kit is not None and 0 <= kit.moons < 6 and present(kit, owner, game)

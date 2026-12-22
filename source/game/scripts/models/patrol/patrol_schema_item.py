@@ -50,6 +50,7 @@ class PatrolSchemaItem(BaseModel):
         description="Allows specification of the minimum and maximum number of specific types of cats that are allowed on the patrol.",
     )
 
+    # LG
     random_cats: Union[Dict[str, Dict], MISSING] = Field(
         MISSING,
         description="LIFEGNE: Randomly mentioned cats.",
@@ -58,6 +59,7 @@ class PatrolSchemaItem(BaseModel):
         MISSING,
         description="LIFEGEN: Specified relationships between randomly mentioned cats."
     )
+    # ---
 
 
     frequency: int = Field(
@@ -65,7 +67,7 @@ class PatrolSchemaItem(BaseModel):
         description="Controls how common a patrol is. 4 is the most common, 1 is the least.",
         json_schema_extra={
             "default": 4
-        },
+        },  # Necessary so that JSON Schema still shows a default without making the field optional
     )
     chance_of_success: int = Field(
         ...,

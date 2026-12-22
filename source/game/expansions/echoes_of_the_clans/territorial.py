@@ -67,8 +67,8 @@ def significant(row):
 
 
 def _latest_threats(state, moon, group=None):
-
-
+    # A territory can have more than one fox. Use the latest public report
+    # to decide what to ask about, without rewriting an earlier encounter.
     latest = {}
     for patrol in state.get("patrol_reports", ()):
         stamp = patrol.get("reported_at")
@@ -85,8 +85,8 @@ def _latest_threats(state, moon, group=None):
             species = threat["species"]
             site = (patrol.get("group") or patrol["clan"], patrol["territory"], species)
             key = patrol["id"] + "|" + species
-
-
+            # Two reports from the same week have no known order. Keep
+            # a warning if either patrol left a predator at large.
             unresolved = threat["status"] != "confirmed eliminated"
             latest[site] = max(latest.get(site, ()), (date, unresolved, stamp, key))
     return latest
@@ -142,7 +142,8 @@ def ambient(game, state, moon, rng):
 def public_event(event):
     from .private_lives import is_notice
 
-
+    # The patrol journal checks who returned and what they could tell the Clan.
+    # Reading the same story from the feed would skip those checks.
     fields = getattr(event, "_ww_event_unknown_fields", {}) or {}
     return not (
         is_notice(event)
@@ -339,15 +340,15 @@ INLINE_CHARACTERS = 260
 
 
 def patrol_digest(game, report):
-
+    """Return the short Events text and any accounts behind the reports button."""
     lines = published_patrols(game, report)
     answered = {
         note["id"] for note in report.get("agenda_updates", ())
         if note.get("status") == "received" and "id" in note
     }
     if answered:
-
-
+        # A routine patrol can answer a question without making Clan news.
+        # Include only the account shared at this meeting, once per patrol.
         from .patrol_agendas import KEY, _matches
         from .state import KEY as gatherings
 
@@ -388,8 +389,8 @@ def patrol_digest(game, report):
 
 
 def published_patrols(game, report, selected=None):
-
-
+    # A requested patrol can also be marked reported that moon. Only repeat
+    # accounts that were actually read out in the public announcements.
     saved = {
         line.rstrip() for line in report.get("patrol_news") or () if isinstance(line, str)
     }
@@ -401,7 +402,7 @@ def published_patrols(game, report, selected=None):
     ):
         if selected is not None and selected != group:
             continue
-
+        # Earlier saves dated patrols from the first playable moon.
         for clan in (game.clan, None):
             line = _line(row, speaker, clan)
             if line.rstrip() in saved:

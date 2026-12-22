@@ -1,5 +1,5 @@
 from wilder_worlds_core import df_meetings as _ww_df_meetings
-
+'Archive the results already produced for the native patrol interface.'
 from functools import wraps
 from html.parser import HTMLParser
 import logging

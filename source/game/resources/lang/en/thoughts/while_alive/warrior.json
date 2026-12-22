@@ -411,5 +411,13 @@
         "random_living_status": [
             "living"
         ]
+    },
+    {
+        "id": "ww_daily_warrior",
+        "thoughts": [
+            "Is quietly pleased to have finished a difficult patrol",
+            "Wonders whether there is time to share prey before the next duty",
+            "Has been thinking about a lesson from apprentice days"
+        ]
     }
 ]

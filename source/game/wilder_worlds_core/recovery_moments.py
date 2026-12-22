@@ -42,7 +42,7 @@ def conditions(actor):
     return result
 
 
-def present(cat, owner, game):
+def present(cat, owner, game, *, physical=None):
     if (
         cat is None
         or owner.all_cats.get(cat.ID) is not cat
@@ -55,9 +55,11 @@ def present(cat, owner, game):
     group = current_group(cat, game.clan)
     if group is None or cat.status.is_lost(group) or cat.status.is_exiled(group):
         return False
-    physical = optional_callback(game, "native.camp.physical-presence")
     if physical is not None:
-        return bool(physical()(cat))
+        return bool(physical(cat))
+    provider = optional_callback(game, "native.camp.physical-presence")
+    if provider is not None:
+        return bool(provider()(cat))
     away = optional_callback(game, "native.camp.away_on_journey")
     return not (away and away(cat))
 

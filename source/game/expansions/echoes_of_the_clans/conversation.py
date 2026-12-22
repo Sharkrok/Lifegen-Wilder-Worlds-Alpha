@@ -3,13 +3,35 @@ from .selection import _guard
 from .social import effect_text, log_exchange, relationship
 from .transaction import changing
 
+
 def available(report, first, second, action):
-    ids = {identifier for group in report['delegations'].values() for identifier in group}
-    if report.get('phase') != 'active' or not first or (not second) or (first is second) or first.dead or second.dead or (str(first.ID) not in ids) or (str(second.ID) not in ids) or getattr(first, 'faded', False) or getattr(second, 'faded', False) or (action not in ('talk', 'flirt', 'insult')):
+    ids = {
+        identifier for group in report["delegations"].values() for identifier in group
+    }
+    if (
+        report.get("phase") != "active"
+        or not first
+        or not second
+        or first is second
+        or first.dead
+        or second.dead
+        or str(first.ID) not in ids
+        or str(second.ID) not in ids
+        or getattr(first, "faded", False)
+        or getattr(second, "faded", False)
+        or action not in ("talk", "flirt", "insult")
+    ):
         return False
-    if action == 'flirt' and (not (first.is_dateable(second) and second.is_dateable(first))):
+    if action == "flirt" and not (
+        first.is_dateable(second) and second.is_dateable(first)
+    ):
         return False
-    return not any((row.get('action') == action and row.get('ids') == [str(first.ID), str(second.ID)] for row in report.get('player_interactions', [])))
+    return not any(
+        row.get("action") == action
+        and row.get("ids") == [str(first.ID), str(second.ID)]
+        for row in report.get("player_interactions", [])
+    )
+
 
 def shared_fight(owner, game, first, second):
     from wilder_worlds_core.hostile_border_injuries import IDENTIFIER, TORN_EAR, RECEIPTS
@@ -133,8 +155,63 @@ def discuss_fight(first, second, topic, incident):
     return mine, theirs, f"{opening}\n\n{second.name} flicks an ear. “{reply}”"
 
 
-def topics(report, first, second, *, owner=None, game=None):
+def introduction_target(report, first, second, owner):
+    from wilder_worlds_core.relationship_options import contact_ids
 
+    known = contact_ids(first, personal=True, family_identity=False)
+    friend = second.relationships.get(first.ID)
+    if friend is None or friend.like < 25 or friend.trust < 15:
+        return None
+    if second.ID not in known and not getattr(friend, "log", ()):
+        return None
+    choices = []
+    for identifier in report["delegations"].get(str(second.status.group_ID), ()):
+        other = owner.all_cats.get(identifier)
+        if (other is None or other in (first, second) or identifier in known or other.dead
+                or getattr(other, "faded", False) or other.status.is_outsider or other.moons < 6
+                or str(other.status.group_ID) != str(second.status.group_ID)):
+            continue
+        prior = first.relationships.get(identifier)
+        bond = second.relationships.get(identifier)
+        reverse = other.relationships.get(second.ID)
+        if getattr(prior, "log", ()) or not bond or not reverse:
+            continue
+        first_impressions = (prior, other.relationships.get(first.ID))
+        if any(edge and min(edge.like, edge.trust) < -10 for edge in first_impressions):
+            continue
+        if min(bond.like, reverse.like) < 15 or min(bond.trust, reverse.trust) < 0:
+            continue
+        choices.append((bond.like + bond.trust + reverse.like + reverse.trust, other))
+    return max(choices, key=lambda item: (item[0], item[1].ID), default=(0, None))[1]
+
+
+def introduce(report, first, second, other, week):
+    from dialogue.voices import temperament
+    from wilder_worlds_core.border_greeting import CONTACTS
+    from wilder_worlds_core.relationship_options import remember_conversation
+    from wilder_worlds_core.services import history_beginning
+
+    line = (f'{second.name} beckons a Clanmate over. “{other.name}, this is {first.name}. I thought you two might like to meet.” ')
+    style = temperament(other)
+    if style == "quiet":
+        line += f'{other.name} dips their head shyly. “Hello. I hope you’re enjoying the Gathering.”'
+    elif style == "wry":
+        line += f'{other.name} grins. “If you’ve heard any embarrassing stories about me, I deny everything.”'
+    else:
+        line += f'{other.name} flicks their tail in greeting. “Good to meet you. Come sit with us.”'
+    actual = [relationship(first, other, {"like": 6, "trust": 3}),
+              relationship(other, first, {"like": 6, "trust": 3})]
+    log_exchange(first, other, line)
+    remember_conversation(first, other, player=first)
+    history_beginning(first).setdefault(CONTACTS, {})[other.ID] = dict(
+        home=str(first.status.group_ID), neighbor=str(other.status.group_ID), week=week, topic="introduction")
+    report.setdefault("social", []).append(dict(ids=[first.ID, other.ID], topic="introduction",
+                                                changes=actual, text=line))
+    return {"like": 2, "trust": 2}, line
+
+
+def topics(report, first, second, *, owner=None, game=None):
+    """Only offer a visitor a conversation while both cats are at the Gathering."""
     from wilder_worlds_core.border_greeting import contact
     from wilder_worlds_core.services import rank
 
@@ -150,6 +227,11 @@ def topics(report, first, second, *, owner=None, game=None):
     elif (first.moons >= 12 and rank(first) in ("warrior", "deputy", "leader")
           and rank(second) == "warrior" and second.moons >= 14):
         options["signal"] = "Suggest a border signal"
+    edge = second.relationships.get(first.ID)
+    if not wary and edge and edge.like >= 20:
+        options["catch_up"] = "Catch up with them"
+        if edge.trust >= 20:
+            options["gathering_pact"] = "Arrange to look for each other at the next Gathering"
     if game is not None and owner is not None:
         incident = shared_fight(owner, game, first, second)
         if incident:
@@ -160,6 +242,15 @@ def topics(report, first, second, *, owner=None, game=None):
         invite = optional_callback(game, "native.social.border.invite")
         if invite and (label := invite(first, second, game)):
             options["visit"] = label
+        if not wary and introduction_target(report, first, second, owner):
+            options["introduce"] = "Ask to meet one of their Clanmates"
+        if not wary and "interwoven-fates" in getattr(getattr(game, "_wilder_worlds_runtime", None), "selected", ()):
+            from expansions.interwoven_fates import cross_clan_records, weekly_meetings
+
+            pair = cross_clan_records.find(first, second)
+            mates = second.ID in first.mate and first.ID in second.mate
+            if mates or pair and pair["stage"] == "secret_meetings" and weekly_meetings.romance_open(first, second):
+                options["bond_time"] = "Find a quieter moment together"
     return options
 
 
@@ -202,6 +293,10 @@ def exchange(first, second, topic, week, world=None):
         opening = "“Have you tried that hunting trick yet?”"
     elif previous.get("topic") == "company":
         opening = "“I saved you a spot.”"
+    elif previous.get("topic") == "introduction":
+        opening = "“Oh, hello again!”"
+    elif previous.get("topic") == "gathering_pact" and 0 < week - previous.get("week", week) <= 16:
+        opening = "“You found me! I remembered what we said last time.”"
     elif previous:
         opening = "“There you are! I wondered if you’d come.”"
     else:
@@ -232,6 +327,22 @@ def exchange(first, second, topic, week, world=None):
         else:
             detail = "“See how the grass bends? I wait for the wind to rustle it before I move.”"
         changes = {"respect": 2, "like": 1}
+    elif topic == "gathering_pact":
+        detail = "“Let's look for each other here next time. Even if we only have a moment to say hello.” You agree to try."
+        changes = {"trust": 4, "comfort": 2}
+    elif topic == "catch_up":
+        from dialogue.voices import temperament
+
+        style = temperament(second)
+        if previous.get("rank") and previous["rank"] != rank(second):
+            detail = f"You ask about their new role as {rank(second)}. They tell you how their duties have changed since you last talked."
+        elif style == "wry":
+            detail = "“My Clan's kept me busy. I swear some cats wait until I'm about to lie down before asking for something.” You trade stories until the leaders call for quiet."
+        elif style == "quiet":
+            detail = "You ask how they've been. They tell you about the little things they've been doing between their duties, and ask how things have been for you."
+        else:
+            detail = "They tell you a little about the past moon. You share a few stories of your own, glad to finally have time to catch up."
+        changes = {"like": 3, "comfort": 3, "trust": 2}
     else:
         if previous.get("topic") == "company":
             detail = "You settle shoulder to shoulder. This time the silence feels easy."
@@ -241,6 +352,7 @@ def exchange(first, second, topic, week, world=None):
     if topic != "signal" and not wary and "signal" not in note and type(previous.get("signal")) is int and not reply:
         if 0 <= week - previous["signal"] <= 12:
             note["signal"] = previous["signal"]
+    note["rank"] = rank(second)
     book = history_beginning(first).setdefault(CONTACTS, {})
     if not isinstance(book, dict):
         raise ValueError("Your Gathering memories need review.")
@@ -265,7 +377,7 @@ def flirt(first, second):
 
 def small_talk(first, second, week):
     edge = second.relationships.get(first.ID)
-
+    # Vary the question for both monthly and seasonal Gatherings.
     turn = week // 4 + sum(map(ord, str(second.ID)))
     opening = f"As you approach, {second.name} looks up."
     from dialogue.voices import disposition
@@ -306,52 +418,85 @@ def converse(owner, game, identifier, target, action, *, expected_clan, expected
     first = game.clan.your_cat
     second = owner.all_cats.get(target)
     topic = None
-    if isinstance(action, str) and action.startswith('talk:'):
+    if isinstance(action, str) and action.startswith("talk:"):
         topic = action[5:]
         if topic not in topics(report, first, second, owner=owner, game=game):
             return None
-        action = 'talk'
+        action = "talk"
     if not available(report, first, second, action):
         return None
     for cat in (first, second):
-        groups = [group for group, ids in report['delegations'].items() if str(cat.ID) in ids]
-        if len(groups) != 1 or str(cat.status.group_ID) != groups[0] or cat.status.is_outsider:
-            raise ValueError('The Gathering conversation participant changed Clans')
+        groups = [
+            group for group, ids in report["delegations"].items() if str(cat.ID) in ids
+        ]
+        if (
+            len(groups) != 1
+            or str(cat.status.group_ID) != groups[0]
+            or cat.status.is_outsider
+        ):
+            raise ValueError("The Gathering conversation participant changed Clans")
     with changing(owner, game):
-        changes = {'like': 3, 'trust': 2, 'comfort': 2} if action == 'talk' else {'like': -4, 'trust': -2, 'comfort': -2} if action == 'insult' else {'romance': 3, 'like': 2, 'comfort': 1}
+        changes = (
+            {"like": 3, "trust": 2, "comfort": 2}
+            if action == "talk"
+            else {"like": -4, "trust": -2, "comfort": -2}
+            if action == "insult"
+            else {"romance": 3, "like": 2, "comfort": 1}
+        )
         response = None
         if topic and topic.startswith("fight."):
             incident = shared_fight(owner, game, first, second)
             if incident is None:
                 return None
             changes, response, dialogue = discuss_fight(first, second, topic, incident)
-        elif topic and topic.startswith('herbs.'):
+        elif topic and topic.startswith("herbs."):
             from . import herb_visits
+
             changes, dialogue = herb_visits.exchange(owner, game, first, second, topic)
-        elif topic == 'visit':
-            invite = optional_callback(game, 'native.social.border.invite')
+        elif topic == "visit":
+            invite = optional_callback(game, "native.social.border.invite")
             changes, dialogue = invite(first, second, game, accept=True)
+        elif topic == "introduce":
+            other = introduction_target(report, first, second, owner)
+            if other is None:
+                return None
+            changes, dialogue = introduce(report, first, second, other, expected_tick)
+        elif topic == "bond_time":
+            from dialogue.voices import temperament
+
+            style = temperament(second)
+            dialogue = (f"You and {second.name} settle a little away from the other cats, where you can speak softly. "
+                        + ("“I thought I'd have to spend the whole night pretending I wasn't looking for you.”" if style == "wry" else
+                           "“I'm glad you came. I always wish we had more time together.”" if style == "quiet" else
+                           "“I was hoping to get a moment with you before we have to go home.”"))
+            changes = {"romance": 4, "comfort": 3, "trust": 2}
         elif topic:
             changes, dialogue = exchange(first, second, topic, expected_tick, game.clan)
         if not topic:
-            if action == 'talk':
+            if action == "talk":
                 dialogue = small_talk(first, second, expected_tick)
-            elif action == 'flirt':
+            elif action == "flirt":
                 attempt, response, dialogue = flirt(first, second)
                 if attempt is not None:
                     changes = attempt
             else:
-                dialogue = f'You take a jab at {second.name} just as the crowd falls quiet. Several heads turn.'
-        actual = [relationship(first, second, changes), relationship(second, first, changes if response is None else response)]
-        row = dict(ids=[str(first.ID), str(second.ID)], action=action, changes=actual, text=dialogue + ' ' + effect_text([str(first.name), str(second.name)], actual))
-        if topic == 'visit':
-            row['friend_visit'] = True
-        from .conversation_replies import reply as _ww_gathering_reply
-        _ww_reply = _ww_gathering_reply(owner, game, report, first, second, action)
-        if _ww_reply is not None:
-            row['dialogue_id'], _ww_line = _ww_reply
-            row['text'] += '\n\n' + str(second.name) + ': ' + _ww_line
-        log_exchange(first, second, row['text'])
-        report.setdefault('player_interactions', []).append(row)
-        report.setdefault('social', []).append(row)
+                dialogue = (
+                    f"You take a jab at {second.name} just as the crowd falls quiet. "
+                    "Several heads turn."
+                )
+        actual = [
+            relationship(first, second, changes),
+            relationship(second, first, changes if response is None else response),
+        ]
+        row = dict(
+            ids=[str(first.ID), str(second.ID)],
+            action=action,
+            changes=actual,
+            text=dialogue + " " + effect_text([str(first.name), str(second.name)], actual),
+        )
+        if topic == "visit":
+            row["friend_visit"] = True
+        log_exchange(first, second, row["text"])
+        report.setdefault("player_interactions", []).append(row)
+        report.setdefault("social", []).append(row)
     return row

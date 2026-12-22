@@ -65,6 +65,11 @@ def capable(cat):
 
 def nearby(cat, kit):
     group = kit.status.group_ID
+    if cat is not None and getattr(kit.status, "is_outsider", False):
+        from .outsider_regions import same_region
+
+        if not same_region(cat, kit):
+            return False
     return (
         cat is not None
         and not cat.dead
@@ -241,7 +246,7 @@ def _relief_words(father, mother, kits, reason, player):
 
 
 def _care_words(carer, kits, kind, player, *, game=None):
-
+    """Keep shared relationship logs independent of the current point of view."""
     names = joined_names([escape(str(kit.name)) for kit in kits])
     if carer is not None:
         name = escape(str(carer.name))
@@ -334,8 +339,8 @@ def _care_words(carer, kits, kind, player, *, game=None):
 
 
 def _same_as_last_week(kit, current):
-
-
+    # Feeding and patrol assignment can each trigger a handover. Compare the
+    # final carer with the last one the player heard about the previous week.
     for old in reversed(read(kit)):
         if old["tick"] < current["tick"]:
             return old["tick"] == current["tick"] - 1 and all(
@@ -353,8 +358,8 @@ def _words(owner, key, kits, player, *, game=None):
 
 
 def _publish(owner, game, factory, tick, changed, notices):
-
-
+    # Only replace our own announcements. If siblings split up, the ones
+    # staying in the original nest still belong in its announcement.
     keep = []
     for event in game.cur_events_list:
         fields = getattr(event, "_ww_event_unknown_fields", None)

@@ -6,11 +6,17 @@
             ],
             [
                 "[It's the half-moon and it's time for the medicine cats to gather.]"
+            ],
+            [
+                "[On the long walk to moonplace_name, you think about the cats who will be waiting for you at the next medicine cat meeting.]"
             ]
         ],
         "you_app_mentor": [
             [
                 "[You follow mentor_name's lead as you make your way to the moonplace_name.]"
+            ],
+            [
+                "[mentor_name walks beside you, asking what you hope to learn from the other medicine cats tonight.]"
             ]
         ],
         "you_app_mentorless": [
@@ -31,7 +37,9 @@
     },
     "med_cat_greetings": {
         "general_greeting_one_med": [
-            "[o_c_m from o_cn greets you when you arrive.]"
+            "[o_c_m from o_cn greets you when you arrive.]",
+            "[o_c_m from o_cn looks pleased to see a familiar face at the meeting.]",
+            "[o_c_m from o_cn asks whether your journey was uneventful.]"
         ],
         "general_greeting_multi_med": [
             "[o_c_m from o_cn greet you when you arrive.]"
@@ -43,7 +51,8 @@
             "[o_c_m from o_cn don't acknowledge you when you arrive.]"
         ],
         "general_greeting_gracious_one_med": [
-            "[o_c_m from o_cn smiles at you when you arrive.]"
+            "[o_c_m from o_cn smiles at you when you arrive.]",
+            "[o_c_m from o_cn makes room beside them and welcomes you warmly.]"
         ],
         "general_greeting_gracious_multi_med": [
             "[o_c_m from o_cn smile at you when you arrive.]"
@@ -73,7 +82,8 @@
             "[o_c_m from o_cn dip their head in greeting.]"
         ],
         "general_greeting_wary_one_med": [
-            "[o_c_m from o_cn watches you carefully as you approach.]"
+            "[o_c_m from o_cn watches you carefully as you approach.]",
+            "[o_c_m from o_cn dips their head cautiously, waiting for you to speak first.]"
         ],
         "general_greeting_wary_multi_med": [
             "[o_c_m from o_cn watch you carefully as you approach.]"

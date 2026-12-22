@@ -606,6 +606,8 @@ NEIGHBOR_TERRITORY = {
     ): "d3c41adc4748e186da6fa8401a506a3b57545e8cb0567bef1af1fb54ab2628a6",
 }
 
+# The opening identifies the border. Each ending tells us what happened
+# and whether the patrol itself crossed into the other Clan's territory.
 SCENT_NEWS = {
     "6a1d896dae4e009cc46f416690641bbc087b0680a862a65b1d00fffeab3f1fda": (
         ("diplomacy",),
@@ -739,6 +741,8 @@ SCENT_NEWS = {
     ),
 }
 
+# A word like "poison" can come from a lesson. Keep these endings out of
+# general warnings unless a cat was actually hurt or lost.
 ROUTINE_ENDINGS = {
     ("dst_train_chupacabra_storylocked1", "4745870fbf4021796c57c0348dee7780a20ed779e8385b5b97f06ee368d22448"),
     ("fst_hunt_greenleaf_soloapprat1", "707755bc4716d7a4fb50b272e0dec69dff9dbdd89cc985f16235eac0ad500abd"),
@@ -777,6 +781,8 @@ ROUTINE_ENDINGS = {
     ("wtlnd_train_leafbare_serpentmyth_storylocked1", "6f581d55123550788111889cc6976d77443de8caf89d4aaecaa605beaa3a2b60"),
 }
 
+# Areas with fresh water, prey, or dangerous crossings can matter even
+# when the patrol returns without a reward or an injury.
 DISCOVERIES.update({
     ("gen_bord_appmission", "448920ea3661e205258acb95aaa3c720a68429bdbc9969d11e104889553bf6c6"): ("diplomacy", "territory"),
     ("gen_hunt_harshleafbare", "084fefd0cebb0ecd2b4d04d88a2f44b2b4e8630bc192faa59976ac7877305109"): ("hazard", "health"),
@@ -861,6 +867,8 @@ DISCOVERIES.update({
 })
 
 
+# The same rescue can follow a rockslide or a collapsing dune. The opening
+# tells us where the danger came from and the ending tells us who got out.
 _TRAINING_INTROS = {
     "bch_train_stuck1": ("f2c77bdb7280831ce6c51b24f70027898acc83ad5461e626b766b8d0f918e867", "bch"),
     "bch_train_stuck3": ("cf3b1bb28b374d1ed4bb6584c4675c34915414fa686a7ed051b75d8e9c739247", "bch"),

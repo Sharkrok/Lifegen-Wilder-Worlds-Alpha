@@ -340,6 +340,7 @@ def _spoken_account(source, reporter, listener):
         noun = "kit" if len(kits) == 1 else "kits"
         lines.append(f"The Clan knew {subject} {possessive} {noun} from the start.")
     elif parents and (source["kind"] == "arrival" or set(parents) != set(source["carers"])):
+        # Speak only about the family the Clan knew at the time.
         if child:
             family = "your"
         elif len(kits) == 1:
@@ -361,6 +362,7 @@ def _spoken_account(source, reporter, listener):
 
 
 def account_text(source, reporter=None, listener=None):
+    # Stored news uses the original wording when verifying past conversations.
     if listener is not None:
         return _spoken_account(source, reporter, listener)
 
@@ -393,6 +395,7 @@ def account_text(source, reporter=None, listener=None):
             text += f" {leader} led the patrol{place}."
     parents = source["parents"]
     if parents and (source["kind"] == "arrival" or set(parents) != set(source["carers"])):
+        # These are the parents named at the time. A parent can be adoptive.
         if len(parents) == 1:
             parent = who(parents)
             if parent == "I":
@@ -439,6 +442,8 @@ def fact(row, speaker):
 
 
 def shared_account(listener, row, owner, when, *, reporter=None):
+    # When the player explains an arrival to an officer, both cats keep
+    # the conversation even though only the player has a news inbox.
     for receipt in (book(listener) or {}).get("talks", ()):
         if not valid_talk(receipt):
             continue
@@ -621,6 +626,8 @@ def ticket(speaker, player, row, owner, game):
         mode = "answer"
     else:
         return None
+    # A witness can still offer to help. Asking them to learn the same
+    # news again would fail when the conversation tries to record it.
     listener = player if mode == "ask" else speaker
     if (
         listener.ID in source["witnesses"] or news.knows(listener, row["id"])

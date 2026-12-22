@@ -105,6 +105,8 @@ def _begin(owner, game, rng, *, auto, den_choice, duty_active, text_adjust, chec
         check_world=check_world,
         text_adjust=text_adjust,
     )
+    # A cough warning or cause of death belongs in Share news. A leader
+    # who keeps quiet shouldn't be contradicted by the automatic bulletin.
     deaths = {str(cat.ID) for cat in owner.all_cats_list if cat.dead}
     facts = [fact for fact in facts if not needs_speaker(fact, deaths)]
     patrol_news = read_patrol_news(game, moon, attendance=attendance, labels=labels)

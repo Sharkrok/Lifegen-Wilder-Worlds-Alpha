@@ -1,3 +1,6 @@
+#!/usr/bin/env python3
+# -*- coding: ascii -*-
+
 import i18n
 import ujson
 from copy import deepcopy
@@ -16,6 +19,11 @@ from scripts.lifegen_utility import get_cluster
 
 def get_resource_directory(fallback=False):
     return f"resources/lang/{i18n.config.get('locale') if not fallback else i18n.config.get('fallback')}/events/"
+
+
+# ---------------------------------------------------------------------------- #
+#                Tagging Guidelines can be found at the bottom                 #
+# ---------------------------------------------------------------------------- #
 
 
 class GenerateEvents:
@@ -125,8 +133,9 @@ class GenerateEvents:
                 event_list.extend(
                     GenerateEvents.generate_ongoing_events(event_type, biome)
                 )
-
-
+                """event_list.extend(
+                    GenerateEvents.generate_ongoing_events(event_type, "general", specific_event)
+                )"""
                 return event_list
             else:
                 event = GenerateEvents.generate_ongoing_events(
@@ -137,13 +146,13 @@ class GenerateEvents:
     @staticmethod
     def possible_death_reactions(family_relation, rel_value, trait, body_status):
         possible_events = []
-
+        # grab general events first, since they'll always exist
         events = GenerateEvents.get_death_reaction_dicts("general", rel_value)
         possible_events.extend(events["general"].get(body_status, []))
         if trait in events and body_status in events[trait]:
             possible_events.extend(events[trait].get(body_status, []))
 
-
+        # grab family events if they're needed. Family events should not be romantic.
         if family_relation != "general" and rel_value != RelType.ROMANCE:
             events = GenerateEvents.get_death_reaction_dicts(family_relation, rel_value)
             if "general" in events:
@@ -163,8 +172,15 @@ class GenerateEvents:
         player_clan_temper: tuple = None,
         *, clan_group=None, reputation=None,
     ) -> list:
-
-
+        """
+        finds and generates a list of possible leader den events
+        :param cat: the cat object of the cat attending the Gathering
+        :param other_clan_temper: the temperament of the other clan
+        :param player_clan_temper: the temperament of the player clan
+        :param event_type: other_clan or outsider
+        :param interaction_type: str retrieved from object_ID of selected interaction button
+        :param success: True if the interaction was a success, False if it was a failure
+        """
         possible_events = []
 
         events = GenerateEvents.get_lead_den_event_dicts(event_type, success)

@@ -1,3 +1,4 @@
+"""Read-only native relationship repair snapshots and recorded changes."""
 import pygame_gui
 from scripts.game_structure import game
 from .review_ui import Panel,FullRecord,ChangeList

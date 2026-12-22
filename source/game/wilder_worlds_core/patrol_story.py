@@ -61,8 +61,9 @@ def hunting_report(actor, owner, game):
                 or not 0 <= now - fact["tick"] <= 1
                 or fact.get("nursery_topic") in ("loss", "warning", "newcomer")):
             continue
-        record = game.clan._ww_journal.records[fact["origin"]["record"]]
-        if record["patrol"]["path"] == "proceed":
+        journal = getattr(game.clan, "_ww_journal", None)
+        record = getattr(journal, "records", {}).get(fact["origin"]["record"])
+        if record and record.get("patrol", {}).get("path") == "proceed":
             reports.append(fact)
     return max(reports, key=lambda fact: fact["tick"], default=None)
 

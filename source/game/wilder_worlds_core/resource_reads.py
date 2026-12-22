@@ -88,6 +88,8 @@ def _install_cluster(native):
 
 
 def _install_language(localization, native):
+    # Many cats draw from the same few files every week. Keep the serialized
+    # templates so each cat still gets its own lists to extend and filter.
     @lru_cache(maxsize=48)
     def thoughts(key, stamp, location, root_directory):
         return pickle.dumps(native(location, root_directory=root_directory), protocol=5)
@@ -120,6 +122,8 @@ def _install_language(localization, native):
                 return pickle.loads(cache[key])
         sources = _PATROL_SOURCES.get()
         if sources is not None and location.startswith("patrols/"):
+            # A missing translation can fall back to another file. Let the
+            # normal loader pick it again next week if that happens.
             path = os.path.join(root, key[3], key[2].replace("{lang}", key[3]))
             sources[path] = file_stamp(path)
         value = native(location, root_directory=root_directory)

@@ -94,6 +94,12 @@ def validate(state, *, current_tick=None):
                 or not site["discovered"]
             ):
                 raise ValueError("Independent meeting location needs review: " + key)
+        if site["category"] == "clan_contact" or key.startswith("contact_"):
+            group = site.get("contact_clan")
+            if (not isinstance(scope, dict) or scope.get("kind") != "outside"
+                    or site["category"] != "clan_contact" or not isinstance(group, str)
+                    or not group or key != "contact_" + group or not site["discovered"]):
+                raise ValueError("Outsider Clan contact location needs review: " + key)
         if site["category"] == "realm_border" or key in BORDER_ORIGINS:
             target = site.get("realm_contact")
             if (
@@ -199,10 +205,31 @@ def validate(state, *, current_tick=None):
             "observe",
             "forage",
             "commune",
+            "hunt",
+            "travel",
+            "greet_clan",
+            "offer_prey",
+            "assist_clan",
+            "trespass",
+            "request_join",
+            "meet_faction",
+            "join_faction",
+            "leave_faction",
+            "raid_faction",
+            "peace_faction",
+            "confront_faction",
+            "revenge_faction",
+            "forgive_faction",
         ):
             raise ValueError("Weekly territory receipt location/action needs review")
         if row.get("discovered") is not None and row["discovered"] not in sites:
             raise ValueError("Weekly territory discovery reference needs review")
+        if "route_clue" in row and (row["action"] != "observe" or not isinstance(row["route_clue"], str)
+                                    or row["route_clue"] not in sites or row["route_clue"] == row["site"]):
+            raise ValueError("Weekly territory clue reference needs review")
+        if "followed_clue" in row and (row["action"] != "scout" or not isinstance(row["followed_clue"], str)
+                                       or row["followed_clue"] != row.get("discovered")):
+            raise ValueError("Weekly territory followed clue needs review")
         survey = row.get("survey")
         if survey is not None:
             if (
@@ -239,6 +266,42 @@ def validate(state, *, current_tick=None):
             ):
                 raise ValueError("Weekly territory herb receipt needs review")
             integer(collected.get("amount"), "collected herb count")
+        if row["action"] == "hunt" or "caught" in row:
+            caught = row.get("caught")
+            if (row["action"] != "hunt" or not isinstance(scope, dict)
+                    or scope.get("kind") != "outside" or not isinstance(caught, dict)
+                    or type(caught.get("amount")) is not int or caught["amount"] < 0
+                    or (caught["amount"] == 0 and caught.get("prey") is not None)
+                    or (caught["amount"] > 0 and (not isinstance(caught.get("prey"), str) or not caught["prey"]))):
+                raise ValueError("Weekly outsider hunting receipt needs review")
+        if row["action"] == "travel" or "travel" in row:
+            from wilder_worlds_core.outsider_regions import REGIONS
+
+            travel = row.get("travel")
+            if (row["action"] != "travel" or not isinstance(scope, dict)
+                    or scope.get("kind") != "outside" or not isinstance(travel, dict)
+                    or travel.get("origin") not in REGIONS.get(scope.get("group_type"), ())
+                    or travel.get("destination") != sites[row["site"]].get("region")
+                    or travel.get("destination") not in REGIONS.get(scope.get("group_type"), ())
+                    or travel["origin"] == travel["destination"]):
+                raise ValueError("Weekly outsider travel receipt needs review")
+        from wilder_worlds_core.outsider_reputation import ACTIONS
+        from wilder_worlds_core.outsider_factions import ACTIONS as FACTION_ACTIONS
+
+        if row["action"] in FACTION_ACTIONS:
+            contact = row.get("contact")
+            if (sites[row["site"]].get("region") != "City" or not isinstance(contact, dict)
+                    or contact.get("action") != row["action"] or not isinstance(contact.get("group"), str)
+                    or not contact["group"].startswith("faction:")
+                    or not isinstance(contact.get("witness"), str) or contact.get("tick") != date(row)):
+                raise ValueError("Weekly City group encounter needs review")
+        elif row["action"] in ACTIONS or "contact" in row:
+            contact = row.get("contact")
+            if (row["action"] not in ACTIONS or sites[row["site"]]["category"] != "clan_contact"
+                    or not isinstance(contact, dict) or contact.get("action") != row["action"]
+                    or contact.get("group") != sites[row["site"]]["contact_clan"]
+                    or not isinstance(contact.get("witness"), str) or contact.get("tick") != date(row)):
+                raise ValueError("Weekly outsider Clan encounter needs review")
     for key, row in state["used"].items():
         if (
             not isinstance(key, str)
@@ -261,6 +324,8 @@ def choose(records, clan, *, current_tick=None):
     checked = set()
     for row in records:
         if isinstance(row, dict) and row.get("clan") == clan:
+            # Several cats carry the same map. Compare the full record, since
+            # a damaged copy can still have the right revision number.
             signature = pickle.dumps(row, protocol=5)
             if signature in checked:
                 continue
@@ -319,6 +384,23 @@ def prepare(clan, biome, moon, records=(), *, week=None):
         defaults.append(
             (TWOLEG_PLAINS, "Prairie Twoleg grounds", "landmark", None, False)
         )
+    # New destinations start as survey discoveries in existing and newly founded Clans.
+    extra = {
+        "forest": (("ww_deepwood", "Deep forest", "scenic"), ("ww_old_nest", "Abandoned Twoleg nest", "landmark"),
+                   ("ww_sunning_rocks", "Sun-warmed rocks", "scenic")),
+        "beach": (("ww_gullcliffs", "Gull cliffs", "landmark"), ("ww_rookery", "Seabird rookery", "scenic"),
+                  ("ww_tideline", "Driftwood tideline", "scenic")),
+        "mountainous": (("ww_eagle_ledge", "High ledge", "landmark"), ("ww_windswept_tree", "Windswept pine", "refuge"),
+                        ("ww_waterfall", "Waterfall lookout", "scenic")),
+        "plains": (("ww_horse_place", "Fence-line grazing ground", "landmark"), ("ww_ford", "Old ford", "scenic"),
+                   ("ww_lake", "Lake overlook", "scenic")),
+        "wetlands": (("ww_stepping_stones", "Stepping stones", "training"), ("ww_lake", "Quiet lake overlook", "scenic"),
+                     ("ww_old_nest", "Abandoned shelter", "landmark")),
+        "desert": (("ww_windswept_tree", "Windswept tree", "refuge"), ("ww_old_nest", "Abandoned shelter", "landmark"),
+                   ("ww_sunning_rocks", "Sun-warmed rocks", "scenic")),
+    }
+    defaults.extend((key, name, category, None, False)
+                    for key, name, category in extra.get(biome, ()))
     changed = False
     for key, name, category, art, known in defaults:
         if key not in state["sites"]:

@@ -58,9 +58,16 @@ def group_recovery_notices(events, herb_log, recoveries, list_names, make_event)
         names = list_names([escape(str(cat.name)) for _, cat, _ in rows])
         text = f"{names} {ROUTINE_RECOVERIES[condition]}"
         first_event, _, first_notice = rows[0]
-        replacements[id(first_event)] = make_event(
-            text, ["health"], [cat.ID for _, cat, _ in rows]
-        )
+        combined = make_event(text, ["health"], [cat.ID for _, cat, _ in rows])
+        from wilder_worlds_core.personal_feed import ATTENDANCE
+
+        audience = list(dict.fromkeys(
+            identifier for event, _, _ in rows
+            for identifier in (getattr(event, "_ww_event_unknown_fields", {}) or {}).get(ATTENDANCE, ())
+        ))
+        if audience:
+            combined._ww_event_unknown_fields = {ATTENDANCE: audience}
+        replacements[id(first_event)] = combined
         if first_notice is not None:
             replace_notice(first_notice, text)
         remove_events.update(id(event) for event, _, _ in rows[1:])
@@ -172,13 +179,18 @@ def current(cat, now, mode):
 
 def supported(game, cat, owner, now):
 
-    if not present(cat) or not current(cat, now, game.clan.game_mode):
-        return False
-    return all(
-        current(other, now, game.clan.game_mode)
-        for other in residents(owner, game, cat)
-        if present(other)
-    )
+    return present(cat) and current(cat, now, game.clan.game_mode)
+
+
+def outbreak_rate(game, cat, rate):
+    """Treated cats and changed bedding reduce the risk of fleas spreading."""
+    if not owns_condition(game, "fleas"):
+        return rate
+    if not in_clan_camp(cat) or not cat.status.alive_in_player_clan:
+        return 0
+    from .native_health import tick
+
+    return rate * 4 if current(cat, tick(game), game.clan.game_mode) else rate
 
 
 def clinics(game, owner, patients):
@@ -210,7 +222,6 @@ def clinic_supply(game, patient):
 
 
 def treat_clinic(game, native, population, patients, permitted, now):
-    from . import native_health
     from scripts.event_class import Single_Event
     from scripts.events_module.text_adjust import adjust_list_text, event_text_adjust
     from wilder_worlds_core.services import health_visible, retain_health
@@ -234,9 +245,8 @@ def treat_clinic(game, native, population, patients, permitted, now):
     local = clinic_visible(game, population)
     public_treatments = []
     for cat in patients:
-        if current(cat, now, game.clan.game_mode) or not native_health.supported(
-            game, cat
-        ):
+        permission = getattr(game, "_ww_campaign_care", None)
+        if current(cat, now, game.clan.game_mode) or (permission is not None and not permission(cat.ID)):
             continue
 
         if classic:
@@ -301,6 +311,9 @@ def treat_clinic(game, native, population, patients, permitted, now):
         )
     else:
         return
+    from wilder_worlds_core.event_records import clan_announcement
+
+    clan_announcement(event, game, str(doctor.status.group_ID))
     game.cur_events_list.append(event)
     game.herb_events_list.append(text)
 

@@ -1,3 +1,4 @@
+"""Weekly condition adapters retaining native healing and consequence events."""
 from copy import deepcopy
 from functools import wraps
 from math import expm1, log1p, isfinite
@@ -27,8 +28,11 @@ def supported(game, cat=None):
     return capacity and (cat is None or permission is None or permission(cat.ID))
 
 def course_probability(monthly, old_duration, new_duration):
+    """Preserve native course risk when its recovery window is retimed.
 
-
+    Chronic/no-expiry conditions retain a monthly hazard over four weeks.
+    Acute onset is evaluated separately once per episode, not by this function.
+    """
     if type(monthly) not in (int, float) or not 0 <= monthly <= 1:
         raise ValueError('Invalid native condition probability')
     if monthly == 1:
@@ -112,7 +116,7 @@ def step(game, cat, kind, name):
     if state.catalog[name].mode == 'exposure':
         from .exposure import supported as exposure_supported
         from scripts.cat.cats import Cat
-        care = care and exposure_supported(game, cat, Cat, current)
+        care = exposure_supported(game, cat, Cat, current)
     recent_care = 0
     if current > state.last_tick:
         care_units = units_for_week(game, cat, current, row) if state.duration(care) is not None else 0
@@ -147,7 +151,7 @@ def step(game, cat, kind, name):
         probability = course_probability(probability, meta['native_duration_moons'], state.duration(care))
     if not grace:
         meta['onset_resolved'] = True
-    if recovered and (short_window or recent_care):
+    if recovered and (short_window or recent_care or state.catalog[name].mode == 'exposure'):
         from wilder_worlds_core.recovery_history import record as record_recovery
         record_recovery(cat, game, state)
         cat.healed_condition = True
@@ -305,6 +309,8 @@ def advance_health(game, cats):
             previous = previous_injuries if injury else previous_illnesses
             recovery = routine_recovery(cat, previous, event, game.herb_events_list[herb_start], injury=injury)
         if recovery is not None:
+            from wilder_worlds_core.event_records import clan_announcement
+            clan_announcement(event, game, str(cat.status.group_ID))
             clinic = tuple(sorted((resident.ID for resident in population)))
             recoveries.setdefault((clinic, recovery[1]), []).append((event, cat, herb_start))
     game._ww_weekly_health_processing = True

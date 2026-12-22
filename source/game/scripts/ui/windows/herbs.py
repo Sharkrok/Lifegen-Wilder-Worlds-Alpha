@@ -83,6 +83,7 @@ class HerbManagementWindow(GameWindow):
 
     def process_event(self, event) -> bool:
         if event.type == pygame_gui.UI_BUTTON_PRESSED:
+            # NAVIGATION
             if event.ui_element == self.med_den_button:
                 game.last_screen_forupdate = switch_get_value(Switch.cur_screen)
                 switch_set_value(Switch.cur_screen, GameScreen.MED_DEN)

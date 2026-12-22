@@ -438,7 +438,10 @@
         "min_cats": 1,
         "max_cats": 1,
         "min_max_status": {
-            "medicine cat": [1, 1]
+            "medicine cat": [
+                1,
+                1
+            ]
         },
         "frequency": 2,
         "intro_text": "p_l pads along, mouth open slightly as {PRONOUN/p_l/subject} {VERB/p_l/scent/scents} for any traces of herbs. Oh! {PRONOUN/p_l/subject/CAP} can smell some raspberries nearby — but it seems that they're just over the border.",
@@ -721,10 +724,19 @@
                 "frequency": 1,
                 "relationships": [
                     {
-                        "cats_from": ["clan", "high_social", "low_aggress"],
-                        "cats_to": ["p_l"],
+                        "cats_from": [
+                            "clan",
+                            "high_social",
+                            "low_aggress"
+                        ],
+                        "cats_to": [
+                            "p_l"
+                        ],
                         "mutual": false,
-                        "values": ["respect", "like"],
+                        "values": [
+                            "respect",
+                            "like"
+                        ],
                         "amount": 5,
                         "log": {
                             "cats_from": "cat_from approved of cat_to escorting o_c_n's medicine cat back to the camp to ask for help."
@@ -831,7 +843,10 @@
         "min_cats": 1,
         "max_cats": 1,
         "min_max_status": {
-            "normal adult": [1, 1]
+            "normal adult": [
+                1,
+                1
+            ]
         },
         "frequency": 4,
         "intro_text": "r_c heads out into the territory alone, wanting to make a quick check on the border.",
@@ -845,28 +860,48 @@
                 "frequency": 4
             },
             {
-                "min_max_status": {"warrior": [1, 1]},
+                "min_max_status": {
+                    "warrior": [
+                        1,
+                        1
+                    ]
+                },
                 "text": "r_c comes across a o_c_n apprentice on the wrong side of the border and holding prey. {PRONOUN/r_c/subject/CAP} {VERB/r_c/see/sees} the young cat off with a stern warning and then {VERB/r_c/bring/brings} the prey back to c_n camp to report the incident to the deputy.",
                 "exp": 20,
                 "other_clan_rep": 2,
                 "frequency": 1
             },
             {
-                "min_max_status": {"deputy": [1, 1]},
+                "min_max_status": {
+                    "deputy": [
+                        1,
+                        1
+                    ]
+                },
                 "text": "r_c comes across a o_c_n apprentice on the wrong side of the border and holding prey. Unimpressed, r_c brings them back to their border as the apprentice tries to melt into the ground in shame, returning them to a mentor whose face goes slack with horror to see c_n's deputy.",
                 "exp": 20,
                 "other_clan_rep": 2,
                 "frequency": 1
             },
             {
-                "min_max_status": {"leader": [1, 1]},
+                "min_max_status": {
+                    "leader": [
+                        1,
+                        1
+                    ]
+                },
                 "text": "r_c comes across a o_c_n apprentice on the wrong side of the border and holding prey. Unimpressed, r_c brings them back to their border as the apprentice tries to melt into the ground in shame, returning them to a mentor who tucks their tail and apologizes profusely.",
                 "exp": 20,
                 "other_clan_rep": 2,
                 "frequency": 1
             },
             {
-                "min_max_status": {"warrior": [1, 1]},
+                "min_max_status": {
+                    "warrior": [
+                        1,
+                        1
+                    ]
+                },
                 "text": "s_c comes across a patrol from o_c_n, out on a similar mission to them, and turns to follow the same marking path as them, keen to catch up on what their ally has been up to.",
                 "exp": 20,
                 "stat_skill": [
@@ -876,7 +911,12 @@
                 "frequency": 4
             },
             {
-                "min_max_status": {"deputy": [1, 1]},
+                "min_max_status": {
+                    "deputy": [
+                        1,
+                        1
+                    ]
+                },
                 "text": "s_c comes across a patrol from o_c_n, out on a similar mission to {PRONOUN/s_c/object}. {PRONOUN/s_c/subject/CAP} {VERB/s_c/strike/strikes} up a friendly conversation, keen to catch up on what their ally has been up to. {PRONOUN/s_c/subject/CAP} {VERB/s_c/send/sends} the patrol off with several friendly messages to pass on from different c_n cats and an update from c_n's leader.",
                 "exp": 20,
                 "stat_skill": [
@@ -886,7 +926,12 @@
                 "frequency": 4
             },
             {
-                "min_max_status": {"leader": [1, 1]},
+                "min_max_status": {
+                    "leader": [
+                        1,
+                        1
+                    ]
+                },
                 "text": "s_c comes across a patrol from o_c_n, out on a similar mission to {PRONOUN/s_c/object}. {PRONOUN/s_c/subject/CAP} {VERB/s_c/strike/strikes} up a friendly conversation, keen to catch up on what their ally has been up to. The cats leave with several messages to pass on from both sides and a renewed sense of goodwill and trust between them.",
                 "exp": 20,
                 "stat_skill": [
@@ -896,7 +941,12 @@
                 "frequency": 4
             },
             {
-                "min_max_status": {"warrior": [1, 1]},
+                "min_max_status": {
+                    "warrior": [
+                        1,
+                        1
+                    ]
+                },
                 "text": "As s_c marks the border, {PRONOUN/s_c/subject} {VERB/s_c/encounter/encounters} a o_c_n border patrol. It even includes a young apprentice, whose eyes go round and fur fluffs up at encountering a real c_n cat! s_c plays along, acting very impressed with the hardworking apprentice, and the apprentice's mentor purrs gratefully.",
                 "exp": 20,
                 "stat_trait": [
@@ -911,7 +961,12 @@
                 "frequency": 4
             },
             {
-                "min_max_status": {"deputy": [1, 1]},
+                "min_max_status": {
+                    "deputy": [
+                        1,
+                        1
+                    ]
+                },
                 "text": "As s_c marks the border, {PRONOUN/s_c/subject} {VERB/s_c/encounter/encounters} a o_c_n border patrol, which includes a young apprentice. Their eyes go round and they tuck their paws together neatly, sitting pretty for inspection. s_c plays along, acting very impressed with the hardworking apprentice, and the apprentice's mentor purrs gratefully at the c_n deputy's kindness.",
                 "exp": 20,
                 "stat_trait": [
@@ -926,7 +981,12 @@
                 "frequency": 4
             },
             {
-                "min_max_status": {"leader": [1, 1]},
+                "min_max_status": {
+                    "leader": [
+                        1,
+                        1
+                    ]
+                },
                 "text": "As s_c marks the border, {PRONOUN/s_c/subject} {VERB/s_c/encounter/encounters} a o_c_n border patrol, which includes a young apprentice. Their eyes go round and they hide behind their mentor, but s_c manages to coax them out, praising the little apprentice to their mentor, who purrs gratefully at the c_n leader's kindness.",
                 "exp": 20,
                 "stat_trait": [
@@ -949,7 +1009,12 @@
                 "frequency": 4
             },
             {
-                "min_max_status": {"warrior": [1, 1]},
+                "min_max_status": {
+                    "warrior": [
+                        1,
+                        1
+                    ]
+                },
                 "text": "r_c is having trouble focusing today and puts a mark in the wrong place — at the worst possible moment, because a o_c_n patrol sees {PRONOUN/r_c/object} doing it! {PRONOUN/r_c/subject/CAP} immediately {VERB/r_c/apologize/apologizes} to the o_c_n patrol for the diplomatic incident {PRONOUN/r_c/subject}{VERB/r_c/'ve/'s} inadvertently caused.",
                 "exp": 0,
                 "stat_trait": [
@@ -965,10 +1030,18 @@
                 "other_clan_rep": -1,
                 "relationships": [
                     {
-                        "cats_from": ["clan", "high_social", "high_aggress"],
-                        "cats_to": ["r_c"],
+                        "cats_from": [
+                            "clan",
+                            "high_social",
+                            "high_aggress"
+                        ],
+                        "cats_to": [
+                            "r_c"
+                        ],
                         "mutual": false,
-                        "values": ["respect"],
+                        "values": [
+                            "respect"
+                        ],
                         "amount": -8,
                         "log": {
                             "cats_from": "cat_from heard that cat_to's clumsy border marking nearly caused an incident with o_c_n."
@@ -978,7 +1051,12 @@
                 "frequency": 4
             },
             {
-                "min_max_status": {"warrior": [-1, -1]},
+                "min_max_status": {
+                    "warrior": [
+                        -1,
+                        -1
+                    ]
+                },
                 "text": "r_c is having trouble focusing today and puts a mark in the wrong place — at the worst possible moment, because a o_c_n patrol sees {PRONOUN/r_c/object} doing it! The diplomatic incident spirals. Though both allies are able to keep it merely tense and not violent, there'll be consequences for this.",
                 "exp": 0,
                 "stat_trait": [
@@ -995,10 +1073,18 @@
                 "frequency": 4,
                 "relationships": [
                     {
-                        "cats_from": ["clan", "high_social", "high_aggress"],
-                        "cats_to": ["r_c"],
+                        "cats_from": [
+                            "clan",
+                            "high_social",
+                            "high_aggress"
+                        ],
+                        "cats_to": [
+                            "r_c"
+                        ],
                         "mutual": false,
-                        "values": ["respect"],
+                        "values": [
+                            "respect"
+                        ],
                         "amount": -15,
                         "log": {
                             "cats_from": "cat_from heard that cat_to's clumsy border marking nearly caused an incident with o_c_n."
@@ -1007,7 +1093,12 @@
                 ]
             },
             {
-                "min_max_status": {"warrior": [-1, -1]},
+                "min_max_status": {
+                    "warrior": [
+                        -1,
+                        -1
+                    ]
+                },
                 "text": "r_c encounters a patrol from o_c_n on the border, and greets them politely, but there's something different here. Something dangerous. They return to camp, blood soaked through their fur and a new fear in their heart — is o_c_n still their ally?",
                 "exp": 0,
                 "injury": [
@@ -1027,7 +1118,12 @@
                 "frequency": 3
             },
             {
-                "min_max_status": {"leader": [1, 1]},
+                "min_max_status": {
+                    "leader": [
+                        1,
+                        1
+                    ]
+                },
                 "text": "r_c greets the leader of o_c_n along the borders, but {PRONOUN/r_c/poss} fellow leader {VERB/r_c/seemed/seems} angry, tail lashing. Before r_c can get a word out, {PRONOUN/r_c/poss} fellow leader attacks, and taken by surprise, r_c loses a life.",
                 "exp": 0,
                 "dead_cats": [
@@ -1054,8 +1150,14 @@
         "min_cats": 2,
         "max_cats": 6,
         "min_max_status": {
-            "apprentice": [1, 5],
-            "normal adult": [1, 5]
+            "apprentice": [
+                1,
+                5
+            ],
+            "normal adult": [
+                1,
+                5
+            ]
         },
         "frequency": 3,
         "pl_skill_constraint": [
@@ -1132,7 +1234,10 @@
         "min_cats": 3,
         "max_cats": 6,
         "min_max_status": {
-            "normal adult": [1, 6]
+            "normal adult": [
+                1,
+                6
+            ]
         },
         "frequency": 1,
         "intro_text": "Since c_n is on good terms with o_c_n, the patrol is at ease as they patrol along the section of borders. As they do, p_l spots two kits from o_c_n playing close to the border.",
@@ -1397,6 +1502,79 @@
                         }
                     }
                 ]
+            }
+        ]
+    },
+    {
+        "patrol_id": "ww_allies_shared_weather",
+        "biome": [
+            "any"
+        ],
+        "season": [
+            "newleaf",
+            "leaf-fall"
+        ],
+        "types": [
+            "border"
+        ],
+        "tags": [],
+        "patrol_art": "gen_bord_otherclan_allies",
+        "min_cats": 1,
+        "max_cats": 6,
+        "min_max_status": {},
+        "frequency": 3,
+        "chance_of_success": 70,
+        "intro_text": "An allied patrol pauses on the other side of the border. They have news about how the recent weather has changed the trails.",
+        "decline_text": "The patrol exchanges a greeting and continues on its own route.",
+        "success_outcomes": [
+            {
+                "text": "Both patrols describe the routes they have found safe. They leave with a better understanding of each other's territory.",
+                "exp": 8,
+                "other_clan_rep": 2,
+                "frequency": 1
+            }
+        ],
+        "fail_outcomes": [
+            {
+                "text": "They disagree about whether a path is safe and decide to stick to their own routes.",
+                "exp": 3,
+                "frequency": 1
+            }
+        ]
+    },
+    {
+        "patrol_id": "ww_allies_apprentice_tale",
+        "biome": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "types": [
+            "border"
+        ],
+        "tags": [],
+        "patrol_art": "gen_bord_otherclan_allies",
+        "min_cats": 1,
+        "max_cats": 6,
+        "min_max_status": {},
+        "frequency": 3,
+        "chance_of_success": 65,
+        "intro_text": "The cats of an allied Clan are laughing about an apprentice's misadventure as the two patrols meet.",
+        "decline_text": "p_l smiles at the story and gives the order to move on.",
+        "success_outcomes": [
+            {
+                "text": "The patrol trades an equally embarrassing story about its own Clan. Both sides leave the border in good spirits.",
+                "exp": 7,
+                "other_clan_rep": 1,
+                "frequency": 1
+            }
+        ],
+        "fail_outcomes": [
+            {
+                "text": "The story is interrupted by an urgent call from farther along the trail. The cats wish each other well and part.",
+                "exp": 3,
+                "frequency": 1
             }
         ]
     }

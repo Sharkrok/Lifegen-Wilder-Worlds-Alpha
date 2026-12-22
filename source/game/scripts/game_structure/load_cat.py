@@ -53,6 +53,7 @@ def json_load():
         switch_set_value(Switch.traceback, e)
         raise
     old_tortie_patches = convert['old_tortie_patches']
+    # create new cat objects
     for i, cat in enumerate(cat_data):
         try:
             if 'shunned' not in cat:
@@ -60,9 +61,14 @@ def json_load():
             if 'revealed' in cat:
                 cat['forgiven'] = cat['revealed']
             cat['favourite'] = _ww_favorites.normalize(cat.get('favourite'))
+            # lifegen accessory change conversion
             accessory_convert = {'SMALL COMET': 'COMET MOTH', 'LARGE COMET': 'COMET MOTH', 'RASPBERRY2': 'RASPBERRY', 'SMALL LUNA': 'LUNA MOTH', 'LARGE LUNA': 'LUNA MOTH', 'CHERRY2': 'CHERRY', 'RAINCOAT': 'YELLOWRAINCOAT', 'CHIMES': 'CELESTIALCHIMES', 'LADYBUG': 'LADYBUGS', 'YELLOWCROWN': 'DANDELIONCROWN', 'REDCROWN': 'POPPYCROWN', 'LILYPADCROWN': 'LILYPADHAT', 'ACORN2': 'ACORN', 'HOLLY2': 'HOLLYLEAVES', 'BLEEDING HEARTS2': 'BLEEDING HEART BRANCH', 'MOSS2': 'FLOWER MOSS', 'CLOVER2': 'CLOVER', 'CLOVERS': 'CLOVER'}
             _ww_inventory_prepare(cat, Pelt.all_clangen_accessories + Pelt.all_lifegen_accessories, accessory_convert)
+            # accounting for old saves
+            # checks first if status is in the old format
+            # if it is then we use the old info to provide an initial status dict
             if isinstance(cat['status'], str):
+                # this sucks, but we need to get the actual str age to make sure nothing goes wonky
                 age = None
                 for key_age in Cat.age_moons.keys():
                     if cat['moons'] in range(Cat.age_moons[key_age][0], Cat.age_moons[key_age][1] + 1):
@@ -92,7 +98,9 @@ def json_load():
                 cat['tortie_marking'] = cat['pattern']
                 del cat['pattern']
             new_cat.pelt = Pelt(name=cat['pelt_name'], length=cat['pelt_length'], colour=cat['pelt_color'], eye_color=cat['eye_colour'], eye_colour2=cat['eye_colour2'] if 'eye_colour2' in cat else None, paralyzed=cat['paralyzed'], newborn_sprite=cat.get('sprite_newborn'), kitten_sprite=cat['sprite_kitten'] if 'sprite_kitten' in cat else cat['spirit_kitten'], adol_sprite=cat['sprite_adolescent'] if 'sprite_adolescent' in cat else cat['spirit_adolescent'], adult_sprite=cat['sprite_adult'] if 'sprite_adult' in cat else cat['spirit_adult'], senior_sprite=cat['sprite_senior'] if 'sprite_senior' in cat else cat['spirit_elder'], para_adult_sprite=cat['sprite_para_adult'] if 'sprite_para_adult' in cat else None, reverse=cat['reverse'], vitiligo=cat['vitiligo'] if 'vitiligo' in cat else None, points=cat['points'] if 'points' in cat else None, white_patches_tint=cat['white_patches_tint'] if 'white_patches_tint' in cat else 'offwhite', white_patches=cat['white_patches'], tortie_base=cat['tortie_base'], tortie_colour=cat['tortie_color'], tortie_pattern=cat['tortie_pattern'], tortie_marking=cat['tortie_marking'], skin=cat['skin'], tint=cat['tint'] if 'tint' in cat else None, scars=cat['scars'] if 'scars' in cat else [], accessory=cat['accessory'], opacity=cat['opacity'] if 'opacity' in cat else 100, inventory=cat['inventory'] if 'inventory' in cat else [])
+            # Runs a bunch of appearance-related conversion of old stuff.
             new_cat.pelt.check_and_convert(convert)
+            # converting old specialty saves into new scar parameter
             if 'specialty' in cat or 'specialty2' in cat:
                 if cat['specialty'] is not None:
                     new_cat.pelt.scars = (*new_cat.pelt.scars, cat['specialty'])
@@ -139,6 +147,7 @@ def json_load():
             if None in new_cat.mate:
                 new_cat.mate = [i for i in new_cat.mate if i is not None]
             new_cat.previous_mates = cat['previous_mates'] if 'previous_mates' in cat else []
+            # checking for old dead
             if cat.get('dead') or cat.get('df') or cat.get('driven_out') or cat.get('exiled') or cat.get('outside'):
                 if cat.get('dead') and (not new_cat.status.group.is_afterlife()):
                     if cat.get('df'):
@@ -148,6 +157,7 @@ def json_load():
                     else:
                         new_cat.status.send_to_afterlife(target_ID=CatGroup.STARCLAN_ID)
                 else:
+                    # these should properly change the cat's status to align with old bool info
                     if cat.get('exiled'):
                         new_cat.status.exile_from_group()
                     elif cat.get('outside') and (not new_cat.status.is_outsider):
@@ -182,7 +192,18 @@ def json_load():
             new_cat.df_patrols = cat['df_patrols'] if 'df_patrols' in cat else 0
             new_cat.graduated_df = cat['graduated_df'] if 'graduated_df' in cat else False
             if 'died_by' in cat or 'scar_event' in cat or 'mentor_influence' in cat:
+                # if "pronouns" in cat:
+                #     for lang in cat["pronouns"]:
+                #         for prn_set in cat["pronouns"][lang]:
+                #             if "sibling" not in prn_set:
+                #                 if new_cat.genderalign in ["male", "trans male"]:
+                #                     prn_set["sibling"] = "brother"
                 new_cat.convert_history(cat['died_by'] if 'died_by' in cat else [], cat['scar_event'] if 'scar_event' in cat else [])
+            #                     prn_set["parent"] = "father"
+            #                 elif new_cat.genderalign in ["female", "trans female"]:
+            #                     prn_set["parent"] = "mother"
+            #                 else:
+            #                     prn_set["parent"] = "parent"
             new_cat.starclan_affinity = cat.get('starclan_affinity', 0)
             new_cat.dark_forest_affinity = cat.get('dark_forest_affinity', 0)
             all_cats.append(new_cat)
@@ -194,6 +215,7 @@ def json_load():
             switch_set_value(Switch.error_message, f'Cat{key}in clan_cats.json is missing {e}!')
             switch_set_value(Switch.traceback, e)
             raise
+    # replace cat ids with cat objects and add other needed variables
     other_clan_cats = [c for c in Cat.all_cats_list if c.status.is_other_clancat]
     for cat in all_cats:
         if cat.status.rank in (CatRank.LEADER, CatRank.DEPUTY, CatRank.MEDICINE_CAT):
@@ -202,10 +224,12 @@ def json_load():
             elif cat.status.group == CatGroup.DARK_FOREST:
                 game.dark_forest.adjust_facets_by_cat(cat)
         cat.load_conditions()
+        # this is here to handle paralyzed cats in old saves
         if cat.pelt.paralyzed and 'paralyzed' not in cat.permanent_condition:
             cat.get_permanent_condition('paralyzed')
         elif 'paralyzed' in cat.permanent_condition and (not cat.pelt.paralyzed):
             cat.pelt.paralyzed = True
+        # load the relationships
         try:
             if not cat.dead:
                 cat.load_relationship_of_cat()
@@ -224,12 +248,14 @@ def json_load():
             raise
         cat.inheritance = Inheritance(cat)
         try:
+            # initialization of thoughts
             cat.get_new_thought(other_clan_cats=other_clan_cats)
         except Exception as e:
             logger.exception(f'There was an error when thoughts for cat #{cat} are created.')
             switch_set_value(Switch.error_message, f'There was an error when thoughts for cat #{cat} are created.')
             switch_set_value(Switch.traceback, e)
             raise
+        # Save integrety checks
         if constants.CONFIG['save_load']['load_integrity_checks']:
             save_check()
 
@@ -244,7 +270,15 @@ def csv_load(all_cats):
             cat_data = read_file.read()
     if len(cat_data) > 0:
         cat_data = cat_data.replace('\t', ',')
+        # CAT: ID(0) - prefix:suffix(1) - gender(2) - status(3) - age(4) - trait(5) - parent1(6) - parent2(7) - mentor(8)
+        # PELT: pelt(9) - colour(10) - white(11) - length(12)
         for i in cat_data.split('\n'):
+            # SPRITE: kitten(13) - apprentice(14) - warrior(15) - elder(16) - eye colour(17) - reverse(18)
+            # - white patches(19) - pattern(20) - tortiebase(21) - tortiepattern(22) - tortiecolour(23) - skin(24) - skill(25) - NONE(26) - spec(27) - accessory(28) -
+            # spec2(29) - moons(30) - mate(31)
+            # dead(32) - SPRITE:dead(33) - exp(34) - dead for _ moons(35) - current apprentice(36)
+            # (BOOLS, either TRUE OR FALSE) paralyzed(37) - no kits(38) - exiled(39)
+            # genderalign(40) - former apprentices list (41)[FORMER APPS SHOULD ALWAYS BE MOVED TO THE END]
             if i.strip() != '':
                 attr = i.split(',')
                 for x in range(len(attr)):
@@ -290,10 +324,13 @@ def csv_load(all_cats):
                     the_cat.experience = 0
                 switch_set_value(Switch.error_message, f'There was an error loading cat # {str(attr[0])} (code: 12)')
                 if len(attr) > 30:
+                    # Attributes that are to be added after the update
                     the_cat.moons = int(attr[30])
                     if len(attr) >= 31:
+                        # assigning mate to cat, if any
                         the_cat.mate = [attr[31]]
                     if len(attr) >= 32:
+                        # Is the cat dead
                         the_cat.status.send_to_afterlife(target_ID=CatGroup.STARCLAN_ID)
                         the_cat.pelt.cat_sprites['dead'] = attr[33]
                 switch_set_value(Switch.error_message, f'There was an error loading cat # {str(attr[0])} (code: 13)')
@@ -313,16 +350,18 @@ def csv_load(all_cats):
                         the_cat.status.exile_from_group()
                 if len(attr) > 40:
                     the_cat.genderalign = attr[40]
-                if len(attr) > 41 and attr[41] is not None:
+                if len(attr) > 41 and attr[41] is not None:  # KEEP THIS AT THE END
                     the_cat.former_apprentices = attr[41].split(';')
         switch_set_value(Switch.error_message, "There was an error loading this clan's mentors, apprentices, relationships, or sprite info.")
         for inter_cat in all_cats.values():
+            # Load the mentors and apprentices after all cats have been loaded
             switch_set_value(Switch.error_message, f"There was an error loading this clan's mentors/apprentices. Last cat read was {inter_cat}")
             inter_cat.mentor = Cat.all_cats.get(inter_cat.mentor)
             apps = []
             former_apps = []
             for app_id in inter_cat.apprentice:
                 app = Cat.all_cats.get(app_id)
+                # Make sure if cat isn't an apprentice, they're a former apprentice
                 if app.status.rank.is_any_apprentice_rank():
                     apps.append(app)
                 else:
@@ -330,12 +369,14 @@ def csv_load(all_cats):
             for f_app_id in inter_cat.former_apprentices:
                 f_app = Cat.all_cats.get(f_app_id)
                 former_apps.append(f_app)
-            inter_cat.apprentice = [a.ID for a in apps]
+            inter_cat.apprentice = [a.ID for a in apps]  # Switch back to IDs. I don't want to risk breaking everything.
             inter_cat.former_apprentices = [a.ID for a in former_apps]
             if not inter_cat.dead:
                 switch_set_value(Switch.error_message, f"There was an error loading this clan's relationships. Last cat read was {inter_cat}")
                 inter_cat.load_relationship_of_cat()
             switch_set_value(Switch.error_message, f"There was an error loading a cat's sprite info. Last cat read was {inter_cat}")
+        # update_sprite(inter_cat)
+        # generate the relationship if some is missing
         if not the_cat.dead:
             switch_set_value(Switch.error_message, f'There was an error when relationships were created.')
             for id in all_cats.keys():
@@ -346,24 +387,38 @@ def csv_load(all_cats):
         switch_set_value(Switch.error_message, '')
 
 def save_check():
-
-
+    """Checks through loaded cats, checks and attempts to fix issues
+    NOT currently working."""
     return
     for cat in Cat.all_cats:
+        # Not-mutural mate relations
+        # if cat_ob.mate:
+        #    _temp_ob = Cat.all_cats.get(cat_ob.mate)
+        #    if _temp_ob:
+        #        # Check if the mate's mate feild is set to none
         cat_ob = Cat.all_cats[cat]
 
+#            _temp_ob.mate = cat_ob.ID
+#    else:
+#        # Invalid mate
+#        cat_ob.mate = None
 def version_convert(version_info):
-
-
+    """Does all save-conversion that require referencing the saved version number.
+    This is a separate function, since the version info is stored in clan.json, but most conversion needs to be
+    done on the cats. Clan data is loaded in after cats, however."""
     if version_info is None:
         return
     if version_info['version_name'] == SAVE_VERSION_NUMBER:
+        # Save was made on current version
         return
     if version_info['version_name'] is None:
         version = 0
     else:
         version = version_info['version_name']
     if version < 1:
+        # Save was made before version number storage was implemented.
+        # (ie, save file version 0)
+        # This means the EXP must be adjusted.
         for c in Cat.all_cats.values():
             c.experience = c.experience * 3.2
     if version < 2:
@@ -387,6 +442,7 @@ def version_convert(version_info):
                     c.permanent_condition[con].pop('moons_with')
                 c.permanent_condition[con]['moon_start'] = game.clan.age - moons_with
     if version < 3 and game.clan.freshkill_pile:
+        # freshkill start for older clans
         add_prey = game.clan.freshkill_pile.amount_food_needed() * 2
         game.clan.freshkill_pile.add_freshkill(add_prey)
     if version < 4:
@@ -395,11 +451,33 @@ def version_convert(version_info):
                 continue
             for death in c.history.died_by:
                 if death['text'] == 'multi_lives':
+                    # skip these as changing them will break stuff
                     continue
                 death['text'] = 'm_c lost a life when {PRONOUN/m_c/subject} ' + death['text']
+                # check if a period is present and append one if not
                 if death['text'][-1] != '.':
                     death['text'] += '.'
 from integration.quarter_moon.production import install_loaders as _ww_core_weekly_loaders
 _ww_core_weekly_loaders(__import__('sys').modules[__name__], game)
 
 from wilder_worlds_core import favorites as _ww_favorites
+
+# Original LifeGen notes for source that has since changed.
+#                 elif new_cat.genderalign in ["female", "trans female"]:
+#                     prn_set["sibling"] = "sister"
+#                 else:
+#                     prn_set["sibling"] = "sibling"
+#             if "parent" not in prn_set:
+#                 if new_cat.genderalign in ["male", "trans male"]:
+#        if not _temp_ob.mate:
+
+from functools import wraps as _ww_load_wraps
+from wilder_worlds_core import resource_reads as _ww_load_reads
+
+_ww_native_load_cats = load_cats
+
+@_ww_load_wraps(_ww_native_load_cats)
+def load_cats(*args, **kwargs):
+    _ww_load_reads.install()
+    with _ww_load_reads.scope():
+        return _ww_native_load_cats(*args, **kwargs)

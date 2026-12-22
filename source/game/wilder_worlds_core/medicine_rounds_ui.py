@@ -57,7 +57,7 @@ def draw(view, reading=None, focus=None):
             )
             if cat:
                 set_context(label, (cat,))
-            names = ", ".join(condition["name"] for condition in row["conditions"])
+            names = life.case_summary(row)
             view.text(
                 (4, n * 72 + 32, 196, 40), escape(names), container=listing, small=True
             )
@@ -100,7 +100,7 @@ def draw(view, reading=None, focus=None):
                     else "Uses one shared free time slot. Required mentor outings come first."
                 )
             body += (
-                "<br><br>A checked, healable condition receives a small recovery bonus at the next week skip. "
+                "<br><br>Previous patients can return for follow-up checks. A checked, active and healable condition receives a small recovery bonus at the next week skip. "
                 "Serious conditions can still persist or worsen. These rounds use no herbs or prey; prepared remedies are separate actions."
             )
             for n, (choice, label, reward) in enumerate(life.options(current)):

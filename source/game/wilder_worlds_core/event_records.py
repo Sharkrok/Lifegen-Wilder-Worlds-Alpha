@@ -12,6 +12,66 @@ MOON_FEED = "ww_skip_moon"
 
 ORIGIN = "ww_event_origin"
 VIEWPOINT = "ww_alert_viewer"
+PUBLIC_INJURIES = "ww_public_injuries"
+PUBLIC_DEATH = "ww_public_death"
+
+# These describe injuries that other cats can see, without revealing who caused them.
+VISIBLE_INJURIES = {
+    "claw-wound": "claw wounds", "bite-wound": "a bite wound", "cat bite": "a bite wound",
+    "beak bite": "a puncture wound", "snake bite": "swelling around a bite wound",
+    "rat bite": "a bite wound", "broken jaw": "a swollen, injured jaw",
+    "broken bone": "a badly injured limb", "mangled leg": "a badly injured leg",
+    "dislocated joint": "a swollen joint and an uneven stride", "sprain": "a sprained limb",
+    "mangled tail": "an injured tail", "bruises": "bruising", "cracked pads": "split paw pads",
+    "scrapes": "fresh scrapes", "small cut": "a cut", "torn pelt": "a torn patch of skin",
+    "torn ear": "a torn ear", "frostbite": "cold-damaged skin", "burn": "a burn",
+    "severe burn": "severe burns", "damaged eyes": "an injured eye",
+    "quilled by a porcupine": "quills lodged in their skin", "broken back": "difficulty moving after a back injury",
+    "bee sting": "a swollen sting", "blood loss": "a bleeding wound", "head damage": "a head injury",
+    "concussion": "a head injury with dizziness", "envenomated": "a venomous sting or bite",
+}
+
+
+def valid_public_injuries(rows, participants, groups):
+    return (isinstance(rows, list) and bool(rows)
+            and all(isinstance(row, dict) and set(row) == {"id", "group", "injuries"}
+                    and isinstance(row["id"], str) and row["id"] in participants
+                    and isinstance(row["group"], str) and row["group"] in groups
+                    and isinstance(row["injuries"], list) and bool(row["injuries"])
+                    and all(isinstance(name, str) and name in VISIBLE_INJURIES for name in row["injuries"])
+                    and len(row["injuries"]) == len(set(row["injuries"])) for row in rows)
+            and len(rows) == len({row["id"] for row in rows}))
+
+
+def visible_health(event, game, owner):
+    origin = getattr(event, "_ww_event_origin", None)
+    if not valid_origin(origin) or "health" not in event.types or "birth_death" in event.types:
+        return
+    from .hearing_jurisdiction import current_group
+
+    earlier = set()
+    for notice in getattr(game, "cur_events_list", ()):
+        previous = getattr(notice, "_ww_event_origin", None)
+        rows = (getattr(notice, "_ww_event_unknown_fields", {}) or {}).get(PUBLIC_INJURIES)
+        if (valid_origin(previous) and previous["tick"] == origin["tick"]
+                and valid_public_injuries(rows, notice.cats_involved, previous["groups"])):
+            earlier.update((row["id"], name) for row in rows for name in row["injuries"])
+    observations = []
+    for identifier in dict.fromkeys(event.cats_involved):
+        cat = owner.all_cats.get(identifier)
+        group = current_group(cat, game.clan)
+        if group not in origin["groups"] or not getattr(cat, "in_camp", False):
+            continue
+        injuries = [name for name, case in getattr(cat, "injuries", {}).items()
+                    if name in VISIBLE_INJURIES and isinstance(case, dict)
+                    and case.get("moon_start") == game.clan.age and case.get("event_triggered") is True
+                    and (identifier, name) not in earlier]
+        if injuries:
+            observations.append(dict(id=identifier, group=group, injuries=injuries))
+    if observations:
+        fields = dict(getattr(event, "_ww_event_unknown_fields", None) or {})
+        fields[PUBLIC_INJURIES] = observations
+        event._ww_event_unknown_fields = fields
 
 
 def at_meeting(game, group):
@@ -36,14 +96,14 @@ def clan_announcement(event, game, group):
     return event
 
 
-def camp_announcement(event, game, group):
+def camp_announcement(event, game, group, *, public=False):
     from .services import optional_callback
 
     viewer = at_meeting(game, group)
     away = optional_callback(game, "native.camp.away_on_journey")
     presence = optional_callback(game, "native.camp.physical-presence")
     if viewer is not None and (
-        viewer.ID in event.cats_involved
+        public or viewer.ID in event.cats_involved
         or getattr(viewer, "moons", 0) >= 2
         and getattr(viewer, "in_camp", False)
         and not (away and away(viewer))
@@ -91,14 +151,94 @@ def clan_notice(event, game, group=None):
 
         group = current_group(game.clan.your_cat, game.clan)
     kinds = getattr(event, "types", None) or ()
-    if "ceremony" in kinds or ("other_clans" in kinds and not getattr(event, "cats_involved", ())):
+    if "ceremony" in kinds or not getattr(event, "cats_involved", ()):
         clan_announcement(event, game, group)
     return stamp(event, game, [str(group)] if group is not None else [])
 
 
+def announce_newcomers(source, event, owner, game):
+    from .hearing_jurisdiction import current_group
+
+    viewer = game.clan.your_cat
+    group = current_group(viewer, game.clan)
+    if group is None or any("private" in kind for kind in event.types):
+        return
+    if viewer.ID in event.cats_involved:
+        from .personal_feed import witnessed
+
+        if witnessed(event, viewer):
+            return
+    newcomers = {cat.ID: cat for block in source.new_cats if isinstance(block, list) for cat in block
+                 if cat is not None and owner.all_cats.get(cat.ID) is cat
+                 and cat.ID in event.cats_involved and current_group(cat, game.clan) == group}
+    announce_arrival(game, newcomers.values())
+
+
+def announce_arrival(game, cats):
+    from html import escape
+    from .hearing_jurisdiction import current_group
+    from .litter_news import joined_names
+    from scripts.event_class import Single_Event
+
+    viewer = getattr(game.clan, 'your_cat', None)
+    group = current_group(viewer, game.clan) if viewer is not None else None
+    if group is None:
+        return
+    reported = {identifier for event in game.cur_events_list
+                for identifier in getattr(event, '_ww_public_arrival_ids', ())}
+    newcomers = {cat.ID: cat for cat in cats if cat is not viewer and cat.ID not in reported
+                 and current_group(cat, game.clan) == group}
+    if not newcomers:
+        return
+    names = joined_names([escape(str(cat.name)) for cat in newcomers.values()])
+    text = f"{names} {'has' if len(newcomers) == 1 else 'have'} been welcomed into the Clan."
+    notice = Single_Event(text, ["misc"], list(newcomers))
+    notice._ww_public_arrival_ids = list(newcomers)
+    clan_announcement(notice, game, group)
+    stamp(notice, game, [group])
+    game.cur_events_list.append(notice)
+
+
+def announce_death(game, cat, group):
+    from html import escape
+    from .death_episodes import saved, token
+
+    viewer = at_meeting(game, group)
+    events = getattr(game, "cur_events_list", None)
+    if viewer is None or viewer is cat or viewer.dead or events is None:
+        return
+    death = saved(cat)
+    if death is None:
+        return
+    key = token(cat)
+    if any((getattr(event, "_ww_event_unknown_fields", {}) or {}).get(PUBLIC_DEATH) == key
+           for event in events):
+        return
+    from scripts.event_class import Single_Event
+
+    notice = Single_Event(f"Word reaches camp that {escape(str(cat.name))} has died.",
+                          ["birth_death"], [cat.ID])
+    notice._ww_event_unknown_fields = {PUBLIC_DEATH: key}
+    clan_announcement(notice, game, group)
+    events.append(stamp(notice, game, [group]))
+
+
+def finish_clan_arrival(cat, children, already_member, owner, game):
+    from .relationship_options import retire_unmet_arrival
+
+    if already_member or not cat.status.alive_in_player_clan or game.clan is None:
+        return
+    arrivals = [cat, *(owner.all_cats[identifier] for identifier in children if identifier in owner.all_cats)]
+    for newcomer in arrivals:
+        retire_unmet_arrival(newcomer, owner.all_cats, game.clan.your_cat)
+        if not getattr(newcomer, "thought", None) and getattr(newcomer, "moons", 0) >= 6:
+            newcomer.thought = "Is trying to remember which den is which"
+    announce_arrival(game, arrivals)
+
+
 def capture_origin(event, owner, game):
-
-
+    # A healer or visiting relative can be named in another Clan's private news.
+    # For those stories it is the subject's home that matters.
     viewer = getattr(getattr(getattr(game, "clan", None), "your_cat", None), "ID", None)
     if viewer and "alert" in (getattr(event, "types", None) or ()) and viewer in event.cats_involved:
         event._ww_alert_viewer = viewer
@@ -121,6 +261,7 @@ def capture_origin(event, owner, game):
             groups.add(str(group))
     if people:
         stamp(event, game, groups)
+        visible_health(event, game, owner)
 
 
 def _valid_feed(feed):
@@ -165,7 +306,7 @@ def _at_current_week(feed, clan):
 
 
 def _save_feed(archive, clan):
-
+    # Other versions can leave fields here. Only replace a recap we understand.
     if MOON_FEED in archive and not _valid_feed(archive[MOON_FEED]):
         return
     archive.pop(MOON_FEED, None)
@@ -283,7 +424,7 @@ def _activity_fields(raw):
     elif (source not in ("planned_patrol", "remaining_patrol", "report_followup")
           or not serial.isascii() or not serial.isdecimal()):
         return set()
-
+    # A mentor's progress report links the assignment without an outing kind.
     if "ww_outing_kind" not in raw:
         return {"ww_weekly_activity"} if raw.get("types") == ["patrol"] else set()
     if (raw.get("types") == ["misc", "relation"]
@@ -347,6 +488,12 @@ def review_for_game(game):
 
     def review(raw):
         accepted = _camp_exchange(raw)
+        origin = raw.get(ORIGIN)
+        kinds = raw.get("types")
+        if (_participants(raw) and valid_origin(origin) and isinstance(kinds, list) and "health" in kinds
+                and "birth_death" not in kinds
+                and valid_public_injuries(raw.get(PUBLIC_INJURIES), raw["cats_involved"], origin["groups"])):
+            accepted.add(PUBLIC_INJURIES)
         if "ww_outdoor_incident" in raw or "ww_outdoor_companion_incident" in raw:
             accepted.update(_outdoor_fields(raw))
         if "ww_private_thought" in raw and _participants(raw):
@@ -380,6 +527,14 @@ def review_for_game(game):
 
         if valid_attendance(raw.get(ATTENDANCE)):
             accepted.add(ATTENDANCE)
+        death = raw.get(PUBLIC_DEATH)
+        subjects = raw.get("cats_involved")
+        if (isinstance(death, str) and raw.get("types") == ["birth_death"]
+                and isinstance(subjects, list) and len(subjects) == 1
+                and isinstance(subjects[0], str) and death.startswith(subjects[0] + "@")
+                and death.removeprefix(subjects[0] + "@").isdecimal()
+                and valid_origin(raw.get(ORIGIN))):
+            accepted.add(PUBLIC_DEATH)
         if _rescue_event(raw):
             accepted.add("ww_newborn_rescue")
         if _kit_care_event(raw):
@@ -426,8 +581,8 @@ def review_for_game(game):
 
 
 def unrecognized(raw, field_review):
-
-
+    # An unfamiliar field can belong to an expansion or a newer save format.
+    # Keep the original row available rather than dropping data we cannot read.
     extra = set(raw) - KNOWN - (field_review(raw) if field_review is not None else set())
     if valid_viewpoint(raw):
         extra.discard(VIEWPOINT)

@@ -1,3 +1,4 @@
+"""Retain passive condition-file root fields without restoring cleared conditions."""
 from pathlib import Path
 from copy import deepcopy
 import json

@@ -86,6 +86,8 @@ def combine(game, cat, before, event_start, herb_start):
     del log[herb_start + 1 :]
     return True
 
+# Scar rolls can leave a lasting injury even when the original wound
+# doesn't list that outcome. Keep the wound-specific lines where we have them.
 _SCAR_TEXT = {
     "weak leg": "m_c still limps on one leg.",
     "twisted leg": "One of m_c's legs has healed at an odd angle.",
@@ -116,6 +118,7 @@ def birth_text(patient, cats, text, locale):
         return text
     from .parentage_visibility import display_blood
 
+    # A recovery alone doesn't tell the Clan who the kits belong to.
     start = patient.injuries["recovering from birth"].get("moon_start")
     if start is not None:
         for kit in cats.values():
@@ -136,6 +139,8 @@ def birth_text(patient, cats, text, locale):
 
 
 def hide_remote_notices(game, patient, event_start, herb_start):
+    # The other Clan still gets treatment. Only its routine medical updates
+    # stay out of our feed. A death has its own reporting rules.
     def private(event):
         if getattr(event, "types", None) != ["health"]:
             return False

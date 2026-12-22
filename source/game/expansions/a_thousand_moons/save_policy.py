@@ -138,6 +138,8 @@ def activate(
         from wilder_worlds_core.first_save import is_creating
 
         if is_creating(root):
+            # The first-save transaction owns this empty save slot. Creating
+            # its policy here avoids treating a new world as an older save.
             receipt = dict(status="created", result=write())
         else:
             receipt = transaction.run(

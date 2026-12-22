@@ -1,3 +1,4 @@
+# pylint: disable=line-too-long
 import logging
 import os
 import platform
@@ -17,7 +18,7 @@ from scripts.game_structure.game.settings import (
     game_setting_set,
 )
 
-
+# please don't do this. we have to.
 import scripts.game_structure.game.settings.settings as all_settings
 from scripts.game_structure import game
 from ..cat.cats import Cat
@@ -41,7 +42,7 @@ from scripts.ui.generate_button import get_button_dict, ButtonStyles
 from scripts.game_structure import constants
 
 logger = logging.getLogger(__name__)
-
+# Keep the stored setting readable by LifeGen. The dedicated installer owns updates.
 game_settings_display = constants.DISPLAY_SETTINGS["game"]
 settings_dict = {
     **game_settings_display,
@@ -51,25 +52,31 @@ settings_dict = {
 
 
 class SettingsScreen(Screens):
+    
 
-
+    """
+    TODO: DOCS
+    """
     sub_menu = "general"
 
-
+    # This is set to the current settings when the screen is opened.
+    # All edits are made directly to game.settings, however, when you
+    #  leave the screen,game.settings will be reverted based on this variable
+    #   However, if settings are saved, edits will also be made to this variable.
     settings_at_open = {}
 
-
+    # Have the settings been changed since the page was open or since settings were saved?
     settings_changed = False
 
-
+    # Contains the checkboxes
     checkboxes = {}
-
+    # Contains the text for the checkboxes.
     checkboxes_text = {}
 
-
+    # Contains the volume elements
     volume_elements = {}
 
-
+    # contains the tooltips for contributors
     tooltip = {}
 
     info_text = {
@@ -89,7 +96,7 @@ class SettingsScreen(Screens):
         if string == "{credits}":
             info_text_index = "ogs"
         elif string == "{contrib}":
-
+            # removing the previous newline
             info_text[info_text_index] = info_text[info_text_index][:-2]
             info_text_index = "contribs"
             for i, contributor in enumerate(credits_text["contrib"]):
@@ -98,7 +105,7 @@ class SettingsScreen(Screens):
                 elif contributor == "<CONTRIBUTORS>":
                     contributors_start = (
                         i - 1
-                    )
+                    )  # to account for the seniors and contributors tags we skip
 
                     continue
                 info_text[info_text_index].append(contributor)
@@ -117,7 +124,10 @@ class SettingsScreen(Screens):
         self.toggled_theme = "dark" if game_setting_get("dark mode") else "light"
 
     def handle_event(self, event):
-
+        
+        """
+        TODO: DOCS
+        """
         if event.type == pygame_gui.UI_HORIZONTAL_SLIDER_MOVED:
             if hasattr(event, "ui_element"):
                 if game.audio.disabled:
@@ -173,7 +183,8 @@ class SettingsScreen(Screens):
                 return
             elif event.ui_element == self.language_button:
                 self.open_lang_settings()
-
+            
+            # if self.sub_menu in ("general", "relation", "language"):
             self.handle_checkbox_events(event)
 
         elif event.type == pygame.KEYDOWN and game_setting_get("keybinds"):
@@ -191,7 +202,10 @@ class SettingsScreen(Screens):
                     self.open_info_screen()
 
     def handle_checkbox_events(self, event):
-
+        
+        """
+        TODO: DOCS
+        """
         if event.ui_element in self.checkboxes.values():
             for key, value in self.checkboxes.items():
                 if value == event.ui_element:
@@ -220,7 +234,7 @@ class SettingsScreen(Screens):
                         self.sub_menu == "general"
                         and event.ui_element is self.checkboxes["dark mode"]
                     ):
-
+                        # has to be done manually since we haven't saved the new mode yet.
                         self.toggled_theme = "dark" if game_setting_get("dark mode") else "light"
                         self.set_bg("default", "mainmenu_bg")
                         self.open_general_settings()
@@ -228,7 +242,10 @@ class SettingsScreen(Screens):
                     break
 
     def screen_switches(self):
-
+        
+        """
+        TODO: DOCS
+        """
         super().screen_switches()
         self.show_mute_buttons()
         self.settings_changed = False
@@ -320,20 +337,24 @@ class SettingsScreen(Screens):
 
         self.settings_at_open = (
             all_settings.settings
-        )
+        )  # please don't do this anywhere else.
 
         self.refresh_checkboxes()
 
     def update_save_button(self):
-
-
+        """
+        Updates the disabled state the save button
+        """
         if not self.settings_changed:
             self.save_settings_button.disable()
         else:
             self.save_settings_button.enable()
 
     def exit_screen(self):
-
+        
+        """
+        TODO: DOCS
+        """
         self.clear_sub_settings_buttons_and_text()
         self.general_settings_button.kill()
         del self.general_settings_button
@@ -356,7 +377,7 @@ class SettingsScreen(Screens):
         self.toggled_theme = "dark" if game_setting_get("dark mode") else "light"
 
     def save_settings(self):
-
+        """Saves the settings, ensuring that they will be retained when the screen changes."""
         self.settings_at_open = all_settings.settings.copy()
         discord_is_on = game_setting_get("discord")
         if self._discord_at_open != discord_is_on:
@@ -374,13 +395,13 @@ class SettingsScreen(Screens):
             if game_setting_get("custom cursor")
             else constants.DEFAULT_CURSOR
         )
-
+        # rebuild sprites in case shader setting was changed
         if game.clan:
             for cat in Cat.all_cats_list:
                 cat.pelt.rebuild_sprite = True
 
     def open_general_settings(self):
-
+        """Opens and draws general_settings"""
         self.enable_all_menu_buttons()
         self.general_settings_button.disable()
         self.clear_sub_settings_buttons_and_text()
@@ -420,7 +441,10 @@ class SettingsScreen(Screens):
             manager=MANAGER,
         )
 
-
+        # This is where the actual checkboxes are created. I don't like
+        #   how this is separated from the text boxes, but I've spent too much time to rewrite it.
+        #   It has to separated because the checkboxes must be updated when settings are changed.
+        #   Fix if you want. - keyraven
         self.refresh_checkboxes()
 
     def open_audio_settings(self):
@@ -529,7 +553,8 @@ class SettingsScreen(Screens):
             },
         )
 
-
+        # LG
+        # this checkbox is done manually
         self.volume_elements["typing_sounds_text"] = pygame_gui.elements.UITextBox(
             "settings.dialogue_typing_sound",
             ui_scale(pygame.Rect((-18, 40), (180, 35))),
@@ -551,7 +576,7 @@ class SettingsScreen(Screens):
                 check=game_setting_get("dialogue_typing_sound"),
                 manager=MANAGER,
             )
-
+        # ---
 
     def update_ambiance_volume_indicator(self):
         self.volume_elements["ambiance_volume_indicator"].set_text(
@@ -569,7 +594,7 @@ class SettingsScreen(Screens):
         )
 
     def open_info_screen(self):
-
+        """Open's info screen"""
         self.enable_all_menu_buttons()
         self.info_button.disable()
         self.clear_sub_settings_buttons_and_text()
@@ -630,14 +655,14 @@ class SettingsScreen(Screens):
         )
         self.checkboxes_text["info_text_seniors"].disable()
 
-
+        
         rows = [-200, 0, 200]
         contributors_block = False
         contributors_index = 0
         final_row_seniors = self.contributors_start % 3
         final_row_contribs = (len(self.tooltip_text) - self.contributors_start) % 3
         for i, tooltip in enumerate(self.tooltip_text):
-
+            # determine position
             if contributors_block:
                 position = (
                     (
@@ -645,11 +670,11 @@ class SettingsScreen(Screens):
                         if final_row_contribs == 1 and i == len(self.tooltip_text) - 1
                         else rows[contributors_index % 3]
                     ),
-
+                    # y-axis
                     (
                         10
                         if contributors_index
-                        < 3
+                        < 3  # first rows have a bit of space below the header
                         else 0
                     ),
                 )
@@ -662,7 +687,7 @@ class SettingsScreen(Screens):
                     ),
                     (
                         10
-                        if i < 3
+                        if i < 3  # first rows have a bit of space below the header
                         else 0
                     ),
                 )
@@ -687,23 +712,23 @@ class SettingsScreen(Screens):
                 anchors={
                     "centerx": "centerx",
                     "top_target": (
-                        self.checkboxes_text["info_text_seniors"]
+                        self.checkboxes_text["info_text_seniors"]  # seniors first row
                         if i < 3
                         else (
                             self.tooltip[
                                 f"tip{(floor(i / 3) * 3) - 1}"
-                            ]
+                            ]  # seniors other rows
                             if not contributors_block
-
+                            # contributor block
                             else (
                                 self.checkboxes_text[
                                     "info_text_contributors"
-                                ]
+                                ]  # contributors first row
                                 if contributors_index < 3
                                 else self.tooltip[f"tip{i - 3}"]
                             )
                         )
-                    ),
+                    ),  # contributors other rows
                 },
             )
 
@@ -792,7 +817,7 @@ class SettingsScreen(Screens):
         )
 
     def open_lang_settings(self):
-
+        """Open Language Settings"""
         self.enable_all_menu_buttons()
         self.language_button.disable()
         self.clear_sub_settings_buttons_and_text()
@@ -809,13 +834,16 @@ class SettingsScreen(Screens):
         self.refresh_checkboxes()
 
     def refresh_checkboxes(self):
-
-
+        
+        # Kill the checkboxes. No mercy here.
+        """
+        TODO: DOCS
+        """
         for checkbox in self.checkboxes.values():
             checkbox.kill()
         self.checkboxes = {}
 
-
+        # CHECKBOXES (ehhh) FOR LANGUAGES
         if self.sub_menu == "language":
             additional_langs = get_additional_lang_list()
             self.checkboxes_text["instr"].set_text(
@@ -836,10 +864,11 @@ class SettingsScreen(Screens):
                     get_button_dict(ButtonStyles.SQUOVAL, (180, 37)),
                     object_id="@buttonstyles_squoval",
                     manager=MANAGER,
+                # dict insertion order is guaranteed in python 3.7+
                 )
             prev_lang_checkbox = self.checkboxes["en"]
 
-
+            # sorry I don't know of a better way to implement this
             if len(additional_langs) > 0:
                 *languages, last_lang = additional_langs.items()
                 for lang, native_name in languages:
@@ -883,7 +912,10 @@ class SettingsScreen(Screens):
                 )
 
     def clear_sub_settings_buttons_and_text(self):
-
+        
+        """
+        TODO: DOCS
+        """
         if "info_container" in self.checkboxes_text:
             self.checkboxes_text["info_container"].kill()
 
@@ -901,13 +933,19 @@ class SettingsScreen(Screens):
         self.volume_elements = {}
 
     def enable_all_menu_buttons(self):
-
+        
+        """
+        TODO: DOCS
+        """
         self.general_settings_button.enable()
         self.info_button.enable()
         self.language_button.enable()
         self.audio_settings_button.enable()
 
     def on_use(self):
-
-
+        
+        # super().on_use()
+        """
+        TODO: DOCS
+        """
         self.show_bg(theme=self.toggled_theme)

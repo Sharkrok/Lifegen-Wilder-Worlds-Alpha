@@ -1,3 +1,4 @@
+"""Places the dreamer can recognize and the cats they actually saw there."""
 from random import Random
 
 from dialogue.voices import disposition, temperament
@@ -5,6 +6,7 @@ from . import profile_roles
 from .mentorship_rules import turned_away
 
 
+# The first five openings correspond to these places, in order.
 PLACES = {
     "pool": "A trickle of black water feeds a pool among the rushes. You lean over it. The surface wrinkles like the skin on old prey, and a bubble bursts under your nose. Rotten eggs. You jerk back, spitting. Something out in the middle is still making ripples.",
     "thorns": "Thorn stems knit together overhead, so tight even the mist has to creep along the ground. Tufts of fur hang from the hooks. You catch the warm, milky scent of the nursery on one of them. How did that get here?",
@@ -13,7 +15,7 @@ PLACES = {
     "clearing": "Beyond the fallen oak lies a ring of earth beaten hard and smooth. Two long furrows end in a spray of grit. You know those marks. Someone was dragged off their paws here. The whole clearing reeks of sweat and old blood.",
 }
 
-
+# Each path has a decision before an outcome. Some lead into existing solo patrols.
 PATHS = {
     "pool": ("life_df_og6", "rushes"),
     "thorns": ("life_df_J2", "snag", "gap"),
@@ -22,7 +24,8 @@ PATHS = {
     "clearing": ("life_df_og4", "life_df_TBS2", "print"),
 }
 
-
+# The full patrol's drowning and injury rolls assume a committed patrol party.
+# In a first dream the cat can still wake. Use the route's odds, with solo endings.
 SOLO = {
     "life_df_og6": (
         "The bank crumbles. Inky water swallows your forelegs, tugging you toward a channel under the roots. A branch bobs just out of reach. Can you push off far enough to catch it?",

@@ -46,8 +46,10 @@ class DeputyScreen(Screens):
             if event.ui_element in self.cat_list_buttons.values():
                 self.selected_cat = event.ui_element.return_cat_object()
                 self.update_selected_cat()
+            # self.update_buttons()
             elif event.ui_element == self.confirm_mentor and self.selected_cat in self.get_valid_cats():
                 self.change_cat()
+            # self.update_buttons()
             elif event.ui_element == self.back_button:
                 self.selected_cat = None
                 self.change_screen(GameScreen.EVENTS)
@@ -74,6 +76,7 @@ class DeputyScreen(Screens):
         self.the_cat = game.clan.your_cat
         self.mentor = Cat.fetch_cat(self.the_cat.mentor)
         self.heading = pygame_gui.elements.UITextBox('', ui_scale(pygame.Rect((150, 25), (500, 40))), object_id=get_text_box_theme('#text_box_34_horizcenter'), manager=MANAGER)
+        # Layout Images:
         self.mentor_frame = pygame_gui.elements.UIImage(ui_scale(pygame.Rect((315, 113), (281, 197))), pygame.transform.scale(image_cache.load_image('resources/images/choosing_cat1_frame_ment.png').convert_alpha(), (281, 197)), manager=MANAGER)
         self.list_frame = pygame_gui.elements.UIImage(ui_scale(pygame.Rect((75, 360), (650, 226))), get_box(BoxStyles.ROUNDED_BOX, (650, 226)), starting_height=1)
         self.back_button = UISurfaceImageButton(ui_scale(pygame.Rect((25, 60), (105, 30))), 'buttons.back', get_button_dict(ButtonStyles.SQUOVAL, (105, 30)), object_id='@buttonstyles_squoval', manager=MANAGER)
@@ -81,7 +84,7 @@ class DeputyScreen(Screens):
         self.previous_page_button = UISurfaceImageButton(ui_scale(pygame.Rect((315, 579), (34, 34))), Icon.ARROW_LEFT, get_button_dict(ButtonStyles.ICON, (34, 34)), object_id='@buttonstyles_icon', starting_height=0)
         self.next_page_button = UISurfaceImageButton(ui_scale(pygame.Rect((451, 579), (34, 34))), Icon.ARROW_RIGHT, get_button_dict(ButtonStyles.ICON, (34, 34)), object_id='@buttonstyles_icon', starting_height=0)
         self.update_cat_list()
-        self.update_selected_cat()
+        self.update_selected_cat()  # Updates the image and details of selected cat
 
     def exit_screen(self):
         for ele in self.cat_list_buttons:
@@ -112,6 +115,7 @@ class DeputyScreen(Screens):
         del self.next_page_button
 
     def change_cat(self):
+        # game.cur_events_list.clear()
         if _ww_manual_deputy.manual_appoint(Cat, game, self.selected_cat):
             self.selected_cat = None
             self.change_screen(GameScreen.EVENTS)
@@ -121,7 +125,7 @@ class DeputyScreen(Screens):
             self.update_selected_cat()
 
     def update_selected_cat(self):
-
+        """Updates the image and information on the currently selected mentor"""
         for ele in self.selected_details:
             self.selected_details[ele].kill()
         self.selected_details = {}
@@ -130,13 +134,13 @@ class DeputyScreen(Screens):
             self.selected_details['selected_image'] = pygame_gui.elements.UIImage(ui_scale(pygame.Rect((325, 150), (150, 150))), pygame.transform.scale(_ww_manual_deputy.portrait(self.selected_cat), ui_scale_dimensions((150, 150))), manager=MANAGER)
             info = self.selected_cat.status.rank + '\n' + self.selected_cat.genderalign + '\n' + self.selected_cat.personality.trait + '\n' + self.selected_cat.skills.skill_string(short=True)
             self.selected_details['selected_info'] = pygame_gui.elements.UITextBox(info, ui_scale(pygame.Rect((490, 162), (105, 125))), object_id='#text_box_22_horizcenter_vertcenter_spacing_95', manager=MANAGER)
-            name = str(self.selected_cat.name)
+            name = str(self.selected_cat.name)  # get name
             caption = pygame_gui.elements.ui_label.UILabel(ui_scale(pygame.Rect((345, 115), (110, 30))), '', object_id='#text_box_34_horizcenter', manager=MANAGER)
             font = MANAGER.get_theme().get_font(caption.combined_element_ids)
             width = caption.get_abs_rect().width - ui_scale_value(4)
             label = name
             if font.size(name)[0] > width:
-                low, high = (0, len(name))
+                low, high = (0, len(name))  # check name length
                 while low < high:
                     middle = (low + high + 1) // 2
                     if font.size(name[:middle] + '...')[0] <= width:
@@ -151,13 +155,16 @@ class DeputyScreen(Screens):
             self.confirm_mentor.disable()
 
     def update_cat_list(self):
-
+        """Updates the cat sprite buttons. """
         candidates = self.get_valid_cats()
         if self.selected_cat is not None and self.selected_cat not in candidates:
             self.selected_cat = None
             self.update_selected_cat()
         valid_mentors = self.chunks(candidates, 30)
+        # If the number of pages becomes smaller than the number of our current page, set
+        #   the current page to the last page
         self.current_page = max(1, min(self.current_page, len(valid_mentors)))
+        # Handle which next buttons are clickable.
         if len(valid_mentors) <= 1:
             self.previous_page_button.disable()
             self.next_page_button.disable()
@@ -173,6 +180,7 @@ class DeputyScreen(Screens):
         display_cats = []
         if valid_mentors:
             display_cats = valid_mentors[self.current_page - 1]
+        # Kill all the currently displayed cats.
         for element in (*self.cat_list_buttons.values(), *self.fav.values()):
             element.kill()
         self.cat_list_buttons = {}

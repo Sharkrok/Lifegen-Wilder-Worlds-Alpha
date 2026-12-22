@@ -15,7 +15,7 @@ settings_path = Path(get_save_dir()) / 'settings.json'
 settings_txt_path = Path(get_save_dir()) / 'settings.txt'
 
 def game_settings_save(currentscreen=None):
-
+    """Save user settings for later use"""
     if settings_txt_path.exists():
         settings_txt_path.unlink()
     global settings_changed
@@ -29,7 +29,7 @@ def game_settings_save(currentscreen=None):
             currentscreen.change_screen(GameScreen.START)
 
 def game_settings_load():
-
+    """Load settings that user has saved from previous use"""
     global _preserved_game_settings
     _preserved_game_settings = {}
     try:
@@ -43,13 +43,15 @@ def game_settings_load():
             settings[key] = value
 
 def game_setting_toggle(setting_name):
-
+    """Call this function to change a setting given in the parameter by one to the right on it's list"""
     global settings_changed, settings
     settings_changed = True
+    # Give the index that the list is currently at
     list_index = setting_lists[setting_name].index(settings[setting_name])
-    if list_index == len(setting_lists[setting_name]) - 1:
+    if list_index == len(setting_lists[setting_name]) - 1:  # The option is at the list's end, go back to 0
         settings[setting_name] = setting_lists[setting_name][0]
     else:
+        # Else move on to the next item on the list
         settings[setting_name] = setting_lists[setting_name][list_index + 1]
 
 def game_setting_get(name, *, default=None):
@@ -62,14 +64,16 @@ def game_settings_generator() -> Generator[Tuple[str, Any], None, None]:
     for key, value in settings.items():
         yield (key, value)
 DISPLAY_SETTINGS['game']['general'].pop('show_hidden_genes', None)
+# Init Settings
 _game_settings = DISPLAY_SETTINGS['game']
 for setting, values in _game_settings['other'].items():
     settings[setting] = values[0]
     setting_lists[setting] = values
 _ = [_game_settings['general']]
-for cat in _:
+for cat in _:  # Add all the settings to the settings dictionary
     for setting_name, default in cat.items():
         settings[setting_name] = default
         setting_lists[setting_name] = [default, not default]
 del _game_settings, setting_name, _
+# End init settings
 game_settings_load()

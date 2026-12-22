@@ -118,6 +118,21 @@ def willingness(chance, accomplice, victim):
     return max(0, min(95, round(chance)))
 
 
+def failure_narration(victim, accomplice, observed):
+    """Describe the result without revealing more than the victim knows."""
+    from dialogue.voices import temperament
+
+    name = victim.name
+    if not observed:
+        return f"Your plan fails. {name} returns to the clearing as though nothing happened. You have to carry on with the rest of the day."
+    others = f" and {accomplice.name}" if accomplice is not None else ""
+    return {
+        "quiet": f"{name} watches you{others} from a distance throughout the evening. Whatever happened, they are unwilling to come closer.",
+        "blunt": f"Your attempt fails. {name} keeps a wary eye on you{others}, and warns you to stay away.",
+        "wry": f"{name} tries to make a joke about the narrow escape. Their voice goes quiet when you{others} approach.",
+    }.get(temperament(victim), f"Your attempt fails. {name} avoids you{others} for the rest of the evening, unsettled by what happened.")
+
+
 def install(cls, owner, game):
     if cls.__dict__.get("_ww_murder_actions", False):
         return

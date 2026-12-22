@@ -1,14 +1,68 @@
-Lifegen Wilder Worlds | Alpha v0.1.09 Hotfix 1
+Lifegen Wilder Worlds | Alpha v0.1.10
+Build WW-ALPHA-0.1.10-2026.12.22 | LifeGen v0.7.7.5
 
-Crash fixes
-- Fixed a crash when opening the game or changing screens if the audio buttons went missing. If a Clan fails to load, the game can now display the original error.
-- Fixed another crash that could occur when the weekly timeskip automatically sent other cats on patrol.
-- Fixed a crash when a patrol returned an incomplete result.
+SINCE ALPHA v0.1.09 HOTFIX 1
 
-Patrols and saving
-- If an active patrol is interrupted, its unfinished effects are undone so you can return to camp and save your progress. The reserved patrol time is freed up.
-- Fixed interrupted patrol reports trying to submit a different choice when advancing the week. Retrying a report keeps the original outcome and prevents duplicate rewards.
+LifeGen development features
 
-Thank you for the bug reports!!
+Credit to the LifeGen development team and the original LifeGen and ClanGen contributors and artists. The following features originated in LifeGen development and have been integrated into Wilder Worlds' existing systems. Original artwork attribution and license notices are included in LICENSES, including the development credits and the coat, location and Clan symbol artwork attribution.
 
+- Mallow, Dawn, Blossom and Rust coats, Freckled markings, new eye colours and more white and tortie patterns. Sunshine, Soot and Honey coat colours have also returned.
+- Accessory categories, camp thought and relationship hover summaries, and two tornado Clan symbols.
+- Social groups of three, personality-led courtship and conversations, and the possibility of unselected founding warriors appearing later as loners.
+- Optional random mentor assignment, new ceremony details and solo training, Stealth as a separate skill, Skill Recall, and apprentice practice as a deputy focus.
+- More location artwork and biome-specific outings, training routes and honeycomb gathering.
+- Concussion, venom injuries, greencough descriptions, poisonous yew specimens and recovery from acquired leg or tail loss.
+- Three-moon shelf life for new prey, with previously stored prey retaining its original expiry.
+- Event filtering by role, keyboard customization, Page Up and Page Down navigation, and local bug reporting.
+
+Wilder Worlds relationships and daily life
+
+- Cats with strained mate bonds can work through disagreements over several weeks, reconcile or eventually separate as their relationships develop.
+- Added more medicine cat interactions, parent and kit moments, pregnancy reactions and affair discovery dialogue.
+- Cats have additional everyday thoughts suited to their personality, age, role and residence.
+- Group friendships and romances carry over to later conversations. Gathering conversations vary with each cat's personality and recent interactions.
+- Added more personal conversations, reactions and small stories around camp, including moments between parents and their kits.
+- Private visits and conversations about kits have varied endings based on the cats' relationship, personality and choices. Established opposite-sex cross-Clan romances can discuss having kits before becoming mates.
+- You can discover private meetings between other cats and choose whether to listen, respect their privacy or ask about them afterward.
+- Ceremonies reflect relationships, mentors, parents and training. Skill Recall preserves the separate faith skill.
+- Deputy abilities influence Clan hunting and diplomacy. Apprentices can remember and practise shared lessons with their mentors.
+- Discover more mapped locations, with new hunting encounters, seasonal dangers, training routes, dates and allied border patrols.
+- Added more Moonplace greetings and reactions to failed murder attempts.
+- Relationship and faith news have clearer announcements and tooltips. Patrol unread indicators clear as reports are opened.
+
+Health and faith
+
+- Faith can develop through a cat's beliefs and experiences. Faith-related skills are displayed separately from ordinary skills.
+- Former kittypets may recognize when Twolegs are searching for them, and can occasionally suggest seeking Twoleg care for a seriously ill or injured Clanmate.
+- Concussion and venom use the weekly recovery system. Prey summaries show estimated demand and spoilage.
+
+Profiles, Wardrobe and customization
+
+- Refined the cat profile with reorganized About and Clan Life information, hanging action menus, a dedicated Health & Faith tab and the original-style two-heart Mate/Kits icon.
+- The new Wardrobe screen lets you search, filter and browse accessories, equip or remove them by clicking their tiles, and preview different poses and life stages.
+- Equipped accessories are clearly marked. Cats show a brief heart or upset reaction to accessories they like or dislike.
+- Remove All returns worn accessories to inventory. Save lets you save your changes directly from Wardrobe.
+- Enable all accessories for a specific cat without changing other cats' inventories. Clan-wide accessory access also preserves each cat's owned inventory when disabled.
+- Improved cat residence and afterlife grouping, including cats with an unknown residence.
+- Improved cat-card PNG exports and the Training Hollow control on the Clan cat list.
+
+Bug fixes and quality of life
+
+- Fixed a crash when switching between the History and Notes subtabs.
+- Fixed missing patrol support routines that could interrupt a completed outing, border trace or conversation with a mentor.
+- Fixed older Clan saves failing to load when a saved cat was missing from the expected Clan roster.
+- Fixed interrupted expeditions leaving the Patrols screen unavailable or preventing saving.
+- Fixed Skip Moon stopping after just one week when there was no decision to make.
+- Fixed cross-Clan mate visits getting stuck and reunited mates being unable to part ways again.
+- Restored Clan news for births, deaths, ceremonies and outside cats joining the Clan.
+- Nursery memories now affect the relationships between kits and the cats they spend time with. Teasing your sibling after helping with nursery bedding also affects your relationship.
+- Cats keep their established mates and known siblings if one joins a Clan. Unknown family connections stay hidden until discovered.
+- New arrivals begin with more appropriate relationship levels, and Clans are less likely to become overwhelmed by outsider recruitment.
+- Fixed fleas persisting for multiple moons and improved recovery when a Clan has no medicine cat.
+- Fixed failed poisoning attempts sometimes using the wrong condition type.
+- Fixed accessory selection and scrolling during customization, and improved trait selection.
+- Simplified journal filtering, repaired English text errors, improved save list loading and reduced repeated resource reads when opening a Clan. Save-loading errors include more context where available.
+
+Thank you for the screenshots, suggestions and bug reports!!
 https://discord.gg/26ccZuJUK

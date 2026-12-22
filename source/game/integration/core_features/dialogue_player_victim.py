@@ -27,6 +27,7 @@ RECENT_ROLE = 'recent_case_role'
 
 
 def recent_target(role, player, speaker, game, registry):
+    # The Clan keeps the last attempt for six moons, including refusals.
     from .murders import identifier
     clan = getattr(game, 'clan', None)
     row = getattr(clan, 'murdered', None)
@@ -87,6 +88,7 @@ def install(module):
         if (mode is not True and mode!='historical') or not role.startswith('r_c:') or not role[4:].isdigit():return []
         from scripts.game_structure import game
         if blocks.get('t_c', {}).get(RECENT_ROLE) == 'accomplice':
+            # A confession must name the victim of this particular incident.
             target = recent_target('accomplice', your_cat, the_cat, game, module.Cat.all_cats)
             if target is None or not target.dead:
                 return []

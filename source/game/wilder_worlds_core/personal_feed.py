@@ -13,6 +13,20 @@ def valid_attendance(ids):
             and len(set(ids)) == len(ids))
 
 
+def clan_report(event):
+    """An announcement in camp is news, even if an older save labelled it a patrol."""
+    from .event_records import valid_origin
+
+    fields = getattr(event, "_ww_event_unknown_fields", {}) or {}
+    if (set(event.types) == {"misc", "patrol"}
+            and valid_attendance(fields.get(ATTENDANCE))
+            and valid_origin(getattr(event, "_ww_event_origin", None))
+            and not fields.get("ww_weekly_activity") and not fields.get("ww_outing_kind")):
+        event = copy(event)
+        event.types = ["misc"]
+    return event
+
+
 def camp_exchange(fields):
     for key in ("ww_camp_news", "ww_nursery_births"):
         if key in fields:
@@ -67,6 +81,9 @@ def witnessed(event, viewer):
     if "ww_grief_witnesses" in fields:
         ids = fields["ww_grief_witnesses"]
         return valid_attendance(ids) and actor in ids and actor in event.cats_involved
+    if "ww_clinic_witnesses" in fields:
+        ids = fields["ww_clinic_witnesses"]
+        return valid_attendance(ids) and set(ids) <= set(event.cats_involved) and actor in ids
     if BIRTH_ATTENDANCE in fields:
         ids = fields[BIRTH_ATTENDANCE]
         return valid_attendance(ids) and actor in ids and actor in event.cats_involved
@@ -77,6 +94,13 @@ def witnessed(event, viewer):
         return fields["ww_weather_viewer"] == actor
     if "ww_faith_viewer" in fields:
         return fields["ww_faith_viewer"] == actor
+    if "ww_camp_story_witnesses" in fields:
+        row = fields["ww_camp_story_witnesses"]
+        if not isinstance(row, dict):
+            return False
+        people, audience = row.get("actors"), row.get("witnesses")
+        return (valid_attendance(people) and len(people) in (2, 3) and valid_attendance(audience)
+                and set(people) <= set(audience) <= set(event.cats_involved) and actor in audience)
     if actor not in (event.cats_involved or ()):
         return False
     chat = camp_exchange(fields)
@@ -128,7 +152,118 @@ def witnessed(event, viewer):
     return True
 
 
-def for_viewer(event, viewer):
+def public_clan_news(event, viewer, owner=None):
+    from .event_records import PUBLIC_INJURIES, VISIBLE_INJURIES, valid_origin, valid_public_injuries
+    from .hearing_jurisdiction import member
+    from .litter_news import joined_names
+    from .death_episodes import saved, token
+    from .parentage_visibility import public_blood
+
+    fields = getattr(event, "_ww_event_unknown_fields", {}) or {}
+    kinds = set(event.types)
+    if (kinds & {"patrol", "gathering", "interaction", "faith"}
+            or any("private" in kind for kind in kinds)
+            or getattr(event, "_brook_private_news", False)
+            or any(key in fields for key in ("ww_private_thought", "ww_forest_viewer", "ww_leader_event_audience",
+                                             "ww_private_leader_life", "ww_grief_witnesses", "ww_clinic_witnesses"))
+            or camp_exchange(fields) is not None
+            or hasattr(event, "_ww_alert_viewer")):
+        return None
+    origin = getattr(event, "_ww_event_origin", None)
+    group = str(getattr(getattr(viewer, "status", None), "group_ID", ""))
+    if not valid_origin(origin) or group not in origin["groups"] or not member(viewer, group):
+        return None
+    if origin["groups"] == [group] and ("ceremony" in kinds or (not event.cats_involved and kinds <= {"misc", "health", "alert", "other_clans"})):
+        return event
+    pregnancy = fields.get("ww_public_pregnancy")
+    if isinstance(pregnancy, dict) and pregnancy.get("group") == group and pregnancy.get("subject") in event.cats_involved:
+        return event
+    injuries = fields.get(PUBLIC_INJURIES)
+    if "health" in kinds and "birth_death" not in kinds and valid_public_injuries(injuries, event.cats_involved, origin["groups"]):
+        cats = getattr(owner, "all_cats", getattr(type(viewer), "all_cats", {}))
+        local = [row for row in injuries if row["group"] == group and row["id"] in cats]
+        if local:
+            view = copy(event)
+            view.text = " ".join(f'{escape(str(cats[row["id"]].name))} has '
+                                 f'{joined_names(list(dict.fromkeys(VISIBLE_INJURIES[name] for name in row["injuries"])))}.'
+                                 for row in local)
+            view.cats_involved = [row["id"] for row in local]
+            view.cat_dict = {}
+            view._ww_unresolved_cat_dict = {}
+            view._ww_event_unknown_fields = {ATTENDANCE: [viewer.ID]}
+            return view
+    if "birth_death" not in kinds:
+        return None
+    from .afterlife_notices import is_rollcall
+
+    rollcall = is_rollcall(event.text)
+    cats = getattr(owner, "all_cats", getattr(type(viewer), "all_cats", {}))
+    births, deaths = {}, []
+    for identifier in dict.fromkeys(event.cats_involved):
+        cat = cats.get(identifier)
+        if cat is None:
+            continue
+        if cat.dead:
+            try:
+                death = saved(cat)
+            except ValueError:
+                continue
+            if str(cat.status.get_last_living_group()) != group:
+                continue
+            when = death.get("tick") if death else None
+            if (when == origin["tick"] or rollcall and (
+                    type(when) is int and 0 <= origin["tick"] - when <= 4
+                    or when is None and 0 <= getattr(cat, "dead_for", 2) <= 1)):
+                deaths.append(cat)
+            continue
+        if rollcall or not member(cat, group):
+            continue
+        history = getattr(getattr(cat, "history", None), "beginning", None) or {}
+        litter = history.get("ww_litter_news")
+        if (isinstance(litter, dict) and litter.get("moon") == origin["tick"] // 4
+                and isinstance(litter.get("members"), list) and identifier in litter["members"]
+                and litter.get("kind") in ("birth", "adoption", "arrival")):
+            key = (litter["kind"], tuple(i for i in litter["members"] if isinstance(i, str)))
+            births.setdefault(key, []).append(cat)
+    if not births and not deaths:
+        return None
+    notices, participants = [], []
+    for (kind, _), kits in births.items():
+        names = joined_names([escape(str(cat.name)) for cat in kits])
+        litter = kits[0].history.beginning["ww_litter_news"]
+        parent_ids = litter.get("parents" if kind == "birth" else "carers")
+        if not isinstance(parent_ids, list):
+            parent_ids = []
+        if kind == "birth":
+            parent_ids = [uid for uid in parent_ids if all(uid in public_blood(kit) for kit in kits)]
+        parents = [cats[i] for i in parent_ids if isinstance(i, str) and i in event.cats_involved
+                   and i in cats and member(cats[i], group)]
+        if kind == "birth" and parents:
+            family = joined_names([escape(str(cat.name)) for cat in parents])
+            notices.append(f"{family} {'has' if len(parents) == 1 else 'have'} welcomed {names} to the nursery.")
+        elif kind == "adoption" and parents:
+            family = joined_names([escape(str(cat.name)) for cat in parents])
+            notices.append(f"{family} {'has' if len(parents) == 1 else 'have'} adopted {names}.")
+        else:
+            notices.append(f"{names} {'has' if len(kits) == 1 else 'have'} been welcomed into the nursery.")
+        participants.extend(parents + kits)
+    if deaths:
+        names = joined_names([escape(str(cat.name)) for cat in deaths])
+        notices.append(f"Word reaches camp that {names} {'has' if len(deaths) == 1 else 'have'} died.")
+    view = copy(event)
+    view.text = " ".join(notices)
+    view.cats_involved = list(dict.fromkeys(cat.ID for cat in participants + deaths))
+    view.cat_dict = {}
+    view._ww_unresolved_cat_dict = {}
+    view._ww_event_unknown_fields = {ATTENDANCE: [viewer.ID]}
+    view._ww_public_projection = True
+    view._ww_public_outcomes = {
+        ("litter", tuple(sorted(members)), origin["tick"] // 4) for _, members in births
+    } | {("death", token(cat)) for cat in deaths}
+    return view
+
+
+def for_viewer(event, viewer, owner=None):
     memory = getattr(event, "_ww_short_remembrance", None)
     if memory is not None:
         from .remembrance import short_public_narrative
@@ -143,7 +278,9 @@ def for_viewer(event, viewer):
             event.cats_involved = list(memory["participants"])
             del event._ww_short_remembrance
     if not witnessed(event, viewer):
-        return None
+        event = public_clan_news(event, viewer, owner)
+        if event is None:
+            return None
     if "relation" in event.types:
         original = getattr(event, "text", None)
         words = relationship_accounts.account(original)
@@ -151,6 +288,70 @@ def for_viewer(event, viewer):
             event = copy(event)
             event.text = words
     return event
+
+
+def outcome_keys(event, owner):
+    """Identify the same public death or litter across separate news accounts."""
+    from .event_records import PUBLIC_DEATH, valid_origin
+    from .death_episodes import saved, token
+
+    projected = getattr(event, "_ww_public_outcomes", None)
+    if projected is not None:
+        return projected
+    kinds = set(event.types)
+    origin = getattr(event, "_ww_event_origin", None)
+    if "birth_death" not in kinds or kinds & {"relation", "interaction", "patrol"} or not valid_origin(origin):
+        return set()
+    if any("private" in kind for kind in kinds) or getattr(event, "_brook_private_news", False):
+        return set()
+    fields = getattr(event, "_ww_event_unknown_fields", {}) or {}
+    if any(key in fields for key in ("ww_private_leader_life", "ww_grief_witnesses", "ww_private_thought")):
+        return set()
+    if fields.get(PUBLIC_DEATH):
+        return {("death", fields[PUBLIC_DEATH])}
+    keys = set()
+    for identifier in event.cats_involved:
+        cat = owner.all_cats.get(identifier)
+        if cat is None:
+            continue
+        if cat.dead and BIRTH_ATTENDANCE not in fields and "observed_change" not in kinds:
+            try:
+                death = saved(cat)
+            except ValueError:
+                continue
+            if death and death.get("tick") == origin["tick"]:
+                keys.add(("death", token(cat)))
+            continue
+        history = getattr(getattr(cat, "history", None), "beginning", None) or {}
+        row = history.get("ww_litter_news")
+        if (isinstance(row, dict) and row.get("kind") in ("birth", "arrival", "adoption")
+                and row.get("moon") == origin["tick"] // 4 and isinstance(row.get("members"), list)
+                and identifier in row["members"] and all(isinstance(i, str) for i in row["members"])):
+            keys.add(("litter", tuple(sorted(row["members"])), row["moon"]))
+    return keys
+
+
+def deduplicate_announcements(events, owner):
+    from .event_records import PUBLIC_DEATH
+
+    def generic(event):
+        return (getattr(event, "_ww_public_projection", False)
+                or PUBLIC_DEATH in (getattr(event, "_ww_event_unknown_fields", {}) or {}))
+
+    covered = set()
+    for event in events:
+        if not generic(event):
+            covered.update(outcome_keys(event, owner))
+    result = []
+    seen = set(covered)
+    for event in events:
+        if generic(event):
+            keys = outcome_keys(event, owner)
+            if keys and keys <= seen:
+                continue
+            seen.update(keys)
+        result.append(event)
+    return result
 
 
 def gathering_source(report, viewer, group):

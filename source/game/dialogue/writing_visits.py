@@ -1,3 +1,4 @@
+"""Retained visit dialogue with actual context and speaker guards."""
 CANDIDATES = {'WW_B007_ACTION_SPECIFIC_SPEECH_01': {'guard': 'native_patrol_den_report',
                                        'route': 'visit_greeting',
                                        'speaker': 'target',

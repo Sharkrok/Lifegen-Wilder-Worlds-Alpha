@@ -1,3 +1,4 @@
+"""Retained reviewed conversations backed by actual disagreements."""
 CANDIDATES = {'WW_B022_VOICE_011': {'guard': 'sibling_apology',
                        'route': 'repair_apology',
                        'speaker': 'actor',

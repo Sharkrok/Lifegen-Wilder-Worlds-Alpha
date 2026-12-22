@@ -1,19 +1,51 @@
 {
     "spritesheet": {
-        "colours_single": ["SingleColour", "TwoColour"],
-        "colours_tabby": ["Tabby"],
-        "colours_marbled": ["Marbled"],
-        "colours_rosette": ["Rosette"],
-        "colours_smoke": ["Smoke"],
-        "colours_ticked": ["Ticked"],
-        "colours_speckled": ["Speckled"],
-        "colours_bengal": ["Bengal"],
-        "colours_mackerel": ["Mackerel"],
-        "colours_classic": ["Classic"],
-        "colours_sokoke": ["Sokoke"],
-        "colours_agouti": ["Agouti"],
-        "colours_singlestripe": ["Singlestripe"],
-        "colours_masked": ["Masked"]
+        "colours_single": [
+            "SingleColour",
+            "TwoColour"
+        ],
+        "colours_tabby": [
+            "Tabby"
+        ],
+        "colours_marbled": [
+            "Marbled"
+        ],
+        "colours_rosette": [
+            "Rosette"
+        ],
+        "colours_smoke": [
+            "Smoke"
+        ],
+        "colours_ticked": [
+            "Ticked"
+        ],
+        "colours_speckled": [
+            "Speckled"
+        ],
+        "colours_bengal": [
+            "Bengal"
+        ],
+        "colours_mackerel": [
+            "Mackerel"
+        ],
+        "colours_classic": [
+            "Classic"
+        ],
+        "colours_sokoke": [
+            "Sokoke"
+        ],
+        "colours_agouti": [
+            "Agouti"
+        ],
+        "colours_singlestripe": [
+            "Singlestripe"
+        ],
+        "colours_masked": [
+            "Masked"
+        ],
+        "colours_freckled": [
+            "Freckled"
+        ]
     },
     "sprite_list": [
         {
@@ -23,7 +55,8 @@
             "GREY": "black",
             "DARKGREY": "black",
             "GHOST": "black",
-            "BLACK": "black"
+            "BLACK": "black",
+            "SOOT": "black"
         },
         {
             "CREAM": "ginger",
@@ -31,7 +64,11 @@
             "GOLDEN": "ginger",
             "GINGER": "ginger",
             "DARKGINGER": "ginger",
-            "SIENNA": "ginger"
+            "SIENNA": "ginger",
+            "HONEY": "ginger",
+            "SUNSHINE": "ginger",
+            "BLOSSOM": "ginger",
+            "DAWN": "ginger"
         },
         {
             "LIGHTBROWN": "brown",
@@ -39,7 +76,9 @@
             "BROWN": "brown",
             "GOLDEN-BROWN": "brown",
             "DARKBROWN": "brown",
-            "CHOCOLATE": "brown"
+            "CHOCOLATE": "brown",
+            "MALLOW": "brown",
+            "RUST": "brown"
         }
     ],
     "pattern_names": [
@@ -56,7 +95,8 @@
         "sokoke",
         "agouti",
         "singlestripe",
-        "masked"
+        "masked",
+        "freckled"
     ],
     "pattern_categories": {
         "tabbies": [
@@ -69,7 +109,8 @@
         ],
         "spotted": [
             "Speckled",
-            "Rosette"
+            "Rosette",
+            "Freckled"
         ],
         "plain": [
             "SingleColour",

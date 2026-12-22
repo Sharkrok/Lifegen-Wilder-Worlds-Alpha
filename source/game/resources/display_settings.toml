@@ -1,4 +1,11 @@
+# WARNING: This file is NOT where your settings are stored.
+# This file is used only to display the settings in the game.
+# The files you may be looking for are "settings.json" in your saves folder,
+# or "clan_settings.json" in your clan's save folder.
 
+# FORMAT:
+# [group]:
+#   setting_name = default_value
 
 [game]
     [game.general]
@@ -117,6 +124,11 @@
             false, true
         ]
 
+    # Certain clan settings can be nested, so there's a new "nests" key.
+    # FORMAT:
+    # [clan.nests]
+    #   [clan.nests."section_name"."setting_name"]
+    #       required_setting_name = required_value
     [clan.nests]
             [clan.nests.relation."same sex adoption"]
                 "same sex birth" = false

@@ -15,7 +15,7 @@ from scripts.cat.enums import CatRank, CatGroup
 from ..game_structure.game.settings import game_setting_get
 import pygame_gui
 from scripts.game_structure import game
-from enum import Enum
+from enum import Enum  # pylint: disable=no-name-in-module
 from scripts.cat.names import Name
 from scripts.game_structure.screen_settings import MANAGER
 from ..ui.elements.surface_image_button import UISurfaceImageButton
@@ -23,12 +23,12 @@ from ..ui.generate_button import ButtonStyles, get_button_dict
 from scripts.events_module.text_adjust import pronoun_repl, event_text_adjust, process_text
 
 class RelationType(Enum):
-
-    BLOOD = ''
-    ADOPTIVE = 'adoptive'
-    HALF_BLOOD = 'half sibling'
-    NOT_BLOOD = 'not blood related'
-    RELATED = 'blood related'
+    """An enum representing the possible age groups of a cat"""
+    BLOOD = ''  # direct blood related - do not need a special print
+    ADOPTIVE = 'adoptive'  # not blood related but close (parents, kits, siblings)
+    HALF_BLOOD = 'half sibling'  # only one blood parent is the same (siblings only)
+    NOT_BLOOD = 'not blood related'  # not blood related for parent siblings
+    RELATED = 'blood related'  # related by blood (different mates only)
 BLOOD_RELATIVE_TYPES = [RelationType.BLOOD, RelationType.HALF_BLOOD, RelationType.RELATED]
 
 class MoonplaceScreen(Screens):
@@ -90,6 +90,7 @@ class MoonplaceScreen(Screens):
         greeting = self._ww_medicine_greeting
         if greeting is not None and greeting.text not in self.texts:
             greeting = None
+        # self.textbox_graphic.hide()
         _ww_moonplace.record(Cat, game, _ww_appointment, self.the_cat, greeting)
         self._ww_visit_frame = (_ww_appointment.world, _ww_appointment.actor, _ww_appointment.clock, self.the_cat)
         _ww_guidance.enter(self, Cat, game, self._ww_visit_frame)
@@ -143,10 +144,12 @@ class MoonplaceScreen(Screens):
                 self.profile_elements['cat_image'].hide()
                 self.clan_name_bg.hide()
                 self.profile_elements['cat_name'].hide()
+            # self.textbox_graphic.show()
             else:
                 self.profile_elements['cat_image'].show()
                 self.clan_name_bg.show()
                 self.profile_elements['cat_name'].show()
+        # self.textbox_graphic.hide()
         except:
             print('Moonplace screen error')
         if self.text_index < len(self.text_frames):
@@ -159,6 +162,7 @@ class MoonplaceScreen(Screens):
                     self.paw.visible = True
         except:
             pass
+        # Always render the current frame
         try:
             self.text.html_text = self.text_frames[self.text_index][self.frame_index]
         except:
@@ -185,7 +189,7 @@ class MoonplaceScreen(Screens):
                         self.text_index += 1
                         self.frame_index = 0
                 else:
-                    self.frame_index = len(self.text_frames[self.text_index]) - 1
+                    self.frame_index = len(self.text_frames[self.text_index]) - 1  # Go to the last frame
             except:
                 pass
         return
@@ -235,6 +239,7 @@ class MoonplaceScreen(Screens):
         med_type = self.get_med_type(you)
         other_med_greeting = self.get_other_med_greeting(possible_texts)
         if randint(1, 2) == 1:
+            # No message
             return self.get_adjusted_txt(choice(possible_texts['intros'][med_type]) + other_med_greeting + choice(possible_texts['moonplace']['starclan_no_message']), cat)
         possible_texts2 = load_lang_resource('events/lifegen_events/moonplace/prophecies.json')
         switch_set_value(Switch.next_possible_disaster, choice(list(possible_texts2.keys())))
@@ -276,13 +281,18 @@ class MoonplaceScreen(Screens):
         return living_cats
 
     def replace_moonplace_name(self, text):
+        """
+        Replaces the moonplace name
+        """
         return text.replace('moonplace_name', _ww_moonpool.NAME)
 
     def get_other_med_greeting(self, possible_texts):
+        """Handles other medicine cat greetings at the Moonplace."""
         self._ww_medicine_greeting = _ww_moonplace.medicine_greeting(Cat, game, switch_get_value(Switch.other_meds), possible_texts['med_cat_greetings'], random)
         return [self._ww_medicine_greeting.text] if self._ww_medicine_greeting is not None else []
 
     def handle_other_med(self):
+        """Updates other Clans' medicine cats for the Moonplace."""
         switch_set_value(Switch.other_meds, _ww_moonplace.medicine_guests(Cat, game, random))
 
     def _ww_draw_visit(self):
@@ -330,3 +340,7 @@ from wilder_worlds_core import moonplace_visits as _ww_moonplace
 from expansions.beyond_the_borders import moonplace_guidance as _ww_guidance
 from wilder_worlds_core.player_clan import camp_biome as _ww_moonplace_biome
 from wilder_worlds_core import moonpool as _ww_moonpool
+
+# Original LifeGen notes for source that has since changed.
+# give an age that fits the role
+# initialize on first call

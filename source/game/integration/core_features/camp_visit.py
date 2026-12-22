@@ -1,3 +1,4 @@
+
 from dataclasses import dataclass, replace
 
 from . import camp_work, journal
@@ -82,7 +83,7 @@ def refusal(invitation):
 
 
 def confidence(invitation):
-
+    """One worry and a matching follow-up, drawn from the cat's own experience."""
     stance, voice, home = manner(invitation)
     from dialogue.voices import confiding
 

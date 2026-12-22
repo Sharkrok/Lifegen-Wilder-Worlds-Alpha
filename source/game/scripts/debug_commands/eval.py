@@ -17,7 +17,7 @@ class UnderstandRisksCommand(Command):
     aliases = ["trust", "t"]
 
     def callback(self, args: List[str]):
-        global warningAccepted
+        global warningAccepted  # pylint: disable=global-statement
         warningAccepted = True
         add_output_line_to_log(
             "You have disabled the warning for the eval command. Any code you run is your responsibility."
@@ -37,7 +37,7 @@ class EvalCommand(Command):
         if len(args) == 0:
             add_output_line_to_log(f"Usage: {self.name} {self.usage}")
             return
-        global warningAccepted
+        global warningAccepted  # pylint: disable=global-statement,global-variable-not-assigned
         if not warningAccepted:
             add_multiple_lines_to_log(
                 """WARNING: This command can be used to run code in your game. 
@@ -49,16 +49,17 @@ class EvalCommand(Command):
             )
             return
 
-        def print(*args, **kwargs):
-
-
+        def print(*args, **kwargs):  # pylint: disable=redefined-builtin
+            """
+            Overwrite the print function so that it prints to the console
+            """
             builtins.print(*args, **kwargs)
             add_output_line_to_log(" ".join([str(arg) for arg in args]))
 
         cmd = " ".join(args)
         cmd = cmd.replace("\\n", "\n")
         try:
-            exec(cmd)
+            exec(cmd)  # pylint: disable=exec-used
         except Exception as e:
             builtins.print(e)
             add_output_line_to_log("Eval failed: " + str(e))

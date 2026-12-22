@@ -1,3 +1,4 @@
+"""Reviewed supplemental ordinary Talk responses."""
 POOLS = ({'all': ('shy', 'sick'),
   'expansion': None,
   'id': 'combinations.talk_sick_shy',

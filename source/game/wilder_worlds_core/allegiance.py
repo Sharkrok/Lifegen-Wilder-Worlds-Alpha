@@ -58,7 +58,7 @@ def refuge_error(actor, row, owner, game):
         return "This application is not a current secret escape from the occupied Clan. Withdraw it and review your joining options."
     private = row.get("private_request")
     if row.get("task") == "shelter" and private is None and not row.get("family_admission"):
-
+        # Choosing a destination in the nursery doesn't tell its leader anything.
         return ""
     if (
         not isinstance(private, dict)

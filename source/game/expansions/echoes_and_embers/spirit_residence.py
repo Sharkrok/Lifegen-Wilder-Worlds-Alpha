@@ -3,6 +3,14 @@ LABELS = {
     "ancestors": "The Ancestors",
 }
 DARK_LABEL = "Place of No Stars"
+NATIVE_GROUPS = {"starclan", "dark_forest", "unknown_residence"}
+NATIVE_IDS = {"2": "starclan", "3": "unknown_residence", "4": "dark_forest"}
+
+
+def group_key(group):
+    if group == "tribe_endless_hunting":
+        return "unknown_residence"
+    return group
 
 
 def residence(cat):
@@ -15,6 +23,21 @@ def residence(cat):
     return value if isinstance(value, str) and value in LABELS else None
 
 
+def roster_group(cat):
+    if cat is None or not cat.dead:
+        return None
+    special = residence(cat)
+    if special is not None:
+        return special
+    if cat.moons < 0:
+        return None
+    status = cat.status
+    group = str(status.group)
+    if group in NATIVE_GROUPS:
+        return group
+    return NATIVE_IDS.get(str(status.group_ID), "unknown_residence")
+
+
 def dead_groups(original):
     return tuple(
         DARK_LABEL if value == "general.dark_forest" else value for value in original
@@ -22,10 +45,13 @@ def dead_groups(original):
 
 
 def dropdown_text(group, default):
+    group = group_key(group)
     return LABELS.get(group, DARK_LABEL if group == "dark_forest" else default)
 
 
 def choice_key(value):
+    if value == "Tribe of Endless Hunting":
+        return "unknown_residence"
     if value == DARK_LABEL:
         return "dark_forest"
     return next(
@@ -35,35 +61,33 @@ def choice_key(value):
 
 
 def select(screen, group, owner):
+    group = group_key(group)
     screen.current_group = group
     screen.death_status = "dead"
-    screen.full_cat_list = [
-        cat for cat in owner.all_cats_list if cat.dead and residence(cat) == group
-    ]
+    screen.full_cat_list = [cat for cat in owner.all_cats_list if roster_group(cat) == group]
 
 
 def restore_context(screen, game):
-    if game.last_list_forProfile in LABELS:
-        screen.current_group = game.last_list_forProfile
+    group = group_key(game.last_list_forProfile)
+    if group in LABELS or group != game.last_list_forProfile:
+        screen.current_group = group
         screen.death_status = "dead"
 
 
 def restore_list(screen, game, owner):
-    if game.last_list_forProfile not in LABELS:
+    group = group_key(game.last_list_forProfile)
+    if group not in LABELS and group == game.last_list_forProfile:
         return False
-    select(screen, game.last_list_forProfile, owner)
+    select(screen, group, owner)
     return True
 
 
 def refresh(screen, owner):
     if screen.death_status != "dead":
         return
-    if screen.current_group in LABELS:
-        select(screen, screen.current_group, owner)
-    else:
-        screen.full_cat_list = [
-            cat for cat in screen.full_cat_list if residence(cat) is None
-        ]
+    group = group_key(screen.current_group)
+    if group in LABELS or group in NATIVE_GROUPS:
+        select(screen, group, owner)
 
 
 def heading(screen):

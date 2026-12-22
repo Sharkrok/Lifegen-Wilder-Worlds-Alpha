@@ -1,3 +1,4 @@
+"""Read existing directional opinions without creating relationship records."""
 from dataclasses import dataclass
 
 METRICS = ('romance', 'like', 'respect', 'trust', 'comfort')
@@ -12,7 +13,7 @@ class Opinions:
 
 
 def opinions(source, target):
-
+    """Missing or mismatched data stays unknown, rather than becoming neutral."""
     source_id, target_id = str(source.ID), str(target.ID)
     record = source.relationships.get(target.ID)
     valid = (record is not None

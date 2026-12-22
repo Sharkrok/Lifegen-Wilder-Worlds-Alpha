@@ -77,6 +77,7 @@ class GatheringFeed:
             icon = sprites.get_symbol(source, force_light=True)
         except KeyError:
             return frames, report["labels"][group][:2]
+        # The button face stays dark even with the light theme.
         icon = icon.copy()
         icon.fill((255, 239, 196, 0), special_flags=pygame.BLEND_RGB_MAX)
         for state, frame in list(frames.items()):
@@ -138,6 +139,8 @@ class GatheringFeed:
             self.reveal(self.panes[identifier])
 
     def reveal(self, element):
+        # Opening a report near the bottom can put every line below the
+        # visible area. Scroll just far enough to show the new content.
         viewport = self.container.get_abs_rect()
         rect = element.get_abs_rect()
         if rect.bottom > viewport.bottom:
@@ -149,6 +152,7 @@ class GatheringFeed:
     def layout(self, identifier):
         from scripts.ui.scale import ui_scale_value
 
+        # The roster and patrol reports can be open at the same time.
         _, _, panel, icons_y = self.rows[identifier]
         y = icons_y + ui_scale_value(39)
         if self.opened and self.opened[0] == identifier:
@@ -413,6 +417,8 @@ def install(cls, owner, game):
         result = original_update(screen, *args, **kwargs)
         position = _position(screen.event_display.vert_scroll_bar)
         feed = screen._ww_gathering_feed = GatheringFeed(screen, owner, game, saved)
+        # The roster adds height. The shorter, collapsed feed can scroll only
+        # part of the way back to a report near the bottom of the page.
         if saved and (feed.opened is not None or feed.panes):
             position = saved.get("vertical", position)
         _restore(screen.event_display.vert_scroll_bar, position)
@@ -436,6 +442,8 @@ def install(cls, owner, game):
             and game.last_screen_forupdate == GameScreen.PROFILE
             and game.last_screen_forProfile == screen.name
         ):
+            # Events builds the list twice on the way back from a profile.
+            # Keep the player's place until both passes have finished.
             screen._ww_gathering_feed_restore = saved
             try:
                 return original_enter(screen, *args, **kwargs)

@@ -170,6 +170,22 @@ class AbilitiesWindow(GameWindow):
         if self.mode == 'Stats':
             self.stats()
             return
+        if self.mode == 'Recall':
+            from wilder_worlds_core.lesson_progress import recall_offer
+
+            offer = recall_offer(self.cat, game, self.path)
+            if offer is None:
+                self.text((20, 110, 630, 90), 'This skill is no longer available to recall this week.')
+            else:
+                details = 'Recall ' + escape(Skill.short_strings.get(self.path, self.path.name)) + f' with {offer["points"]} earned points.'
+                if offer["replaces"]:
+                    details += '<br>Your current secondary skill will be recorded and can be recalled in a later week.'
+                else:
+                    details += '<br>This will fill your empty secondary skill slot.'
+                self.text((25, 110, 620, 115), details)
+                self.add_button((20, 245, 300, 35), 'Recall skill', ('confirm_recall', self.path, tuple(offer.items())))
+            self.add_button((330, 245, 320, 35), 'Back to skills', ('mode', 'This Cat'))
+            return
         if self.mode == 'Cats':
             from scripts.cat.cats import Cat
             rows = skill_guide.matching(Cat.all_cats.values(), self.path)
@@ -203,8 +219,9 @@ class AbilitiesWindow(GameWindow):
         if self.mode == 'This Cat':
             native = [s for s in (self.cat.skills.primary, self.cat.skills.secondary) if s]
             paths = [s.path for s in native]
-            saved_practice = practice_records(self.cat)
-            paths.extend(path for path in SkillPath if path not in paths and path.name in saved_practice)
+            from wilder_worlds_core.lesson_progress import archived_points
+            recorded = set(practice_records(self.cat)) | set(archived_points(self.cat))
+            paths.extend(path for path in SkillPath if path not in paths and path.name in recorded)
         else:
             paths = list(SkillPath)
         paths = [p for p in paths if self.query.casefold() in (' '.join(p.value) + ' ' + p.name).casefold()]
@@ -214,7 +231,12 @@ class AbilitiesWindow(GameWindow):
             title = Skill.short_strings.get(path, path.name).replace('_', ' ').title()
             training = 'the-warriors-path' in getattr(getattr(game, '_wilder_worlds_runtime', None), 'selected', ())
             help_text = skill_guide.practice(path, warrior_training=training) + f' Specialty cap: {Skill.point_range[1]} points. Overall experience cap: {self.cat.experience_levels_range["master"][1]}.'
-            self.add_button((20, 125 + index * 125, 630, 30), title + ' - View Cats', ('path', path), help_text)
+            from wilder_worlds_core.lesson_progress import recall_offer
+            can_recall = self.mode == 'This Cat' and recall_offer(self.cat, game, path) is not None
+            self.add_button((20, 125 + index * 125, 475 if can_recall else 630, 30),
+                            title + ' - View Cats', ('path', path), help_text)
+            if can_recall:
+                self.add_button((505, 125 + index * 125, 145, 30), 'Recall skill', ('recall', path))
             text = skill_guide.progression(skill) if skill else skill_guide.stages(path)
             if not skill:
                 text += '<br>Trained skill stages: ' + ', '.join(str(lo) + '-' + str(hi) for lo, hi in Skill.tier_ranges) + ' points. This is not one of this cat’s current specialties.'
@@ -269,6 +291,14 @@ class AbilitiesWindow(GameWindow):
             self.path, self.mode, self.page = action[1], 'Cats', 0
             self.draw()
             self.focus_control(('back',))
+        elif kind == 'recall':
+            self.mode, self.path = 'Recall', action[1]
+            self.draw()
+        elif kind == 'confirm_recall':
+            from wilder_worlds_core.lesson_progress import recall_skill
+            recall_skill(self.cat, game, action[1], dict(action[2]))
+            self.mode, self.page, self.query = 'This Cat', 0, ''
+            self.draw()
         elif kind == 'cat':
             self.owner._ww_open_skill_profile(self, action[1])
 

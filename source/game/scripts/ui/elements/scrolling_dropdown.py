@@ -32,7 +32,27 @@ class UIScrollingDropDown(UIDropDownContainer):
         child_trigger_close=False,
         starting_selection: list = None,
     ):
+        """
+        Class to handle the creation and management of scrolling dropdowns. It's recommended to use the on_use()
+        screen func to check for changes to the selected_list attribute rather than handle_event()
 
+        :param relative_rect: The rect for the parent button, by default these dimensions are also used for the child
+        buttons. All positioning is based off this rect's position. THIS SHOULD NOT BE UI_SCALED
+        :param parent_text: The text to display on the parent button.
+        :param item_list: The list of options that will become child buttons.
+        :param child_dimensions: This overrides the relative_rect dimensions for the child buttons, allowing you to create
+        parent and child buttons with differing dimensions
+        :param dropdown_dimensions: The dimensions for the dropdown. If there are enough item_list items to exceed these
+         dimensions, then a scrollbar is created.
+        :param parent_style: The button style to use for the parent button, defaults to DROPDOWN
+        :param child_style: The button style to use for the child buttons, defaults to DROPDOWN
+        :param offset_scroll: If the scrollbar will sit to the side of the dropdown, rather than overlapping, defaults
+        to True
+        :param multiple_choice: If the selected_list should hold multiple selections, defaults to True
+        :param disable_selection: If the clicked child_button should be disabled, defaults to False
+        :param child_trigger_close: If clicking a child_button should close the dropdown, defaults to False
+        :param starting_selection: Items from item_list that should begin selected.
+        """
 
         super().__init__(
             relative_rect=ui_scale(relative_rect.copy()),
@@ -46,7 +66,7 @@ class UIScrollingDropDown(UIDropDownContainer):
             starting_selection=starting_selection,
         )
 
-
+        # create parent button
         self.parent_button = UISurfaceImageButton(
             ui_scale(relative_rect.copy()),
             parent_text,
@@ -57,7 +77,7 @@ class UIScrollingDropDown(UIDropDownContainer):
             anchors=anchors,
         )
 
-
+        # create child buttons
         if child_dimensions:
             dimensions = child_dimensions
         else:
@@ -103,8 +123,9 @@ class UIScrollingDropDown(UIDropDownContainer):
         self.child_button_container.set_selected_list(new_list)
 
     def new_item_list(self, item_list):
-
-
+        """
+        Replace the old item_list with a new one. This kills and then rebuilds the child buttons.
+        """
         self.child_button_container.new_item_list(item_list)
 
         self.child_buttons = self.child_button_container.buttons.values()

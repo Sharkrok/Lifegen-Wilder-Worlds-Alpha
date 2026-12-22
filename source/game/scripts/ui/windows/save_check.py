@@ -35,6 +35,7 @@ class SaveCheckWindow(GameWindow):
         self.last_screen = last_screen
         self.isMainMenu = is_main_menu
         self.mm_btn = mm_btn
+        # adding a variable for starting_height to make sure that this menu is always on top
         top_stack_menu_layer_height = 10000
         if self.isMainMenu:
             self.main_menu_button = UISurfaceImageButton(
@@ -98,4 +99,5 @@ class SaveCheckWindow(GameWindow):
                 self.save_button.save_game(current_screen=game.all_screens[self.last_screen])
                 if game.switch_screens:
                     self.kill()
+        # only allow one instance of this window
         return super().process_event(event)

@@ -1,3 +1,5 @@
+#!/usr/bin/env python3
+# -*- coding: ascii -*-
 from wilder_worlds_core import npc_patrol_narration as _ww_npc_narration
 from wilder_worlds_core import dream_dates as _ww_dream_dates
 from wilder_worlds_core import patrol_authority as _ww_orders
@@ -32,7 +34,10 @@ from scripts.game_structure.game.switches import switch_get_value, Switch, switc
 from scripts.events_module.filter_random_cats import choose_random_cats
 from scripts.lifegen_utility import get_cluster
 logger = logging.getLogger(__name__)
-
+# ---------------------------------------------------------------------------- #
+#                              PATROL CLASS START                              #
+# ---------------------------------------------------------------------------- #
+'\nWhen adding new patrols, use \n to add a paragraph break in the text\n'
 
 class Patrol:
     used_patrols = []
@@ -47,11 +52,19 @@ class Patrol:
         self.intro_text = ''
         self.patrol_statuses = {}
         self.patrol_status_list = []
+        # lifegen cat dict for random abbrevs ^^
+        # Holds new cats for easy access
         self.new_cats: List[List[Cat]] = []
+        # LIFEGEN: random cats
+        # constraints present in the patrol JSON
         self.lifegen_cat_constraints = {}
         self.lifegen_relationship_constraints = []
+        # list of cats who were chosen as r_c's for each patrol
         self.chosen_lifegen_cats = []
+        # ---
+        # False if no debug patrol set, value if one is set
         self.debug_patrol: Union[bool, str] = False
+        # the patrols
         self.HUNTING_SZN = None
         self.HUNTING = None
         self.TRAINING_SZN = None
@@ -89,10 +102,15 @@ class Patrol:
 
     def _ww_dispatch_native_setup_patrol(self, patrol_cats: List[Cat], patrol_type: str) -> str:
         _ww_tick_duty.guard_patrol(patrol_cats, patrol_type)
+        # Add cats
         _ww_patrol_message('PATROL START ---------------------------------------------------')
         self.add_patrol_cats(patrol_cats, game.clan, patrol_type)
         self.debug_patrol = constants.CONFIG['patrol_generation']['debug_ensure_patrol_id'] if constants.CONFIG['patrol_generation']['debug_ensure_patrol_id'] else False
         final_patrols, final_romance_patrols = self.get_possible_patrols(str(game.clan.current_season).casefold(), str(game.clan.biome if not game.clan.override_biome else game.clan.override_biome).casefold(), str(game.clan.camp_bg).casefold(), patrol_type, get_clan_setting('disasters'))
+        # lifegen: debug to print all possible patrols
+        # print("Patrols:")
+        # for i in final_patrols:
+        #     print(i.patrol_id)
         _ww_patrol_message(f'Total Number of Possible Patrols | normal: {len(final_patrols)}, romantic: {len(final_romance_patrols)} ')
         if final_patrols:
             normal_event_choice = choices(final_patrols, weights=[x.weight for x in final_patrols])[0]
@@ -105,12 +123,19 @@ class Patrol:
             _ww_patrol_message('did the romance')
             self.patrol_event = romantic_event_choice
         else:
+            # print("CHOSE PATROL:", self.patrol_event.patrol_id)
+            # print("CAT CONSTRAINTS:", self.patrol_event.lifegen_cat_constraints)
             self.patrol_event = normal_event_choice
         from integration.core_features.patrol_info import eligible_projection
         from wilder_worlds_core import patrol_routes
         self.patrol_event = patrol_routes.select(self, self.patrol_event, final_patrols, choices, eligible_projection)
         if self.patrol_event is None:
             self.patrol_event = patrol_routes.quiet_patrol(PatrolEvent, PatrolOutcome)
+        # print("REL CONSTRAINTS:", self.patrol_event.lifegen_relationship_constraints)
+        # print("LG CATS:", self.patrol_event.chosen_lifegen_cats)
+        # if self.patrol_event.chosen_lifegen_cats:
+        #     for cat in self.patrol_event.chosen_lifegen_cats:
+        #         print(cat.name)
         Patrol.used_patrols.append(self.patrol_event.patrol_id)
         patrol_cat_ids = []
         for c in patrol_cats:
@@ -131,8 +156,8 @@ class Patrol:
 
     @_ww_dream_dates.record_patrol
     def proceed_patrol(self, path: str='proceed') -> Tuple[str, str, list, Optional[str]]:
-
-
+        """Proceed the patrol to the next step.
+        path can be: "proceed", "antag", or "decline" """
         if _ww_coastal_patrols.authored(self.patrol_event):
             _ww_coastal_patrols.checked(self, game, Cat)
         if _ww_border_greeting.authored(self.patrol_event):
@@ -159,8 +184,19 @@ class Patrol:
         return self.determine_outcome(antagonize=path == 'antag', chosen_lifegen_cats=self.patrol_event.chosen_lifegen_cats)
 
     def add_patrol_cats(self, patrol_cats: List[Cat], clan: Clan, patrol_type: str=None) -> None:
+        """Add the list of cats to the patrol class and handles to set all needed values.
 
+        Parameters
+        ----------
+        patrol_cats : list
+            list of cats which are on the patrol
 
+        clan: Clan
+            the Clan class of the game, this parameter is needed to make tests possible
+
+        Returns
+        ----------
+        """
         _ww_focal_cat = _ww_dispatch.actor(self, game, patrol_cats)
         for cat in patrol_cats:
             self.patrol_cats.append(cat)
@@ -171,11 +207,14 @@ class Patrol:
                 self.patrol_statuses[cat.status.rank] += 1
             else:
                 self.patrol_statuses[cat.status.rank] = 1
+            # LG ---
             if cat.status.group == CatGroup.DARK_FOREST and cat != _ww_focal_cat:
                 if 'df' in self.patrol_statuses:
                     self.patrol_statuses['df'] += 1
                 else:
                     self.patrol_statuses['df'] = 1
+            # ---
+            # Combined patrol_statuses catagories
             if cat.status.rank in (CatRank.MEDICINE_CAT, CatRank.MEDICINE_APPRENTICE):
                 if 'healer cats' in self.patrol_statuses:
                     self.patrol_statuses['healer cats'] += 1
@@ -195,14 +234,21 @@ class Patrol:
                 game.patrolled.append(cat.ID)
             elif switch_get_value(Switch.patrol_category) == 'date':
                 game.dated_cats.append(cat.ID)
+        #PATROL LEADER AND RANDOM CAT CAN NOT CHANGE AFTER SET-UP
+        # DETERMINE PATROL LEADER
+        # sets medcat as leader if they're in the patrol
         if CatRank.MEDICINE_CAT in self.patrol_status_list:
             index = self.patrol_status_list.index(CatRank.MEDICINE_CAT)
             self.patrol_leader = self.patrol_cats[index]
+        # If there is no medicine cat, but there is a medicine cat apprentice, set them as the patrol leader.
+        # This prevents warrior from being treated as medicine cats in medicine cat patrols.
         elif CatRank.MEDICINE_APPRENTICE in self.patrol_status_list:
             index = self.patrol_status_list.index(CatRank.MEDICINE_APPRENTICE)
             self.patrol_leader = self.patrol_cats[index]
+            # then we just make sure that this app will also be app1
             self.patrol_apprentices.remove(self.patrol_leader)
             self.patrol_apprentices = [self.patrol_leader] + self.patrol_apprentices
+        # sets leader as patrol leader
         elif CatRank.LEADER in self.patrol_status_list:
             index = self.patrol_status_list.index(CatRank.LEADER)
             self.patrol_leader = self.patrol_cats[index]
@@ -210,8 +256,10 @@ class Patrol:
             index = self.patrol_status_list.index(CatRank.DEPUTY)
             self.patrol_leader = self.patrol_cats[index]
         else:
+            # Get the oldest cat
             possible_leader = [i for i in self.patrol_cats if not i.status.rank.is_any_apprentice_rank()]
             if possible_leader:
+                # Flip a coin to pick the most experience, or oldest. 
                 if randint(0, 1):
                     possible_leader.sort(key=lambda x: x.moons)
                 else:
@@ -225,21 +273,29 @@ class Patrol:
             self.other_clan = None
         if switch_get_value(Switch.patrol_category) != 'clangen':
             self.patrol_leader = _ww_focal_cat
+        # youre always da leader here
+        # DETERMINE RANDOM CAT
+        # Find random cat
         if switch_get_value(Switch.patrol_category) == 'date':
             for date_cat in patrol_cats:
                 if date_cat.ID != _ww_focal_cat.ID:
                     self.random_cat = date_cat
                     break
         elif len(patrol_cats) > 1 and switch_get_value(Switch.patrol_category) == 'df':
+            # LG: if theres df cats on the patrol, r_c will always be DF
+            # to make writing a bit more open
             df_patrol_cats = [i for i in patrol_cats if i.status.group == CatGroup.DARK_FOREST and i.ID != _ww_focal_cat.ID]
             if df_patrol_cats:
                 self.random_cat = choice(df_patrol_cats)
             else:
                 possible_random_cats = [i for i in patrol_cats if i.ID != _ww_focal_cat.ID]
                 self.random_cat = choice(possible_random_cats)
+        # Find random cat
         elif len(patrol_cats) > 1:
+            # prioritize grabbing an adult as the random cat
             if self.patrol_statuses.get('normal adult', 0) > 1:
                 self.random_cat = choice([i for i in self.patrol_cats if i != self.patrol_leader and i not in self.patrol_apprentices])
+            # if no adults, grab anyone
             else:
                 self.random_cat = choice([i for i in patrol_cats if i != self.patrol_leader])
         else:
@@ -250,6 +306,9 @@ class Patrol:
         _ww_patrol_message('Random Cat:', str(self.random_cat.name))
 
     def get_possible_patrols(self, current_season: str, biome: str, camp: str, patrol_type: str, game_setting_disaster=None) -> Tuple[List[PatrolEvent]]:
+        # ---------------------------------------------------------------------------- #
+        #                                LOAD RESOURCES                                #
+        # ---------------------------------------------------------------------------- #
         biome = biome.lower()
         camp = camp.lower()
         game_setting_disaster = game_setting_disaster if game_setting_disaster is not None else get_clan_setting('disasters')
@@ -258,6 +317,7 @@ class Patrol:
         leaf = f'{season}'
         self.update_resources(biome_dir, leaf)
         possible_patrols = []
+        # This is for debugging purposes, load-in *ALL* the possible patrols when debug_override_patrol_stat_requirements is true. (May require longer loading time)
         if constants.CONFIG['patrol_generation']['debug_override_patrol_stat_requirements']:
             leaves = ['greenleaf', 'leaf-bare', 'leaf-fall', 'newleaf', 'any']
             for biome in constants.BIOME_TYPES:
@@ -283,9 +343,10 @@ class Patrol:
                     possible_patrols.extend(self.generate_patrol_events(self.OTHER_CLAN))
                     possible_patrols.extend(self.generate_patrol_events(self.OTHER_CLAN_ALLIES))
                     possible_patrols.extend(self.generate_patrol_events(self.OTHER_CLAN_HOSTILE))
+        # this next one is needed for Classic specifically
         patrol_type = 'med' if [CatRank.MEDICINE_CAT, CatRank.MEDICINE_APPRENTICE] in self.patrol_status_list else patrol_type
         patrol_size = len(self.patrol_cats)
-        reputation = _ww_patrol_reputation(self, game.clan)
+        reputation = _ww_patrol_reputation(self, game.clan)  # reputation with outsiders
         other_clan = self.other_clan
         hostile_rep = False
         neutral_rep = False
@@ -295,6 +356,7 @@ class Patrol:
         clan_allies = False
         clan_size = _ww_patrol_size(self, game.clan, Cat)
         chance = 0
+        # assigning other_clan relations
         other_clan_standing = _ww_border_standing(self, game.clan, other_clan)
         if other_clan_standing == 'ally':
             clan_allies = True
@@ -302,6 +364,7 @@ class Patrol:
             clan_hostile = True
         elif other_clan_standing == 'neutral':
             clan_neutral = True
+        # chance for each kind of loner event to occur
         small_clan = False
         if clan_size < 20:
             small_clan = True
@@ -385,16 +448,19 @@ class Patrol:
         else:
             possible_patrols.extend(self.generate_patrol_events(self.DF_LIFEGEN))
         if game_setting_disaster and switch_get_value(Switch.patrol_category) == 'clangen':
-            dis_chance = int(random.getrandbits(3))
+            dis_chance = int(random.getrandbits(3))  # disaster patrol chance
             if dis_chance == 1:
                 possible_patrols.extend(self.generate_patrol_events(self.DISASTER))
+        # new cat patrols
         if chance == 1 and switch_get_value(Switch.patrol_category) == 'clangen':
+            from wilder_worlds_core.clan_statistics import recruitment_patrols
             if welcoming_rep:
-                possible_patrols.extend(self.generate_patrol_events(self.NEW_CAT_WELCOMING))
+                possible_patrols.extend(recruitment_patrols(self, self.generate_patrol_events(self.NEW_CAT_WELCOMING), Cat, game))
             elif neutral_rep:
-                possible_patrols.extend(self.generate_patrol_events(self.NEW_CAT))
+                possible_patrols.extend(recruitment_patrols(self, self.generate_patrol_events(self.NEW_CAT), Cat, game))
             elif hostile_rep:
-                possible_patrols.extend(self.generate_patrol_events(self.NEW_CAT_HOSTILE))
+                possible_patrols.extend(recruitment_patrols(self, self.generate_patrol_events(self.NEW_CAT_HOSTILE), Cat, game))
+        # other Clan patrols
         if other_clan and switch_get_value(Switch.patrol_category) == 'clangen':
             if clan_neutral:
                 possible_patrols.extend(self.generate_patrol_events(self.OTHER_CLAN))
@@ -406,9 +472,13 @@ class Patrol:
         if self.debug_patrol and self.debug_patrol not in patrol_ids:
             _ww_patrol_message('DEBUG: requested patrol not present (check spelling/mismatched season, biome, patrol type, new cat flag, other clan relations, disaster setting)')
         final_patrols, final_romance_patrols = self.get_filtered_patrols(possible_patrols, biome, camp, current_season, patrol_type)
+        # This is a debug option, this allows you to remove any constraints of a patrol regarding location, session, biomes, etc.
         if constants.CONFIG['patrol_generation']['debug_override_patrol_stat_requirements']:
             final_patrols = final_romance_patrols = possible_patrols
+            # Logging
             _ww_patrol_message('All patrol filters regarding location, session, etc. have been removed.')
+        # This is a debug option. If the patrol_id set in "debug_ensure_patrol" is possible,
+        # make it the *only* possible patrol
         if self.debug_patrol:
             for _pat in final_patrols + final_romance_patrols:
                 if _pat.patrol_id == self.debug_patrol:
@@ -442,6 +512,7 @@ class Patrol:
 
     @staticmethod
     def decide_if_romantic(romantic_event, patrol_leader, random_cat, patrol_apprentices: list) -> bool:
+        # if no romance was available or the patrol lead and random cat aren't potential mates then use the normal event
         if not romantic_event:
             _ww_patrol_message('No romantic event')
             return False
@@ -483,6 +554,8 @@ class Patrol:
         used_frequencies = set()
         filtered_patrols = []
         romantic_patrols = []
+        # This make sure general only gets hunting, border, or training patrols
+        # chose fix type will make it not depending on the content amount
         if patrol_type == 'general':
             patrol_type = random.choice(['hunting', 'border', 'training'])
         app_number_mentor_checks = {}
@@ -490,12 +563,16 @@ class Patrol:
             app_number_mentor_checks[f'app{i}_mentored'] = len(self.patrol_apprentices) >= i and self.patrol_apprentices[i - 1].mentor is not None
         general_mentor_checks = all((app.mentor for app in self.patrol_apprentices)) if self.patrol_apprentices else False
         has_mentor = {'general': general_mentor_checks, **app_number_mentor_checks}
+        # makes sure that it grabs patrols in the correct biomes, season, with the correct number of cats
         while not filtered_patrols:
             _ww_route_attempts += 1
             if _ww_route_attempts > 12:
                 raise RuntimeError('No eligible encounter fits this destination and available participants.')
             for patrol in possible_patrols:
+                # LG
                 if switch_get_value(Switch.patrol_category) == 'clangen':
+                    # we dont have enough patrols to rely on the frequency like that......
+                    # ---
                     if patrol.frequency != chosen_frequency and patrol.patrol_id != constants.CONFIG['patrol_generation']['debug_ensure_patrol_id']:
                         continue
                 if patrol.patrol_id in _ww_border_patrol_cast.REQUIRES_AUTHORED and (not _ww_border_patrol_cast.authored(patrol)):
@@ -506,6 +583,7 @@ class Patrol:
                     continue
                 if not self._check_constraints(patrol):
                     continue
+                # LG
                 patrol.chosen_lifegen_cats = []
                 if patrol.lifegen_cat_constraints:
                     if _ww_coastal_patrols.authored(patrol):
@@ -523,6 +601,7 @@ class Patrol:
                     if not cat_dict:
                         continue
                     patrol.chosen_lifegen_cats = _ww_patrol_supporting_cats(cat_dict)
+                # Don't check for repeat patrols if ensure_patrol_id is being used.
                 if constants.CONFIG['patrol_generation']['debug_ensure_patrol_id'] == '' and patrol.patrol_id in self.used_patrols:
                     continue
                 if not patrol.min_cats <= len(self.patrol_cats) <= patrol.max_cats:
@@ -558,6 +637,7 @@ class Patrol:
                         _ww_patrol_message('DEBUG: requested patrol does not meet constraints (season)')
                     continue
                 if switch_get_value(Switch.patrol_category) == 'clangen':
+                    # LG: these types dont apply to our patrols
                     if 'hunting' not in patrol.types and patrol_type == 'hunting':
                         if self.debug_patrol and self.debug_patrol == patrol.patrol_id:
                             _ww_patrol_message('DEBUG: requested patrol does not meet constraints (patrol type)')
@@ -610,11 +690,13 @@ class Patrol:
                             if len(self.patrol_cats) > 1:
                                 other_cat = self.patrol_cats[1]
                                 if not _ww_dispatch.actor(self, game).joined_df or not other_cat.joined_df:
+                                    # need both cats to be trainees for goop romance
                                     continue
                     if 'bloodthirsty_only' in patrol.tags:
                         mentor = Cat.all_cats.get(_ww_dispatch.actor(self, game).mentor)
                         if mentor is None or mentor.personality.trait != 'bloodthirsty':
                             continue
+                # cruel season tag check
                 if 'cruel_season' in patrol.tags:
                     if game.clan and game.clan.game_mode != 'cruel_season':
                         continue
@@ -623,12 +705,14 @@ class Patrol:
                 else:
                     filtered_patrols.append(patrol)
             if not filtered_patrols:
+                # if we've circled back around to 4 then we need to reset the used patrols
                 if 4 in used_frequencies and chosen_frequency == 4:
                     self.used_patrols.clear()
                     used_frequencies.clear()
                 else:
                     used_frequencies.add(chosen_frequency)
                     chosen_frequency = find_new_frequency(used_frequencies)
+        # make sure the hunting patrols are balanced
         if patrol_type == 'hunting':
             filtered_patrols = self.balance_hunting(filtered_patrols)
         return (filtered_patrols, romantic_patrols)
@@ -672,14 +756,17 @@ class Patrol:
             raise Exception('No patrol event supplied')
         if self.random_cat is None and self.patrol_cats:
             self.random_cat = self.patrol_leader if self.patrol_leader in self.patrol_cats else self.patrol_cats[0]
+        # First Step - Filter outcomes and pick a fail and success outcome
         success_outcomes = self.patrol_event.antag_success_outcomes if antagonize else self.patrol_event.success_outcomes
         fail_outcomes = self.patrol_event.antag_fail_outcomes if antagonize else self.patrol_event.fail_outcomes
+        # Filter the outcomes. Do this only once - this is also where stat cats are determined
         success_outcomes = PatrolOutcome.prepare_allowed_outcomes(success_outcomes, self)
         fail_outcomes = PatrolOutcome.prepare_allowed_outcomes(fail_outcomes, self)
         if not success_outcomes or not fail_outcomes:
             return ('The moment passes. The patrol heads back to camp.', '', {}, None)
         chosen_success = None
         chosen_failure = None
+        # Choose a success and fail outcome
         chosen_frequency = get_frequency()
         used_frequencies = set()
         while not chosen_success or not chosen_failure:
@@ -720,9 +807,12 @@ class Patrol:
             _ww_patrol_message(f'Outcome Frequency: {chosen_failure.frequency} | Outcome Weight: {chosen_failure.weight}')
         if success and switch_get_value(Switch.patrol_category) == 'df':
             _ww_dispatch.record_df_success(self, game)
+            # graduate from the Dark Forest after 5 successful DF patrols. Once
+            # graduated, the cat can act as a mentor to other DF trainees.
             if _ww_dispatch.actor(self, game).df_patrols >= 5 and (not _ww_dispatch.actor(self, game).graduated_df):
                 pass
         _ww_patrol_message(f'PATROL ID: {self.patrol_event.patrol_id} | SUCCESS: {success}')
+        # Run the chosen outcome
         self.chosen_lifegen_cats = chosen_lifegen_cats
         _ww_date_result = final_event.execute_outcome(self, chosen_lifegen_cats=chosen_lifegen_cats)
         if _ww_dispatch.player_route(self, game):
@@ -734,9 +824,14 @@ class Patrol:
 
     @record_roll
     def calculate_success(self, success_outcome: PatrolOutcome, fail_outcome: PatrolOutcome) -> Tuple[PatrolOutcome, bool]:
-
+        """Returns both the chosen event, and a boolean that's True if success, and False is fail."""
+        # Now, apply success and fail skill
+        # Skill and trait stuff
+        # SUCCESS OUTCOME
+        # FAIL OUTCOME
         success_chance, skill_updates, _details, _context = self._companion_chance(success_outcome, fail_outcome, trace=True)
         date_bonus = False
+        # ---
         if switch_get_value(Switch.patrol_category) == 'date':
             c = random.randint(1, 100)
             date = None
@@ -752,8 +847,10 @@ class Patrol:
         success_chance, skill_updates = self._companion_chance_limit(success_chance, skill_updates)
         _ww_patrol_message(skill_updates)
         success = int(random.random() * 120) < success_chance
+        # This is a debug option, this will forcefully change the outcome of a patrol
         if isinstance(constants.CONFIG['patrol_generation']['debug_ensure_patrol_outcome'], bool):
             success = constants.CONFIG['patrol_generation']['debug_ensure_patrol_outcome']
+            # Logging
             _ww_patrol_message(f'The outcome of {self.patrol_event.patrol_id} was altered to {success}')
         if success and date_bonus:
             date.create_one_relationship(you).romance += 10
@@ -762,6 +859,7 @@ class Patrol:
 
     def update_resources(self, biome_dir, leaf):
         if switch_get_value(Switch.patrol_category) == 'lifegen':
+            # LIFEGEN
             resources = [('GEN_LIFEGEN', 'lifegen/general.json'), ('KIT_LIFEGEN', 'lifegen/kit.json'), ('APP_LIFEGEN', 'lifegen/app.json'), ('MEDAPP_LIFEGEN', 'lifegen/medapp.json'), ('QUEENAPP_LIFEGEN', 'lifegen/queenapp.json'), ('MEDIATORAPP_LIFEGEN', 'lifegen/mediatorapp.json'), ('WARRIOR_LIFEGEN', 'lifegen/warrior.json'), ('MED_LIFEGEN', 'lifegen/med.json'), ('QUEEN_LIFEGEN', 'lifegen/queen.json'), ('MEDIATOR_LIFEGEN', 'lifegen/mediator.json'), ('DEPUTY_LIFEGEN', 'lifegen/deputy.json'), ('LEADER_LIFEGEN', 'lifegen/leader.json'), ('ELDER_LIFEGEN', 'lifegen/elder.json')]
         elif switch_get_value(Switch.patrol_category) == 'df':
             resources = [('DF_LIFEGEN', 'lifegen/df.json')]
@@ -777,16 +875,31 @@ class Patrol:
                 raise Exception('Something went wrong loading patrols!')
 
     def balance_hunting(self, possible_patrols: list):
+        """Filter the incoming hunting patrol list to balance the different kinds of hunting patrols.
+        With this filtering, there should be more prey possible patrols.
 
+            Parameters
+            ----------
+            possible_patrols : list
+                list of patrols which should be filtered
 
+            Returns
+            ----------
+            filtered_patrols : list
+                list of patrols which is filtered
+        """
+        # get first what kind of prey size which will be chosen
         biome = _ww_patrol_biome(self, game.clan.override_biome or game.clan.biome)
+        # filter all possible patrol depending on the needed prey size
         season = game.clan.current_season
+        # get the prey size with the most outcomes
         if switch_get_value(Switch.patrol_category) != 'clangen':
+            # if the filtering results in an empty list, don't filter and return whole possible patrols
             return possible_patrols
         return _ww_balance_hunting(possible_patrols, _ww_prey_weights(PATROL_BALANCE, biome, season), PATROL_WEIGHT_ADAPTION, choose=choices)
 
     def get_patrol_art(self) -> pygame.Surface:
-
+        """Return's patrol art surface"""
         if not self.patrol_event or not isinstance(self.patrol_event.patrol_art, str):
             return pygame.Surface((600, 600), flags=pygame.SRCALPHA)
         root_dir = 'resources/images/patrol_art/'
@@ -917,6 +1030,9 @@ class Patrol:
 
     def generate_patrol_events(self, patrol_dict):
         return _ww_dream_dates.generate(self, game, lambda rows: _ww_npc_narration.generate(self, game, self._ww_dispatch_native_generate_patrol_events, rows), patrol_dict)
+# ---------------------------------------------------------------------------- #
+#                               PATROL CLASS END                               #
+# ---------------------------------------------------------------------------- #
 PATROL_WEIGHT_ADAPTION = constants.PREY_CONFIG['patrol_weight_adaption']
 PATROL_BALANCE = constants.PREY_CONFIG['patrol_balance']
 from integration.core_features.water_patrol_eligibility import install as _ww_water_install
@@ -984,3 +1100,16 @@ from wilder_worlds_core import rogue_tracks as _ww_rogue_tracks
 _ww_rogue_tracks.install_patrol(Patrol, Cat, game)
 from expansions.beneath_silverpelt.availability import install_patrol_reads as _ww_silverpelt_patrol_reads
 _ww_silverpelt_patrol_reads(Patrol)
+
+# Original LifeGen notes for source that has since changed.
+# if they don't have a disallowed skill, we increase the chance
+# if they had a required skill, we increase
+# if they don't have a disallowed skill, we decrease chance (fail mod is a negative)
+# if they had the required skill, we decrease chance (fail mod is a negative)
+# SUCCESS OUTCOME
+# FAIL OUTCOME
+# LG
+# get the amount of class sizes which can be increased
+# check that the increment does not lead to an overflow
+# now count the outcomes + prey size
+# ignore skill or trait outcomes

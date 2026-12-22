@@ -129,7 +129,7 @@ def book(cat):
 
 
 def attach(event, published, owner, game):
-
+    """Publish hidden provenance beside this exact executed native event."""
     pending = getattr(event, "_ww_scent_source", None)
     if pending is None:
         return

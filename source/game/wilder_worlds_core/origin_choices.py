@@ -229,14 +229,18 @@ def answer(game, owner, *, clan, witness, identifier, report):
 
 def refresh(screen, game, *, force=False):
     from .twoleg_food_ui import refresh as show
+    from . import twoleg_vet, kittypet_search
 
-    from . import parent_encounters
-
-    return show(
+    opened = show(
         screen,
         game,
         force=force,
         backend=sys.modules[__name__],
         attribute="origin",
         question=question,
-    ) or parent_encounters.refresh(screen, game, force=force)
+    ) or twoleg_vet.refresh(screen, game, force=force) or kittypet_search.refresh(screen, game, force=force)
+    if not opened and "interwoven-fates" in getattr(getattr(game, "_wilder_worlds_runtime", None), "selected", ()):
+        from expansions.interwoven_fates import private_sightings
+
+        return private_sightings.refresh(screen, game, force=force)
+    return opened

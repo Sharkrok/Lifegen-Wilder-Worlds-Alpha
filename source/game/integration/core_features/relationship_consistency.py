@@ -1,3 +1,4 @@
+"""Pure, reviewed consistency for links and directional living-cat records."""
 from copy import deepcopy
 from dataclasses import dataclass
 import math
@@ -73,8 +74,8 @@ def plan(actors,target,records,missing_owners,valid_mentor):
         peers=[i for i in living if i!=owner] if owner==target or owner in missing_owners else [target]
         for other in peers:
             if other!=owner:result.setdefault(owner,{})[other]=relation(owner,other)
-
-
+    # Missing-owner repair also needs its reverse edges even when the peer's
+    # file already exists. Keep every pre-existing directional value.
     for owner,peers in list(result.items()):
         for other in list(peers):
             if actors.get(owner,{}).get('alive') and actors.get(other,{}).get('alive') and owner not in result.get(other,{}):

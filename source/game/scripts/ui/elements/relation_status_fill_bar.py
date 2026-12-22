@@ -6,7 +6,7 @@ from scripts.ui.scale import ui_scale_value
 
 
 class UIRelationStatusFillBar(pygame_gui.elements.UIStatusBar):
-
+    """Wraps together a status bar"""
 
     def __init__(
         self,
@@ -33,7 +33,7 @@ class UIRelationStatusFillBar(pygame_gui.elements.UIStatusBar):
         )
         self.percent_full = percent_full / 100
 
-
+        # Now to make the overlay
         image = pygame.transform.scale(
             image_cache.load_image(
                 "resources/images/relations_border_bars.png"
