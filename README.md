@@ -129,4 +129,4 @@ After setup, use `sh run.sh` to play.
 
 Please let me know in the [Wilder Worlds Discord](https://discord.gg/26ccZuJUK)! Include your version, whether you're playing from source or using the Windows download, and what you clicked right before it happened. If you get an error, a screenshot of the whole thing helps a ton!!
 
-[Where to find things in the code](source/CODE_MAP.md) · [Download checksums](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/releases/download/v0.1.10-alpha/SHA256SUMS.txt) · [Credits](CREDITS.md) · [License](LICENSE.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+[Where to find things in the code](source/CODE_MAP.md) · [Download checksums](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/releases/download/v0.1.10-alpha/SHA256SUMS.txt) · [Contributing](CONTRIBUTING.md) · [Credits](CREDITS.md) · [License](LICENSE.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
