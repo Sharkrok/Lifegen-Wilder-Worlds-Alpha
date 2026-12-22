@@ -1,4 +1,24 @@
-* text=auto
+# Store text consistently in Git and preserve original notices and binaries.
+* text=auto eol=lf
+*.py text eol=lf diff=python
+*.json text eol=lf
+*.md text eol=lf
+*.toml text eol=lf
+*.ini text eol=lf
+*.sh text eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ttf binary
+*.ogg binary
+*.wav binary
+*.mp3 binary
+*.zip binary
+*.gz binary
 
-source/** -text
-source/**/*.py -text diff=python
+source/LICENSES/** -text
+LICENSE.md -text
+source/LICENSE.md -text
+source/game/resources/fonts/OFL.txt -text
