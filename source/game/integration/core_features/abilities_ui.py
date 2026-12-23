@@ -366,7 +366,9 @@ def install(cls):
         result = original(screen, *args, **kwargs)
         screen.profile_elements['ww_abilities'] = button((580, 390, 165, 30), 'Abilities & Skills', tooltip='View abilities, personality adjustments, skill progression and skill-family rosters.')
         tooltip = '\n\n'.join(skill_guide.progression(s, html=False) for s in (screen.the_cat.skills.primary, screen.the_cat.skills.secondary) if s)
-        screen.profile_elements['cat_info_column2'].set_tooltip(tooltip + '\n\nOpen Abilities & Skills for the full guide and current stages in bold.')
+        about = screen.profile_elements.get('cat_info_column1')
+        if about is not None and tooltip:
+            about.set_tooltip(tooltip + '\n\nOpen Abilities & Skills for the full guide and current stages in bold.')
         return result
     cls.build_profile = build
     original_event = cls.handle_event
