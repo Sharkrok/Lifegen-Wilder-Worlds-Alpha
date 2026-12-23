@@ -2,7 +2,7 @@
 
 Created by Sharkrok dba Kelpclaw Studios · Based on LifeGen v0.7.7.5 and ClanGen
 
-[**Play on Windows**](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/releases/download/v0.1.10-alpha-hotfix.1/Lifegen-Wilder-Worlds-0.1.10-Alpha-Hotfix-1-Windows-x64.zip) · [**Play on Mac**](#playing-on-mac) · [**Download the source**](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/releases/download/v0.1.10-alpha-hotfix.1/Lifegen-Wilder-Worlds-v0.1.10-Hotfix-1-Source.zip) · [What's new](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/releases/tag/v0.1.10-alpha-hotfix.1) · [Wilder Worlds Discord](https://discord.gg/26ccZuJUK)
+[**Play on Windows**](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/releases/download/v0.1.10-alpha-hotfix.1/WW-0.1.10-HF1-Windows.zip) · [**Play on Mac**](#playing-on-mac) · [**Download the source**](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/releases/download/v0.1.10-alpha-hotfix.1/Lifegen-Wilder-Worlds-v0.1.10-Hotfix-1-Source.zip) · [What's new](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/releases/tag/v0.1.10-alpha-hotfix.1) · [Wilder Worlds Discord](https://discord.gg/26ccZuJUK)
 
 **Updating from 09 or earlier?** Save and close the game, back up your Clans and extract the update into a new folder. [Read the full update](source/game/changelog.txt).
 
@@ -14,7 +14,7 @@ The extra profile details removed in 08 came from **Buttergen by Tropicaluwu**. 
 
 ## I just want to play on Windows
 
-1. [Open the 0.1.10 release](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/releases/tag/v0.1.10-alpha-hotfix.1). Under **Assets**, download [**Lifegen-Wilder-Worlds-0.1.10-Alpha-Hotfix-1-Windows-x64.zip**](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/releases/download/v0.1.10-alpha-hotfix.1/Lifegen-Wilder-Worlds-0.1.10-Alpha-Hotfix-1-Windows-x64.zip). This is the whole game! You don't need Visual Studio, Python or a separate copy of LifeGen.
+1. [Open the 0.1.10 release](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/releases/tag/v0.1.10-alpha-hotfix.1). Under **Assets**, download [**WW-0.1.10-HF1-Windows.zip**](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/releases/download/v0.1.10-alpha-hotfix.1/WW-0.1.10-HF1-Windows.zip). This is the whole game! You don't need Visual Studio, Python or a separate copy of LifeGen.
 2. Press **Ctrl+J** in your browser and choose **Show in folder** next to the download. Right-click the ZIP, choose **Extract All**, then **Extract**. If Windows says a file name is too long, try extracting to a short folder like `C:\Games\WW`.
 3. Open the **extracted** folder, then **Lifegen Wilder Worlds Alpha v0.1.10 Hotfix 1**. Double-click **Lifegen Wilder Worlds.exe**. If Windows hides the `.exe`, look for **Lifegen Wilder Worlds** with **Application** under Type.
 4. Click **New Clan** to get started. Once you've saved your Clan, you can use **Continue** the next time you play. I included a `QUICK_START.txt` if you need a little help with your first few weeks.

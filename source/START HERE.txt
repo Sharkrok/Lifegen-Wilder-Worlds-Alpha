@@ -13,7 +13,7 @@ into a new folder and open the new copy. Keep your old folder until you've
 checked that your Clan loads. The source version uses separate saves.
 
 PLAY ON WINDOWS
-Download Lifegen-Wilder-Worlds-0.1.10-Alpha-Hotfix-1-Windows-x64.zip
+Download WW-0.1.10-HF1-Windows.zip
 
 1. Press Ctrl+J in your browser. Find the Windows ZIP and choose Show in
    folder. You can also open Downloads in File Explorer.
