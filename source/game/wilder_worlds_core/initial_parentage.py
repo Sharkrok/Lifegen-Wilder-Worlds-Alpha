@@ -176,12 +176,14 @@ BACKGROUNDS = {
 }
 
 
-STARTING_CHOICES = {key: item for key, item in BACKGROUNDS.items() if key != "adopted"}
+STARTING_CHOICES = {key: item for key, item in BACKGROUNDS.items() if key != "adopted" and item[1] == "clancat"}
 
 
-def starting_choice(choice):
+def starting_choice(choice, *, allow_outside=False):
     if choice == "adopted":  # Unfinished setup from a previous version.
         return "found"
+    if allow_outside and choice in BACKGROUNDS:
+        return choice
     return choice if choice in STARTING_CHOICES else "random"
 
 
@@ -228,7 +230,7 @@ def resolve(owner, game, kind, birth_types, native, generate, pick=None):
                 "A recorded starting parent is unavailable; do not reroll this family."
             )
         return birth_types(row["kind"]), people[0], people[1], list(row["adopters"])
-    choice = starting_choice(getattr(actor, "_ww_background", "random"))
+    choice = starting_choice(getattr(actor, "_ww_background", "random"), allow_outside=not actor.status.group.is_any_clan_group())
     kind, first, second, adopters = starting_parents(
         choice, kind, birth_types, native, generate, pick, owner, game
     )

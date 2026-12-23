@@ -434,6 +434,11 @@ def install(cls, game):
         close(screen)
         draft = kwargs.get("draft")
         from .initial_parentage import starting_choice
+        from scripts.cat.enums import CatSocial
+
+        if draft and normal() and draft["fields"].get("social") != CatSocial.CLANCAT:
+            draft = dict(draft, fields=dict(draft["fields"], social=CatSocial.CLANCAT, selected_camp_tab=1))
+            kwargs["draft"] = draft
 
         screen._ww_background = starting_choice(draft["fields"].get("_ww_background")) if draft else "random"
         screen._ww_littermates = draft["fields"].get("_ww_littermates") if draft else None
