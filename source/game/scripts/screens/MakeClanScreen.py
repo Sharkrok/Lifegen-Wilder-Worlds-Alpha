@@ -1553,7 +1553,7 @@ class MakeClanScreen(Screens):
                 self.elements['search_bar'] = pygame_gui.elements.UITextEntryLine(ui_scale(pygame.Rect((354, 532), (102, 27))), object_id='#search_entry_box', initial_text=self.previous_search_text, manager=MANAGER)
                 acc_list = self._accessory_choices()
                 self.elements['ww_category'] = UISurfaceImageButton(
-                    ui_scale(pygame.Rect((120, 460), (120, 34))), self._accessory_category + " >",
+                    ui_scale(pygame.Rect((120, 522), (120, 34))), self._accessory_category + " >",
                     get_button_dict(ButtonStyles.SQUOVAL, (120, 34)),
                     object_id="@buttonstyles_squoval", manager=MANAGER)
 

@@ -205,19 +205,39 @@ def generate_sprite(cat, life_state=None, scars_hidden=False, acc_hidden=False, 
                     if accessory in getattr(Pelt, category):
                         if accessory in cat.pelt.plant_accessories:
                             sprite_name = f"{sprites.PLANT_DATA['spritesheet']}{accessory}{cat_sprite}"
-                            new_sprite.blit(_recolor_lineart(sprites.sprites[sprite_name], lineart_color, gradient_surface), (0, 0))
+                            _ww_accessory_layer(
+                                new_sprite,
+                                _recolor_lineart(sprites.sprites[sprite_name], lineart_color, gradient_surface),
+                                category, int(cat_sprite), only_accessory,
+                                sprites.sprites['colours_singleWHITE' + cat_sprite],
+                            )
                         elif accessory in cat.pelt.wild_accessories:
                             sprite_name = f"{sprites.WILD_DATA['spritesheet']}{accessory}{cat_sprite}"
-                            new_sprite.blit(_recolor_lineart(sprites.sprites[sprite_name], lineart_color, gradient_surface), (0, 0))
+                            _ww_accessory_layer(
+                                new_sprite,
+                                _recolor_lineart(sprites.sprites[sprite_name], lineart_color, gradient_surface),
+                                category, int(cat_sprite), only_accessory,
+                                sprites.sprites['colours_singleWHITE' + cat_sprite],
+                            )
                         elif accessory in cat.pelt.collar_accessories:
                             sprite_name = f"{sprites.COLLAR_DATA['spritesheet']}{accessory}{cat_sprite}"
-                            new_sprite.blit(_recolor_lineart(sprites.sprites[sprite_name], lineart_color, gradient_surface), (0, 0))
+                            _ww_accessory_layer(
+                                new_sprite,
+                                _recolor_lineart(sprites.sprites[sprite_name], lineart_color, gradient_surface),
+                                category, int(cat_sprite), only_accessory,
+                                sprites.sprites['colours_singleWHITE' + cat_sprite],
+                            )
                         elif game_setting_get('lifegen_sprite_changes'):
                             # LIFEGEN
                             for acc_list in Pelt.acc_list_of_lists:
                                 if accessory in acc_list:
                                     sprite_name = f"{Pelt.acc_data_list[Pelt.acc_list_of_lists.index(acc_list)]['spritesheet']}{accessory}{cat_sprite}"
-                                    new_sprite.blit(_recolor_lineart(sprites.sprites[sprite_name], lineart_color, gradient_surface), (0, 0))
+                                    _ww_accessory_layer(
+                                new_sprite,
+                                _recolor_lineart(sprites.sprites[sprite_name], lineart_color, gradient_surface),
+                                category, int(cat_sprite), only_accessory,
+                                sprites.sprites['colours_singleWHITE' + cat_sprite],
+                            )
         if only_accessory:
             return new_sprite
         # Apply fading fog
@@ -319,3 +339,26 @@ generate_sprite = _ww_prophecy_sprite(generate_sprite)
 
 from expansions.echoes_and_embers.vengeance_aid_presence import sprite as _ww_aid_sprite
 generate_sprite=_ww_aid_sprite(generate_sprite)
+
+
+def _ww_accessory_layer(target, artwork, category, pose, preview, silhouette):
+    # Some older neck/body accessory layers have adult coordinates on baby poses.
+    # Keep supported art in place. A floating neck accessory follows the neck
+    # of that particular pose, and unsupported body art waits until the cat grows.
+    if not preview and pose < 6 and category in ('collar_accessories', 'body_accessories'):
+        bounds = artwork.get_bounding_rect()
+        if not bounds:
+            return
+        body = pygame.mask.from_surface(silhouette)
+        decoration = pygame.mask.from_surface(artwork)
+        if not body.overlap(decoration, (0, 0)):
+            if category != 'collar_accessories':
+                return
+            necks = ((23, 40), (27, 40), (23, 39),
+                     (23, 36), (22, 40), (24, 35))
+            anchor = necks[pose]
+            offset = (round(anchor[0] * target.get_width() / 50) - bounds.centerx,
+                      round(anchor[1] * target.get_height() / 50) - bounds.centery)
+            target.blit(artwork, offset)
+            return
+    target.blit(artwork, (0, 0))
