@@ -1846,7 +1846,7 @@ class Cat:
                     if not cat.apprentice and (not cat.not_working()):
                         priority_mentors.append(cat)
             # First try for a cat who currently has no apprentices and is working
-            if switch_get_value(Switch.request_apprentice) and self.moons == 6 and (self.status.group_ID == game.clan.your_cat.status.group_ID) and game.clan.your_cat.status.is_clancat and (game.clan.your_cat.status.rank in [CatRank.WARRIOR, CatRank.MEDICINE_CAT, CatRank.MEDIATOR, CatRank.QUEEN, CatRank.DEPUTY, CatRank.LEADER]):
+            if switch_get_value(Switch.request_apprentice) and self.moons == 6 and (self.status.group_ID == game.clan.your_cat.status.group_ID) and game.clan.your_cat.status.is_clancat and (game.clan.your_cat.status.rank in [CatRank.WARRIOR, CatRank.MEDICINE_CAT, CatRank.MEDIATOR, CatRank.QUEEN, CatRank.DEPUTY, CatRank.LEADER]) and self.is_valid_mentor(game.clan.your_cat):
                 new_mentor = game.clan.your_cat
             elif get_clan_setting("random mentor assignment", default=False) and potential_mentors:
                 new_mentor = choice(potential_mentors)

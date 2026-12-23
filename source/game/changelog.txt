@@ -12,6 +12,7 @@ Alpha v0.1.10 Hotfix 1
 - Corrected outsider kit names in linked profile thoughts and former outsider background text.
 - Refresh littermate inheritance and adoptive-parent options from the current family records.
 - Restore missing reciprocal relationship records when eligible cats open Spend Time.
+- Prevent apprentice requests from assigning warrior apprentices to medicine cats or other incompatible mentors.
 
 LifeGen development features
 
