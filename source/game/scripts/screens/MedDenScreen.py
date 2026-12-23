@@ -393,6 +393,9 @@ class MedDenScreen(Screens):
                     self.herbs['cobweb2'] = UIModifiedImage(ui_scale(pygame.Rect((108, 95), (396, 224))), pygame.transform.scale(pygame.image.load('resources/images/med_cat_den/cobweb2.png').convert_alpha(), (792, 448)), manager=MANAGER)
                     self.herbs['cobweb2'].disable()
                 continue
+            from pathlib import Path
+            if not Path(f'resources/images/med_cat_den/{herb}.png').is_file():
+                continue
             self.herbs[herb] = UIModifiedImage(ui_scale(pygame.Rect((108, 95), (396, 224))), pygame.transform.scale(pygame.image.load(f'resources/images/med_cat_den/{herb}.png').convert_alpha(), (792, 448)), manager=MANAGER)
             self.herbs[herb].disable()
 

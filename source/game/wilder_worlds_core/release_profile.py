@@ -10,6 +10,13 @@ def apply(environ=None):
     env = os.environ if environ is None else environ
     if env.get("WW_CONTRIBUTOR_CHECK_ROOT"):
         return
+    if not env.get("WILDER_WORLDS_DATA_DIR"):
+        # Running main.py directly from the public source has no launcher.
+        from platformdirs import user_data_dir
+
+        env["WILDER_WORLDS_DATA_DIR"] = user_data_dir(
+            "Wilder Worlds Source", appauthor=False
+        )
     # Windows can give us a short or redirected AppData path. Use the
     # same spelling for the first save, later saves and recovery. Leave
     # the saves folder and each Clan for the transaction checks.

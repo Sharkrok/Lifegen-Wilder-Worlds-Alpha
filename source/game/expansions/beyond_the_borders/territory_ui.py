@@ -83,6 +83,7 @@ class TerritoryWindow:
             container=self.window,
             object_id=f"@buttonstyles_{style.value}",
             tool_tip_text=tooltip,
+            command=(lambda: self.activate(action)) if action[0] == "page" else None,
         )
         if not enabled:
             widget.disable()
@@ -725,6 +726,8 @@ class TerritoryWindow:
         if event.type == pygame_gui.UI_BUTTON_START_PRESS:
             action = self.actions.get(event.ui_element)
             if action is not None and event.ui_element.is_enabled:
+                if action[0] == "page":
+                    return True
                 return self.activate(action)
         return False
 
