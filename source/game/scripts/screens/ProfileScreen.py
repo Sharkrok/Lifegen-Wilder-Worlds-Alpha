@@ -712,7 +712,7 @@ class ProfileScreen(Screens):
         self.profile_elements['cat_name'] = pygame_gui.elements.UITextBox(cat_name, ui_scale(pygame.Rect((0, 0), (-1, 40))), manager=MANAGER, object_id=get_text_box_theme('#text_box_40_horizcenter'), anchors={'centerx': 'centerx'})
         self.profile_elements['cat_name'].set_relative_position(ui_scale_offset((0, 66)))
         # Write cat thought
-        self.profile_elements['cat_thought'] = UITextBoxTweaked(_ww_spirit_presence.MESSAGE if _ww_spirit_presence.unavailable(self.the_cat) else _ww_leader_privacy.thought(self.the_cat, game), ui_scale(pygame.Rect((0, 96), (518, 49))), wrap_to_height=False, object_id=get_text_box_theme('#text_box_26_horizcenter'), manager=MANAGER, anchors={'centerx': 'centerx'})
+        self.profile_elements['cat_thought'] = UITextBoxTweaked(_ww_spirit_presence.MESSAGE if _ww_spirit_presence.unavailable(self.the_cat) else _ww_current_thought_names(_ww_leader_privacy.thought(self.the_cat, game), Cat.all_cats), ui_scale(pygame.Rect((0, 96), (518, 49))), wrap_to_height=False, object_id=get_text_box_theme('#text_box_26_horizcenter'), manager=MANAGER, anchors={'centerx': 'centerx'})
         from wilder_worlds_core.profile_panels import build as _ww_panels
         _ww_panels(self, game, Cat, get_text_box_theme)
         if get_clan_setting('backgrounds'):
@@ -1319,6 +1319,16 @@ class ProfileScreen(Screens):
         if self.the_cat.backstory:
             bs_blurb = i18n.t(f'cat.backstories.{self.the_cat.backstory}')
         current_outsider_bs = set(BACKSTORIES['backstory_categories'].get('current_kittypet_backstories', []) + BACKSTORIES['backstory_categories'].get('current_loner_backstories', []) + BACKSTORIES['backstory_categories'].get('current_rogue_backstories', []))
+        if self.the_cat.backstory in current_outsider_bs and not self.the_cat.status.is_outsider:
+            former_home = self.the_cat.backstory
+            if former_home.startswith('current_kittypet'):
+                bs_blurb = ("m_c once lived in a small Twoleg den with {PRONOUN/m_c/poss} housefolk."
+                            if former_home == 'current_kittypet3' else
+                            "m_c once lived with Twolegs as a kittypet.")
+            elif former_home.startswith('current_loner'):
+                bs_blurb = "m_c once lived outside the Clans as a loner."
+            elif former_home.startswith('current_rogue'):
+                bs_blurb = "m_c once lived outside the Clans as a rogue."
         # if cat is in the unknown residence
         if self.the_cat.status.group == CatGroup.UNKNOWN_RESIDENCE:
             bs_blurb = i18n.t('cat.backstories.cats_outside_the_clan_dead', status=i18n.t(f'general.{self.the_cat.status.rank}', count=1))
@@ -2514,3 +2524,5 @@ from wilder_worlds_core import relationship_knowledge as _ww_relationship_knowle
 # This closes the current tab, so only one can be open as a time
 # Dangerous Tab
 # EXILE BUTTON RESET
+
+from wilder_worlds_core.name_cards import current_thought_names as _ww_current_thought_names

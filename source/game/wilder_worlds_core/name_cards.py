@@ -1,9 +1,23 @@
 from contextvars import ContextVar
 from html import escape
+import re
 import sys, weakref
 from . import name_mentions as mentions
 
 BUILDING = ContextVar("ww_building_name_card", default=False)
+
+
+def current_thought_names(text, cats):
+    """Use the current name for explicitly linked outsider kits in a present thought."""
+    def update(match):
+        ids = mentions.identifiers(match[2])
+        cat = cats.get(ids[0]) if len(ids) == 1 else None
+        if (cat is None or not mentions.available(cat) or cat.moons >= 6
+                or not cat.status.is_outsider or cat.status.is_former_clancat):
+            return match[0]
+        return match[1] + escape(str(cat.name)) + match[4]
+
+    return re.sub(r'(<a href="([^"]+)">)([^<>]+)(</a>)', update, str(text))
 
 
 def environment():
@@ -44,7 +58,8 @@ def bindings(widget, cats):
     if value is False:
         return {}
     game, _ = environment()
-    creating_clan = str(getattr(game, "current_screen", "")).casefold().replace(" ", "_") == "make_clan_screen"
+    screen = str(getattr(game, "current_screen", "")).casefold().replace(" ", "_")
+    static_menu = screen in {"start_screen", "settings_screen", "clan_settings_screen", "make_clan_screen"}
     if isinstance(value, tuple):
         if getattr(widget, "_ww_name_context_world", None) != id(game.clan):
             return {}
@@ -55,12 +70,12 @@ def bindings(widget, cats):
                 cats, involved=list(heard),
             )
         selected = mentions.catalog({i: cats[i] for i in value if i in cats})
-        if creating_clan or getattr(widget, "_ww_name_whole", False):
+        if static_menu or getattr(widget, "_ww_name_whole", False):
             return selected
         result = mentions.catalog(cats)
         result.update(selected)
         return result
-    return {} if creating_clan else mentions.catalog(cats)
+    return {} if static_menu else mentions.catalog(cats)
 
 
 def set_context(widget, people, *, whole=True, heard=None):

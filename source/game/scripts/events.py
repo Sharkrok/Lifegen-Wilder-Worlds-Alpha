@@ -869,6 +869,8 @@ def generate_birth_event(*, _ww_prepare_only=False):
                 c.parent2 = parent2.ID
             if adoptive_parents:
                 c.adoptive_parents = adoptive_parents
+        # Register the entire litter before building individual kinship graphs.
+        for c in siblings + [game.clan.your_cat]:
             c.create_inheritance_new_cat()
             c.init_all_relationships()
 

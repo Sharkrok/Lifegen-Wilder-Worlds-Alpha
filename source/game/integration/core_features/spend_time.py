@@ -51,7 +51,17 @@ class Invitation:
 
     @classmethod
     def open(cls, game, target):
-        return cls(game.clan, game.clan.your_cat, target, calendar(game))
+        invitation = cls(game.clan, game.clan.your_cat, target, calendar(game))
+        actor = invitation.actor
+        # Older saves and recently admitted cats can be missing one side of a
+        # relationship. Establish it before evaluating the activity buttons.
+        if (target is not None and target is not actor and not target.dead
+                and not actor.dead and actor.in_camp and target.in_camp
+                and (member(target, invitation.group) or same_region(actor, target))):
+            for first, second in ((actor, target), (target, actor)):
+                if second.ID not in first.relationships:
+                    first.create_one_relationship(second)
+        return invitation
 
     def current(self, game, target):
         place = location(self.actor)

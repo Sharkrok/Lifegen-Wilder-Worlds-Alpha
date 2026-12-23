@@ -520,7 +520,10 @@ class ChooseAdoptiveParentScreen(Screens):
         # quick fix TODO: change / remove later
         # Toggle for only mates of current parents
         # Toggle for only not-closely-related.
-        valid_parents = [inter_cat for inter_cat in Cat.all_cats_list if inter_cat.status.group_ID == self.the_cat.status.group_ID and inter_cat.ID != self.the_cat.ID and (inter_cat.moons - self.the_cat.moons >= 14) and (inter_cat.ID not in self.the_cat.mate) and (inter_cat.ID not in self.the_cat.get_parents()) and (not inter_cat.no_kits) and self.not_related_to_mate(inter_cat) and (not self.mates_current_parents or self.is_parent_mate(self.the_cat, inter_cat)) and (not self.unrelated_only or inter_cat.ID not in self.the_cat.get_relatives())]  # Adoptive parents must be part of the same group
+        from scripts.cat_relations.inheritance import Inheritance
+        self.the_cat.inheritance = Inheritance(self.the_cat)
+        parents = {self.the_cat.parent1, self.the_cat.parent2, *self.the_cat.adoptive_parents}
+        valid_parents = [inter_cat for inter_cat in Cat.all_cats_list if inter_cat.status.group_ID == self.the_cat.status.group_ID and inter_cat.ID != self.the_cat.ID and (inter_cat.moons - self.the_cat.moons >= 14) and (inter_cat.ID not in self.the_cat.mate) and (inter_cat.ID not in parents) and (not inter_cat.no_kits) and self.not_related_to_mate(inter_cat) and (not self.mates_current_parents or self.is_parent_mate(self.the_cat, inter_cat)) and (not self.unrelated_only or inter_cat.ID not in self.the_cat.get_relatives())]  # Adoptive parents must be part of the same group
         return valid_parents
 
     def not_related_to_mate(self, possible_parent) -> bool:
