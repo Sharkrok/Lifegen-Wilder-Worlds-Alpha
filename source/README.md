@@ -1,8 +1,8 @@
-# Lifegen Wilder Worlds | Alpha v0.1.10
+# Lifegen Wilder Worlds | Alpha v0.1.10 Hotfix 1
 
 Created by Sharkrok dba Kelpclaw Studios · Based on LifeGen v0.7.7.5 and ClanGen
 
-[**Play on Windows**](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/releases/download/v0.1.10-alpha/Lifegen-Wilder-Worlds-0.1.10-Alpha-Windows-x64.zip) · [**Play on Mac**](#playing-on-mac) · [**Download the source**](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/releases/download/v0.1.10-alpha/Lifegen-Wilder-Worlds-v0.1.10-Source.zip) · [What's new](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/releases/tag/v0.1.10-alpha) · [Wilder Worlds Discord](https://discord.gg/26ccZuJUK)
+[**Play on Windows**](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/releases/download/v0.1.10-alpha-hotfix.1/Lifegen-Wilder-Worlds-0.1.10-Alpha-Hotfix-1-Windows-x64.zip) · [**Play on Mac**](#playing-on-mac) · [**Download the source**](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/releases/download/v0.1.10-alpha-hotfix.1/Lifegen-Wilder-Worlds-v0.1.10-Hotfix-1-Source.zip) · [What's new](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/releases/tag/v0.1.10-alpha-hotfix.1) · [Wilder Worlds Discord](https://discord.gg/26ccZuJUK)
 
 **Updating from 09 or earlier?** Save and close the game, back up your Clans and extract the hotfix into a new folder. [Read the full update](game/changelog.txt).
 
@@ -10,13 +10,13 @@ The extra profile details removed in 08 came from **Buttergen by Tropicaluwu**. 
 
 [Download Buttergen (ZIP)](https://github.com/Tropicaluwu/Buttergen/archive/refs/heads/stable.zip) · [How to play](https://github.com/Tropicaluwu/Buttergen) · [Join Buttergen’s Discord](https://discord.gg/Kxdvk5eXC9)
 
-**If you're just here to play on Windows**, the [Windows ZIP](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/releases/download/v0.1.10-alpha/Lifegen-Wilder-Worlds-0.1.10-Alpha-Windows-x64.zip) has everything you need. Extract it, keep the `_internal` folder next to `Lifegen Wilder Worlds.exe` and double-click the game.
+**If you're just here to play on Windows**, the [Windows ZIP](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/releases/download/v0.1.10-alpha-hotfix.1/Lifegen-Wilder-Worlds-0.1.10-Alpha-Hotfix-1-Windows-x64.zip) has everything you need. Extract it, keep the `_internal` folder next to `Lifegen Wilder Worlds.exe` and double-click the game.
 
 ## I want to run the game from source
 
 ### Getting the files
 
-1. [Download the source ZIP](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/releases/download/v0.1.10-alpha/Lifegen-Wilder-Worlds-v0.1.10-Source.zip) and extract the whole thing. On Windows, right-click it and select **Extract All**. A short folder like `C:\Games\WWSource` helps if you get a file length error.
+1. [Download the source ZIP](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/releases/download/v0.1.10-alpha-hotfix.1/Lifegen-Wilder-Worlds-v0.1.10-Hotfix-1-Source.zip) and extract the whole thing. On Windows, right-click it and select **Extract All**. A short folder like `C:\Games\WWSource` helps if you get a file length error.
 2. Open the folder containing **run.bat**, **requirements.txt** and **game**. If you used the green **Code** button on GitHub, open **source** first.
 3. If you're using VS Code, use **File → Open Folder** and select that folder. The file that starts the game is **game/main.py**. You can leave the `launcher` folder alone.
 

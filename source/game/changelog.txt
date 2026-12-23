@@ -1,14 +1,14 @@
-Lifegen Wilder Worlds | Alpha v0.1.10
-Build WW-ALPHA-0.1.10-2026.12.22 | LifeGen v0.7.7.5
+Lifegen Wilder Worlds | Alpha v0.1.10 Hotfix 1
+Build WW-ALPHA-0.1.10-HF1-2026.12.22 | LifeGen v0.7.7.5
 
 SINCE ALPHA v0.1.09 HOTFIX 1
 
-Alpha v0.1.10 source hotfix
+Alpha v0.1.10 Hotfix 1
 
 - Temporarily withdrew new Kittypet, Loner and Rogue starts and their associated location selection. Existing outsider saves remain compatible.
 - Corrected missing medicine den art crashes and direct source startup without a configured data directory.
 - Fixed territory page navigation, overlapping Events and customization controls, and menu labels that opened unrelated cat cards.
-- Corrected shifted coat artwork and floating kit accessories.
+- Remapped distorted coat and marking artwork onto the correct poses, fixed floating kit accessories, and moved skill progression tooltips to About.
 - Corrected outsider kit names in linked profile thoughts and former outsider background text.
 - Refresh littermate inheritance and adoptive-parent options from the current family records.
 - Restore missing reciprocal relationship records when eligible cats open Spend Time.
