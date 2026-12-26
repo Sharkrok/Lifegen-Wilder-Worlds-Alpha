@@ -501,7 +501,22 @@ def active(
     )
 
 
-def sprite(scene, container, cat, x, y, size=45, *, paw_anchor=False):
+def seated_cat(cat, face_left):
+    """Project a sitting pose without changing the cat or its cached sprite."""
+    from copy import copy
+
+    guest = copy(cat)
+    guest.pelt = copy(cat.pelt)
+    # The long-haired sitting pose looks left. The short-haired one looks right.
+    long_fur = cat.pelt.length == "long"
+    pose = "adult_long0" if long_fur else "adult_short1"
+    guest.pelt.cat_sprites = dict(cat.pelt.cat_sprites, adult=pose, newborn=pose)
+    guest.pelt.reverse = face_left != long_fur
+    guest.pelt.paralyzed = False
+    return guest
+
+
+def sprite(scene, container, cat, x, y, size=45, *, seated_left=None):
     if cat is None:
         return
     import pygame
@@ -509,20 +524,27 @@ def sprite(scene, container, cat, x, y, size=45, *, paw_anchor=False):
     from scripts.ui.scale import ui_scale
     from scripts.game_structure.screen_settings import MANAGER
 
-    image = cat.sprite.copy()
-
-    mask = None if scene["view"] == "delegates" else cat.sprite_mask
-    if cat.not_working():
+    if seated_left is not None:
         from scripts.cat.sprites.display_sprites import generate_sprite
 
-        image = generate_sprite(cat, disable_sick_sprite=True)
-        mask = None
-    if paw_anchor:
+        image = generate_sprite(
+            seated_cat(cat, seated_left), life_state="adult", disable_sick_sprite=True
+        )
+        if cat.moons < 12:
+            size = round(size * (.7 if cat.moons < 6 else .88))
         silhouette = image.get_bounding_rect(min_alpha=128)
         x -= round(silhouette.centerx * size / image.get_width())
         y -= round((silhouette.bottom - 1) * size / image.get_height())
+    else:
+        image = cat.sprite.copy()
+        mask = None if scene["view"] == "delegates" else cat.sprite_mask
+        if cat.not_working():
+            from scripts.cat.sprites.display_sprites import generate_sprite
+
+            image = generate_sprite(cat, disable_sick_sprite=True)
+            mask = None
     rect = ui_scale(pygame.Rect(x, y, size, size))
-    if paw_anchor:
+    if seated_left is not None:
         mask = pygame.transform.scale(image, rect.size)
     button = UISpriteButton(
         rect,
@@ -533,7 +555,7 @@ def sprite(scene, container, cat, x, y, size=45, *, paw_anchor=False):
         manager=MANAGER,
         container=container,
         starting_height=2 + max(0, int(y) // 25),
-        mask_padding=0 if paw_anchor else None,
+        mask_padding=0 if seated_left is not None else None,
     )
     scene["cat_ids"][id(button)] = str(cat.ID)
     scene["cat_ids"][id(button.button)] = str(cat.ID)
@@ -606,7 +628,10 @@ def island_view(game, scene):
     for identifier, pos in sorted(placements.items(), key=lambda item: item[1]["y"]):
         x = artwork.x + round((pos["x"] - crop.x) * artwork.width / crop.width)
         y = artwork.y + round((pos["y"] - crop.y) * artwork.height / crop.height)
-        size = 46 if pos["zone"] == "leaders" else 40
+        size = 43 if pos["zone"] == "leaders" else 40
+        if "spacing" in pos:
+            # The opaque sitting pose fills about four fifths of its sprite.
+            size = 3 * pos["spacing"]
         if healers > 4 and pos["role"] in ("medicine cat", "medicine cat apprentice"):
             size = 28
         sprite(
@@ -616,7 +641,7 @@ def island_view(game, scene):
             x,
             y,
             size,
-            paw_anchor=True,
+            seated_left=pos["x"] >= crop.centerx,
         )
     caption_rect = (
         (artwork.x, 592, 248, 28)
