@@ -41,6 +41,7 @@ Bug Fixes & Quality of Life
 - Corrected cat name colours in medicine records and improved clickable cat names in event and activity reports.
 - Cats at Gatherings now sit in groups, with close companions tucked up beside one another. Cats well enough to attend use their usual poses.
 - Moved overlapping Events controls and made room for the cat preview on the murder screen.
+- Fixed a save import issue involving weekly Clan recaps.
 - Fixed a patrol outcome that could cost a leader the same life twice.
 - Fixed repeated lines, missing names and dialogue that referred to your cat as though you weren’t there.
 - Reduced repeated work when processing patrol records and journal entries.
