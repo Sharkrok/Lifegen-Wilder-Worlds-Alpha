@@ -35,6 +35,8 @@ def _peaceful_death(cat, game, event_factory, *, terminal):
             return True
         raise RuntimeError('Native old-age death did not complete; reload the last save.')
     game.cur_events_list.append(event_factory(str(cat.name) + ' has died peacefully of old age' + suffix + '.', ['birth_death'], cat_dict={'m_c': cat}))
+    from wilder_worlds_core.event_records import share_death_scene
+    share_death_scene(game, game.cur_events_list[-1], [cat])
     return True
 
 def enforce_cap(cat, game, event_factory):

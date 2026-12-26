@@ -249,7 +249,7 @@ def public_clan_news(event, viewer, owner=None):
         participants.extend(parents + kits)
     if deaths:
         names = joined_names([escape(str(cat.name)) for cat in deaths])
-        notices.append(f"Word reaches camp that {names} {'has' if len(deaths) == 1 else 'have'} died.")
+        notices.append(f"{names} {'has' if len(deaths) == 1 else 'have'} died.")
     view = copy(event)
     view.text = " ".join(notices)
     view.cats_involved = list(dict.fromkeys(cat.ID for cat in participants + deaths))
@@ -281,13 +281,73 @@ def for_viewer(event, viewer, owner=None):
         event = public_clan_news(event, viewer, owner)
         if event is None:
             return None
-    if "relation" in event.types:
+    # Only a battle report this viewer received can replace a separate death notice.
+    fields = getattr(event, "_ww_event_unknown_fields", {}) or {}
+    casualties = fields.get("ww_battle_deaths")
+    if owner and isinstance(casualties, list) and casualties and "other_clans" in event.types:
+        from .death_episodes import token
+
+        losses = set()
+        for row in casualties:
+            identifier = row.get("id") if isinstance(row, dict) else None
+            if not isinstance(identifier, str) or identifier not in event.cats_involved:
+                continue
+            cat = owner.all_cats.get(identifier)
+            if cat and cat.dead:
+                try:
+                    if row.get("episode") == token(cat):
+                        losses.add(("death", row["episode"]))
+                except ValueError:
+                    continue
+        if losses:
+            event = copy(event)
+            event._ww_public_outcomes = losses
+            if "birth_death" not in event.types:
+                event.types = [*event.types, "birth_death"]
+    if "relation" in event.types or "ceremony" in event.types:
         original = getattr(event, "text", None)
-        words = relationship_accounts.account(original)
+        words = relationship_accounts.account(original) if "relation" in event.types else original
+        words = relationship_accounts.interaction_view(words, event, viewer, owner)
         if words != original:
             event = copy(event)
             event.text = words
     return event
+
+
+def camp_roundup(viewer, owner, start, now):
+    """Read ordinary camp scenes without adding the player to their witnesses."""
+    from .camp_life import KIND
+    from .hearing_jurisdiction import member
+    from .personal_history import WITNESSES
+
+    group = str(viewer.status.group_ID)
+    if viewer.dead or not member(viewer, group):
+        return
+    for cat in owner.all_cats.values():
+        if cat is viewer or not member(cat, group):
+            continue
+        book = getattr(getattr(cat, "history", None), "beginning", None) or {}
+        rows = book.get("brook_life_events") if isinstance(book, dict) else None
+        if not isinstance(rows, list):
+            continue
+        for row in rows[-32:]:
+            if not isinstance(row, dict) or row.get("kind") != KIND:
+                continue
+            info = row.get("details")
+            if not isinstance(info, dict) or info.get("group") != group:
+                continue
+            when = info.get("ww_tick")
+            ids = info.get("actors")
+            if (type(when) is not int or not start <= when <= now
+                    or info.get("topic") not in ("company", "grooming", "competition", "peer", "herbs")
+                    or not valid_attendance(ids) or len(ids) != 2 or ids[0] != cat.ID
+                    or viewer.ID in ids or ids != row.get("involved")
+                    or row.get(WITNESSES) != dict(schema=1, ids=ids)
+                    or not isinstance(row.get("text"), str)):
+                continue
+            other = owner.all_cats.get(ids[1])
+            if other is not None and other is not cat and member(other, group):
+                yield escape(row["text"].strip(), quote=False), list(ids)
 
 
 def outcome_keys(event, owner):
@@ -339,9 +399,15 @@ def deduplicate_announcements(events, owner):
                 or PUBLIC_DEATH in (getattr(event, "_ww_event_unknown_fields", {}) or {}))
 
     covered = set()
+    reactions = {}
     for event in events:
+        fields = getattr(event, "_ww_event_unknown_fields", {}) or {}
         if not generic(event):
             covered.update(outcome_keys(event, owner))
+        elif PUBLIC_DEATH in fields and isinstance(event.text, str):
+            aside = event.text.partition("<br>")[2]
+            if aside:
+                reactions[("death", fields[PUBLIC_DEATH])] = aside
     result = []
     seen = set(covered)
     for event in events:
@@ -350,6 +416,12 @@ def deduplicate_announcements(events, owner):
             if keys and keys <= seen:
                 continue
             seen.update(keys)
+        elif reactions and "birth_death" in event.types and isinstance(event.text, str):
+            # Preserve the player's memory alongside the scene, without changing saved text.
+            lines = [reactions.pop(key) for key in sorted(outcome_keys(event, owner)) if key in reactions]
+            if lines:
+                event = copy(event)
+                event.text = "<br>".join([event.text.rstrip(), *dict.fromkeys(lines)])
         result.append(event)
     return result
 

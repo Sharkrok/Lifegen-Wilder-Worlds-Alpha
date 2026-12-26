@@ -2,7 +2,8 @@
 
 from functools import wraps
 
-from dialogue.mourning import MOURNING, COMFORT, VISITS, KITS, SPECIAL
+from dialogue.mourning import MOURNING, COMFORT, VISITS, KITS, KIT_REPLIES, SPECIAL
+from dialogue.mourning import KEEPSAKES, REMEMBERING
 from dialogue.voices import confiding, disposition, temperament, upbringing
 from . import death_episodes, death_knowledge
 from .social_news import tick
@@ -65,19 +66,31 @@ def nursery(key, line, speaker, player, grieving, cold):
         if cold:
             return dict(intro=["I want somebody else. Please."])
         if not grieving:
+            if key in ("sweet_kitten_yougrieving_rad1", "mcgrievingonly_kitten_H1"):
+                return exchange([line],
+                                ("Will you sit here with me?", "Yes. [t_c wriggles in beside you.] Is this close enough?", "comfort", 1),
+                                ("Thank you. I need to be alone.", "All right. I’ll leave it here for you.", "", 0))
             return exchange([line],
                             ("Come sit with me.", "Can I put my paws on yours? They’re cold.", "comfort", 1),
                             ("I need a little quiet.", "I’ll go play over there, then.", "", 0))
+        if key in KIT_REPLIES:
+            first, answer, second, other = KIT_REPLIES[key]
+            return exchange([line], (first, answer, "trust", 1), (second, other, "comfort", 1))
+        if key == "theygrief_14_2":
+            return exchange([line],
+                            ("Of course you can play.", "Good. I was starting to feel a little bit bouncy.", "like", 1),
+                            ("Want to play with me?", "I’ll get the moss-ball!", "comfort", 2))
         if player.moons < 6:
             return exchange([line],
-                            ("I don’t know either.", "I wish the big cats would tell us.", "trust", 1),
-                            ("Want to sit in my nest?", "Only if you come too.", "comfort", 1))
+                            ("I’ll stay with you.", "[t_c shuffles closer.] Can we share your nest tonight?", "trust", 1),
+                            ("Shall we ask a grown-up?", "Can you do the asking? I get a lump in my throat.", "comfort", 1))
         if key in ("kit_grief", "kit_grief2", "assertivekitten_deadclose", "assertivekitten_deadclose_3",
                    "theygrief_1_2", "neurotic_theygrieving_SQ8"):
             if key == "neurotic_theygrieving_SQ8":
                 return exchange([line],
                                 ("You didn’t cause this.", "Even when I was cross yesterday?", "trust", 1),
-                                ("It wasn’t your fault.", ("Are you sure?", "[You nod. t_c lets out a long breath.]"), "comfort", 2))
+                                ("What made you think it was your fault?", ("I thought if I did everything right, r_c:0 could stay.",
+                                 "[You tell t_c that no kit could have changed what happened.]"), "comfort", 2))
             data = exchange([line],
                             ("Explain what dying means", ("|y_c|When a cat dies, their body stops working. They can’t walk back to us, even if we call.",
                                                            "Oh. Can I still say good night?"), "trust", 2),
@@ -92,11 +105,11 @@ def nursery(key, line, speaker, player, grieving, cold):
             effect = data.pop("reply1_scene_effects")
             data["together_scene_effects"] = data["alone_scene_effects"] = effect
             return data
-        if key == "theygrief_14_2":
+        if key == "theygrief_1_1_2":
             return exchange([line],
-                            ("Of course you can play.", "Good. I was starting to feel a little bit bouncy.", "like", 1),
-                            ("Want to play with me?", "I’ll get the moss-ball!", "comfort", 2))
-        if key in ("kit_grief3", "sweetgrieving_6_2", "theygrief_8_2", "theygrief_1_1_2"):
+                            ("I’ll sit on this side.", "You can come a bit closer. Just leave that hollow there.", "trust", 2),
+                            ("Who are you saving it for?", "[t_c smooths the dip in the moss.] You know who.", "comfort", 1))
+        if key in ("kit_grief3", "sweetgrieving_6_2", "theygrief_8_2"):
             return exchange([line],
                             ("We can keep a little.", "Here. This bit. Can you tuck it into my nest?", "trust", 2),
                             ("I won’t touch it.", "Promise?", "comfort", 1))
@@ -177,7 +190,12 @@ def comfort(key, line, voice, close):
              "plain": "Take your time. I’d like to hear whatever you want to tell me."}[voice]
     data = exchange([line],
                     ("Can I talk for a bit?", reply, "trust", 2),
-                    ("Stay close, please.", "[A warm flank settles against yours.]", "comfort", 2),
+                    ("Stay close, please.", {
+                        "quiet": "[t_c edges closer. For a while, the only sound is the two of you breathing.]",
+                        "wry": "My paws are freezing. [Two cold paws slip under yours.] I did warn you.",
+                        "blunt": "You’ll have to shove me away when you’ve had enough. [t_c sits down beside you.]",
+                        "plain": "[A warm flank settles against yours.]",
+                    }[voice], "comfort", 2),
                     ("I need a little space.", "I’ll go. You can come and find me later, even if I’m asleep.", "", 0))
     data["_answers"] = {"reply1": "talked", "reply2": "close", "reply3": "space"}
     return data
@@ -207,24 +225,21 @@ def speak(key, line, voice, origin, private, close):
         if key == "cool_grieving4":
             return exchange([line],
                             ("You’re allowed to laugh.", "I know. It’s just the first time I’ve done it without r_c:0.", "comfort", 2),
-                            ("What made you happy?", "A beetle. It fell off a leaf and landed on the very same leaf.", "trust", 1))
-    if key in ("cool_grief", "cool_grief3_AJ", "cool_grieving3", "grief_assertive01", "silly_dc_flower") and close:
-        return exchange([line],
-                        ("What made you laugh?", "Little things. The face a kit makes the first time it bites into a beetle.", "like", 1),
-                        ("I like hearing about r_c:0.", "Really? I was afraid you were getting tired of it.", "comfort", 2))
+                            ("What made you happy?", "A beetle. It fell off the end of a leaf, flew in a circle and landed right back where it started.", "trust", 1))
+    if key in REMEMBERING and line == OPENINGS[key]:
+        light = key in ("cool_grief", "cool_grief3_AJ", "cool_grieving3", "grief_assertive01", "silly_dc_flower")
+        if close or not light:
+            first, answer, second, other = REMEMBERING[key]
+            return exchange([line], (first, answer, "like" if light else "trust", 1),
+                            (second, other, "comfort", 2 if light else 1))
     if key == "neurotic_theygrieving_SQ4":
         return exchange([line],
                         ("If I do, I’ll tell you.", "Thank you. I know it might be a long wait.", "trust", 1),
                         ("I can’t promise a sign.", "I know. I just had to ask.", "", 0))
-    if key in ("theygrief_8", "sweetgrieving_6", "sweetgrieving_1", "grief_brooding3"):
-        return exchange([line],
-                        ("Can I help?", "Just stay by me while I do it." if close else "Thanks. I think I can manage.", "like", 1),
-                        ("Take your time.", "[For a while neither of you moves.]", "comfort", 1))
-    if key in ("Grief_gen_H2", "theygrief_11", "neurotic_theygrieving_SQ6", "Grief_medicine_H1",
-               "Grief_medicine_H2", "Grief_medicine_H1_2", "upstanding_they_grief5", "neurotic_deputy_SQ9"):
-        return exchange([line],
-                        ("I wish I knew.", "Me too. Just once, I’d like to be sure of something.", "trust", 1),
-                        ("What do you hope for?", "Just a moment together. Enough to say what I didn’t get to say.", "comfort", 1))
+    if key in KEEPSAKES:
+        first, answer, second, other = KEEPSAKES[key]
+        return exchange([line], (first, answer if close else "Thanks. I think I can manage.", "like", 1),
+                        (second, other, "comfort", 1))
     if not close and not private:
         return dict(intro=[line])
     if voice == "blunt":
@@ -235,11 +250,35 @@ def speak(key, line, voice, origin, private, close):
         response = "Stay, then. You can take the first watch in case my sense of humor comes back."
     else:
         response = "I hoped you would. I didn’t know how to ask."
+    question, memory = {
+        "Grief_gen_H1": ("What were you doing just before that?", "Watching two kits try to carry the same stick. Oh. That was it."),
+        "Grief_gen_H3": ("What do you miss hearing?", "The yawning. Right in the middle of someone else’s story, every time."),
+        "Grief_strange_H1": ("Want me to leave the moss here?", "Just a little longer. I know the scent’s fading."),
+        "brooding_theygrief_AJ": ("Shall I tell the others to leave it?", "Yes. I’m tired of having to ask."),
+        "grief_brooding": ("What did you do?", "Yowled at it. [t_c glances at you.] I thought you might’ve heard."),
+        "theygrief_2": ("Shall we sit there?", "Yes. Maybe we can wear it bare again."),
+        "theygrief_9": ("Who’s winning?", "Oh, r_c:0. I know exactly what the answer to every one of my complaints would be."),
+        "upstanding_they_grief2": ("Can you eat it?", "I’ll try. It’s hard to swallow with this lump in my throat."),
+        "neurotic_skillstory_SQ2": ("How does it start?", "With a frog who wanted to fly. I do remember it didn’t end well for the frog."),
+        "neurotic_skillomen_SQ2": ("Did you keep it?", "[t_c lifts a paw. The feather lies curled beneath it.]"),
+        "neurotic_theygrieving_SQ5": ("Hold it out for me?", "[You feel a faint tremor where your paws touch.] There. Did you feel that too?"),
+        "stable_mate_10": ("What did r_c:0 call you?", "[t_c whispers a name you’ve never heard before.] Oh. For a moment I could hear it."),
+    }.get(key, ("Want to tell me more?", {
+        "quiet": "Sometimes I think of something I want to say. By the time I find someone to tell, I can’t get it out.",
+        "blunt": "I hate waking up. There’s a heartbeat when everything’s fine. Then I remember.",
+        "wry": "Yesterday I went looking for a place to cry. Found two other cats there with the same idea.",
+        "plain": "I keep thinking I ought to be used to it by now. Then a little thing catches me.",
+    }[voice]))
+    if not private:
+        question, memory = "Do you want to talk?", "Maybe another time. I’m glad you asked."
+    rebuff = {"quiet": "[t_c folds both ears flat. You hear a small, tight voice.] Please go.",
+              "blunt": "You don’t get to tell me when to stop missing someone.",
+              "wry": "Right. I’ll be sure to let my heart know. [t_c walks away.]",
+              "plain": "You can go now, y_c."}[voice]
     data = exchange([line],
                     ("I can stay a while.", response, "comfort", 2),
-                    ("Tell me more?", "I keep thinking I ought to be used to it by now. Then a little thing catches me." if private
-                     else "I’m glad you asked. Maybe another time.", "trust", 1),
-                    ("You should be over it.", "You can go now, y_c.", "trust", -2))
+                    (question, memory, "trust", 1),
+                    ("You should be over it.", rebuff, "trust", -2))
     data["_answers"] = {"reply1": "stayed", "reply2": "listened", "reply3": "hurried"}
     return data
 
@@ -289,15 +328,28 @@ def recall(speaker, player, who, lost, game, cold):
             or type(memory.get("week")) is not int or not 1 <= tick(game) - memory["week"] <= 4):
         return None
     answer = memory.get("answer")
+    voice = temperament(speaker)
     if answer == "hurried":
+        apology = {
+            "quiet": "[For a long moment t_c says nothing.] I thought you were tired of listening to me.",
+            "blunt": "You were. I’ll take the apology. Don’t say it again.",
+            "wry": "I had a perfectly good retort ready. [t_c sighs.] I’m glad I didn’t need it.",
+            "plain": "I needed to hear that. I’m still hurt.",
+        }[voice]
         return exchange(["Last time you told me I ought to be over it. I can still hear you saying it."],
-                        ("I was wrong. I’m sorry.", "I needed to hear that. I’m still hurt.", "trust", 1),
+                        ("I was wrong. I’m sorry.", apology, "trust", 1),
                         ("I meant it.", "Then we’re done talking.", "trust", -2))
     if cold:
         return None
     if answer == "listened":
-        return exchange(["You asked if I wanted to say more. Is it too late?"],
-                        ("I’m listening.", "Some days I can remember every whisker. Other days I can’t even picture a face.", "trust", 1),
+        memory = {
+            "quiet": "Some days I can remember every whisker. Other days I can’t even picture a face.",
+            "blunt": "I want to hear the name out loud. Everyone keeps talking around it. Even me.",
+            "wry": "I laughed at something today, then I felt awful about it. I miss having someone to laugh with.",
+            "plain": "I had a good morning. Then I felt guilty because I’d had a good morning. Does that make any sense?",
+        }[voice]
+        return exchange(["I’ve been thinking about our talk. Have you got a moment?"],
+                        ("I’m listening.", memory, "trust", 1),
                         ("Maybe another time.", "All right. I’m glad I asked, anyway.", "", 0))
     if answer == "close":
         return exchange(["Would you like me to sit with you again?"],
@@ -331,6 +383,43 @@ def shared_loss(roles, cast, game):
         if not death_knowledge.known_episode(other, lost, death_episodes.token(lost), game):
             return False
     return True
+
+
+def shared_habit(mourner, lost):
+    """Only recall a tradition the pair actually repeated, never a proposed outing."""
+    from .personal_friend_stories import KEY, read
+
+    if not all(isinstance((cat.history.beginning or {}).get(KEY), dict) for cat in (mourner, lost)):
+        return None
+    for first, second in ((mourner, lost), (lost, mourner)):
+        row = read(first, second)
+        if (row and row.get("kind") == "friendship" and row.get("partner") == second.ID
+                and row.get("tradition") == row.get("promise")
+                and row == (second.history.beginning or {}).get(KEY, {}).get(first.ID)):
+            return row.get("tradition")
+    return None
+
+
+def vigil_reply(data, speaker, player, lost, role):
+    record = (lost.history.beginning or {}).get("ww_death_vigils")
+    if not isinstance(record, dict) or not data.get("intro_choices"):
+        return
+    for vigil in record.get("vigils", []):
+        if vigil.get("episode") != death_episodes.token(lost) or vigil.get("state") != "completed":
+            continue
+        mourners = vigil.get("mourners", [])
+        if not vigil.get("body") or speaker.ID not in mourners or player.ID in mourners:
+            return
+        data["intro_choices"]["vigil"] = dict(text="Who sat vigil for " + role + "?", next_scene="vigil")
+        prefix = "I did. " if len(mourners) == 1 else "I was one of them. "
+        detail = {
+            "quiet": "I kept watching the tips of those ears. Every time the wind stirred the fur, I thought…",
+            "blunt": "My legs were stiff by dawn. I still didn’t want to get up.",
+            "wry": "I told every awful joke I knew. I’d have given anything for one little groan.",
+            "plain": "I talked until my throat hurt. It felt wrong to sit there without saying good night.",
+        }[temperament(speaker)]
+        data["vigil"] = [prefix + detail]
+        return
 
 
 def scene(key, block, speaker, player, cast, game):
@@ -399,6 +488,15 @@ def scene(key, block, speaker, player, cast, game):
         data = speak(key, line, voice, upbringing(speaker), player.moons >= 12 and confiding(speaker, player), close)
     else:
         data = comfort(key, line, voice, close)
+    if not cold and (not grieving or confiding(speaker, player)):
+        vigil_reply(data, speaker, player, lost, role)
+        habit = shared_habit(cast[who], lost)
+        if habit == "quick_joke":
+            data["intro"].insert(0, "I heard something funny today. Got halfway across camp before I remembered I couldn’t tell " + role + "."
+                                 if grieving else "[You’ve been saving a ridiculous story for " + role + ". You still know exactly where the first snort of laughter would come.]")
+        elif habit == "quick_company":
+            data["intro"].insert(0, "I still leave room beside me for " + role + ". We used to sit together and watch the whole camp go by."
+                                 if grieving else "[You tuck your tail in to make room beside you, the way you always did for " + role + ".]")
     actions = data.pop("_answers", None)
     if actions:
         remember_when_answered(data, who, role, speaker, player, lost, game, actions)

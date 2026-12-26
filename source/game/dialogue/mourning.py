@@ -89,6 +89,65 @@ MOURNING = {
     "Grief_medicine_H2": "What would I even say if r_c:0 came to me at the half-moon?",
 }
 
+# The first response invites a memory. The second offers company.
+REMEMBERING = {
+    "cool_grief": (
+        "Try it on me.", "What do you call a mouse with no tail? [t_c hesitates.] Oh, I’ve gone and forgotten the end.",
+        "What did that laugh sound like?", "Like a crow with a sore throat. I could pick it out across the whole camp."),
+    "cool_grief3_AJ": (
+        "What drove you mad?", "The way r_c:0 ate a mouse. Always left the tail for last, hanging out of one corner of the mouth.",
+        "Tell me the bits they leave out.", "You’re sure? [t_c settles in beside you.] Well, there was the snoring…"),
+    "cool_grieving3": (
+        "What would r_c:0 say?", "“If you’ve all got time to stand around, my nest needs changing.” [For a heartbeat the voice is just right.]",
+        "I’d like to hear more.", "Most cats only remember the scolding. There was always a wink in it for me."),
+    "grief_assertive01": (
+        "What were you going to say?", "A kit just chased a warrior out of the nursery. [t_c swallows.] We’d have laughed ourselves sick.",
+        "It’s all right. I’ll wait.", "[You wait until t_c catches your eye again.] I was so sure, for a moment."),
+    "silly_dc_flower": (
+        "It does look a bit like a nose.", "Put it just there, between your whiskers. [A small snort escapes t_c.] Oh, that’s even worse.",
+        "Let’s keep it.", "Could you carry it? I’ll only squash it on the way back."),
+    "Grief_gen_H2": (
+        "What would give you away?", "My walk, probably. I could never sneak up on r_c:0.",
+        "Try calling out first.", "Oh, that’d do it. I was always the loud one."),
+    "theygrief_11": (
+        "What do you want to dream about?", "An ordinary day. I want to come home and be asked what took me so long.",
+        "I could sit here while you sleep.", "Just until I drift off? It might help to hear someone breathing beside me."),
+    "neurotic_theygrieving_SQ6": (
+        "Why now?", "I promised I’d be brave. I’ve spent half the day hiding my face in the moss.",
+        "You can hide here for a bit.", "[You move to block the view of the sky. A shaky breath warms your shoulder.]"),
+    "Grief_medicine_H1": (
+        "What if r_c:0 does come?", "I’ve got a whole den full of questions. I’m afraid all I’ll manage is a squeak.",
+        "What if you don’t dream at all?", "Then I’ll have to walk all the way home with nothing new to remember."),
+    "Grief_medicine_H2": (
+        "How about “I missed you”?", "[t_c tries the words under their breath.] I could manage that much.",
+        "You could just touch noses.", "I’d forgotten what that felt like until you said it."),
+    "Grief_medicine_H1_2": (
+        "What’s changed?", "I used to plan out all the things I’d say on the walk there. I can’t bear to make that walk now.",
+        "We’ve got a little time yet.", "Stay here a while, then. Let’s talk about anything but the moon."),
+    "upstanding_they_grief5": (
+        "What would you want them to see?", "The clearing at sunhigh. All those cats stretched out together in the sun.",
+        "Let’s give them a wave.", "[You lift your tail high. A second tail rises beside it.]"),
+    "neurotic_deputy_SQ9": (
+        "What would you say to r_c:0?", "I’d ask if I’d done well. [t_c looks down.] I’d want an honest answer.",
+        "What life would you hope for?", "Courage, I think. Enough to turn around and walk back to camp alone."),
+}
+
+# The speaker can accept a little help without having to confide in the MC.
+KEEPSAKES = {
+    "theygrief_8": (
+        "Where shall we put it?", "By my nest. I like having something solid to put a paw on when I wake up.",
+        "It’s yours to keep.", "[t_c closes both paws around the stone.]"),
+    "sweetgrieving_6": (
+        "Shall I take the moss?", "Please. Leave me the feather. [You gather the bedding a little at a time.]",
+        "We can leave it for now.", "[t_c tucks the feather back into the hollow in the moss.]"),
+    "sweetgrieving_1": (
+        "May I get that burr?", "[At a nod from t_c, you ease it out with your teeth.] I’d forgotten how good that feels.",
+        "Does it hurt?", "Only when I move. [t_c turns, catches the burr between two claws and pulls it free.]"),
+    "grief_brooding3": (
+        "Try a drop of water.", "[You bring a bead of dew on a blade of grass. One petal slowly uncurls.]",
+        "Leave the flower alone.", "[You watch a single petal spring back into place beneath t_c’s careful paw.]"),
+}
+
 COMFORT = {
     "campgrieving_avix4": "I can sit here with you a while. You can have the dry spot.",
     "assertive_yougrief2": "I’ll say r_c:0’s name when the stars come out. Want to come with me?",
@@ -148,6 +207,61 @@ KITS = {
     "sweet_kitten_yougrieving_rad1": "These are for you. The petals fell off one, but it’s still nice.",
     "sweet_kitten_theygrieving_rad1": "Would you help me find somewhere to put these flowers for r_c:0?",
     "mcgrievingonly_kitten_H1": "I brought my best moss-ball. When I’m sad I like to squeeze it.",
+}
+
+# Each pair follows the kit’s own words. A choice is the MC speaking or acting.
+KIT_REPLIES = {
+    "assertivekitten_deadclose_2": (
+        "Where will you keep it?", "Under my paws. See? Even if I fall asleep, it won’t blow away.",
+        "Want help hiding it?", "Only if you promise to remember where. I forget sometimes."),
+    "theygrief_2_2": (
+        "Which leaf?", "[t_c points with a trembling paw.] That one. It even has a little bend at the tip.",
+        "I wish it had been a tail.", "I was halfway across the clearing before I saw the stem."),
+    "theygrief_4_2": (
+        "Want me to purr?", "Could you start now? [You feel a small head settle against your chest.]",
+        "Let’s listen together.", "[You pick out the rustle of the moss.] I can hear your belly, too."),
+    "sweetgrieving_2_2": (
+        "Can I sit with you?", "Right here, please. [t_c pats the widest gap in the moss.]",
+        "Is it worse at night?", "A bit. I stretch out as far as I can and there’s still room."),
+    "sweetgrieving_3_2": (
+        "Let’s try together.", "[You lift your tail beside t_c’s.] Higher! It has to be higher than the grass.",
+        "I don’t know. I hope so.", "I’m going to wave anyway. Just in case."),
+    "sweetgrieving_4_2": (
+        "Do you want to hear the name again?", "[t_c nods. You say r_c:0’s name softly.] Once more?",
+        "Here, lean on me.", "[For a little while all you can feel is a small, uneven shiver against your side.]"),
+    "introspective_grief_2_2": (
+        "Nudge it back.", "[t_c stops the ball with a paw.] We used to see how long we could keep it going.",
+        "Leave it there.", "[You sit beside the moss-ball. After a while t_c sits on the other side.]"),
+    "theygrief_10_2": (
+        "Tell me about your game too.", "You have to close your eyes. No peeking, even with one eye.",
+        "Did you tell the whole story?", "Almost. I saved the best bit for tomorrow."),
+    "theygrief_11_2": (
+        "Dreams come when they like.", "Like butterflies? If I lie really still, maybe one will land on me.",
+        "What did you want to dream about?", "Just waking up together. I used to get a lick right between my ears."),
+    "theygrief_13_2": (
+        "What did you do when you woke up?", "I rolled over to make room. [t_c looks down.] I’m still doing it.",
+        "Come here a moment.", "[A cold nose presses into your fur.] Can we stay like this till I’m warm?"),
+    "theygrief_14_1_2": (
+        "What were you calling out?", "Just a name. I thought if I said it loudly enough I’d get an answer.",
+        "I’m here now.", "Stay where I can see you. Please."),
+    "upstanding_kit6": (
+        "Who said you had to be brave?", "I did. I thought it would make everyone stop crying.",
+        "You can cry with me.", "[t_c opens their mouth to answer. You feel the first sob before you hear it.]"),
+    "kit_grief1": (
+        "Will you show me?", "[t_c turns it round so you can see the other side.] This bit took me all morning.",
+        "What would r_c:0 have said?", "Something about how clever my paws are. Even when I make a mess."),
+    "neurotic_theygrieving_SQ7": (
+        "What can you remember now?", "The laugh. It went all squeaky at the end. [You hear a tiny imitation.]",
+        "We can tell stories about r_c:0.", "Will you let me do the voices? I’m good at the grumpy one."),
+    "neurotic_theygrieving_SQ9": (
+        "I’ll give you some cover.", "[You settle between t_c and the clearing.] A little to the left. There.",
+        "Want me to go too?", "No. You can look. Just don’t ask me why my nose is wet."),
+    "Grief_kitten_H2": (
+        "What did you want to send?", "A feather. A really light one, so the wind won’t get tired.",
+        "Shall we find a high spot?", "Your head’s quite high. [Two small paws reach up towards your ears.]"),
+    "sweet_kitten_theygrieving_rad1": (
+        "Somewhere sunny?", "Here, then. [t_c lays the flowers in the light and nudges one straight.]",
+        "Where would r_c:0 have liked them?", "Right where everyone walks. Then every cat will see them."),
 }
 
 # First encounters with a spirit and reunions with a cat the MC mourned.

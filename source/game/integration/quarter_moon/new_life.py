@@ -4,6 +4,25 @@ from .clock import Calendar
 KEY = "ww_weekly_player_birth"
 
 
+def naming_candidates(player, cats):
+    from scripts.cat.enums import CatAge
+
+    if player is None or player.dead or not player.status.group.is_any_clan_group():
+        return []
+    # Births and adoptions can precede the next inheritance refresh.
+    return [kit for kit in cats if not kit.dead and not kit.faded
+            and kit.age == CatAge.NEWBORN and kit.status.alive_in_your_cat_group
+            and player.ID in (kit.parent1, kit.parent2, *kit.adoptive_parents)]
+
+
+def prompt_for_new_litter(player, cats, previous):
+    from scripts.game_structure.game.switches import Switch, switch_append_list_value, switch_get_value
+
+    if any(kit.ID not in previous for kit in naming_candidates(player, cats)):
+        if "name kits" not in switch_get_value(Switch.windows_dict):
+            switch_append_list_value(Switch.windows_dict, "name kits")
+
+
 def care_for_newborn(game):
     from scripts.cat.cats import Cat
     from scripts.event_class import Single_Event

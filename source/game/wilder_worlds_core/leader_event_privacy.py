@@ -25,6 +25,15 @@ def text(value):
 
 
 def annotate(source, event, owner, game):
+    # A surviving leader's life count and a secret killing have their own audiences.
+    losses = getattr(source, "_ww_life_changes", {})
+    if (losses and all(change.get("after") == 0 for change in losses.values())
+            and set(getattr(source, "sub_type", ()) or ()) <= {"old_age", "war", "mass_death"}
+            and "murder" not in str(source.event_id).lower()
+            and "lost" not in (getattr(source, "tags", ()) or ())):
+        from .event_records import share_death_scene
+
+        share_death_scene(game, event, [owner.all_cats.get(key) for key in losses])
 
     cat = source.main_cat
     if getattr(source, "event_id", None) in {

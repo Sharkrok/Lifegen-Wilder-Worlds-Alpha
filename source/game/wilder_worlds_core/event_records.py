@@ -199,6 +199,37 @@ def announce_arrival(game, cats):
     game.cur_events_list.append(notice)
 
 
+def share_death_scene(game, event, victims):
+    """Deliver the original public account only to the Clan that lost these cats."""
+    from .death_episodes import saved
+
+    origin = getattr(event, "_ww_event_origin", None)
+    if (not victims or not valid_origin(origin) or len(origin["groups"]) != 1
+            or "birth_death" not in event.types
+            or set(event.types) - {"birth_death", "misc", "health", "other_clans"}
+            or getattr(event, "_ww_event_unknown_fields", None)
+            or getattr(event, "_brook_private_news", False)):
+        return
+    group = origin["groups"][0]
+    viewer = at_meeting(game, group)
+    if viewer is None or viewer.dead or viewer.ID in event.cats_involved:
+        return
+    for cat in victims:
+        if (cat is None or not cat.dead or cat.ID not in event.cats_involved
+                or str(cat.status.get_last_living_group()) != group
+                or (saved(cat) or {}).get("tick") != origin["tick"]):
+            return
+    clan_announcement(event, game, group)
+
+
+def share_clinic_loss(game, cat, start):
+    if not getattr(cat, "dead", False):
+        return
+    for event in game.cur_events_list[start:]:
+        if (getattr(event, "cat_dict", None) or {}).get("m_c") is cat:
+            share_death_scene(game, event, [cat])
+
+
 def announce_death(game, cat, group):
     from html import escape
     from .death_episodes import saved, token
@@ -216,8 +247,46 @@ def announce_death(game, cat, group):
         return
     from scripts.event_class import Single_Event
 
-    notice = Single_Event(f"Word reaches camp that {escape(str(cat.name))} has died.",
-                          ["birth_death"], [cat.ID])
+    name = escape(str(cat.name))
+    text = f"{name} has died."
+    if getattr(viewer, "in_camp", False):
+        # A public reaction can be seen in camp even when the circumstances
+        # of the death and individual cats' private grief are unknown.
+        text = f"The Clan gathers to mourn {name}. For a moment, the clearing falls silent."
+        notice_only = text
+        from .affectionate_gifts import public_parents
+        from .personal_friend_stories import KEY
+
+        family = public_parents(viewer)
+        history = getattr(getattr(viewer, "history", None), "beginning", None) or {}
+        stories = history.get(KEY, {})
+        bond = stories.get(cat.ID) if isinstance(stories, dict) else None
+        if cat.ID in getattr(viewer, "mate", ()):
+            text += " You look for your mate in the crowd before you remember."
+        elif cat.ID in family:
+            text += f" For a heartbeat you want to go and tell {name} how much this hurts."
+        elif viewer.ID in public_parents(cat):
+            text += " You try to remember the last thing you said to your kit."
+        elif family.intersection(public_parents(cat)):
+            text += " You listen for your sibling’s voice among the others."
+        elif isinstance(bond, dict) and bond.get("tradition") and not bond.get("closed"):
+            text += (" You had a story saved up for next moon. Now you can’t remember how it ends."
+                     if bond["tradition"] == "quick_joke" else
+                     " You find yourself leaving room beside you in your usual spot.")
+        elif getattr(getattr(viewer, "relationships", {}).get(cat.ID), "like", 0) >= 25:
+            memories = (
+                f"You keep expecting to hear {name} calling your name.",
+                f"You turn to make room for {name} beside you.",
+                f"You wish you’d known it was your last chance to speak to {name}.",
+                f"For a moment, a flick of a tail in the crowd looks just like {name}’s.",
+            )
+            # Vary the memory within a busy week without changing simulation rolls.
+            losses = sum(PUBLIC_DEATH in (getattr(e, "_ww_event_unknown_fields", {}) or {})
+                         for e in events)
+            text += " " + memories[losses % len(memories)]
+        if text != notice_only:
+            text = notice_only + "<br>" + text[len(notice_only):].strip()
+    notice = Single_Event(text, ["birth_death"], [cat.ID])
     notice._ww_event_unknown_fields = {PUBLIC_DEATH: key}
     clan_announcement(notice, game, group)
     events.append(stamp(notice, game, [group]))
@@ -403,11 +472,47 @@ def _pregnancy_event(raw):
     )
 
 
+def _camp_scene(raw):
+    row = raw.get("ww_camp_story_witnesses")
+    if (not isinstance(row, dict) or set(row) != {"actors", "witnesses"}
+            or raw.get("types") != ["misc", "relation"] or not _participants(raw)):
+        return False
+    witnesses = row["witnesses"]
+    actors = row["actors"]
+    return (witnesses == raw["cats_involved"] and isinstance(actors, list)
+            and len(actors) in (2, 3) and len(actors) + 1 == len(witnesses)
+            and all(isinstance(key, str) for key in actors)
+            and len(set(actors)) == len(actors) and set(actors) < set(witnesses))
+
+
+def _player_ceremony(raw):
+    row = raw.get("ww_player_ceremony")
+    origin = raw.get(ORIGIN)
+    if (not isinstance(row, dict) or raw.get("types") != ["alert", "ceremony"]
+            or not _participants(raw) or not valid_origin(origin)
+            or set(row) != {"schema", "source", "source_sha256", "group", "mentor", "speaker"}):
+        return False
+    digest = row["source_sha256"]
+    return (type(row["schema"]) is int and row["schema"] == 1
+            and isinstance(row["source"], str) and bool(row["source"].strip())
+            and isinstance(digest, str) and len(digest) == 64
+            and all(c in "0123456789abcdef" for c in digest)
+            and row["group"] in origin["groups"]
+            and all(row[k] is None or row[k] in raw["cats_involved"] for k in ("speaker", "mentor")))
+
+
 def _activity_fields(raw):
     key = raw.get("ww_weekly_activity")
     if not isinstance(key, str) or not _participants(raw):
         return set()
     parts = key.split("|")
+    if len(parts) == 5 and parts[0] == "mentor_cover":
+        _, tick, pupil, supervisor, index = parts
+        if (not tick.isascii() or not tick.isdecimal() or pupil == supervisor
+                or pupil not in raw["cats_involved"] or supervisor not in raw["cats_involved"]):
+            return set()
+        # The last field is the plan number, just as for a scheduled patrol.
+        parts = ["planned_patrol", tick, pupil, index]
     if len(parts) != 4:
         return set()
     source, tick, group, serial = parts
@@ -488,6 +593,10 @@ def review_for_game(game):
 
     def review(raw):
         accepted = _camp_exchange(raw)
+        if "ww_camp_story_witnesses" in raw and _camp_scene(raw):
+            accepted.add("ww_camp_story_witnesses")
+        if "ww_player_ceremony" in raw and _player_ceremony(raw):
+            accepted.add("ww_player_ceremony")
         origin = raw.get(ORIGIN)
         kinds = raw.get("types")
         if (_participants(raw) and valid_origin(origin) and isinstance(kinds, list) and "health" in kinds

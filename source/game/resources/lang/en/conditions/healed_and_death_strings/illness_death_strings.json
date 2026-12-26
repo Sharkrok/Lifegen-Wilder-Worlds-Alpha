@@ -1,64 +1,87 @@
 {
     "seizure": [
         "m_c died from a seizure.",
-        "m_c died during a seizure."
+        "m_c died during a seizure.",
+        "When the seizure passed, m_c lay still. No breath stirred {PRONOUN/m_c/poss} whiskers.",
+        "A seizure took m_c's life before {PRONOUN/m_c/subject} could cry out."
     ],
     "diarrhea": [
         "m_c died of dehydration caused by diarrhea.",
         "m_c's body could not keep up with the demands of {PRONOUN/m_c/poss} illness and {PRONOUN/m_c/subject} died.",
-        "Diarrhea is no joke, and the extreme dehydration it caused has killed m_c."
+        "After a bout of diarrhea, m_c grew too weak to drink. Dehydration took {PRONOUN/m_c/poss} life.",
+        "No amount of water could make up for what m_c lost to diarrhea. Slowly, {PRONOUN/m_c/poss} heart gave out."
     ],
     "breathless fit": [
         "m_c suffocated to death during a breathless fit.",
-        "m_c's breathing got worse and worse, until {PRONOUN/m_c/subject} finally suffocated."
+        "m_c's breathing got worse and worse, until {PRONOUN/m_c/subject} finally suffocated.",
+        "In the grip of a breathless fit, m_c stretched out {PRONOUN/m_c/poss} neck for air. No breath came.",
+        "m_c died fighting for air during a breathless fit."
     ],
     "greencough": [
         "m_c died of greencough.",
         "m_c was killed by greencough.",
         "Greencough killed m_c.",
-        "Greencough has taken m_c's life."
+        "Greencough has taken m_c's life.",
+        "The rasp of greencough gave way to a low wheeze. Then m_c took one last breath.",
+        "For once, m_c slept without coughing. Only when {PRONOUN/m_c/poss} flank stopped rising was it clear that greencough had won.",
+        "Greencough left m_c too weak even to purr. By the time the fever broke, {PRONOUN/m_c/poss} heart had stopped."
     ],
     "kittencough": [
         "m_c died of kittencough.",
         "m_c was killed by kittencough.",
         "Kittencough has killed m_c.",
-        "Kittencough has taken m_c's life."
+        "Kittencough has taken m_c's life.",
+        "The little coughs came farther and farther apart. Kittencough took m_c's life.",
+        "A thin squeak followed the last bout of coughing. Then m_c died of kittencough."
     ],
     "an infected wound": [
         "m_c died from an infection.",
         "m_c succumbed to an infection.",
         "m_c was killed by {PRONOUN/m_c/poss} infected wound.",
-        "m_c's infection progressed too far and left {PRONOUN/m_c/object} cold in {PRONOUN/m_c/poss} nest."
+        "m_c's infection progressed too far and left {PRONOUN/m_c/object} cold in {PRONOUN/m_c/poss} nest.",
+        "The scent of infection clung to m_c's fur. Even as the wound closed, the sickness took {PRONOUN/m_c/poss} life.",
+        "The infected wound burned hotter with each passing hour. m_c died in {PRONOUN/m_c/poss} sleep."
     ],
     "carrionplace disease": [
         "m_c died of carrionplace disease.",
-        "Carrionplace disease has killed m_c."
+        "Carrionplace disease has killed m_c.",
+        "Carrionplace disease sapped m_c's strength until even a breath was more than {PRONOUN/m_c/subject} could manage.",
+        "The sickness from the Carrionplace took m_c's life in a fit of shivering."
     ],
     "redcough": [
         "m_c died of redcough.",
         "Redcough has finally taken m_c.",
-        "Redcough has killed m_c."
+        "Redcough has killed m_c.",
+        "A few drops of blood darkened the moss beneath m_c's chin. Redcough had claimed {PRONOUN/m_c/poss} life.",
+        "After one last bout of redcough, m_c went limp. A thin red streak marked {PRONOUN/m_c/poss} muzzle."
     ],
     "whitecough": [
         "m_c died of whitecough.",
         "Whitecough has killed m_c.",
         "m_c was killed by whitecough.",
-        "The whitecough didn't have a chance to progress further: it was already strong enough to kill m_c."
+        "What began as a little sniffle ended in a struggle for breath. Whitecough took m_c's life.",
+        "The whitecough seemed to be easing until m_c tried to stand. One last cough shook {PRONOUN/m_c/poss} body, and {PRONOUN/m_c/subject} died."
     ],
     "yellowcough": [
         "m_c died of yellowcough.",
         "Yellowcough has killed m_c.",
         "m_c was killed by yellowcough.",
-        "Yellowcough has taken m_c's life."
+        "Yellowcough has taken m_c's life.",
+        "Yellowcough had robbed m_c of {PRONOUN/m_c/poss} voice. Now it took {PRONOUN/m_c/poss} life.",
+        "After a long struggle with yellowcough, m_c lowered {PRONOUN/m_c/poss} chin onto {PRONOUN/m_c/poss} paws and died."
     ],
     "a festering wound": [
         "m_c has died from a festering wound.",
         "A festering wound has killed m_c.",
-        "m_c's festering wound has finally killed {PRONOUN/m_c/object}."
+        "m_c's festering wound has finally killed {PRONOUN/m_c/object}.",
+        "A fever spread from the festering wound. In the end it took m_c's life.",
+        "The edges of m_c's wound had begun to fester. By the time the pain eased, {PRONOUN/m_c/poss} heart had stopped."
     ],
     "heat stroke": [
         "m_c died of heat stroke.",
-        "m_c's case of heat stroke has killed {PRONOUN/m_c/object}."
+        "m_c's case of heat stroke has killed {PRONOUN/m_c/object}.",
+        "The frantic panting slowed to a few shallow gasps. Heat stroke claimed m_c's life.",
+        "Even in the shade, m_c couldn't cool down. The heat took {PRONOUN/m_c/poss} last breath."
     ],
     "starving": [
         "m_c died of starvation.",
@@ -66,10 +89,13 @@
         "Starvation has killed m_c.",
         "m_c's body couldn't continue on without nourishment, and {PRONOUN/m_c/subject} never woke up from {PRONOUN/m_c/poss} sleep.",
         "m_c finally succumbed to starvation.",
-        "Frail and exhausted from the lack of food, m_c died of starvation."
+        "Frail and exhausted from the lack of food, m_c died of starvation.",
+        "Hunger had worn m_c down to fur and bone. At last {PRONOUN/m_c/poss} heart gave out.",
+        "Too weak from hunger to lift {PRONOUN/m_c/poss} head, m_c curled up and died."
     ],
     "tick fever": [
         "m_c died of tick fever.",
-        "m_c couldn't pull through, and the Clan is harshly reminded how important it is to get every tick."
+        "The tick was gone, but the fever lingered. It took m_c's life.",
+        "Between bouts of shivering, m_c lay panting. Tick fever finally stilled {PRONOUN/m_c/poss} heart."
     ]
 }

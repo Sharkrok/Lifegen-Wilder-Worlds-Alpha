@@ -295,6 +295,9 @@ def advance_health(game, cats):
                 game.cur_events_list.append(illness_event)
         if not cat.dead and cat.injuries:
             Condition_Events.handle_already_injured(cat)
+        if cat.dead:
+            from wilder_worlds_core.event_records import share_clinic_loss
+            share_clinic_loss(game, cat, event_start)
         combine_recovery(game, cat, recovery_before, event_start, herb_start)
         if not witnessed:
             retain(game, cat, event_start, herb_start)

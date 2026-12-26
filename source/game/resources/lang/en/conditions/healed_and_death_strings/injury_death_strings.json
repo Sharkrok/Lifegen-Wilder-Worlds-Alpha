@@ -1,87 +1,142 @@
 {
     "claw-wound": [
-        "m_c died from a claw-wound."
+        "m_c died from a claw-wound.",
+        "The claw marks on m_c ran deeper than they looked. The wounds proved fatal.",
+        "Blood welled up again beneath the fur around the claw wound. This time m_c couldn't hold on."
     ],
     "bite-wound": [
-        "m_c died from a bite-wound."
+        "m_c died from a bite-wound.",
+        "For a while the bite seemed to trouble m_c very little. Then came the pain, and soon afterward, death.",
+        "The bite had torn deep into the flesh. It took m_c's life."
     ],
     "cat bite": [
-        "m_c died from a cat bite."
+        "m_c died from a cat bite.",
+        "A few small tooth marks were all that showed beneath the fur. The other cat's bite killed m_c.",
+        "The wound where another cat's teeth had met closed over, but m_c died of the bite."
     ],
     "beak bite": [
-        "m_c died from a beak bite."
+        "m_c died from a beak bite.",
+        "The sharp beak struck a vital spot. The wound killed m_c.",
+        "The mark left by the bird's beak was small. The wound beneath it proved fatal to m_c."
     ],
     "snake bite": [
-        "m_c died from a snake bite."
+        "m_c died from a snake bite.",
+        "The swelling spread far beyond the two small punctures. The snakebite killed m_c.",
+        "By the end, m_c barely had the strength to lift a paw. The snake's venom claimed {PRONOUN/m_c/poss} life."
     ],
     "rat bite": [
-        "m_c died from a rat bite."
+        "m_c died from a rat bite.",
+        "The rat's teeth left a ragged wound. It never healed, and m_c died.",
+        "A single rat bite was enough to take m_c's life."
     ],
     "blood loss": [
-        "m_c died from blood loss."
+        "m_c died from blood loss.",
+        "The bleeding slowed at last, but m_c had already lost too much blood to survive.",
+        "With every breath, m_c grew weaker. The loss of blood proved fatal."
     ],
     "broken jaw": [
-        "m_c died from a broken jaw."
+        "m_c died from a broken jaw.",
+        "Even swallowing water hurt. In the end, m_c died from the broken jaw.",
+        "The break in m_c's jaw left {PRONOUN/m_c/object} unable to eat enough to survive."
     ],
     "broken bone": [
-        "m_c died from a broken bone."
+        "m_c died from a broken bone.",
+        "The broken bone shifted under the skin. The injury killed m_c.",
+        "The break was a bad one. Despite a long struggle, m_c died of the injury."
     ],
     "mangled leg": [
-        "m_c died from a mangled leg."
+        "m_c died from a mangled leg.",
+        "The wounds on m_c's leg were too deep to heal. The injury proved fatal.",
+        "At last the pain in m_c's ruined leg eased. A few breaths later, {PRONOUN/m_c/poss} heart stopped."
     ],
     "mangled tail": [
-        "m_c died from a mangled tail."
+        "m_c died from a mangled tail.",
+        "The wound at the base of m_c's tail proved fatal.",
+        "The bleeding from the torn tail started again, and m_c died before it could be stopped."
     ],
     "frostbite": [
-        "m_c died from frostbite."
+        "m_c died from frostbite.",
+        "Even in the warmth of the nest, the damage from the frost spread. Frostbite killed m_c.",
+        "The frostbitten flesh turned dark. Soon afterward, m_c died."
     ],
     "water in their lungs": [
-        "m_c died from water in {PRONOUN/m_c/poss} lungs."
+        "m_c died from water in {PRONOUN/m_c/poss} lungs.",
+        "Every breath rattled in m_c's chest. The water in {PRONOUN/m_c/poss} lungs finally took {PRONOUN/m_c/poss} life.",
+        "A little water trickled from m_c's mouth. Then the struggle for breath was over, and the wet fur lay still."
     ],
     "burn": [
-        "m_c died from {PRONOUN/m_c/poss} burns."
+        "m_c died from {PRONOUN/m_c/poss} burns.",
+        "Even the lightest touch hurt m_c. In the end the burns proved fatal.",
+        "The burns beneath m_c's singed fur were worse than they first appeared. They took {PRONOUN/m_c/poss} life."
     ],
     "severe burn": [
-        "m_c died from {PRONOUN/m_c/poss} severe burns."
+        "m_c died from {PRONOUN/m_c/poss} severe burns.",
+        "There was little fur left to hide how deep the burns went. They proved fatal to m_c.",
+        "The smell of smoke had scarcely faded from m_c's pelt when the burns claimed {PRONOUN/m_c/poss} life."
     ],
     "shock": [
-        "m_c died from shock."
+        "m_c died from shock.",
+        "The trembling stopped. For a heartbeat m_c seemed calmer, but then the shock took {PRONOUN/m_c/poss} life.",
+        "Despite every effort to keep warm, m_c grew cold and died of shock."
     ],
     "shivering": [
-        "m_c got too cold and died."
+        "m_c got too cold and died.",
+        "At first the shivering made m_c's teeth chatter. Then the cold took {PRONOUN/m_c/poss} life.",
+        "Even curled into a tight ball, m_c couldn't get warm enough to survive."
     ],
     "dehydrated": [
-        "m_c died from dehydration."
+        "m_c died from dehydration.",
+        "By the time m_c tried to swallow, even that small effort was too much. Dehydration proved fatal.",
+        "Too weak to stand, m_c died of thirst."
     ],
     "head damage": [
-        "m_c died from head damage."
+        "m_c died from head damage.",
+        "After the blow to the head, m_c grew harder and harder to rouse. The injury proved fatal.",
+        "The head wound claimed m_c's life just as the swelling seemed to be going down."
     ],
     "damaged eyes": [
-        "m_c's eyes were too badly damaged and {PRONOUN/m_c/subject} died."
+        "m_c's eyes were too badly damaged and {PRONOUN/m_c/subject} died.",
+        "The wounds around m_c's eyes were deeper than anyone realized. They proved fatal.",
+        "The swelling around m_c's eyes worsened, and the injury took {PRONOUN/m_c/poss} life."
     ],
     "quilled by a porcupine": [
-        "m_c died from {PRONOUN/m_c/poss} wounds after being quilled by a porcupine."
+        "m_c died from {PRONOUN/m_c/poss} wounds after being quilled by a porcupine.",
+        "One of the porcupine's quills had worked its way too deep. The wound killed m_c.",
+        "The porcupine was long gone when m_c died of the wounds its quills had left."
     ],
     "poisoned": [
-        "m_c died from the poison in {PRONOUN/m_c/poss} body."
+        "m_c died from the poison in {PRONOUN/m_c/poss} body.",
+        "For a few breaths m_c seemed to rally. Then the poison took hold again and {PRONOUN/m_c/poss} heart stopped.",
+        "The poison worked quickly. m_c collapsed and died before {PRONOUN/m_c/subject} could call for help."
     ],
     "broken back": [
-        "m_c couldn't survive {PRONOUN/m_c/poss} broken back."
+        "m_c couldn't survive {PRONOUN/m_c/poss} broken back.",
+        "Each breath grew shallower until m_c lay still. The broken back had proved fatal.",
+        "The injury to m_c's spine was too severe to survive."
     ],
     "bee sting": [
         "m_c died from a bee sting.",
-        "m_c seemed to have a horrible reaction to {PRONOUN/m_c/poss} bee sting. Cats usually don't die from a sting, but it seems this time was different."
+        "After the bee sting, m_c began to gasp for air. The swelling closed {PRONOUN/m_c/poss} throat, and {PRONOUN/m_c/subject} died.",
+        "The bee left a tiny sting in m_c's skin. The swelling that followed proved fatal."
     ],
     "envenomated": [
-        "m_c succumbed to the venom."
+        "m_c succumbed to the venom.",
+        "The venom left m_c too weak to draw another breath.",
+        "A shudder ran through m_c from ears to tail. Then the venom stopped {PRONOUN/m_c/poss} heart."
     ],
     "concussion": [
-        "m_c never recovered from the blow to the head."
+        "m_c never recovered from the blow to the head.",
+        "For a little while m_c seemed to recognize familiar voices again. Then the head injury took {PRONOUN/m_c/poss} life.",
+        "The blow to the head proved fatal. When a voice called out to m_c, there was no answering mew."
     ],
     "amputated leg": [
-        "m_c died from complications of the injury."
+        "m_c died from complications of the injury.",
+        "The wound where m_c lost a leg never healed. It proved fatal.",
+        "For a while m_c managed on three paws, but the wound left by the lost leg took {PRONOUN/m_c/poss} life."
     ],
     "amputated tail": [
-        "m_c died from complications of the injury."
+        "m_c died from complications of the injury.",
+        "The wound where m_c lost {PRONOUN/m_c/poss} tail opened again. This time it proved fatal.",
+        "The loss of a tail had left m_c unsteady. The wound itself proved fatal."
     ]
 }
