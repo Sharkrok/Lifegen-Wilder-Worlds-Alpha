@@ -165,6 +165,11 @@ def play(report, player, other, action):
 def around_you(report, owner, player):
     from html import escape
 
+    from .gathering_evening import evening
+
+    seat = evening(player, report)
+    if seat:
+        return "<br><br>".join(escape(s) for s in seat["heard"])
     lines = []
     for group in report["delegations"].values():
         for ident in group:
@@ -181,23 +186,29 @@ def around_you(report, owner, player):
 SEATING = "ww_gathering_seats"
 
 
-def remember_seat(report, owner, player, other, week):
+def remember_seat(report, owner, player, other, week, *, nearby=None, touch=None):
     """Witnesses notice proximity. They do not learn either cat's private intentions."""
     home = str(player.status.group_ID)
     if home == str(other.status.group_ID):
         return ""
     data = history_beginning(player)
     seats = data.get(SEATING, [])
-    if isinstance(seats, list) and any(isinstance(r, dict) and r.get("friend") == other.ID
-                                      and r.get("meeting") == report["id"] for r in seats):
-        return ""
     if not isinstance(seats, list) or not all(isinstance(item, dict) for item in seats):
         return ""
+    for prior in seats:
+        if prior.get("friend") == other.ID and prior.get("meeting") == report["id"]:
+            # A conversation before the speeches can lead to a closer moment.
+            if not touch or prior.get("touch"):
+                return ""
+            seats = [s for s in seats if s is not prior]
+            break
     same = [r for r in seats if r.get("friend") == other.ID and r.get("group") == home
             and type(r.get("week")) is int and 0 < week - r["week"] <= 20]
     rng = Random(f"{report['id']}|{player.ID}|{other.ID}")
     observers = []
     for i in report["delegations"].get(home, ()):
+        if nearby is not None and i not in nearby:
+            continue
         cat = owner.all_cats.get(i)
         if cat is None or cat is player or cat.dead or getattr(cat, "faded", False) or str(cat.status.group_ID) != home:
             continue
@@ -209,16 +220,18 @@ def remember_seat(report, owner, player, other, week):
         if close or strict:
             observers.append((cat, close))
     seat = dict(group=home, friend=other.ID, week=week, meeting=report["id"])
+    if touch:
+        seat["touch"] = touch
     data[SEATING] = (seats + [seat])[-24:]
-    if not observers or rng.random() >= min(.9, .22 + .24 * len(same)):
+    if not observers or rng.random() >= min(.9, (.5 if touch else .22) + .24 * len(same)):
         return ""
     cat, close = rng.choice(observers)
     seat.update(watcher=cat.ID, close=close, repeated=any(r.get("watcher") == cat.ID for r in same))
     if seat["repeated"]:
         return f" You catch {cat.name} watching you two again. This time, {cat.name} holds your gaze."
     if close:
-        return f" Across the clearing, {cat.name} catches your eye and mouths a question you can’t quite make out."
-    return f" You catch {cat.name} watching the two of you. Even from here you can see the bristling fur."
+        return f" {cat.name} catches your eye and mouths a question you can’t quite make out."
+    return f" You catch {cat.name} watching the two of you. The fur along their spine is standing on end."
 
 
 def question(player, watcher, owner, game, now):
@@ -244,7 +257,11 @@ def question(player, watcher, owner, game, now):
 def ask(ticket):
     row, name = ticket["seat"], ticket["name"]
     often = "again " if row.get("repeated") else ""
-    if row.get("close"):
+    if row.get("touch"):
+        noticed = {"tail": "lay a tail over yours", "paw": "touch your paw", "fur": "press against you"}[row["touch"]]
+        intro = (f"[t_c draws you aside.] I saw {name} {noticed} at the Gathering. Is there something you’d like to tell me?"
+                 if row.get("close") else f"I saw {name} {noticed} at the Gathering! How many other cats do you think saw that?")
+    elif row.get("close"):
         intro = f"[t_c waits until you’re alone.] I saw you sitting with {name} {often}at the Gathering. Do you want to tell me about it?"
     else:
         intro = f"You sat with {name} {often}in front of all the Clans! What are we supposed to think?"

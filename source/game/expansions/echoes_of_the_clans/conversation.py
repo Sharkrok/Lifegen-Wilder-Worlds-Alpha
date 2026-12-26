@@ -345,6 +345,9 @@ def exchange(first, second, topic, week, world=None):
                 getattr(first.relationships.get(second.ID), "romance", 0) >= 12
                 and getattr(second.relationships.get(first.ID), "romance", 0) >= 12
                 and first.is_dateable(second) and second.is_dateable(first))):
+        from .gathering_evening import previous_touch
+
+        opening = previous_touch(first, second, week) or opening
         detail = (
             "You sit so close your whiskers brush. “Don’t look at me like that. I’m trying to keep a straight face.”",
             "A tail curls over your paws, hidden from the rest of the clearing. “I missed you.”",
