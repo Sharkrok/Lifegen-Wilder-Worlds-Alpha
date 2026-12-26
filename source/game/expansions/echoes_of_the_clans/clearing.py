@@ -52,7 +52,7 @@ GLIMPSES = {
         "Check in quietly", "“I can hear them, you know.” {cat} lifts their chin. “I’d rather talk about something besides my ribs.”",
         "Stop the speculation", "You ask how anyone can judge a whole Clan’s hunting by looking at one cat. {cat} moves a little closer."),
     "voices": (
-        "You hear {cat} say, “If the other Clans find out…” A burst of cheering swallows the rest.",
+        "You hear {cat} say, “If the other Clans find out…” A burst of laughter swallows the rest.",
         "Ask what you missed", "“The end of a story.” {cat} looks past you. “And I’d rather leave it there.”",
         "Keep listening", "By the time the noise dies down, {cat} is talking about nest moss. You still don’t know what the first remark meant."),
     "beetle": (
@@ -64,9 +64,9 @@ GLIMPSES = {
         "Ask about watch duty", "“It isn’t the cold. It’s hearing everyone settling down behind you.” {cat} stares across the clearing.",
         "Share a way to stay awake", "You suggest counting the sounds no one else can hear. {cat} begins with a mouse beneath the roots and ends with your rumbling belly."),
     "song": (
-        "The leader draws breath to finish the announcement, but {cat} has already started the cheer. The first syllable trails off into a cough.",
+        "A newly named warrior pads past. {cat} starts to call out the old apprentice name, then breaks off with a cough.",
         "Help cover the mistake", "You cough too. Soon half the cats around you are clearing their throats and {cat} can hardly keep a straight face.",
-        "Wait for the right moment", "You watch the speaker’s tail together. When it drops, you and {cat} lift your voices at exactly the same instant."),
+        "Wait for the right moment", "You wait until the warrior looks your way. You and {cat} call out the new name together."),
     "wager": (
         "“Three heartbeats at most.” {cat} is guessing how long the clearing can stay quiet.",
         "Take the wager", "You count two heartbeats before someone sneezes. “Does that count?” {cat} whispers. It does now.",
@@ -79,7 +79,7 @@ ROLES = {
                    "Compare mistakes", "You mime landing nose first in the dirt. “You too?” {cat} sounds wonderfully relieved."),
     "leader": ("Ask about addressing the Clans", "“When every Clan is listening, even a pause can start a rumour.”",
                "Ask how they decide what to say", "“I imagine the youngest cat here repeating my words on the way home.” {cat} looks out over the crowd.",
-               "Ask what goes unsaid", "“A great deal.” {cat} glances towards the other leaders. “You heard what I said about the hunting. Did you hear me say where?”"),
+               "Ask what goes unsaid", "“A great deal.” {cat} glances towards the other leaders. “I might tell them the hunting’s good. Do you think I’d tell them where?”"),
     "deputy": ("Watch the delegations", "“Look how they group together when the leaders start disagreeing.”",
                "Look for friendships", "You notice the cats who stay beside friends from other Clans. “Those are the ones I’d send to talk,” {cat} murmurs.",
                "Look for trouble", "You point out a twitching tail. “Or a horsefly,” {cat} says. You look again. A tiny speck lifts away."),
