@@ -49,6 +49,8 @@ def save_control(scene):
         "farewell": (15, 185, 75, 32),
         "active": (20, ACTIVE_FOOTER_Y, 170, 32),
     }[phase]
+    if scene.get("welcome"):
+        rect = (22, 386, 152, 32)
     scene["save"] = gv_button(scene["window"], rect, "Save")
     primary = {
         "selection": "confirm",
@@ -62,6 +64,8 @@ def save_control(scene):
         "farewell": (345, 185, 95, 32),
         "active": (578, ACTIVE_FOOTER_Y, 170, 32),
     }[phase]
+    if scene.get("welcome"):
+        menu_rect = (456, 386, 152, 32)
     scene["main_menu"] = gv_button(scene["window"], menu_rect, "Main menu")
     scene["footer_buttons"] = {
         "save": scene["save"],
@@ -75,6 +79,8 @@ def save_control(scene):
             "farewell": (15, 219, 430, 28),
             "active": (276, 592, 460, 28),
         }[phase]
+        if scene.get("welcome"):
+            hint_rect = (10, 421, 610, 27)
         hint = KEYBOARD_HINT
         if (
             phase in ("invitation", "farewell")
@@ -127,7 +133,7 @@ def refresh_hearing_notice(game, scene):
         notice.kill()
         del scene["hearing_notice"]
     end = scene.get("end")
-    if end is not None:
+    if end is not None and not scene.get("floor_action"):
         automatic = (
             not required
             and not scene["report"].get("resolved")
@@ -143,6 +149,63 @@ def refresh_hearing_notice(game, scene):
         )
 
 
+def gathering_floor(game, scene, row):
+    from scripts.cat.cats import Cat
+    from wilder_worlds_core import feature_ui as ui
+    from . import gathering_evening as evening
+    from .profile_ui import bind_attendees
+
+    window, report = scene["window"], scene["report"]
+    player = game.clan.your_cat
+    if not row:
+        scene["seat_choices"] = {}
+        offers = evening.company(report, player, Cat)
+        welcome = [f"{cat.name} {note}" for cat, _, note in offers if note]
+        top = ui.text(window, (20, 82, 722, 107),
+                      "<b>Who will you sit with?</b><br>" + (escape(" ".join(welcome[:2])) if welcome else
+                      "The leaders haven’t called for silence yet. You can still mingle on the island or choose a place now."))
+        bind_attendees(top, report)
+        panel = scene["action_panel"] = ui.scroll(window, (22, 196, 718, 345), max(345, ((len(offers)+1)//2)*43))
+        for n, (cat, group, note) in enumerate(offers):
+            label = str(cat.name) + " - " + report["labels"][group]
+            if note:
+                label = "Sit by " + label
+            btn = ui.button(panel, (3+344*(n%2), 43*(n//2), 338, 35),
+                            ui.fitted(label, 307), tooltip=str(cat.name)+" "+note if note else label)
+            scene["seat_choices"][id(btn)] = cat.ID
+            scene["action_buttons"]["seat", (cat.ID,)] = btn
+        return
+    lineup = evening.speakers(report)
+    index = row["step"] - 1
+    if index < 0:
+        title = "A moment together" if row.get("touch") else "Where you’ve settled"
+        text = escape(evening.beside(row, Cat))
+        if row.get("touch") and row["step"] == 0:
+            title = "Around you"
+            text = "You turn your ears to the voices closest to you."
+        if row["step"] == 0 and row["heard"]:
+            text += "<br><br><b>Within earshot</b><br><br>" + "<br><br>".join(map(escape, row["heard"]))
+        if row["step"] == 0:
+            text += "<br><br>A call for silence rises above the chatter."
+    else:
+        group, speaker = lineup[index]
+        title = f"{report['labels'][group]} - {speaker['name']} ({index+1}/{len(lineup)})"
+        text = evening.speech(report, Cat, lineup, index, clan_announcements(report, Cat, group))
+    if index < 0:
+        faces = [player, Cat.all_cats.get(row["friend"])]
+    else:
+        faces = [Cat.all_cats.get(speaker["id"])]
+    faces = [cat for cat in faces if cat is not None]
+    for n, cat in enumerate(faces):
+        from scripts.cat.sprites.display_sprites import generate_sprite
+        portrait = ui.portrait(window, cat, 380 - 61 * len(faces) + n * 122, 75, 118)
+        if cat.not_working():
+            portrait.set_image(generate_sprite(cat, disable_sick_sprite=True))
+    panel = ui.panel(window, (20, 200, 722, 368))
+    body = scene["body_text"] = ui.text(panel, (16, 14, 688, 334), "<b>" + escape(title) + "</b><br><br>" + text)
+    bind_attendees(body, report)
+
+
 def active(
     game,
     report,
@@ -154,7 +217,14 @@ def active(
 ):
     from scripts.ui.generate_button import ButtonStyles
 
+    from . import gathering_evening as evening
+
     gs_close(game)
+    player = game.clan.your_cat
+    row = evening.evening(player, report)
+    before = not row.get("finished") and not report.get("resolved") and report.get("attended", True)
+    if before and row:
+        view = "news"
     window = gv_window((6, 6, 788, 688), "Gathering")
     scene = dict(
         id=report["id"],
@@ -177,7 +247,7 @@ def active(
     game._gathering_island_scene = scene
     tabs = (
         ("island", "Island", ButtonStyles.MENU_LEFT),
-        ("news", "Clan news", ButtonStyles.MENU_MIDDLE),
+        ("news", ("Speeches" if row else "Choose a seat") if before else "Clan news", ButtonStyles.MENU_MIDDLE),
         ("delegates", "Attending cats", ButtonStyles.MENU_RIGHT),
     )
     x = ACTIVE_CONTENT_X
@@ -185,11 +255,32 @@ def active(
         button = gv_button(window, (x, 42, width, 30), label, style=style)
         scene["tabs"][id(button)] = key
         scene["tab_buttons"][key] = button
-        if key == view:
+        if key == view or (before and row):
             button.disable()
         x += width
     scene["end"] = gv_button(window, (300, ACTIVE_FOOTER_Y, 200, 32), "End Gathering")
     save_control(scene)
+    if before:
+        if row:
+            count = len(evening.speakers(report))
+            label = "Review news" if row["step"] >= count else "Next speaker" if row["step"] else "Hear the leaders"
+            if row["step"] < 0:
+                label = "Listen in"
+            scene["floor_action"] = "next"
+        elif view == "news":
+            label = "Sit on my own"
+            scene["floor_action"] = "alone"
+        else:
+            label = "Choose a seat"
+            scene["floor_action"] = "choose"
+        scene["end"].set_text(label)
+        if view == "news":
+            if not row and any(d["player_choice"] and d["decision"] is None for d in report.get("disclosures", ())):
+                control = gv_button(window, (255, 550, 242, 32), "Choose news to share")
+                scene["tabs"][id(control)] = "disclosures"
+                scene["news_buttons"]["disclosures"] = control
+            gathering_floor(game, scene, row)
+            return
     refresh_hearing_notice(game, scene)
     if view == "island":
         island_view(game, scene)
@@ -222,7 +313,7 @@ def active(
     ]
     if view in ("disclosures", "diplomacy", "response", "plans"):
         scene["news_buttons"]["back"] = gv_button(
-            window, (305, 80, 178, 30), "Back to Clan news"
+            window, (305, 80, 178, 30), "Back to seats" if before else "Back to Clan news"
         )
     if view == "plans":
         from .plan_ui import draw as plans_workspace
@@ -425,7 +516,7 @@ def island_view(game, scene):
     from scripts.game_structure.game.settings import game_setting_get
     from scripts.game_structure.image_cache import load_image
     from scripts.cat.cats import Cat
-    from .island import ART_CROP, VENUE, layout
+    from .island import ART_CROP, VENUE
 
     crop = pygame.Rect(ART_CROP)
     artwork_height = round(ACTIVE_CONTENT_WIDTH * crop.height / crop.width)
@@ -449,7 +540,10 @@ def island_view(game, scene):
     from .gathering_observations import observe
 
     observe(Cat, game, report)
-    placements = layout(report)["placements"]
+    from .gathering_evening import evening, places
+
+    player = game.clan.your_cat
+    placements = places(report, player, evening(player, report))
     ground_size = 32 if len(placements) > 60 else 36
     for identifier, pos in sorted(placements.items(), key=lambda item: item[1]["y"]):
         x = artwork.x + round((pos["x"] - crop.x) * artwork.width / crop.width)
@@ -476,7 +570,7 @@ def island_view(game, scene):
         + str(calendar_moon(game.clan, report["moon"]))
         + " - "
         + str(len(gv_ids(report)))
-        + " cats • Choose a cat to talk",
+        + (" cats • Talk to cats before choosing your seat" if scene.get("floor_action") else " cats • Choose a cat to talk"),
         True,
     )
 
@@ -1342,7 +1436,31 @@ def handle(screen, event, game):
         service(game, "enter-visit", report["id"])
         show(game, report, screen)
         return True
+    welcome = scene.get("welcome")
+    if welcome and (element is scene["finish"] or element in scene["news_buttons"].values()):
+        if element is scene["news_buttons"].get("tell"):
+            welcome["told"] = True
+        elif element is scene["news_buttons"].get("why"):
+            welcome["asked"] = True
+        else:
+            welcome["done"] = True
+        if getattr(game, "_gv_host", None):
+            game._gv_host.save_button.reset_save()
+        from .waiting_cats import questions
+        if homecoming(game, report, questions(game.clan.your_cat, report)):
+            return True
     if element is scene.get("finish"):
+        if not welcome:
+            from scripts.cat.cats import Cat
+            from wilder_worlds_core.services import history_beginning
+            from . import waiting_cats
+            rows = waiting_cats.plan(Cat, game, report)
+            if rows:
+                history_beginning(game.clan.your_cat)[waiting_cats.KEY] = dict(meeting=report["id"], questions=rows)
+                if getattr(game, "_gv_host", None):
+                    game._gv_host.save_button.reset_save()
+                if homecoming(game, report, rows):
+                    return True
         service(game, "finish-visit", report["id"])
         gs_close(game)
         pygame.event.post(
@@ -1386,6 +1504,23 @@ def handle(screen, event, game):
                 )
             else:
                 _highlight_keyboard(opened, "news_buttons", "back")
+        return True
+    companion = scene.get("seat_choices", {}).get(id(element))
+    if companion or (element is scene.get("end") and scene.get("floor_action")):
+        from scripts.cat.cats import Cat
+        from . import gathering_evening as evening
+
+        player = game.clan.your_cat
+        if companion or scene["floor_action"] == "alone":
+            evening.choose(report, player, Cat, companion, tick(game))
+        elif scene["floor_action"] == "next":
+            row = evening.evening(player, report)
+            if row:
+                row["step"] += 1
+                row["finished"] = row["step"] > len(evening.speakers(report))
+        if scene["floor_action"] != "choose" and getattr(game, "_gv_host", None):
+            game._gv_host.save_button.reset_save()
+        _open_active_view(game, report, "news", _remember_active_views(scene))
         return True
     if element is scene.get("end"):
         result = service(game, "end-visit", report["id"])
@@ -1604,7 +1739,50 @@ def gv_select_view(game, report):
     scene["selection_note"] = gv_text(window, (10, 520, 560, 35), DELEGATION_NOTE, True)
 
 
+def homecoming(game, report, rows):
+    from scripts.cat.cats import Cat
+    from wilder_worlds_core import feature_ui as ui
+    from wilder_worlds_core.name_cards import set_context
+    from . import waiting_cats
+
+    row = next((r for r in rows if not r.get("done")), None)
+    if row is None:
+        return False
+    cat = Cat.all_cats.get(row["speaker"])
+    target = Cat.all_cats.get(row.get("subject"))
+    if cat is None or cat.dead or ("subject" in row and target is None):
+        row["done"] = True
+        return homecoming(game, report, rows)
+    gs_close(game)
+    window = gv_window((75, 115, 650, 470), "Back in camp" if not target else "A quiet word")
+    scene = dict(id=report["id"], phase="farewell", window=window, report=report,
+                 welcome=row, news_buttons={}, expected_clan=game.clan, expected_tick=tick(game))
+    game._gathering_island_scene = scene
+    ui.portrait(window, cat, 255, 40, 120)
+    words = waiting_cats.greeting(row, cat, target)
+    if row.get("asked"):
+        words += "\n\n“Why do you ask?”\n" + waiting_cats.why(row, cat, target)
+    if row.get("told"):
+        words = waiting_cats.reply(row, cat, target, report)
+    panel = ui.panel(window, (16, 167, 598, 169))
+    text = ui.text(panel, (9, 7, 576, 151), escape(words).replace("\n", "<br>"))
+    scene["body_text"] = text
+    set_context(text, [cat, target] if target else [cat], whole=False)
+    if not row.get("told"):
+        label = "Tell what you saw" if target else "Share the news"
+        scene["news_buttons"]["tell"] = gv_button(window, (38, 345, 264, 32), label)
+        if target and not row.get("asked"):
+            scene["news_buttons"]["why"] = gv_button(window, (324, 345, 264, 32), "Why do you ask?")
+    label = "Continue" if row.get("told") else "Keep it to yourself" if target else "Head to bed"
+    scene["finish"] = gv_button(window, (195, 386, 240, 32), label)
+    save_control(scene)
+    return True
+
+
 def gv_farewell(game, report):
+    from .waiting_cats import questions
+    if homecoming(game, report, questions(game.clan.your_cat, report)):
+        return
     gs_close(game)
     report["phase"] = "farewell"
     window = gv_window((170, 210, 460, 250), "The Gathering ends")
