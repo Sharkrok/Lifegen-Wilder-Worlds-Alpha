@@ -454,22 +454,14 @@ def advance(game, owner, *, rng=random):
             or not available(cat, owner, game)
         ):
             continue
-        with changing(owner, game, rng):
-            row.update(
-                last_tick=now,
-                score=max(
-                    0, min(100, row["score"] + change_per_week(cat, owner, game))
-                ),
-            )
-            row["stage"] = "settled" if row["score"] == 0 else "considering"
-            if (
-                cat is game.clan.your_cat
-                or row["score"] < 80
-                or now - row["started"] < 4
-                or row["last_hint"] == now
-                or cat.moons < 12
-                or rng.random() >= 0.04
-            ):
+        score = max(0, min(100, row["score"] + change_per_week(cat, owner, game)))
+        ready = (
+            cat is not game.clan.your_cat and score >= 80
+            and now - row["started"] >= 4 and row["last_hint"] != now and cat.moons >= 12
+        )
+        with changing(owner, game, rng, score_only=None if ready else cat):
+            row.update(last_tick=now, score=score, stage="settled" if score == 0 else "considering")
+            if not ready or rng.random() >= 0.04:
                 continue
             partners = [
                 other

@@ -55,13 +55,15 @@ def read(*, owner=None, game=None):
             + "\n"
             + ", ".join(names)
         )
-        if command(owner, game) is None:
+        if row["status"] == "completed":
+            lines.append("Open this outing in Clan activities to read the report.")
+        elif command(owner, game) is None:
             lines.append(
-                "An assigned outing keeps its crew and destination. Review it before accepting; acceptance does not give you command of the patrol."
+                "Check the patrol before you accept. The leader, crew and destination are already set."
             )
         else:
             lines.append(
-                "Use Plan Clan patrols to review coverage and unstarted crews. The leader can revise unstarted deputy orders; accepting your own outing keeps its current crew and destination."
+                "Choose Plan Clan patrols to check coverage. The leader can change the deputy’s orders until a patrol sets out."
             )
     elif too_young:
         lines.append("You can join outings once you’re old enough to train.")

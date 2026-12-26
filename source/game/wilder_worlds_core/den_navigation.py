@@ -21,6 +21,10 @@ def profile_den(cat, game):
         return "med_den"
     if cat.status.is_leader:
         return "leader_den"
+    if str(cat.status.rank) in ("warrior", "deputy", "apprentice"):
+        return "warriors_den"
+    if getattr(cat, "in_camp", False) and str(cat.status.rank) not in ("mediator", "mediator apprentice"):
+        return "camp_location"
     return None
 
 
@@ -33,6 +37,8 @@ def open_profile_den(screen, game, button):
     destination = {
         "med_den": GameScreen.MED_DEN,
         "leader_den": GameScreen.LEADER_DEN,
+        "warriors_den": GameScreen.WARRIOR_DEN,
+        "camp_location": GameScreen.CAMP,
     }[key]
     roster_group = game.last_list_forProfile
     screen.change_screen(destination)

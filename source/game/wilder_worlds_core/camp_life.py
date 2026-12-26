@@ -590,7 +590,49 @@ def choose_pair(roster, book, tick, rng, used):
     return None
 
 
-def publish(game, native, thread, stage, first, second, warm, tick, viewer=None, factory=None, companion=None):
+# Each group in the clearing gets a different telling of the same story stage.
+TRIO_SCENES = (
+    (
+        "{a} bats a burr away from {b}. It sticks to {c} instead. By the time they get it loose, all three have moss in their whiskers.",
+        "{b} tries to sneak up on {a}. One glance at {c}’s twitching whiskers gives the game away.",
+        "{c} flicks a scrap of moss into the air. {a} and {b} leap for it together and land in a heap.",
+    ),
+    (
+        "{b} shows {a} and {c} how a squirrel doubles back round a trunk. The squirrel in this telling has remarkably fine whiskers.",
+        "{c} is halfway through a story when {a} supplies the ending. “That’s how it happened last time,” {b} objects. “Let’s hear this one.”",
+        "{a} imitates the call of a startled bird. {b} drops into a hunter’s crouch before noticing {c} shaking with laughter.",
+    ),
+    (
+        "{a} starts to speak, then glances across the clearing. {b} and {c} move closer until their ears nearly touch.",
+        "{b} grooms a stubborn tuft behind {a}’s ear while {c} talks. Now and then the grooming stops and all three go very still.",
+        "{c} is unusually quiet. {a} leaves a space beside {b}, and after a while {c} slips into it.",
+    ),
+    (
+        "{b} suggests meeting at the same time tomorrow. {a} and {c} are already arguing cheerfully over who gets the warmest spot.",
+        "{a} asks {b} and {c} to save the end of the story for the next time all three can listen.",
+        "{c} scratches three paw marks in the dust. “All three of us next time.” {a} and {b} each add a claw mark in agreement.",
+    ),
+    (
+        "{b} and {c} sort the softest scraps of moss into three piles. {a} keeps sneaking extra tufts into the other two.",
+        "{a} shows {c} how to weave a loose stem back into a nest. {b} curls up in it to test their work and promptly starts snoring.",
+        "{c} pulls a twig out of the bedding. {a} catches one end, {b} grabs the other, and the den fills with muffled squeals.",
+    ),
+)
+TRIO_TENSION = (
+    "{a} starts a story. “I know,” {b} says, exchanging a glance with {c}. {a} lets the story trail off.",
+    "{c} sits down between {a} and {b}. The conversation stops short. After a few awkward heartbeats, {c} gets up again.",
+    "{a} and {c} keep laughing over a joke. When {b} asks what’s funny, neither seems willing to explain.",
+)
+
+
+def trio_scene(original, stage, warm, turn, a, b, c):
+    if turn % 4 == 0:
+        return original
+    options = TRIO_SCENES[min(stage, len(TRIO_SCENES) - 1)] if warm else TRIO_TENSION
+    return options[turn % 4 - 1].format(a=a, b=b, c=c)
+
+
+def publish(game, native, thread, stage, first, second, warm, tick, viewer=None, factory=None, companion=None, *, trio_turn=0):
     from integration.quarter_moon.rewards import apply
     from .life_events import brook_record_life
 
@@ -710,6 +752,8 @@ def publish(game, native, thread, stage, first, second, warm, tick, viewer=None,
             f"{a}, {b} and {c} meet at their usual spot, but the conversation keeps leaving one cat out. "
             "Their company feels strained today."
         )
+        if kind == "friendship" or not warm:
+            text = trio_scene(text, stage, warm, trio_turn, a, b, c)
         for other in (first, second):
             for actor, target in ((other, companion), (companion, other)):
                 edge = native.relation(actor, target)
@@ -871,7 +915,8 @@ def advance_group(world, book, tick, owner, game, native, group, roster, threads
                     thread["companion"] = companion.ID
             if companion is not None:
                 used.add(companion.ID)
-        result = publish(game, native, thread, stage, first, second, warm, tick, viewer, factory, companion)
+        extras = {"trio_turn": tick + len(results)} if companion is not None else {}
+        result = publish(game, native, thread, stage, first, second, warm, tick, viewer, factory, companion, **extras)
         results.append(result)
         if result.get("new_mates") or result.get("separated"):
             from .neighbor_life import _event

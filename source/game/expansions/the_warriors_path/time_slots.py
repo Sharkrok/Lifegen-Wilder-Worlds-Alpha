@@ -171,7 +171,12 @@ def appointments(cat, game):
         if value
         else []
     )
-    return local + external_appointments(cat, game)
+    entries = local + external_appointments(cat, game)
+    if value and "the-warriors-path" in getattr(getattr(game, "_wilder_worlds_runtime", None), "selected", ()):
+        from .day_plans import reserved_times
+
+        entries.extend(reserved_times(cat, game, entries, value["tick"]))
+    return entries
 
 
 def occupant(cat, period, game, *, exclude=None):

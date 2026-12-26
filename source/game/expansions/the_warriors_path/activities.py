@@ -933,6 +933,9 @@ def ensure(owner, game, drills):
     from .camp_watch import ensure as ensure_watch
 
     value, _ = ensure_watch(value, owner, game)
+    from .day_plans import social_plans
+
+    social_plans(value, owner, game, group)
     value, _ = _meeting_plans(value, owner, game)
     _write(game, value)
     read(game)
@@ -1298,6 +1301,11 @@ def live(row, owner, game, *, allow_unsafe_lesson=False, check_field_time=True):
             else False
         )
     people = [owner.all_cats.get(identifier) for identifier in row["participants"]]
+    if row.get("companions"):
+        from .day_plans import SOCIAL
+
+        return (len(people) == 2 and row["focus"] in SOCIAL
+                and all(fit(cat, row["group"], game) for cat in people))
     if row["kind"] in ("camp", "rest"):
         return all(cat is not None and member(cat, row["group"]) for cat in people)
 
@@ -1491,7 +1499,13 @@ def request(owner, game, identifier, revision, *, rng=None):
                 break
         passed = all(answer for _, answer in approvals)
         if not passed:
-            text = str(approvals[-1][0].name) + " asks you to keep to your assigned duties this week."
+            refuser = approvals[-1][0]
+            if existing is not None and existing["status"] in ("planned", "active"):
+                text = f"{refuser.name} asks you to keep to your assigned duties this week."
+            elif refuser is mentor:
+                text = f"{refuser.name} wants you to sit this one out. “Let’s practise together first.”"
+            else:
+                text = f"{refuser.name} shakes their head. “I’ve already picked my patrol for this outing.”"
         elif leader is player:
             text = "You’re leading this outing." if len(row["participants"]) > 1 else "You’re going on your own."
         elif leader is mentor:
@@ -1550,7 +1564,7 @@ def withdraw(owner, game, identifier, revision):
     row = plan(game, identifier, revision)
     player = game.clan.your_cat
     if (
-        "mentor_lesson" in row
+        ("mentor_lesson" in row or row.get("arranged"))
         and row["status"] == "planned"
         and time_slots.reserved(row)
         and player.ID in row["participants"]

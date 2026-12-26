@@ -192,8 +192,10 @@ def install(cls):
             else "Your current residence has no Clan priority."
         )
         body = focus + "\n\n" + model["body"]
+        # Reserve only the rows this cat can use, leaving the rest for the report.
+        actions_top = 466 - 42 * len(model["actions"])
         screen._ww_den_details = ui.text(
-            left, (14, 47, 325, 279), escape(body).replace("\n", "<br>")
+            left, (14, 47, 325, actions_top - 61), escape(body).replace("\n", "<br>")
         )
         from .name_cards import set_context, bind_sprite
 
@@ -201,7 +203,7 @@ def install(cls):
             screen._ww_den_details, [row["cat"] for row in model["people"]], whole=False
         )
         for index, action in enumerate(model["actions"]):
-            control = ui.button(left, (14, 340 + index * 42, 325, 34), action["label"])
+            control = ui.button(left, (14, actions_top + index * 42, 325, 34), action["label"])
             screen._ww_den_actions[control] = ("work", index)
         ui.text(right, (14, 8, 340, 36), "<b>Warriors in camp</b>")
         pages = max(1, (len(model["people"]) + 2) // 3)

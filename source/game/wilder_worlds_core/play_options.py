@@ -9,6 +9,13 @@ def register(display):
     from .clan_colors import ENABLED
 
     general = display["clan"]["general"]
+    general.setdefault("broader clan news", False)
+    i18n.add_translation("settings.broader clan news", "Broader Clan news", locale="en")
+    i18n.add_translation(
+        "settings.broader clan news_tooltip",
+        "Include everyday scenes from elsewhere in camp in Events. Your cat still only remembers what they witnessed or heard.",
+        locale="en",
+    )
     if "den labels" not in general or ENABLED not in general:
         settings = {"den labels": True, ENABLED: False, **general}
         general.clear()

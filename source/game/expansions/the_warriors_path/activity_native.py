@@ -1006,6 +1006,12 @@ def camp_work(game, owner, identifier, revision):
                     (("respect", 1),),
                     f"{cat.name} helped with the assigned camp duties.",
                 )
+        if row.get("companions"):
+            from .day_plans import finish
+
+            text = finish(row, people, game, change)
+            _publish(row, owner, game, text, effects=_changes(before, people))
+            return True, text
         from integration.quarter_moon.event_groups import bedding_text
 
         text = bedding_text([escape(str(cat.name)) for cat in people])
@@ -1229,7 +1235,12 @@ def _outing_outcome(patrol, row, owner, game, *, personal=False):
 
     failure = None
     try:
-        with savepoint(owner, game, random, graph=graph):
+        # Patrols append journal entries. Existing rows are an archive. Keep the
+        # original index for rollback while still tracing every live cat and history.
+        with savepoint(
+            owner, game, random, graph=graph,
+            journal_readonly=("records", "snapshot", "backup"),
+        ):
             try:
                 yield
             except Exception as error:
@@ -1284,12 +1295,35 @@ def prepare_destination(patrol, row, people, game):
     ):
         return
     runtime.get("beyond-the-borders.patrol-flush")()
+    if row.get("expedition"):
+        try:
+            patrol._ww_territory_route = runtime.get("beyond-the-borders.patrol-prepare")(
+                runtime.get("beyond-the-borders.team-read")(), row["destination"]["id"],
+                people, "border", expedition=row["expedition"], leader=row["leader"], period=row["period"]
+            )
+        except ValueError as error:
+            raise RuntimeError(str(error)) from error
+        row["field_site"] = field_site(patrol, row, game)
+        return
     sites = list(runtime.get("beyond-the-borders.patrol-sites")(row["kind"]))
     assigned = row.get("destination")
     if assigned is not None:
         sites = [site for site in sites if site["id"] == assigned["id"]]
     else:
-        activities._rng(game, row["id"] + "|destination", people).shuffle(sites)
+        if row["kind"] in ("med", "border"):
+            # Random routes must leave the promised border free for its own crew.
+            reserved = {plan["destination"]["id"] for plan in (activities.current(game) or {}).get("plans", [])
+                        if plan.get("destination") and plan["kind"] == "border"
+                        and plan["period"] == row["period"] and plan["group"] == row["group"]
+                        and plan["status"] == "planned" and time_slots.reserved(plan)}
+            sites = [site for site in sites if site["id"] not in reserved]
+        rng = activities._rng(game, row["id"] + "|destination", people)
+        if row["kind"] == "med":
+            from expansions.beyond_the_borders.medicine_routes import herb_routes
+
+            sites = herb_routes(sites, rng)
+        else:
+            rng.shuffle(sites)
     for site in sites:
         snapshot = runtime.get("beyond-the-borders.team-read")()
         try:
@@ -1510,7 +1544,12 @@ def install_patrol(cls, owner, game):
                 from .lesson_outcomes import native_chance
 
                 return native_chance(patrol)
-            return original_chance(patrol, *args, **kwargs)
+            result = original_chance(patrol, *args, **kwargs)
+            if getattr(patrol, "_ww_crew_check", False):
+                from .patrol_teamwork import challenge
+
+                return challenge(patrol, *result)
+            return result
 
         cls._companion_chance = chance
     if hasattr(cls, "get_possible_patrols"):
@@ -1541,6 +1580,8 @@ def install_patrol(cls, owner, game):
         @wraps(original_roll)
         def roll(patrol, *args, **kwargs):
             result = original_roll(patrol, *args, **kwargs)
+            if getattr(patrol, "_ww_crew_check", False):
+                patrol._ww_team_success = bool(result[1])
             if getattr(patrol.patrol_event, "_ww_mentor_lesson", False):
                 patrol._ww_lesson_success = bool(result[1])
             return result
@@ -1663,6 +1704,20 @@ def install_patrol(cls, owner, game):
             finally:
                 EXECUTING.reset(token)
 
+    def resolve_crew(patrol, response, row):
+        from .patrol_teamwork import account
+
+        kind = row.get("kind")
+        patrol._ww_crew_check = kind in ("border", "hunting") and response == "proceed"
+        patrol._ww_pair_hunt = kind == "hunting" and (row.get("tick", 0) + sum(map(ord, str(row.get("id", ""))))) % 3 == 0
+        patrol._ww_disagree = patrol._ww_team_success = None
+        try:
+            result = original_proceed(patrol, response)
+            return account(patrol, result, change)
+        finally:
+            patrol._ww_crew_check = False
+            patrol._ww_disagree = None
+
     @wraps(original_proceed)
     def proceed(patrol, response):
         row = _bound(patrol, owner, game)
@@ -1691,7 +1746,7 @@ def install_patrol(cls, owner, game):
                 patrol._ww_personal_execution = receipt
                 try:
                     with _outing_outcome(patrol, row, owner, game, personal=True):
-                        result = _checked_outcome(original_proceed(patrol, response))
+                        result = _checked_outcome(resolve_crew(patrol, response, row))
                     receipt.update(state="native_done", result=result)
                 except OutingInterrupted:
                     raise
@@ -1753,7 +1808,7 @@ def install_patrol(cls, owner, game):
             token = EXECUTING.set(row)
             try:
                 with _outing_outcome(patrol, row, owner, game):
-                    result = _checked_outcome(original_proceed(patrol, response))
+                    result = _checked_outcome(resolve_crew(patrol, response, row))
                     from .mentor_outings import reward
 
                     result = _checked_outcome(reward(patrol, row, owner, game, result, response, rng=random))
@@ -1795,6 +1850,12 @@ def install_patrol(cls, owner, game):
                     part for part in result[:3] if isinstance(part, str) and part
                 )
             )
+            if row.get("expedition"):
+                issuer = escape(str(owner.all_cats[row["decided_by"]].name))
+                crew = ", ".join(escape(str(cat.name)) for cat in people)
+                text = (f"{issuer} sends {crew} to {escape(row['destination']['name'])}. "
+                        + " ".join(part for part in result[:3] if isinstance(part, str) and part)
+                        + " Open Patrols and choose Expeditions to review the report.")
             _publish(
                 row,
                 owner,
@@ -1866,6 +1927,10 @@ def finish_week():
 
     from .patrol_planning import fill_remaining
 
+    if "beyond-the-borders.patrol-prepare" in getattr(getattr(game, "_wilder_worlds_runtime", None), "capabilities", {}):
+        from expansions.beyond_the_borders.expedition_planning import dispatch
+
+        dispatch(value, owner, game)
     value = fill_remaining(value, owner, game)
     with category():
         for identifier in [
@@ -1876,6 +1941,9 @@ def finish_week():
         ]:
             row = activities.plan(game, identifier)
             if row["status"] in ("completed", "cancelled"):
+                continue
+            if row.get("arranged") and row["status"] == "planned":
+                row.update(status="cancelled", reason="You didn’t go on this outing.")
                 continue
             if row.get("optional") and not time_slots.reserved(row):
                 row.update(
@@ -2062,6 +2130,45 @@ def new_week():
                         + returned_report_recipients(row, owner, game, audiences=audiences)
                     )
                 )
+                if row.get("expedition"):
+                    from scripts.event_class import Single_Event
+                    from wilder_worlds_core import patrol_evidence
+                    from wilder_worlds_core.services import optional_callback
+
+                    actor = game.clan.your_cat
+                    away = optional_callback(game, "native.camp.away_on_journey")
+                    record = activities.journal(game).records.get(row.get("journal_patrol_uid"), {})
+                    public = record.get("patrol", {}).get("public_report")
+                    if (actor.in_camp and not actor.dead and actor.moons >= 2 and not (away and away(actor))
+                            and current_group(actor, game.clan) == row["group"]):
+                        ids = list(dict.fromkeys([row["decided_by"], *row["participants"]]))
+                        line = f"Your deputy sent a patrol to {escape(row['destination']['name'])}. "
+                        if public and patrol_evidence.can_share(public):
+                            line += escape(public.get("public_outcome") or public["outcome"]) + " "
+                        else:
+                            runtime = game._wilder_worlds_runtime
+                            runtime.get("beyond-the-borders.patrol-flush")()
+                            snapshot = runtime.get("beyond-the-borders.team-read")()
+                            for entry in snapshot["patrols"]["records"].values():
+                                if entry.get("expedition_source") == row["expedition"] and entry["status"] == "completed":
+                                    line += escape(entry["outcome"]["narrative"]) + " "
+                                    break
+                        line += "Open Patrols and choose Expeditions to review the report."
+                        game.cur_events_list.append(Single_Event(line, ["misc"], ids))
+        if value["tick"] == activities.tick(game) - 1:
+            from scripts.event_class import Single_Event
+            from wilder_worlds_core.services import optional_callback
+            from .day_plans import recap
+
+            actor = game.clan.your_cat
+            away = optional_callback(game, "native.camp.away_on_journey")
+            if actor and actor.in_camp and not actor.dead and actor.moons >= 2 and not (away and away(actor)):
+                report = recap(value, actor, current_group(actor, game.clan))
+                if report:
+                    text, ids = report
+                    event = Single_Event(text, ["misc"], ids)
+                    event._ww_alert_viewer = actor.ID
+                    game.cur_events_list.append(event)
     ensure(game, owner)
 
 

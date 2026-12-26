@@ -612,6 +612,17 @@ class WeeklyActivities:
             self.text((24, 458, 612, 50), f"Each choice uses {when}. Go back to leave it free.", container=scene)
         ui.focus(self.actions, ("search_back",))
 
+    def draw_requests(self, requests):
+        self.row_buttons = {}
+        self.text((24, 58, 655, 65), "<b>Requests this week</b><br>Open a profile and choose Spend Time to answer. Looking costs no time.")
+        self.details = None
+        for index, (cat, row) in enumerate(requests):
+            y = 140 + index * 140
+            self.text((26, y, 458, 126), f"<b>{escape(str(cat.name))}</b><br>{escape(row['words'])}")
+            self.button((500, y + 28, 175, 34), "View profile", ("sender", cat.ID))
+        self.button((20, 606, 170, 32), "Back to plans", ("plans",))
+        ui.focus(self.actions, None, fallback=("plans",))
+
     def draw(self, *, focus=None):
         import pygame
         from scripts.game_structure.screen_settings import MANAGER
@@ -623,12 +634,27 @@ class WeeklyActivities:
             widget.kill()
         self.widgets, self.actions = [], {}
         self.dropdown = self.change_dropdown = None
-        self.text((22, 5, 650, 40), "<b>Clan activities</b>", heading=True)
+        if getattr(self, "planning", False):
+            from .outing_planner import draw
+
+            draw(self)
+            return
+        self.text((22, 5, 288, 40), "<b>Clan activities</b>", heading=True)
         from wilder_worlds_core.patrol_authority import command
 
         if getattr(self, "search_ticket", None):
             self.draw_search()
             return
+        from wilder_worlds_core import camp_social_invites
+
+        requests = camp_social_invites.requests(self.owner, self.game)
+        if requests and getattr(self, "show_requests", False):
+            self.draw_requests(requests)
+            return
+        self.show_requests = False
+        if not self.advancing:
+            self.button((312, 9, 182, 32), "Plan outing", ("planner", "open"),
+                        tooltip="See who’s free, who’s out together and who’s asleep.")
         if command(self.owner, self.game):
             self.button(
                 (515, 9, 165, 32),
@@ -653,7 +679,10 @@ class WeeklyActivities:
                 not selected,
                 style=style,
             )
-        self.button((515, 51, 165, 32), "Save", ("save",))
+        self.button(
+            (515, 51, 165, 32), f"Requests ({len(requests)})", ("requests",), bool(requests),
+            tooltip="View invitations from other cats." if requests else "No unanswered requests this week.",
+        )
         schedule_ok = True
         try:
             value = activities.current(self.game)
@@ -663,9 +692,11 @@ class WeeklyActivities:
                 ticket = apprentice_search.offer(self.owner, self.game)
                 if ticket:
                     self.button(
-                        (312, 9, 182, 32), "A friend calls", ("search_open", ticket),
+                        (187, 9, 122, 32), "Friend calls", ("search_open", ticket),
                         tooltip="Hear what your friend has to say before you decide.",
                     )
+            from .day_plans import visible
+
             bookings = {item["id"] for item in all_rows if item["kind"] == "assessment"}
             self.rows = [
                 row
@@ -678,10 +709,7 @@ class WeeklyActivities:
                 and row["period"] == self.period
                 and (not self.meetings or row["kind"] == "meeting")
                 and row.get("review_booking") not in bookings
-                and (
-                    not row.get("private")
-                    or row["leader"] == self.game.clan.your_cat.ID
-                )
+                and visible(row, self.game.clan.your_cat, group)
             ]
             self.rows.sort(
                 key=lambda row: (
@@ -869,6 +897,10 @@ class WeeklyActivities:
                 detail += "<br><br><b>Participants</b><br>" + escape(
                     ", ".join(str(cat.name) for cat in people)
                 )
+            destination = row.get("destination")
+            if (isinstance(destination, dict) and destination.get("name") and not row.get("refuge_task")
+                    and row["kind"] in ("med", "hunting", "border")):
+                detail += "<br><br><b>Destination</b><br>" + escape(str(destination["name"]))
             answer = row["requests"].get(self.game.clan.your_cat.ID)
             error = (
                 activities.request_error(self.owner, self.game, row)
@@ -976,6 +1008,10 @@ class WeeklyActivities:
             )
             detail += "<br>Withdraw this request before changing temporary supervision."
         self.details = self.text((14, 78, 374, 240), detail, container=right)
+        if row:
+            from wilder_worlds_core.name_cards import set_context
+
+            set_context(self.details, people, whole=False)
         can_go = (
             continuing or camp_duty or active and not error and (approved or assigned)
         )
@@ -990,7 +1026,9 @@ class WeeklyActivities:
             )
         elif can_go:
             label = (
-                "Continue assessment"
+                "Spend time together"
+                if row.get("companions")
+                else "Continue assessment"
                 if row["kind"] == "assessment"
                 else "Leave camp"
                 if row["kind"] == "meeting"
@@ -1069,7 +1107,7 @@ class WeeklyActivities:
         elif (
             row
             and not self.past
-            and "mentor_lesson" in row
+            and ("mentor_lesson" in row or row.get("arranged"))
             and row["status"] == "planned"
             and time_slots.reserved(row)
             and self.game.clan.your_cat.ID in row["participants"]
@@ -1105,7 +1143,7 @@ class WeeklyActivities:
             if keys:
                 self.text((170, 606, 245, 32), "PgUp/PgDn to read details.", small=True)
         else:
-            notice = "The Clan will finish its work when you skip the week."
+            notice = "Play one day. Events cover the rest of the week."
             if keys:
                 notice += " PgUp/PgDn to read details."
             self.text((175, 603, 500, 34), notice, small=keys)
@@ -1137,7 +1175,7 @@ class WeeklyActivities:
         ):
             self.dismiss(event)
             return True
-        if ui.page_details(event, self.details):
+        if self.details is not None and ui.page_details(event, self.details):
             return True
         keyboard_action = ui.keyboard(
             event,
@@ -1166,6 +1204,26 @@ class WeeklyActivities:
         if keyboard_action is None and not element.is_enabled:
             return True
         try:
+            if action[0] == "planner":
+                from .outing_planner import handle
+
+                handle(self, action)
+                return True
+            if action[0] in ("requests", "plans"):
+                self.show_requests = action[0] == "requests"
+                self.draw()
+                return True
+            if action[0] == "sender":
+                from scripts.game_structure.game.switches import Switch, switch_set_value
+                from wilder_worlds_core import camp_social_invites
+
+                if any(cat.ID == action[1] for cat, _ in camp_social_invites.requests(self.owner, self.game)):
+                    self.close(focus=False)
+                    switch_set_value(Switch.cat, action[1])
+                    self.screen.change_screen(GameScreen.PROFILE)
+                else:
+                    self.draw()
+                return True
             if action[0] == "search_open":
                 if action[1] != apprentice_search.offer(self.owner, self.game):
                     raise activities.ActivityError("Your friend is no longer waiting here.")
@@ -1251,22 +1309,12 @@ class WeeklyActivities:
                 return True
             if action[0] == "period":
                 self.period = action[1]
+                if not self.past and not self.meetings and self.period in ("dusk", "night"):
+                    from .day_plans import roster
+
+                    roster(self.owner, self.game, self.period, notice=True)
                 self.selected = None
                 self.notice = ""
-                self.draw(focus=action)
-                return True
-            if action[0] == "save":
-                self.screen.save_button.save_game(self.screen)
-                from scripts.game_structure.game.switches import (
-                    Switch,
-                    switch_get_value,
-                )
-
-                self.notice = (
-                    "Saved."
-                    if switch_get_value(Switch.saved_clan)
-                    else "The save did not complete. Check the save message before continuing."
-                )
                 self.draw(focus=action)
                 return True
             if action[0] == "ask":

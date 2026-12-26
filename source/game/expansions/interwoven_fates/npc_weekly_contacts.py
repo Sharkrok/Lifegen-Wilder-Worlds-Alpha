@@ -53,6 +53,13 @@ def visit(owner, game, first, second, pair, rng):
     if (not isinstance(previous, dict) or type(previous.get("tick", -8)) is not int
             or now - previous.get("tick", -8) < 2 or not eligible(owner, game, first, second, pair)):
         return None
+    periods = ("daytime", "dusk", "night") if pair["stage"] == "friends" else ("dusk", "night", "night")
+    if "the-warriors-path" in getattr(getattr(game, "_wilder_worlds_runtime", None), "selected", ()):
+        from expansions.the_warriors_path.time_slots import departure_error
+
+        periods = [p for p in periods if not any(departure_error(c, p, game) for c in (first, second))]
+        if not periods:
+            return None
     with moving(game, owner, rng=rng, participants=(first, second)):
         opinions = _opinions(first, second)
         if min(row["like"] + row["trust"] for row in opinions) < -30:
@@ -129,7 +136,7 @@ def visit(owner, game, first, second, pair, rng):
 
         speaker = rng.choice((first, second))
         topic, words = meeting_words(stage, family, war, strained, rng, speaker)
-        period = rng.choice(("daytime", "dusk", "night") if stage == "friends" else ("dusk", "night", "night"))
+        period = rng.choice(periods)
         updated[KEY] = dict(tick=now, scene=scene, war=war, topic=topic, words=words, period=period, speaker=speaker.ID)
         saved = records.store(updated, first, second, expected_revision=pair["revision"])
         text = f"{first.name} and {second.name} {scene}. {speaker.name} murmurs, “{words}”"

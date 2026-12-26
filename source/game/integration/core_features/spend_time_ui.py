@@ -696,6 +696,21 @@ def add_entry(screen):
             entry = button((465, 106, 122, 32), 'Spend Time', tooltip=tip)
             screen.profile_elements['ww_spend'] = entry
         screen._ww_spend_time_button = entry
+        # Looking at a profile must not create relationships or use a turn.
+        try:
+            invitation = spend_time.Invitation(clan, clan.your_cat, target, spend_time.calendar(game))
+            blocked = camp_refusal(invitation)
+            if not blocked and not invitation.region and (not target.in_camp or not clan.your_cat.in_camp):
+                blocked = "Spend Time is available when both cats are back at camp."
+            if not blocked and camp_social_invites.pending(clan.your_cat, target, game):
+                tip = "You have an invitation from this cat. Open Spend Time to answer."
+        except ValueError as error:
+            blocked = str(error)
+        if blocked:
+            entry.disable()
+        else:
+            entry.enable()
+        entry.set_tooltip(blocked or tip or "")
 
 
 def open_shortcut(event):
@@ -763,6 +778,9 @@ def install(owner):
                 and ((event.type == pygame_gui.UI_BUTTON_START_PRESS and event.ui_element is entry)
                      or open_shortcut(event))):
             try:
+                add_entry(screen)
+                if not entry.is_enabled:
+                    return None
                 invitation = spend_time.Invitation.open(game, screen.the_cat)
             except ValueError:
 
