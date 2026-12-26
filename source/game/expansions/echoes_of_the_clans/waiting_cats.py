@@ -186,4 +186,4 @@ def reply(row, cat, target, report):
     if news:
         return f"You tell {cat.name} what you heard. “{news.rstrip('.')}.” " + (
             "You sit quietly together for a while." if "died" in news else "By the time you finish, a few more cats have edged closer.")
-    return f"You describe the crowd beneath the Great Oak. {cat.name} settles down beside you, eager to hear the rest."
+    return f"You describe the crowd around the Great Rock. {cat.name} settles down beside you, eager to hear the rest."

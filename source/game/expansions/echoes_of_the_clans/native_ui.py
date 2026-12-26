@@ -171,7 +171,7 @@ def gathering_floor(game, scene, row):
         ui.text(window, (22, 85, 502, 42), "<b>" + title + "</b>")
         options = requests if asking else offers
         hint = ("Choose a place or turn down an invitation." if asking else
-                "Left and right are as you see them on the island.")
+                "Left and right are as you see them at Fourtrees.")
         if not options:
             hint = ("No one’s beckoning you over right now." if asking else
                     "There’s no room beside a familiar face. You can still mingle or sit on your own.")
@@ -275,7 +275,7 @@ def active(
     )
     game._gathering_island_scene = scene
     tabs = (
-        ("island", "Island", ButtonStyles.MENU_LEFT),
+        ("island", "Fourtrees", ButtonStyles.MENU_LEFT),
         ("news", ("Speeches" if row else "Choose a seat") if before else "Clan news", ButtonStyles.MENU_MIDDLE),
         ("delegates", "Attending cats", ButtonStyles.MENU_RIGHT),
     )
@@ -540,6 +540,37 @@ def sprite(scene, container, cat, x, y, size=45, *, paw_anchor=False):
     return button.button
 
 
+def fourtrees_background(art, placements):
+    """The clearing has a transparent sky. Put the full moon behind the branches."""
+    import pygame
+    from random import Random
+
+    image = pygame.Surface(art.get_size())
+    for y in range(art.get_height()):
+        light = max(0, min(90, y - 68))
+        pygame.draw.line(image, (24 + light // 2, 31 + light * 2 // 3, 61 + light * 2 // 3),
+                         (0, y), (art.get_width(), y))
+    moon = (112, 116)
+    glow = pygame.Surface(art.get_size(), pygame.SRCALPHA)
+    for radius in range(55, 15, -1):
+        pygame.draw.circle(glow, (165, 208, 227, (55 - radius) * 3), moon, radius)
+    image.blit(glow, (0, 0))
+    rng = Random("Fourtrees")
+    for _ in range(104):
+        image.set_at((rng.randrange(30, 270), rng.randrange(69, 166)),
+                     rng.choice(((170, 190, 213), (246, 237, 202))))
+    pygame.draw.circle(image, (185, 215, 224), moon, 17)
+    pygame.draw.circle(image, (253, 243, 207), moon, 16)
+    for x, y, radius in ((103, 112, 3), (107, 108, 2), (117, 125, 3), (122, 121, 1)):
+        pygame.draw.circle(image, (236, 229, 201), (x, y), radius)
+    image.blit(art, (0, 0))
+    shadows = pygame.Surface(art.get_size(), pygame.SRCALPHA)
+    for pos in placements.values():
+        pygame.draw.ellipse(shadows, (20, 18, 35, 90), (pos["x"] - 6, pos["y"] - 1, 13, 3))
+    image.blit(shadows, (0, 0))
+    return image
+
+
 def island_view(game, scene):
     import pygame
     import pygame_gui
@@ -553,21 +584,6 @@ def island_view(game, scene):
     crop = pygame.Rect(ART_CROP)
     artwork_height = round(ACTIVE_CONTENT_WIDTH * crop.height / crop.width)
     artwork = pygame.Rect(ACTIVE_CONTENT_X, 82, ACTIVE_CONTENT_WIDTH, artwork_height)
-    season = game.clan.current_season.lower().replace("-", "")
-    if season not in ("newleaf", "greenleaf", "leaffall", "leafbare"):
-        season = "greenleaf"
-    theme = "dark" if game_setting_get("dark mode") else "light"
-    biome, camp = VENUE.split("/")
-    image = load_image(
-        f"resources/images/camp_bg/clancat/{biome}/{season}_{camp}_{theme}.png"
-    )
-    scaled_artwork = ui_scale(artwork.copy())
-    pygame_gui.elements.UIImage(
-        scaled_artwork,
-        pygame.transform.scale(image.subsurface(crop), scaled_artwork.size),
-        manager=MANAGER,
-        container=scene["window"],
-    )
     report = scene["report"]
     from .gathering_observations import observe
 
@@ -576,10 +592,23 @@ def island_view(game, scene):
 
     player = game.clan.your_cat
     placements = places(report, player, evening(player, report))
+    image = fourtrees_background(
+        load_image(f"resources/images/ww_locations/{VENUE}.png"), placements
+    )
+    scaled_artwork = ui_scale(artwork.copy())
+    pygame_gui.elements.UIImage(
+        scaled_artwork,
+        pygame.transform.scale(image.subsurface(crop), scaled_artwork.size),
+        manager=MANAGER,
+        container=scene["window"],
+    )
+    healers = sum(p["role"] in ("medicine cat", "medicine cat apprentice") for p in placements.values())
     for identifier, pos in sorted(placements.items(), key=lambda item: item[1]["y"]):
         x = artwork.x + round((pos["x"] - crop.x) * artwork.width / crop.width)
         y = artwork.y + round((pos["y"] - crop.y) * artwork.height / crop.height)
-        size = 42 if pos["zone"] == "leaders" else 40
+        size = 46 if pos["zone"] == "leaders" else 40
+        if healers > 4 and pos["role"] in ("medicine cat", "medicine cat apprentice"):
+            size = 28
         sprite(
             scene,
             scene["window"],
@@ -1701,7 +1730,7 @@ def gv_invitation(game, report):
             + ("is" if len(apps) == 1 else "are")
             + " allowed to come with you."
         )
-    text += "<br><br>The delegates are ready to cross the fallen tree to the island."
+    text += "<br><br>The Clans are gathering in the hollow at Fourtrees."
     scene["body_text"] = gv_text(window, (15, 45, 400, 130), text)
     scene["go"] = gv_button(window, (95, 185, 220, 32), "Go to the Gathering!")
 
@@ -1848,11 +1877,11 @@ def gv_farewell(game, report):
     verdict = report.get("hearing_outcome")
     if verdict:
         farewell = (
-            "The Clans exchange farewells and cross the fallen tree.<br><br>"
+            "The Clans exchange farewells and head up the slope.<br><br>"
             + escape(verdict)
         )
     else:
-        farewell = "The last voices fade beneath the Great Oak. Friends exchange farewells, apprentices find their mentors, and the Clans cross the fallen tree one by one. The island grows quiet as everyone returns home."
+        farewell = "Friends exchange farewells and apprentices find their mentors. One by one, the Clans slip away between the oaks. The hollow falls quiet."
     for row in report.get("diplomatic_outcomes", ()):
         farewell += "<br><br>" + escape(row["text"])
     results = []

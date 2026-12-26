@@ -2,45 +2,86 @@ from hashlib import sha256
 from random import Random
 
 
-VENUE = "forest/camp3"
-ART_CROP = (0, 37, 345, 230)
+VENUE = "fourtrees"
+ART_CROP = (0, 68, 300, 200)
 
-LEADER_PERCHES = ((131, 122), (148, 118), (165, 114), (182, 111), (199, 107))
-GROUND_ROWS = (
-    (112, (63, 83, 103)),
-    (130, (42, 61, 99, 241, 318)),
-    (148, (36, 54, 72, 89, 106, 195, 212, 230, 294, 312)),
-    (166, (74, 127, 145, 163, 181, 199, 217, 235)),
-    (185, (84, 136, 154, 172, 190, 207, 265, 283, 300)),
-    (205, (38, 55, 73, 90, 107, 153, 170, 188, 206, 223, 246, 264, 282, 300, 321)),
-    (224, (105, 157, 175, 197, 216, 235, 330)),
-    (244, (72, 90, 108, 125, 208, 226, 244, 310)),
-    (252, (262, 281, 298)),
+# Paw positions on the 300-pixel artwork, from the crest to the foot of the rock.
+LEADER_PERCHES = (
+    (151, 146), (157, 161), (183, 130), (138, 162), (174, 150), (165, 135),
+    (188, 143), (144, 155), (164, 151),
 )
-GROUND = tuple((x, y) for y, row in GROUND_ROWS for x in row)
-CLAN_ANCHORS = ((76, 188), (162, 212), (274, 222), (171, 157), (294, 188), (90, 232))
-ROLE_ANCHORS = {"deputies": (126, 150), "medicine": (228, 158)}
-INTERACTION_ANCHORS = ((155, 169), (225, 172), (182, 201), (259, 205))
+DEPUTIES = ((123, 177), (135, 193), (106, 179), (141, 177), (115, 191), (104, 195))
+MEDICINE = ((155, 211), (169, 206), (181, 212), (194, 206))
+CLAN_ANCHORS = ((63, 215), (115, 232), (218, 233), (167, 239), (245, 207), (79, 243))
+ROLE_ANCHORS = {"deputies": (123, 186), "medicine": (174, 207)}
+INTERACTION_ANCHORS = ((133, 230), (212, 226), (168, 242), (91, 218))
+
+
+def medicine_places(count):
+    """Stagger a second row when the healers and their apprentices fill the first."""
+    if count <= len(MEDICINE):
+        return MEDICINE
+    columns = (count + 1) // 2
+    return tuple(
+        (round(151 + col * 42 / (columns - 1)) + 3 * row, 201 + 12 * row)
+        for row in range(2) for col in range(columns)
+    )
+
+
+def on_grass(x, y):
+    """Keep the audience off the rock, tree roots and foreground branches."""
+    # These are safe paw positions. The edges include room for a raised tail
+    # and the full width of a 40-pixel sprite, even when facing the other way.
+    if not (44 <= x <= 259 and 193 <= y <= 263):
+        return False
+    if y >= 257:
+        return 148 <= x <= 184
+    if y >= 248:
+        return 89 <= x <= 186
+    if y >= 239:
+        return 66 <= x <= 188 or 216 <= x <= 240
+    if y >= 211 and x > 250:
+        return False
+    if x < 94:
+        return y >= 202
+    if x > 205:
+        return y >= 195
+    return y >= (210 if x < 143 else 225)
+
+
+AUDIENCE = tuple(
+    (x, y) for y in (197, 207, 218, 230, 242, 254)
+    for x in range(44 + y % 8, 260, 12)
+    if on_grass(x, y)
+)
+
+# Leave gaps at the edges of the groups so a late arrival can still sit down.
+OPENINGS = ((212, 197), (44, 203), (45, 235), (171, 262), (104, 255), (240, 247))
 
 
 def open_seat(positions, ident):
-    """Check both sides of a cat against the paw positions drawn on the island."""
+    """Check both sides of a cat against the paw positions drawn at Fourtrees."""
     cat = positions.get(ident)
     if not cat or cat["zone"] == "leaders":
         return None
-    y = cat["y"] + 2
-    choices = []
-    for side in (-1, 1):
-        # A 40-pixel sprite spans 19 artwork units, including transparent edges.
-        # Only the intended neighbours should overlap.
-        x = cat["x"] + 11 * side
-        if not (25 <= x <= 324 and 116 <= y <= 255) or (107 < x < 230 and y < 144):
-            continue
-        gap = min((max(abs(p["x"] - x), abs(p["y"] - y))
-                   for i, p in positions.items() if i != ident), default=100)
-        if gap >= 19:
-            choices.append((gap, x, y))
-    return max(choices)[1:] if choices else None
+    # Try level ground first, then a step ahead or behind in a staggered group.
+    # Leave a full sprite's width between the new seat and every other neighbour.
+    for dy in (2, -4, 5):
+        y = cat["y"] + dy
+        choices = []
+        for side in (-1, 1):
+            x = cat["x"] + 11 * side
+            if not on_grass(x, y):
+                continue
+            gap = min(
+                ((p["x"] - x)**2 + (p["y"] - y)**2
+                 for i, p in positions.items() if i != ident), default=10000
+            )
+            if gap >= 16**2:
+                choices.append((gap, x, y))
+        if choices:
+            return max(choices)[1:]
+    return None
 
 
 def clustered(report, positions, player_id):
@@ -48,26 +89,27 @@ def clustered(report, positions, player_id):
     rng = Random(f"{report['id']}|clearing")
     placed = {}
     partners = {}
+    for i, p in positions.items():
+        if p["zone"] == "leaders" or p.get("role") in ("deputy", "medicine cat", "medicine cat apprentice"):
+            placed[i] = p["x"], p["y"]
+
     for pair in report.get("seating_connections", ()):
         if len(pair) != 2:
             continue
         a, b = pair
         if player_id in pair or a in partners or b in partners or a == b:
             continue
-        if all(i in positions and positions[i]["zone"] != "leaders" for i in pair):
+        if all(i in positions and i not in placed for i in pair):
             partners[a], partners[b] = b, a
 
     def clearance(x, y, ignore=None):
         return min(((x - px)**2 + (y - py)**2 for i, (px, py) in placed.items()
                     if i != ignore), default=9999)
 
-    for i, p in positions.items():
-        if p["zone"] == "leaders":
-            placed[i] = p["x"], p["y"]
-
     def next_to(friend):
         a, b = placed[friend]
         choices = [(a + dx, b + dy) for dx in (-9, 9) for dy in (-4, 2, 4)]
+        choices = [point for point in choices if on_grass(*point)]
         rng.shuffle(choices)
         return max(choices, key=lambda point: clearance(*point, ignore=friend))
 
@@ -80,25 +122,25 @@ def clustered(report, positions, player_id):
             continue
         p = positions[i]
         bx, by = p["base"]
-        x = max(32, min(319, round(.63 * p["x"] + .37 * bx) + rng.randint(-4, 4)))
+        x = round(.63 * p["x"] + .37 * bx) + rng.randint(-4, 4)
         y = round(.63 * p["y"] + .37 * by) + rng.randint(-4, 4)
-        # Keep paws on dry ground below the pool and off the leaders' rock.
-        if 107 < x < 230:
-            y = max(y, 146)
-        y = max(119, min(250, y))
-        best = None
+        if not on_grass(x, y):
+            x, y = min(AUDIENCE, key=lambda slot: (slot[0] - x)**2 + (slot[1] - y)**2)
+        best = (-1, x, y)
         for radius in range(0, 46, 3):
             for _ in range(6 if radius else 1):
                 a = x + rng.randint(-radius, radius)
                 b = y + rng.randint(-radius, radius)
-                if not (32 <= a <= 319 and 118 <= b <= 252) or (107 < a < 230 and b < 144):
+                if not on_grass(a, b):
+                    continue
+                if any(max(abs(a - u), abs(b - v)) < 16 for u, v in OPENINGS):
                     continue
                 score = clearance(a, b)
-                if best is None or score > best[0]:
+                if score > best[0]:
                     best = score, a, b
-                if score >= 12**2:
+                if score >= 10**2:
                     break
-            if best and best[0] >= 12**2:
+            if best[0] >= 10**2:
                 break
         _, a, b = best
         placed[i] = a, b
@@ -154,7 +196,7 @@ def layout(report):
         (str(report.get("id")) + "|" + str(report.get("moon"))).encode()
     ).digest()
     rng = Random(int.from_bytes(seed[:8], "big"))
-    ground = list(GROUND)
+    ground = list(AUDIENCE)
     rng.shuffle(ground)
     available = ground.copy()
     zones = {
@@ -195,6 +237,14 @@ def layout(report):
     for ident, perch in zip(leaders.values(), LEADER_PERCHES):
         put(ident, "leaders", perch, perch)
 
+    healers = medicine_places(sum(zone == "medicine" for zone in roles.values()))
+    for zone, points in (("deputies", DEPUTIES), ("medicine", healers)):
+        members = (i for i in roles if roles[i] == zone)
+        for point, ident in zip(points, members):
+            put(ident, zone, point, ROLE_ANCHORS[zone])
+        for ident in members:
+            put_on_ground(ident, zone, ROLE_ANCHORS[zone])
+
     graph = {}
     for ids in social:
         for ident in ids:
@@ -225,7 +275,8 @@ def layout(report):
         )
         pair_index += 1
         for ident in sorted(component):
-            put_on_ground(ident, zone, anchor)
+            if ident not in placements:
+                put_on_ground(ident, zone, anchor)
 
     for ident, row in roster.items():
         if ident not in placements:
