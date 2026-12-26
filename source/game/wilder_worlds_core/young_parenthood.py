@@ -50,6 +50,22 @@ def apprentice_peers(first, second):
     return True
 
 
+def courtship_age_allowed(first, second):
+    """Check new pairings even when manual selection bypasses automatic limits."""
+    if min(first.moons, second.moons) < 6:
+        return False
+    if young(first) or young(second):
+        return apprentice_peers(first, second)
+    if second.ID in first.mate and first.ID in second.mate:
+        return True
+    if apprentice(first) or apprentice(second):
+        return apprentice_peers(first, second)
+    younger, older = sorted((first, second), key=lambda cat: cat.moons)
+    senior = older.age == "senior" or older.moons >= 120
+    retired = older.status.rank == "elder" and older.moons >= 48
+    return younger.moons >= 24 or not (senior or retired)
+
+
 def tick(game):
     return Calendar.load(
         game.clan.age, getattr(game.clan, "_ww_weekly_clock", None)

@@ -1951,13 +1951,11 @@ class Cat:
         if self.status.is_outsider != other_cat.status.is_outsider and (not _ww_external_pair):
             return False
         # check for age
+        from wilder_worlds_core.young_parenthood import courtship_age_allowed
+        if not courtship_age_allowed(self, other_cat):
+            return False
         if age_restriction:
             if (self.moons < 14 or other_cat.moons < 14) and (not for_love_interest):
-                return False
-            # the +1 is necessary because both might not already be aged up
-            # if only one is aged up at this point, later they are more moons apart than the setting defined
-            # constants.CONFIG boolean "override_same_age_group" disables the same-age group check.
-            if (constants.CONFIG['mates'].get('override_same_age_group', False) or self.age != other_cat.age) and abs(self.moons - other_cat.moons) > constants.CONFIG['mates']['age_range'] + 1:
                 return False
         if (not self.age.can_have_mate() or not other_cat.age.can_have_mate()) and self.age != other_cat.age:
             return False
@@ -1990,14 +1988,15 @@ class Cat:
         if not (_ww_local_realm and self.dead and other_cat.dead) and (self.dead or other_cat.dead or ((self.status.is_outsider or other_cat.status.is_outsider) and (not _ww_local_outsider))):
             return False
         # check age. allow adolescents to flirt with each other. prevent kittens and newborns from flirting
+        from wilder_worlds_core.young_parenthood import courtship_age_allowed
+        if not courtship_age_allowed(self, other_cat):
+            return False
         if age_restriction:
             if self.moons < 12 or other_cat.moons < 12:
                 if self.age in ['adolescent'] or other_cat.age in ['adolescent']:
                     if self.age != other_cat.age:
                         return False
             if self.age in ['newborn', 'kitten'] or other_cat.age in ['newborn', 'kitten']:
-                return False
-            if (constants.CONFIG['mates'].get('override_same_age_group', False) or self.age != other_cat.age) and abs(self.moons - other_cat.moons) > constants.CONFIG['mates']['age_range'] + 1:
                 return False
         # check for mentor
         is_former_mentor = other_cat.ID in self.former_apprentices or self.ID in other_cat.former_apprentices
