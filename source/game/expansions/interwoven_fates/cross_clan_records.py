@@ -166,15 +166,12 @@ def store(record, first, second, *, expected_revision):
         if reactions:
             updated["mate_reactions"] = reactions
     updated["revision"] = revision + 1
-    previous = [deepcopy(cat.history.beginning) for cat in (first, second)]
+    previous = [cat.history.beginning for cat in (first, second)]
     try:
         for cat in (first, second):
-            beginning = (
-                deepcopy(cat.history.beginning)
-                if cat.history.beginning is not None
-                else {}
-            )
-            beginning.setdefault(KEY, {})[updated["key"]] = deepcopy(updated)
+            beginning = dict(cat.history.beginning or {})
+            beginning[KEY] = dict(beginning.get(KEY, {}))
+            beginning[KEY][updated["key"]] = deepcopy(updated)
             cat.history.beginning = beginning
     except Exception:
         for cat, old in zip((first, second), previous):

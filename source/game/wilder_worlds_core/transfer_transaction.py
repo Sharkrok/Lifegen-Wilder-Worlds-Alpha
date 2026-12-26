@@ -33,7 +33,7 @@ CLAN_FIELDS = (
 
 
 @contextmanager
-def moving(game, owner, *, rng, participants=None):
+def moving(game, owner, *, rng, participants=None, meeting=False):
     from scripts.cat_relations.inheritance import Inheritance
 
     # A first encounter can only change the two cats who meet. A later
@@ -59,7 +59,6 @@ def moving(game, owner, *, rng, participants=None):
     owned = {
         id(value): value
         for value in [
-            *histories,
             *skills,
             *inheritance_registry.values(),
             *(cat.status for cat in cats),
@@ -68,6 +67,9 @@ def moving(game, owner, *, rng, participants=None):
         ]
     }
     graph = Graph()
+    checkpoint = graph.history if meeting else graph.object
+    for history in histories:
+        checkpoint(history)
     for value in owned.values():
         graph.object(value)
     cat_states = [

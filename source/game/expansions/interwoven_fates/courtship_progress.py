@@ -110,7 +110,7 @@ def encounter_opportunity(beginning, moon, rng):
         raise ValueError("Saved encounter date needs review")
     if old == moon:
         return dict(status="already_checked", opportunity=False)
-    updated = deepcopy(beginning) if beginning is not None else {}
+    updated = dict(beginning or {})
     updated["brook_cross_encounter_checked_moon"] = moon
     return dict(
         status="checked",

@@ -1,4 +1,5 @@
 import logging, random
+from contextlib import contextmanager, ExitStack
 from integration.quarter_moon.clock import Calendar
 from wilder_worlds_core import clan_wars
 from wilder_worlds_core.clan_relations import groups
@@ -238,7 +239,7 @@ def encounter(game, actor, *, expected_clan, expected_tick, rng=random):
         or not available(partner, game)
     ):
         return dict(status="partner_unavailable")
-    with moving(game, owner, rng=rng, participants=(actor, partner)):
+    with moving(game, owner, rng=rng, participants=(actor, partner), meeting=True):
         other = current_group(partner, game.clan)
         setting = environment.capture(game, actor)
         result = progress.encounter(
@@ -298,6 +299,34 @@ def encounter(game, actor, *, expected_clan, expected_tick, rng=random):
         return result
 
 
+@contextmanager
+def _meeting_guard(game, owner, first, second, rng):
+    # A missed visit writes only the pair record, which stores both copies
+    # atomically. Other cats can be affected only once a meeting takes place.
+    # Creating a missing relationship can itself change either cat, so take
+    # the full checkpoint up front in that case.
+    before, draws = random.getstate(), rng.getstate()
+    with ExitStack() as stack:
+        def rewind(kind, error, trace):
+            if kind is not None:
+                random.setstate(before)
+                rng.setstate(draws)
+
+        stack.push(rewind)
+        active = False
+
+        def checkpoint():
+            nonlocal active
+            if not active:
+                stack.enter_context(moving(game, owner, rng=rng, meeting=True))
+                active = True
+
+        if (second.ID not in getattr(first, "relationships", {})
+                or first.ID not in getattr(second, "relationships", {})):
+            checkpoint()
+        yield checkpoint
+
+
 def meeting(
     game, first, second, *, expected_clan, expected_tick, expected_revision, rng=random
 ):
@@ -311,7 +340,7 @@ def meeting(
         or pair.get("revision", 0) != expected_revision
     ):
         raise ValueError("The saved courtship bond changed")
-    with moving(game, owner, rng=rng):
+    with _meeting_guard(game, owner, first, second, rng) as checkpoint:
         progress._pair(pair, first, second, game.clan.age)
         if pair.get("processed_moon") == game.clan.age:
             return dict(status="already_processed")
@@ -344,6 +373,7 @@ def meeting(
         discovery = None
         promised = conceived = False
         if result["status"] == "meeting":
+            checkpoint()
             from wilder_worlds_core import hideaways
 
             updated.pop("meeting_place", None)
