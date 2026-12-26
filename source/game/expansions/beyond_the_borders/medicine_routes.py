@@ -4,6 +4,31 @@ from wilder_worlds_core.services import rank
 from wilder_worlds_core.hearing_jurisdiction import member
 
 
+# Choose the type of ground first. Extra neighbors should not make a
+# healer more likely to travel to the edge of the territory.
+EXPOSED = frozenset({
+    "well", "river_edge", "ww_old_nest", "ww_gullcliffs", "ww_rookery",
+    "ww_tideline", "ww_eagle_ledge", "ww_waterfall", "ww_ford",
+    "ww_horse_place", "ww_stepping_stones", "city_railway", "city_rooftops",
+})
+
+
+def herb_routes(sites, rng):
+    sheltered, exposed, borders = [], [], []
+    for site in sites:
+        if site.get("category") == "border" or site.get("neighbor"):
+            borders.append(site)
+        elif site["id"] in EXPOSED or site.get("category") == "cave" or site.get("terrain"):
+            exposed.append(site)
+        else:
+            sheltered.append(site)
+    for group in (sheltered, exposed, borders):
+        rng.shuffle(group)
+    # Keep every fallback available if the preferred route fails its departure checks.
+    interior = exposed + sheltered if rng.randrange(8) == 0 else sheltered + exposed
+    return borders + interior if rng.randrange(20) == 0 else interior + borders
+
+
 def gathering_locations(routes, herb, info):
     residence = routes.residence() if routes.residence is not None else None
     if residence is not None and residence["kind"] not in ("home", "foreign"):

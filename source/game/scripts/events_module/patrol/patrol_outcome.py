@@ -363,6 +363,10 @@ class PatrolOutcome:
             body = False
         results = []
         catnames = []
+        from wilder_worlds_core.leader_mortality import remaining_casualties
+        cats_to_kill = remaining_casualties(self, patrol, cats_to_kill)
+        if not cats_to_kill:
+            return ''
         for _cat in cats_to_kill:
             if _cat.dead:
                 continue

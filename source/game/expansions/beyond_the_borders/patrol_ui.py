@@ -150,9 +150,9 @@ class PatrolDestinationWindow(TerritoryWindow):
                         self.provider("patrol-sites")(self.kind) if self.kind else []
                     )
                 if self.kind == "border":
-                    self.border_reports = weekly_border_reports(self.snapshot, clock)
+                    self.border_reports = weekly_border_reports(self.snapshot, clock, self.activity_time().get("period"))
                 elif self.kind == "med":
-                    reports = weekly_border_reports(self.snapshot, clock)
+                    reports = weekly_border_reports(self.snapshot, clock, self.activity_time().get("period"))
                     self.border_reports = {
                         site["id"]: reports[site["id"]]
                         for site in sites
@@ -230,7 +230,7 @@ class PatrolDestinationWindow(TerritoryWindow):
                 self.named_button((x, y, 345, 40), site["name"], ("report", site_id))
                 self.text(
                     (x, y + 45, 345, 65),
-                    "Already patrolled this week\nView patrol report",
+                    "Already patrolled at this time\nView patrol report",
                 )
             else:
                 self.named_button(
@@ -542,7 +542,13 @@ def expedition_page(clan, clock, row, records, available, names):
     lines = [f"{title} • {row['location']}"]
     if site:
         task = FAMILIES[site["expedition_kind"]]["objective"]
-        lines.append(f"Next step this moon\n{task}.")
+        from .expedition_planning import needs
+
+        family = site["expedition_kind"]
+        minimum = FAMILIES[family]["event"]["min_cats"]
+        lines.append(f"Next step this moon\n{task}. Bring at least {minimum} cats. "
+                     f"Look for {needs(family)[1]}. Choose your team in Patrols, then open "
+                     "Expeditions and select Plan follow-up.")
     elif row["attempt"] is None and clock.moon > due:
         lines.append("The time to send a patrol has passed.")
     elif clock.moon < due:
@@ -615,6 +621,7 @@ class ExpeditionReportsWindow(PatrolDestinationWindow):
             )
             self.reports = list(reversed(expedition_history(self.snapshot, clock)))
             self.expeditions = expedition_reports(self.snapshot, clock)
+            self.reports.sort(key=lambda row: (row["attempt"] or row["source"]) not in self.expeditions)
             if self.has_mediator:
                 self.expeditions = {
                     key: site
@@ -1011,9 +1018,23 @@ def install_screen(screen_class):
 
     @wraps(original_proceed)
     def proceed(screen, user_input):
-        if getattr(screen.patrol_obj, "_ww_territory_route", None) is None:
+        patrol = screen.patrol_obj
+        route = getattr(patrol, "_ww_territory_route", None)
+        if route is None:
             return original_proceed(screen, user_input)
         try:
+            # Reopening the patrol screen can reset the category selector.
+            # The confirmed outing still belongs to its original departure.
+            category = route.get("category")
+            if (category in ("lifegen", "date") and getattr(patrol, "_ww_personal_time_slot", None)
+                    and switch_get_value(Switch.patrol_category) != category):
+                from expansions.the_warriors_path.time_slots import personal_row
+                from scripts.game_structure.game.switches import switch_set_value
+
+                row = personal_row(patrol, game)
+                if (row["status"] == "active" and row["kind"] == category
+                        and row["source_id"] == patrol.patrol_event.patrol_id):
+                    switch_set_value(Switch.patrol_category, category)
             result = original_proceed(screen, user_input)
         except Exception:
             logger.exception("Native location patrol could not finish")

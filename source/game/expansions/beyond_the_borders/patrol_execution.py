@@ -149,6 +149,7 @@ class PatrolExecution:
                     moon=clock.moon,
                     week=clock.week,
                     neighbor=context["site"].get("neighbor"),
+                    period=context.get("activity_period"),
                 )
             host.commit(state, proposed)
             execution = dict(key=key, path=path, frame=host.frame(), host=host)

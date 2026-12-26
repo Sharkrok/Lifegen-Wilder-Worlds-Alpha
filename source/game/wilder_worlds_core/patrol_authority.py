@@ -240,12 +240,12 @@ def too_young(actor):
 
 
 def work_limit(actor, plans, period):
-    # Finish required assignments before going on a personal outing.
-    # Optional bookings still reserve their own time slot.
+    # A deputy's orders reserve their own shift. Keep lesson and ceremony prerequisites.
     required = [
         row for row in plans
         if actor.ID in row["participants"] and not row.get("optional")
         and row["status"] != "cancelled"
+        and (row["period"] == period or not (row.get("planning_job") or row.get("expedition")))
     ]
     pending = [row for row in required if row["status"] != "completed"]
     if pending:

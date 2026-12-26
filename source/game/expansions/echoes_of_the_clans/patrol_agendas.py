@@ -123,8 +123,14 @@ def _warning(state, report, partner=None):
         return None
     home = player_group(report)
     used = {plan.get("warning") for plan in state.get(KEY, ())}
+    reports = {row["id"]: row for row in state.get("patrol_reports", ())}
     for warning in border_warnings(state, home, report["moon"]):
-        if warning["key"] in used:
+        # A sighting on a hunting trip can be shared without commissioning
+        # a border patrol at a landmark where that patrol cannot go.
+        source = reports.get(warning["key"].rpartition("|")[0], {})
+        if not source.get("border_site") and "border" not in source.get("patrol_types", ()):
+            continue
+        if warning["territory"] == "Fourtrees" or warning["key"] in used:
             continue
         if partner is None or _heard_warning(state, warning, home, partner):
             return warning
@@ -267,14 +273,19 @@ def deadline(plan, clan=None):
     return f"Send {article} {PATROLS[plan['kind']]}{route} by moon {due}."
 
 
-def _matches(plan, patrol):
+def _matches(plan, patrol, reports=()):
+    # Old saves may already have a watch at a non-border site. Let a real
+    # border patrol answer that watch without moving its historical sighting.
+    watch = plan.get("warning")
+    source = next((row for row in reports if watch and row["id"] == watch.rpartition("|")[0]), None)
+    nearby = source and not source.get("border_site") and "border" not in source.get("patrol_types", ())
     kinds = patrol.get("patrol_types", ())
     expected = ("med", "herb_gathering") if plan["kind"] == "med" else (plan["kind"],)
     return (
         patrol.get("public") is True
         and patrol.get("path") == "proceed"
         and patrol.get("patrol_id") not in PRIVATE_VISITS
-        and ("warning" not in plan or patrol.get("territory") == plan["context"])
+        and (not watch or nearby or patrol.get("territory") == plan["context"])
         and (
             "scout_report" not in plan
             or (
@@ -469,7 +480,7 @@ def review(state, moon):
                 and meeting is not None
                 and meeting["moon"] <= moon
                 and meeting["moon"] > origin["moon"]
-                and _matches(row, patrol)
+                and _matches(row, patrol, patrols.values())
                 and _in_time(row, patrol, meeting, reports.values())
                 and type(patrol.get("reported_at")) is int
                 and patrol["reported_at"] <= meeting["moon"]
@@ -827,7 +838,7 @@ def prepare(owner, game, report, *, automatic=False):
             row
             for row in state.get("patrol_reports", ())
             if not border_accounts.private(row)
-            and _matches(plan, row)
+            and _matches(plan, row, state["patrol_reports"])
             and _in_time(plan, row, report, state["reports"])
         ]
         recap = None

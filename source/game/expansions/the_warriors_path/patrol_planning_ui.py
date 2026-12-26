@@ -37,7 +37,7 @@ class PatrolPlanning(WeeklyActivities):
         self.jobs = rules.coverage(self.value, self.owner, self.game, self.target)
         self.version = rules.fingerprint(self.value, self.owner, self.game)
         food = ' Food supply is not enabled.' if self.target['stock'] is None else f" Food: {self.target['stock']:g} available / {self.target['weekly_food']:g} needed this week."
-        self.text((22, 49, 660, 74), escape(f"{self.target['population']} Clan cats. ") + escape(food) + '<br>Cover Dawn and Dusk borders. Hunting needs update as crews return and food supplies change.', small=True)
+        self.text((22, 49, 660, 74), escape(f"{self.target['population']} Clan cats. ") + escape(food) + '<br>Patrol each border daily at dawn and dusk. In leaf-bare the second watch goes out during the day.', small=True)
         self.widgets.append(ui.panel(self.window, (18, 130, 290, 325)))
         self.crew_card = ui.panel(self.window, (318, 130, 365, 325))
         self.widgets.append(self.crew_card)
@@ -55,7 +55,7 @@ class PatrolPlanning(WeeklyActivities):
             self.crew_leader = row['leader'] if row else None
             self.hunt_period = row['period'] if row else 'daytime'
         self.edit_period = selected['period'] if selected['kind'] == 'border' else self.hunt_period
-        self.button((12, 10, 160, 32), time_slots.LABELS[self.edit_period], ('period',), container=self.crew_card, enabled=not blocked and selected['kind'] == 'hunting', tooltip='Choose a free period for this hunting patrol. Border patrols keep their Dawn or Dusk duty.')
+        self.button((12, 10, 160, 32), time_slots.LABELS[self.edit_period], ('period',), container=self.crew_card, enabled=not blocked and selected['kind'] == 'hunting', tooltip='Choose a free period for this hunting patrol. Border patrols keep their assigned shift.')
         available = rules.candidates(self.value, self.owner, self.game, self.edit_period, replacing=row['id'] if row else None)
         names = {cat.ID: str(cat.name) for cat in available}
         self.available_ids = set(names)

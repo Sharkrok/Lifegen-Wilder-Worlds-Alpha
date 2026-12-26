@@ -21,7 +21,7 @@ def text(value):
     return isinstance(value, str) and bool(value.strip())
 
 
-def weekly_border_reports(state, clock):
+def weekly_border_reports(state, clock, period=None):
 
     reports = {}
     for row in state.get("patrols", {}).get("records", {}).values():
@@ -32,6 +32,7 @@ def weekly_border_reports(state, clock):
                 and row.get("neighbor") is not None
             )
             and row["status"] == "completed"
+            and (period is None or row.get("period") in (None, period))
             and (row["moon"], row["week"]) == (clock.moon, clock.week)
         ):
             previous = reports.get(row["site"])
@@ -111,6 +112,7 @@ def validate(state, current_tick=None):
             type(row.get("moon")) is not int
             or row["moon"] < 0
             or "week" not in row
+            or ("period" in row and row["period"] not in ("dawn", "daytime", "dusk", "night"))
             or not text(row.get("site"))
             or row["site"] not in state["sites"]
             or row.get("kind") not in KINDS
@@ -355,6 +357,7 @@ def begin(
     expedition=None,
     leader=None,
     delegate=None,
+    period=None,
 ):
 
     from .territory_records import validate as territory_validate
@@ -375,8 +378,8 @@ def begin(
     clock = Calendar(moon, week)
     if (
         kind == "border" or kind == "med" and neighbor is not None
-    ) and site in weekly_border_reports(state, clock):
-        raise ValueError("This border has already been patrolled this week.")
+    ) and site in weekly_border_reports(state, clock, period):
+        raise ValueError("This border has already been patrolled at that time.")
     if kind == "expedition" and (
         not text(expedition)
         or expedition not in patrol_expeditions.available(state, clock)
@@ -405,6 +408,8 @@ def begin(
         week=week,
         neighbor=neighbor,
     )
+    if period is not None:
+        ledger["records"][key]["period"] = period
     if kind == "expedition":
         ledger["records"][key].update(
             expedition_source=expedition, expedition_leader=leader

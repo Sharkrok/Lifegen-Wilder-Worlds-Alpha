@@ -188,6 +188,14 @@ def survived_attack(event, game):
     row["attempt_saved"] = True
 
 
+def remaining_casualties(outcome, patrol, cats):
+    previous = getattr(patrol, "_ww_survived_patrol_attack", None)
+    if previous is None or previous[0] is not outcome:
+        return cats
+    del patrol._ww_survived_patrol_attack
+    return [cat for cat in cats if cat.ID != previous[1]]
+
+
 def patrol_murder(outcome, patrol, attacker, victim, game, native_history):
 
     lives = counter(victim, game)
@@ -197,7 +205,14 @@ def patrol_murder(outcome, patrol, attacker, victim, game, native_history):
     after = counter(victim, game).remaining
     if victim.dead:
         native_history(victim, patrol, murderer=attacker)
+        rows = (getattr(attacker.history, "murder", None) or {}).get("is_murderer", [])
+        if rows and str(rows[-1].get("victim")) == str(victim.ID):
+            rows[-1]["leader_victim"] = True
         return f"{attacker.name} has murdered {victim.name}."
+    # A patrol can name the same victim in both its murder and death lists.
+    # The leader has already faced this attack, even if a protection saved them.
+    if outcome is not None:
+        patrol._ww_survived_patrol_attack = (outcome, victim.ID)
     lost = max(0, before - after)
     if lost:
         victim.history.add_death(

@@ -156,6 +156,24 @@ def trial_scene(quest, party, *, success=False):
     return f"They reach {quest['destination']}. {line} Should they act now or take a closer look first?"
 
 
+def rest_stop(party, actor, receiver):
+    if actor is None or all(c is not actor for c in party):
+        return None
+    tired = next((c for c in party if c is not actor and (
+        c.injuries or getattr(c, "mood", "") == "tired" or getattr(c, "moons", 0) >= 120)), None)
+    if tired is None:
+        return None
+    if tired is receiver:
+        return (f"“It was my dream. I can still lead us.” {tired.name} won’t lean on you, "
+                "but when you ask where you should stop, a tail points to a hollow beneath the roots. "
+                "You settle there together.")
+    if actor is receiver:
+        return (f"You slow down to let {tired.name} catch up. “Don’t fuss over me. Tell me the dream again.” "
+                "By the time you finish, the whole party has stopped to listen.")
+    return (f"{tired.name} shakes off your offer of a shoulder. “Then help me find a dry place to sleep,” "
+            "you suggest. Two weary ears prick up. “I can do that.”")
+
+
 def party_names(party):
     names = [str(cat.name) for cat in party]
     if len(names) < 3:
@@ -1142,11 +1160,12 @@ class JourneyEngine:
                     party,
                 )
             elif active["progress"] % 3 == 0:
+                pause = rest_stop(party, game.clan.your_cat, receiver)
                 self.notice(
                     owner,
                     game,
                     state,
-                    rng.choice(
+                    pause or rng.choice(
                         [
                             "Rain washes the trail away. “There! I can still smell it under these roots.” One by one, the cats nose their way back onto the path.",
                             "“That way, if you want my advice.” The stranger disappears before anyone can ask why. The travelers go over the dream again.",

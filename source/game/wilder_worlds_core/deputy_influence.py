@@ -16,6 +16,14 @@ def choose(candidates, game, rng, *, group="1"):
             value * family["family_weights"][str(cat.ID)]
             for cat, value in zip(candidates, weights)
         ]
+    from .forest_plot import bid_weight
+    from .hearing_jurisdiction import official
+
+    owner = getattr(game, "cat_class", None)
+    if owner is not None:
+        leader = official(owner, game.clan, group, "leader")
+        weights = [weight * bid_weight(cat, leader, group, game.clan.age)
+                   for cat, weight in zip(candidates, weights)]
     if any(not isfinite(value) or value <= 0 for value in weights):
         raise ValueError("Deputy selection weights must be positive and finite")
 

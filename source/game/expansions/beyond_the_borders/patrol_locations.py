@@ -762,8 +762,8 @@ class PatrolRoutes:
                 )
         elif (
             kind == "border" or kind == "med" and site.get("neighbor") is not None
-        ) and (site_id in weekly_border_reports(current, clock)):
-            raise ValueError("This border has already been patrolled this week.")
+        ) and (site_id in weekly_border_reports(current, clock, period)):
+            raise ValueError("This border has already been patrolled at that time.")
         if family not in DIPLOMACY_FAMILIES and any(
             rank(cat) == "mediator" for cat in cats
         ):
@@ -775,6 +775,13 @@ class PatrolRoutes:
             if period is not None
             else None
         )
+        if (period is not None and field_spent is None
+                and "the-warriors-path" in getattr(getattr(game, "_wilder_worlds_runtime", None), "selected", ())):
+            from expansions.the_warriors_path.time_slots import field_used
+
+            def field_spent(cat, slot):
+                return field_used(cat, slot, game)
+
         for cat in cats:
             if (
                 self.host.owner.all_cats.get(cat.ID) is not cat
@@ -788,7 +795,7 @@ class PatrolRoutes:
                 )
             ):
                 raise ValueError(
-                    "A selected cat is unavailable or has already patrolled this week."
+                    "A selected cat is unavailable at that time."
                 )
             if reason := recorded_outing(current, cat, clock, period):
                 raise ValueError(reason)
@@ -827,7 +834,7 @@ class PatrolRoutes:
             frame=self.host.frame(),
             revision=current["revision"],
         )
-        if field_spent is not None:
+        if period is not None:
             context["activity_period"] = period
         if expedition is not None:
             context.update(

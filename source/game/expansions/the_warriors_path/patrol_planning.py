@@ -32,7 +32,7 @@ def coverage_rows(value, owner, game, group):
     for row in _rows(value):
         if (
             row["group"] != group
-            or row.get("report_order")
+            or row.get("report_order") or row.get("expedition")
             or row["status"] == "cancelled"
             or row["kind"] not in ("border", "hunting")
             or not time_slots.reserved(row)
@@ -77,7 +77,24 @@ def needs(owner, game, value=None):
             )
 
         hunts = max(hunts, completed + ceil(max(0, weekly - stock) / 8))
-    jobs = [dict(key="dawn-border", kind="border", period="dawn", label="Dawn border")]
+    # The timetable represents the recurring daily watch for the current week.
+    season = str(getattr(game.clan, "current_season", "")).casefold().replace("-", "")
+    later = "daytime" if season in ("leafbare", "winter") else "dusk"
+    runtime = getattr(game, "_wilder_worlds_runtime", None)
+    borders = []
+    if group and "beyond-the-borders.patrol-sites" in getattr(runtime, "capabilities", {}):
+        borders = [site for site in runtime.get("beyond-the-borders.patrol-sites")("border")
+                   if site.get("kind") == "clan" and site.get("neighbor")]
+    jobs = []
+    for period in ("dawn", later):
+        for site in borders or [None]:
+            name = site["name"] if site else "border"
+            job = dict(key=period + "-border", kind="border", period=period,
+                       label=time_slots.LABELS[period] + " " + name.split(" - ")[0])
+            if site:
+                job["key"] += "|" + site["id"]
+                job["destination"] = dict(id=site["id"], name=name)
+            jobs.append(job)
     jobs += [
         dict(
             key="hunting-" + str(index + 1),
@@ -87,7 +104,6 @@ def needs(owner, game, value=None):
         )
         for index in range(hunts)
     ]
-    jobs += [dict(key="dusk-border", kind="border", period="dusk", label="Dusk border")]
     return dict(
         group=group, population=population, stock=stock, weekly_food=weekly, jobs=jobs
     )
@@ -109,6 +125,7 @@ def coverage(value, owner, game, target=None):
             for row in available
             if row["id"] not in used
             and row["kind"] == job["kind"]
+            and (not job.get("destination") or row.get("destination", {}).get("id") == job["destination"]["id"])
             and (job["kind"] == "hunting" or row["period"] == job["period"])
         ]
         options.sort(
@@ -241,6 +258,9 @@ def _put(value, job, people, leader, issuer, role, game, *, replaces=None):
             superseded_by=row["id"],
         )
         row["replaces"] = replaces["id"]
+    if job.get("destination"):
+        row["destination"] = deepcopy(job["destination"])
+        row["focus"] = job["destination"]["name"].split(" - ")[0] + " patrol"
     value["plans"].append(row)
     value.pop(KEY, None)
     return row
@@ -269,7 +289,7 @@ def assign(owner, game, job_key, identifiers, leader_id, expected, *, period=Non
         and period != job["period"]
     ):
         raise activities.ActivityError(
-            "Border coverage must keep its Dawn or Dusk time."
+            "Keep each border patrol at its assigned time."
         )
     if (
         not 2 <= len(identifiers) <= 6
@@ -349,7 +369,9 @@ def suggest(value, owner, game, *, issuer=None):
             and activities.fit(cat, group, game)
         ]
 
-        pool = {cat.ID for cat in pool[:-2]}
+        if "beyond-the-borders.patrol-sites" not in getattr(getattr(game, "_wilder_worlds_runtime", None), "capabilities", {}):
+            pool = pool[:-2]
+        pool = {cat.ID for cat in pool}
     for job in coverage(value, owner, game):
         if job["ready"]:
             continue
@@ -401,7 +423,7 @@ def suggest(value, owner, game, *, issuer=None):
                 prefer(available, 3, lambda cat: (
                     loads[cat.ID], _skill(cat, job["kind"]), cat.experience
                 ), game)
-            people = available[:3]
+            people = available[:2 if job.get("destination") else 3]
             leader = max(
                 people,
                 key=lambda cat: (_skill(cat, job["kind"]), cat.experience, cat.ID),
@@ -426,6 +448,11 @@ def schedule(value, owner, game, group, *, new_week=False):
     manual = manual_patrols()
     if group is None or (not new_week and value.get("manual_dispatch", False) == manual):
         return value, False
+    if new_week and group and "beyond-the-borders.patrol-prepare" in getattr(
+            getattr(game, "_wilder_worlds_runtime", None), "capabilities", {}):
+        from expansions.beyond_the_borders.expedition_planning import dispatch
+
+        dispatch(value, owner, game, planning=True)
     if manual:
         actor = game.clan.your_cat.ID
         for row in value["plans"]:
@@ -463,14 +490,25 @@ def fill_remaining(value, owner, game):
     if group is None:
         return value
 
-    # A free afternoon doesn't mean this cat missed their morning patrol.
+    # Cover unfilled watches before allocating any spare hunters.
+    if command(owner, game) != "deputy":
+        for job in coverage(value, owner, game):
+            if not job.get("destination") or job["row"]:
+                continue
+            free = [cat for cat in candidates(value, owner, game, job["period"]) if cat is not actor]
+            if len(free) >= 2:
+                free.sort(key=lambda cat: (-_skill(cat, "border"), -cat.experience, cat.ID))
+                issuer = official(owner, game.clan, group, "deputy") or free[0]
+                _put(value, job, free[:2], free[0], issuer, rank(issuer), game)["automatic_crew"] = True
+                activities._write(game, value)
+    # Extra hunts go to cats who have had no outing yet.
     used = {str(getattr(cat, "ID", cat)) for cat in getattr(game, "patrolled", ())}
     used.add(actor.ID)
     used.update(
         identifier for row in _rows(value) if time_slots.reserved(row)
         for identifier in row["participants"]
     )
-    jobs = [job for job in coverage(value, owner, game) if not job["ready"]]
+    jobs = [job for job in coverage(value, owner, game) if not job["ready"] and not job.get("destination")]
     issuer = official(owner, game.clan, group, "deputy") or official(
         owner, game.clan, group, "leader"
     )
