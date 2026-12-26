@@ -102,6 +102,18 @@ class TerritoryHost:
         groups = [("1", str(clan.name))] + [
             (str(c.group_ID), str(c.name)) for c in clan.all_other_clans
         ]
+        # Automatic crews run synchronously. Published maps are replaced as a
+        # unit. Reuse the validated bytes only while every holder still has
+        # that exact record, and recheck the full contents before publication.
+        batch = read_queries.patrol_batch()
+        key = ("published", self)
+        frame = (id(clan), str(clan.name), str(clan.biome), clan.age, clock.week, groups)
+        if batch is not None and not self._publishing:
+            cached = batch.get(key)
+            if (cached and cached[0] == frame and len(cached[1]) == len(records)
+                    and all(a is b for a, b in zip(cached[1], records))):
+                return pickle.loads(cached[2])
+
         # Compare every replica, including nested changes at the same revision.
         # These bytes are only compared in memory, never loaded or saved.
         signature = marshal.dumps(
@@ -109,6 +121,8 @@ class TerritoryHost:
         )
         previous = self._read_snapshot
         if previous is not None and previous[0] is clan and previous[1] == signature:
+            if batch is not None:
+                batch[key] = frame, records, previous[2]
             return pickle.loads(previous[2])
         state = prepare(
             str(clan.name), str(clan.biome), clan.age, records, week=clock.week
@@ -147,6 +161,8 @@ class TerritoryHost:
                 site["available"] = False
         validate(state)
         self._read_snapshot = (clan, signature, pickle.dumps(state, protocol=5))
+        if batch is not None:
+            batch[("published", self)] = frame, records, self._read_snapshot[2]
         return state
 
     def same_frame(self, frame):
@@ -281,6 +297,11 @@ class TerritoryHost:
                 )
             for history, update in updates:
                 history.beginning = update
+            from wilder_worlds_core.resource_reads import home_sites
+
+            sites = home_sites()
+            if sites is not None:
+                sites.clear()
             self.set_saved(False)
             if not self.same_frame(frame):
                 raise ValueError(

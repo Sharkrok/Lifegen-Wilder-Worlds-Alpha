@@ -140,6 +140,11 @@ _TABLES = (
 )
 
 
+def patrol_batch():
+    """Scratch space limited to one automatic patrol batch on this thread."""
+    return _WEEK_POOLS.get()
+
+
 @contextmanager
 def weekly_patrols():
     log = StringIO()

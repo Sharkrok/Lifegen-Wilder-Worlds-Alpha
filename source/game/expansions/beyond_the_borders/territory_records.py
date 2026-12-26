@@ -1,4 +1,5 @@
 from wilder_worlds_core.record_copy import copy_json_record
+from wilder_worlds_core.read_queries import patrol_batch
 import json
 import marshal
 import re
@@ -53,6 +54,28 @@ def date(row, current_tick=None, *, moon_key="moon", week_key="week"):
 
 
 def validate(state, *, current_tick=None):
+    # The same completed receipts are checked at departure, publication
+    # and return. Reuse a successful check only for byte-identical values.
+    batch = patrol_batch()
+    if batch is None or not isinstance(state, dict):
+        return _validate(state, current_tick=current_tick)
+    try:
+        signature = marshal.dumps(state)
+    except (ValueError, TypeError):
+        return _validate(state, current_tick=current_tick)
+    checked = batch.setdefault("checked_territories", {})
+    if signature in checked:
+        prior = checked[signature]
+        if current_tick is None or (prior is not None and prior <= current_tick):
+            return state
+    result = _validate(state, current_tick=current_tick)
+    if len(checked) >= 4:
+        checked.clear()
+    checked[signature] = current_tick
+    return result
+
+
+def _validate(state, *, current_tick=None):
     if (
         not isinstance(state, dict)
         or type(state.get("version")) is not int

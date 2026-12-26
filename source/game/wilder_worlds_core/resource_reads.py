@@ -41,6 +41,13 @@ def scope():
         _CLUSTERS.reset(token)
 
 
+def home_sites():
+    """Read-only site lookups share the current action's snapshot."""
+    cache = _CLUSTERS.get()
+    if cache is not None:
+        return cache.setdefault(("home_sites",), {})
+
+
 def install():
     lifegen_utility = sys.modules.get("scripts.lifegen_utility")
     native = getattr(lifegen_utility, "get_cluster", None)

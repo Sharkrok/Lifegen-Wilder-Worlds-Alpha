@@ -150,9 +150,20 @@ def _map(game, subject, group, residence):
     capability = "beyond-the-borders.residence-map-read"
     if capability not in runtime.capabilities:
         return {}
+    from .resource_reads import home_sites
+
+    # Camp water and weather checks need the sites, never the patrol archive.
+    cache = home_sites() if group == "1" else None
+    key = (id(game.clan), getattr(game.clan, "name", None), getattr(game.clan, "age", None))
+    if cache is not None and key in cache:
+        return cache[key]
     try:
         snapshot = runtime.get(capability)(subject)
-        return snapshot if _scope_matches(snapshot, game.clan, subject, group) else {}
+        if not _scope_matches(snapshot, game.clan, subject, group):
+            return {}
+        if cache is not None:
+            cache[key] = snapshot
+        return snapshot
     except (ValueError, KeyError, TypeError, AttributeError):
         return {}
 
