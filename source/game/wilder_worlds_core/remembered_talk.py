@@ -31,6 +31,10 @@ def after_a_confidence(cat, row, stance):
         return "Don’t. I wish I’d kept my mouth shut that day."
     if stance == "guarded":
         return "That thing I told you… it’s still between us, right?"
+    if row["reply"] == "press":
+        if temperament(cat) == "quiet":
+            return "Last time I tried to talk, you kept asking for more. Could we just sit here today?"
+        return "If I tell you something again, let me decide where to stop."
     if row["reply"] == "space":
         if stance in ("close", "devoted"):
             return "I wanted to be alone then. I don’t now. Will you stay a bit?"
@@ -232,7 +236,7 @@ def follow_up(cat, player, game, stance, recent, *, include_vigil=False):
     for row in reversed((social_news.ledger(cat) or {}).get("talks", [])):
         fact = row.get("fact")
         if (row.get("speaker") == cat.ID and row.get("listener") == player.ID
-                and row.get("reply") in ("support", "space") and row.get("id")
+                and row.get("reply") in ("support", "space", "press") and row.get("id")
                 and isinstance(fact, dict) and fact.get("world") == world
                 and fact.get("private") is True and fact.get("kind") == "confidence"
                 and fact.get("sentiment") in ("uneasy", "rely")

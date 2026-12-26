@@ -1,10 +1,15 @@
 from copy import deepcopy
 
+from . import patrol_conversations
 from .services import history_beginning, rank
 
 
 KEY = "ww_personal_friend_stories"
 ACTIONS = {
+    **patrol_conversations.ACTIONS,
+    "story_tip": "Try a different approach",
+    "story_repeat": "Keep our tradition",
+    "story_retire": "Let the tradition end",
     "story_listen": "Listen to them",
     "story_encourage": "Offer encouragement",
     "story_company": "Promise to sit together again",
@@ -40,82 +45,82 @@ PARENT_CHOICES = ("story_parent_pride", "story_parent_worry", "story_parent_supp
 
 STORY_VOICES = {
     "recovery_open": (
-        "It’s hard watching the rest of camp carry on while I’m stuck here. Could you sit with me?",
-        "This {condition} is getting on my nerves. I need someone to talk to. Got a moment?",
-        "I've been promoted to full-time nest warmer, apparently. Could you distract me for a bit?",
+        "I can hear everyone coming and going from here. Would you stay a little while and tell me what I’ve missed?",
+        "I’m tired of everyone asking about my {condition}. Let’s talk about something else. Got a moment?",
+        "I know every twig in this nest by name. Please tell me you’ve got some gossip.",
     ),
     "recovery_wait": (
-        "I’m still having trouble getting back on my paws. I’m glad you came to check on me.",
-        "I’m still not back to my old self. I wish I could hurry this along.",
-        "I'm getting quite good at sitting still. That wasn't exactly what I meant to practise.",
+        "I thought I’d be up by now. It’s easier when you’re here.",
+        "My paws itch to get out of this nest. How’s everyone managing without me?",
+        "I’ve tried lying on both sides. Any other suggestions?",
     ),
     "recovery_done": (
-        "I didn’t want to forget to thank you. Your company made resting a little easier.",
+        "I looked for you as soon as I got up. I wanted to thank you for sitting with me.",
         "I’m back on my paws. You helped me through the worst of it, and I won’t forget that.",
-        "I'm finally free of that {condition}! I owe you a rather large thank-you for putting up with me.",
+        "I’m on my paws again! Come on, you’ve spent enough time beside my nest.",
     ),
     "training_open": (
-        "I’m embarrassed about how my last lesson went. Could I tell you what happened?",
-        "I messed up my last lesson. I’d like to work out what I did wrong, if you’ll listen.",
-        "If my last lesson had been a contest for embarrassing myself, I might actually have won. Got a moment?",
+        "Do you ever wish you could have a whole lesson over again? I can’t stop thinking about my last one.",
+        "I got something wrong in training. Can I show you what I did?",
+        "Promise you’ll let me get to the end before you laugh? It’s about my last lesson.",
     ),
     "training_wait": (
         "I haven’t been able to try again yet. I’ve been going over what we talked about.",
-        "No chance to try that lesson again yet. I haven’t forgotten what you said.",
-        "My grand return to training will have to wait. I’m practising patience in the meantime.",
+        "I haven’t had another chance yet. Will you watch when I try it?",
+        "I’ve got it down perfectly in my head. Now I just need a chance to prove it.",
     ),
     "training_failed": (
-        "I tried again, but it still didn’t go well. I’m trying not to let it get to me.",
-        "Another bad try. I’m not giving up, but I could use some encouragement.",
-        "Well, that was another attempt. At least I know what one more mistake feels like.",
+        "I tried again. I thought I had it this time, too.",
+        "I keep making the same mistake. What am I missing?",
+        "You know that bit I was worried about? Turns out I was right to worry.",
     ),
     "training_done": (
-        "I got it right this time. I thought you’d like to know, after helping me talk it through.",
-        "I finally managed that lesson! Remember when I told you I was struggling?",
+        "I got it right! You’re the first cat I wanted to tell.",
+        "I did it. Come and see if you don’t believe me!",
         "Guess who finally remembered what to do with all four paws at once? I did it!",
     ),
     "friend_open": (
-        "I’d really like to spend more time with you. Could we plan a little something for when we’re both free?",
-        "We never seem to make time for each other. Let’s pick something to do together.",
-        "We keep saying we’ll catch up, and then nobody has time. Clearly we need an actual plan.",
+        "I miss sharing prey with you. Could we spend a little time together when you’re free?",
+        "I’ve barely seen you lately. When can I have you to myself for a bit?",
+        "I know what the back of your head looks like. Any chance I could see the front of it for a while?",
     ),
     "friend_wait": (
-        "I know other things came up. I’d still like to see you when you can.",
-        "We never did get together like we said. Can we make another plan?",
-        "Our wonderful plan has so far consisted of absolutely no time together. Shall we try again?",
+        "I kept saving you a spot beside me. Do you still want to get together?",
+        "I missed you. Let’s pick a time we can both manage.",
+        "If we both sit down right now, do you think anyone will notice we’re free?",
     ),
     "friend_done": (
-        "I appreciated you making time for me. It was nice to be remembered.",
-        "Thanks for following through on our plan. I’m glad we spent that time together.",
-        "Look at us, actually making good on a plan! I had a lovely time.",
+        "I’d forgotten how easy it is to talk to you. Can we do that again?",
+        "I needed that. Next time, come and find me sooner.",
+        "My jaw still aches from talking. Your turn to do most of it next time.",
     ),
     "mate_date_open": (
         "Would you walk with me somewhere quiet? I miss having you to myself for a little while.",
-        "Let's arrange a date. I want some time with you, away from our duties.",
-        "What do you say to a walk somewhere pretty, with your favourite cat?",
+        "Come for a walk with me. I miss you, and half the Clan can hear us here.",
+        "I’ve thought of somewhere we could go. The best part? There’s only room for two.",
     ),
     "mate_date_wait": (
-        "I’m still looking forward to that time together. Do you think we’ll manage it soon?",
-        "We talked about a date, and we never got around to it. I’d still like to.",
-        "That romantic little outing of ours appears to have become a very romantic delay.",
+        "I still want some time alone with you. When do you think we could slip away?",
+        "We never got our time alone. I don’t want to wait another moon for it.",
+        "Should I start lining up with the dawn patrol just to get a little time with you?",
     ),
     "mate_date_done": (
-        "That time together meant more to me than I managed to say at the time.",
-        "I loved our date. Let’s make sure we do that again sometime.",
-        "Well, our little escape from camp was a success. I’d happily steal you away again.",
+        "I almost asked you to stay a little longer. I wish I had.",
+        "I want more time like that with you. Just us.",
+        "Next time you’re taking the long way back with me. We got home far too soon.",
     ),
     "rift_wait": (
-        "I’ve been thinking about what we said. I’m still finding this difficult, but I want to try.",
-        "We haven’t sorted this out yet. I want to talk honestly instead of pretending it’s fine.",
+        "I keep thinking of things I should’ve said to you. Could we try again?",
+        "I’m still angry. I’d rather you heard why from me.",
         "I miss being able to laugh with you without wondering whether we’re both upset.",
     ),
     "rift_done": (
-        "Thank you for finding me again. I feel a little closer to you than I did before.",
-        "I noticed the effort you’ve made. It’s helped. Thank you for taking me seriously.",
-        "We’re finally talking to each other like cats who actually like each other. I’ve missed that.",
+        "I didn’t know if you’d come back. I’m glad you did.",
+        "You listened. I’m sorry it took me so long to do the same.",
+        "I nearly made a joke just then. It’s been a while since I felt I could.",
     ),
     "patrol_danger": (
-        "I've been thinking about that {purpose}. I’m grateful we made it home together.",
+        "When I think about that {purpose}, all I can remember is looking around for you. I was so glad to see you.",
         "That {purpose} got dangerous. I’m glad I had a cat I could rely on beside me.",
         "I don’t think I’ll forget that {purpose} in a hurry. I’m just glad we’re both here to talk about it.",
     ),
@@ -126,8 +131,8 @@ STORY_VOICES = {
     ),
     "patrol_failure": (
         "I’m still thinking about what happened on that {purpose}. Do you have time to talk through it?",
-        "That {purpose} didn’t go to plan. I’d like to talk about what we could do differently.",
-        "I’d like to go over that {purpose}, before we make exactly the same mistakes next time.",
+        "That {purpose} didn’t go according to plan. I’d like to talk about what we could do differently.",
+        "I’d like to go over that {purpose} before we make exactly the same mistakes next time.",
     ),
 }
 
@@ -172,13 +177,113 @@ LATER_VOICES = {
 }
 
 
+# The longest stories can run for five visits. Give the last two visits
+# their own lines even when the original problem still hasn't been resolved.
+RETURN_VISITS = {
+    "recovery_wait": (
+        "Would you tell me about your day first? I’m tired of talking about how I feel.",
+        "Everyone keeps asking when I’ll be ready. I wish I knew what to tell them.",
+        "If one more cat tells me to get some rest, I might start giving the orders myself.",
+        "I miss being part of things. Can you stay and tell me what I’ve missed?",
+    ),
+    "training_wait": (
+        "I’ve been going over it in my head. Can I show you what I mean?",
+        "I know what I want to try next. I just need the chance.",
+        "I’ve had the perfect lesson in my dreams. Now I need one while I’m awake.",
+        "I’m still waiting for another try. Do you have time to go over it with me?",
+    ),
+    "training_failed": (
+        "I thought I had it this time. Will you listen while I work out what went wrong?",
+        "I got it wrong again. I’d like another pair of eyes on this.",
+        "I can certainly show you how to get it wrong. I’ve had plenty of practice.",
+        "It went badly again. How did you get past the things you found difficult?",
+    ),
+    "friend_wait": (
+        "I nearly came to find you earlier. I wasn’t sure whether you still wanted company.",
+        "You said we’d make time for each other. When are we doing it?",
+        "Should I put us on the patrol list together just to get a word with you?",
+        "I still want to spend time together. Do you think we can manage it soon?",
+    ),
+    "mate_date_wait": (
+        "I keep looking for you when the patrols come in. I miss having you to myself.",
+        "Let’s pick a time for that date. I don’t want to keep putting it off.",
+        "I’m beginning to envy the cats who get to go on patrol with you. How about that date?",
+        "I keep thinking about that date we planned. Are you still looking forward to it?",
+    ),
+    "rift_wait": (
+        "I’m trying to find the right words. Will you sit with me while I do?",
+        "I need to know whether we both still want to put this right.",
+        "I had a whole speech ready. Then I saw you and forgot everything except how much I miss you.",
+        "I still feel as though I have to guess what you’re thinking. Can we talk about it?",
+    ),
+}
+
+
+LAST_VISIT = {
+    "recovery_wait": (
+        "Some days I’d rather sleep through it all. Today I’m glad I stayed awake to see you.",
+        "I’m going to need a little more time. I’m getting better at saying that.",
+        "I think I know your pawsteps better than my own by now. Come on in.",
+        "It’s been a long time since I felt like myself. Your visits help.",
+    ),
+    "training_wait": (
+        "When I finally get another try, I’ll remember what we talked about.",
+        "I’m asking my mentor for another lesson. I’ve waited long enough.",
+        "I could probably recite that lesson in my sleep by now. I’d rather try it for real.",
+        "I hope I get another chance soon. Thanks for hearing me out.",
+    ),
+    "training_failed": (
+        "It went wrong again. At least this time I know where to start.",
+        "I need to try a different way. Doing the same thing over and over isn’t helping.",
+        "Another lesson, another fine mess. I could use a friendly face.",
+        "I’m still struggling, but I haven’t given up. I wanted you to know.",
+    ),
+    "rift_wait": (
+        "I wish I could curl up beside you as easily as I used to.",
+        "Things still feel wrong between us. Tell me what you want, even if it hurts.",
+        "Funny how close we can sit and still feel so far apart, isn’t it?",
+        "We’ve talked about this a lot. I still want to find our way back to each other.",
+    ),
+}
+
+
+PATROL_RECOLLECTIONS = {
+    "patrol_danger": (
+        "I keep waking up just before we get home from that {purpose}. Does it ever come back to you?",
+        "I was scared on that {purpose}. I want to know what you saw.",
+        "I’m fond of you, but I’d be quite happy never to repeat that {purpose}. Are you all right?",
+        "I had to look back and make sure you were still with me on that {purpose}. How are you feeling?",
+    ),
+    "patrol_success": (
+        "I liked how little we had to say on that {purpose}. You always seemed to know where I’d be.",
+        "That {purpose} went well. What would you do the same way next time?",
+        "I could get used to looking as clever as we did on that {purpose}. Care to take some credit?",
+        "What was your favourite part of that {purpose}? I’ve been wanting to ask you.",
+    ),
+    "patrol_failure": (
+        "I keep going over that {purpose} in my head. Did I miss something?",
+        "Where do you think we went wrong on that {purpose}? I want us to get it right next time.",
+        "I’ve thought of six ways to fix that {purpose}, all of them a little late. Want to hear them?",
+        "That {purpose} didn’t go according to plan. Could we talk it over before we go out again?",
+    ),
+}
+
+
 def spoken(other, situation, fallback, *, stage=0, **details):
     from dialogue.voices import temperament
 
     style = temperament(other)
     voice = {"quiet": 0, "blunt": 1, "wry": 2}.get(style)
-    if stage > 1 and stage % 2 == 0 and situation in LATER_VOICES:
-        return f'“{LATER_VOICES[situation][3 if voice is None else voice].format(**details)}”'
+    slot = 3 if voice is None else voice
+    if stage > 0 and situation in PATROL_RECOLLECTIONS:
+        return f'“{PATROL_RECOLLECTIONS[situation][slot].format(**details)}”'
+    if stage >= 3 and situation in RETURN_VISITS:
+        # A fifth conversation can be the last chance to check in.
+        if stage == 4 and situation in LAST_VISIT:
+            return f'“{LAST_VISIT[situation][slot]}”'
+        return f'“{RETURN_VISITS[situation][slot]}”'
+    if stage == 2 and situation in LATER_VOICES:
+        return f'“{LATER_VOICES[situation][slot].format(**details)}”'
     if voice is None:
         return fallback
     return f'“{STORY_VOICES[situation][voice].format(**details)}”'
@@ -230,6 +335,57 @@ def lesson(cat):
     return {}
 
 
+# Each pair follows the exercise order in the training hollow.
+PRACTICE = {
+    "Sparring": (
+        ("blocking", "I got my paw up before the blow landed", "Watch the shoulder. The paw moves last."),
+        ("countering", "I waited for an opening before I struck back", "Wait for the other paw to touch the ground."),
+    ),
+    "Footwork": (
+        ("turning", "I made the turn without crossing my paws", "Walk the turn once before you try it at a run."),
+        ("sidestepping", "I stepped sideways and landed ready to spring", "Try a smaller step. See where your weight falls."),
+    ),
+    "Ambush": (
+        ("choosing cover", "I got into cover without stirring a single leaf", "Look for a gap you can slip through without brushing the stems."),
+        ("hiding my shadow", "I kept my shadow behind the trunk this time", "Watch the ground in front of you. Is your shadow getting there first?"),
+    ),
+    "Brawling": (
+        ("breaking a hold", "I twisted free before I was pinned", "Try turning towards the gap instead of pulling straight back."),
+        ("keeping my footing", "I stayed on my paws through the feint", "Set your hind paws a little wider apart."),
+    ),
+    "Climbing": (
+        ("testing the bark", "I tested the bark before I put my weight on it", "Give the bark a little tug while both hind paws are steady."),
+        ("landing", "I picked out a low branch to land on before I jumped", "Choose the landing first. You can always start lower."),
+    ),
+}
+
+
+def exercise(record):
+    focus, index = record.get("focus"), record.get("exercise")
+    if isinstance(focus, str) and focus in PRACTICE and type(index) is int and index in (0, 1):
+        return PRACTICE[focus][index]
+
+
+def practice_report(row, current, other):
+    from dialogue.voices import temperament
+
+    task, detail, _ = exercise(row)
+    new = (current.get("week_tick", -1) > row["source_tick"] and not current.get("demonstration")
+           and exercise(current) == exercise(row))
+    row["resolved"] = new and current["exercise_success"]
+    if not new:
+        return (f"“I keep going over the bit about {task}. Would you go through it with me?”" if row["stage"] % 2
+                else f"“Next time we work on {task}, I want to try something different.”")
+    row["source_tick"] = current["week_tick"]
+    quiet = temperament(other) == "quiet"
+    if row["resolved"]:
+        if row.get("advice"):
+            return f"“Remember what you told me? {detail}. I wanted you to know.”"
+        return f"“{detail}. Did I tell you that yet?”" if quiet else f"“Guess what! {detail}!”"
+    return (f"“It’s still {task}. Can I show you what keeps going wrong?”" if quiet
+            else f"“I could practise {task} all moon and still get it wrong. What am I missing?”")
+
+
 def shared_patrols(actor, owner, game):
     from . import social_news
 
@@ -249,6 +405,8 @@ def shared_patrols(actor, owner, game):
             purpose = "herb-gathering"
         outcome = "danger" if public.get("returned_injured") or public.get("predator_reports") else "success" if public["success"] else "failure"
         row = dict(id=uid, tick=fact["tick"], purpose=purpose, outcome=outcome)
+        if purpose == "hunting":
+            row.update(quarry=patrol_conversations.hunting_topic(public), pair=len(public.get("participants", ())) == 2)
         for identifier in fact["witnesses"]:
             if identifier != actor.ID:
                 result.setdefault(identifier, []).append(row)
@@ -291,12 +449,25 @@ def proposal(actor, other, now, rng, *, continuing=False, patrols=()):
             healed = row["condition"] not in conditions(other)
             row["resolved"] = healed
             wound = row["condition"].replace("-", " ").removeprefix("a ").removeprefix("an ")
-            words = (f"“That {wound} is finally gone. I wanted to thank you for being there for me.”"
+            words = ("“I’m feeling better at last. I wanted to thank you for being there for me.”"
                      if healed else
                      "“It's taking longer to recover than I'd hoped. I'm glad I can talk to you about it.”")
             words = spoken(other, "recovery_done" if healed else "recovery_wait", words, stage=row["stage"], condition=wound)
+        elif kind == "friendship" and row.get("tradition") and not mate:
+            if edge is None or min(edge.like, edge.trust) < 10:
+                return None
+            row["words"] = ("“Your turn to make me laugh. I’ve been saving my best story all moon.”"
+                            if row["tradition"] == "quick_joke" else
+                            "“It’s been a moon already. Shall we find a quiet spot again?”")
+            row["choices"] = ("story_repeat", "story_retire")
+            return row
         elif kind == "training":
             current = lesson(other)
+            if exercise(row):
+                row["words"] = practice_report(row, current, other)
+                row["choices"] = (("story_listen", "story_encourage") if row["resolved"] else
+                                  ("story_listen", "story_tip", "story_encourage"))
+                return row
             finished = current.get("week_tick", 0) > row["source_tick"]
             row["resolved"] = finished and current.get("exercise_success") is True
             words = ("“I managed it this time! Remember what we talked about? I couldn't wait to tell you.”"
@@ -342,6 +513,8 @@ def proposal(actor, other, now, rng, *, continuing=False, patrols=()):
             row["choices"] = ("story_listen", "story_mate_honest") if row["resolved"] else ("story_mate_repair", "story_mate_space", "story_mate_dismiss")
             return row
         elif kind == "patrol":
+            if patrol_conversations.follow_up(row, other):
+                return row
             latest = max((receipt for receipt in patrols if receipt["tick"] > row["last_tick"]),
                          key=lambda receipt: receipt["tick"], default=None)
             row["resolved"] = row.get("promise") == "patrol" and latest is not None
@@ -379,6 +552,9 @@ def proposal(actor, other, now, rng, *, continuing=False, patrols=()):
             words = spoken(other, "friend_done" if fulfilled else "friend_wait", words, stage=row["stage"])
         row["words"] = words
         row["choices"] = ("story_listen", "story_encourage")
+        if (kind == "friendship" and not mate and row["resolved"]
+                and row.get("promise") in ("quick_company", "quick_joke")):
+            row["choices"] = ("story_repeat", "story_listen")
         return row
     if continuing or previous and now - previous.get("last_tick", now) < 8:
         return None
@@ -430,9 +606,13 @@ def proposal(actor, other, now, rng, *, continuing=False, patrols=()):
                   and (not previous or receipt["id"] != previous.get("source_id"))),
                  key=lambda receipt: receipt["tick"], default=None)
     if latest and min(edge.like, edge.trust) >= -10:
-        row.update(kind="patrol", source_id=latest["id"], source_tick=latest["tick"],
-                   words=spoken(other, "patrol_" + latest["outcome"], patrol_words(latest),
+        turn = previous.get("recount") if previous else None
+        turn = 1 - turn if type(turn) is int and turn in (0, 1) else latest["tick"] % 2
+        row.update(kind="patrol", source_id=latest["id"], source_tick=latest["tick"], recount=turn,
+                   words=spoken(other, "patrol_" + latest["outcome"], patrol_words(latest), stage=turn,
                                 purpose=latest["purpose"] + " patrol" if latest["purpose"] != "patrol" else "outing"), choices=("story_patrol_thanks", "story_patrol_reflect", "story_patrol_plan"))
+        practice = latest["tick"] if latest["purpose"] == "hunting" else turn
+        patrol_conversations.offer(row, latest, practice, previous.get("topic") if previous else None)
         return row
     if rival(actor, other) and rng.random() < .55:
         from dialogue.voices import temperament
@@ -449,14 +629,17 @@ def proposal(actor, other, now, rng, *, continuing=False, patrols=()):
     if hurt and other.not_working():
         wound = hurt[0].replace("-", " ").removeprefix("a ").removeprefix("an ")
         row.update(kind="recovery", condition=hurt[0], words=(
-            f"“I'm getting tired of this {wound}. Everything I meant to get done this week has had to wait. Could you stay a moment?”"),
+            f"“Ever since I started having trouble with my {wound}, I’ve had to put everything else on hold. Could you stay a moment?”"),
             choices=("story_listen", "story_encourage"))
         row["words"] = spoken(other, "recovery_open", row["words"], condition=wound)
-    elif other.mentor and training and not training["exercise_success"] and 0 <= now - training["week_tick"] <= 2:
+    elif other.mentor and training and not training["exercise_success"] and not training.get("demonstration") and 0 <= now - training["week_tick"] <= 2:
         row.update(kind="training", source_tick=training["week_tick"], words=(
             "“My last training lesson went badly. I can't stop going over what I did wrong. Can I talk to you about it?”"),
             choices=("story_listen", "story_encourage"))
         row["words"] = spoken(other, "training_open", row["words"])
+        if exercise(training):
+            row.update(focus=training["focus"], exercise=training["exercise"],
+                       choices=("story_listen", "story_tip", "story_encourage"))
     elif edge.like >= 35 and edge.trust >= 20 and rng.random() < .40:
         row.update(kind="friendship", words=(
             "“We always seem to be busy. I'd like to make a little time for you. Could we pick something to do next time we're both free?”"),
@@ -470,6 +653,13 @@ def proposal(actor, other, now, rng, *, continuing=False, patrols=()):
 def valid(actor, other, row, now):
     if not isinstance(row, dict) or row.get("actor") != actor.ID or row.get("partner") != other.ID:
         return False
+    if row.get("kind") == "patrol" and not patrol_conversations.valid(row):
+        return False
+    if "story_repeat" in row.get("choices", ()):
+        from .mate_time import mates
+
+        if mates(actor, other) or row.get("promise") not in ("quick_company", "quick_joke"):
+            return False
     if row.get("kind") in MATE_STORIES:
         from .mate_time import mates
 
@@ -500,6 +690,15 @@ def valid(actor, other, row, now):
 
 def outcome(other, row, action):
     name = other.name
+    if action == "story_tip" and exercise(row):
+        tip = exercise(row)[2]
+        return {"respect": 2, "comfort": 2}, f'“{tip}” you suggest. {name} tries the movement beside you.'
+    if action == "story_repeat":
+        activity = ("swap ridiculous stories until one of you snorts"
+                    if row["promise"] == "quick_joke" else "settle side by side and watch camp grow quiet")
+        return {"comfort": 4, "trust": 2}, f'You and {name} {activity}. “Same time next moon?”'
+    if action == "story_retire":
+        return {"respect": 2}, f'“We can still find each other when we feel like it,” {name} says.'
     if row["kind"] == "mate_parenthood":
         child = other.fetch_cat(row["child"]).name
         if action == "story_parent_pride":
@@ -520,11 +719,31 @@ def outcome(other, row, action):
             return {"like": 3, "comfort": 3}, f"You tell {name} you've noticed the difference too. For the first time in a while, the two of you part without tension."
         return {"trust": 4, "comfort": 2}, f"You let {name} finish speaking before explaining how you've felt. They listen, and you part a little less frustrated with one another."
     if row["kind"] == "patrol":
+        from dialogue.voices import temperament
+
+        if action in patrol_conversations.ACTIONS:
+            return patrol_conversations.answer(other, row, action)
+        style = temperament(other)
         if action == "story_patrol_plan":
-            return {"trust": 3, "respect": 2}, f"You suggest taking another patrol with {name} next week. They give an approving flick of their tail. “Let's see if we can arrange it.”"
+            words = {
+                "quiet": "“I’d like that.” {name}’s tail curls towards yours. “Let me know when you’re free.”",
+                "blunt": "“Next week, then.” {name} nods to you. “Come find me before the patrols leave.”",
+                "wry": "“You want me along again?” {name} looks delighted. “I must be better company than I thought.”",
+            }
+            return {"trust": 3, "respect": 2}, words.get(style, "You suggest going on patrol together next week. {name} gives an eager nod.").format(name=name)
         if action == "story_patrol_thanks":
-            return {"trust": 4, "like": 3}, f"You tell {name} how much you appreciated their company out there. They bump their shoulder against yours. “Any time.”"
-        return {"comfort": 3, "respect": 3}, f"You and {name} talk over the patrol, sharing what each of you noticed. You leave with a better understanding of how the other thinks."
+            words = {
+                "quiet": "You thank {name} for being there. “I was glad you were with me, too,” they say, almost too softly to hear.",
+                "blunt": "You tell {name} you were glad of their company. “Good. You can count on me next time, too.”",
+                "wry": "“Careful,” {name} tells you when you thank them. “I might get used to all this praise.” Their purr gives them away.",
+            }
+            return {"trust": 4, "like": 3}, words.get(style, "You thank {name} for coming with you. They bump your shoulder. “Any time.”").format(name=name)
+        words = {
+            "quiet": "You ask {name} what stood out to them. They remember a detail you missed, and suddenly the rest makes sense.",
+            "blunt": "{name} draws the route in the dirt. “Here. What were you thinking at this point?” You add your own paw mark beside theirs.",
+            "wry": "You and {name} act out the patrol in miniature, using pebbles for cats. By the end, you’ve both learned something.",
+        }
+        return {"comfort": 3, "respect": 3}, words.get(style, "You and {name} compare what you noticed on patrol. You come away with a better sense of how they think.").format(name=name)
     if row["kind"] in MATE_STORIES:
         if action == "story_mate_repair":
             return {"trust": 3, "comfort": 2}, f"You promise to find {name} again and really listen to how they've been feeling. They give a small nod. “Please do.”"
@@ -574,8 +793,20 @@ def store(actor, other, row):
 def resolve(actor, other, row, action, now):
     updated = deepcopy(row)
     updated.update(last_tick=now, next_tick=now + 1, stage=row["stage"] + 1)
+    if action == "story_tip":
+        updated["advice"] = True
+    if action == "story_repeat":
+        updated.update(tradition=row["promise"], next_tick=now + 4, resolved=False, closed=False)
+        store(actor, other, updated)
+        return
+    if action == "story_retire":
+        updated["closed"] = True
     if action in PROMISES:
         updated.update(promise=PROMISES[action], fulfilled=False, next_tick=now + 2)
+    if row["kind"] == "patrol":
+        updated["intent"] = action
+        if action.startswith(("story_first_", "story_second_")):
+            updated["resolved"] = updated["closed"] = True
     if action == "story_patrol_plan":
         updated.update(promise="patrol", fulfilled=False, next_tick=now + 2)
     if row["kind"] == "rivalry":

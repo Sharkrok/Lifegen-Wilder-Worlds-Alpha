@@ -257,6 +257,14 @@ def _care_words(carer, kits, kind, player, *, game=None):
         record = f"{names} {'is' if len(kits) == 1 else 'are'} cold and hungry. No one has come to feed the {'kit' if len(kits) == 1 else 'kits'}."
 
     if player is carer:
+        young = [kit for kit in kits if age(kit) < 2]
+        familiar = [kit for kit in young if any(old["carer"] == carer.ID for old in read(kit)[:-1])]
+        if familiar:
+            kit = escape(str(familiar[0].name))
+            return record, f"You curl around {names}. Before you even start to purr, {kit} turns a tiny nose towards your scent."
+        if young and kind == "nursery":
+            kit = escape(str(young[0].name))
+            return record, f"You settle beside {names}. {kit} squirms away at first. You keep still and purr until a tiny nose nudges your fur."
         return record, f"You scoop {names} close with your tail. Tiny paws knead your belly."
     if not any(kit is player for kit in kits):
         return record, record
@@ -292,6 +300,8 @@ def _care_words(carer, kits, kind, player, *, game=None):
     if age(player) < 2:
         if returning:
             return record, f"That scent again. You turn your nose toward it as {name} curls around {nest}."
+        if kind == "nursery":
+            return record, f"An unfamiliar scent. You wriggle back. {name} lies still beside {nest} until a low purr draws you closer."
         if bond in ("hostile", "guarded"):
             return record, f"{name} noses {nest} together. You wriggle closer, but the warm flank goes stiff."
         if bond in ("devoted", "close", "friendly"):

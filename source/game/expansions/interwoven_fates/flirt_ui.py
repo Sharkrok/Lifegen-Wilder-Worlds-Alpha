@@ -189,17 +189,36 @@ class RelationshipMatters(QPRWindow):
         )
 
 
+def relationship_matters_available(screen, game):
+    """Use the original conversation eligibility independently of the ordinary Talk slot."""
+    clan = getattr(game, "clan", None)
+    if (clan is None or screen.the_cat is clan.your_cat
+            or getattr(game, "_echoes_profile_context", None) is not None
+            or not runtime.present(game, clan.your_cat, screen.the_cat)):
+        return False
+    if clan.your_cat.is_potential_mate(screen.the_cat, for_love_interest=True):
+        return True
+    try:
+        return bool(runtime.pending(runtime.state(clan.your_cat), screen.the_cat))
+    except ValueError:
+        return False
+
+
+def open_relationship_matters(screen, game):
+    if not relationship_matters_available(screen, game):
+        return False
+    screen._ww_flirt_window = RelationshipMatters(screen.the_cat)
+    return True
+
+
 def install_profile(owner):
     import pygame
     import pygame_gui
     from scripts.game_structure import game
     from scripts.game_structure.game.settings import game_setting_get
     from scripts.game_structure.game.switches import Switch, switch_get_value
-    from scripts.ui.elements.surface_image_button import UISurfaceImageButton
-    from scripts.ui.generate_button import ButtonStyles, get_button_dict
-    from scripts.ui.scale import ui_scale
 
-    build, toggle = owner.build_profile, owner.toggle_relations_tab
+    build = owner.build_profile
     close_tab, clear, leave = (
         owner.close_current_tab,
         owner.clear_profile,
@@ -220,29 +239,6 @@ def install_profile(owner):
             and runtime.present(game, clan.your_cat, screen.the_cat)
         )
 
-    def refresh(screen):
-        if screen.open_tab != "relations" or not admitted(screen):
-            return
-        if not game.clan.your_cat.is_potential_mate(
-            screen.the_cat, for_love_interest=True
-        ):
-            try:
-                if not runtime.pending(
-                    runtime.state(game.clan.your_cat), screen.the_cat
-                ):
-                    return
-            except ValueError:
-                return
-        size = (172, 30)
-        screen._ww_flirt_entry = UISurfaceImageButton(
-            ui_scale(pygame.Rect((314, 502), size)),
-            "Relationship matters",
-            get_button_dict(ButtonStyles.SQUOVAL, size),
-            object_id="@buttonstyles_squoval",
-            starting_height=2,
-            tool_tip_text="Discuss recent flirting and relationship boundaries.",
-        )
-
     def close_widgets(screen):
         window = getattr(screen, "_ww_flirt_window", None)
         if window is not None:
@@ -256,16 +252,7 @@ def install_profile(owner):
     @wraps(build)
     def build_profile(screen):
         close_widgets(screen)
-        result = build(screen)
-        if getattr(screen, "_ww_flirt_entry", None) is None:
-            refresh(screen)
-        return result
-
-    @wraps(toggle)
-    def personal(screen):
-        result = toggle(screen)
-        refresh(screen)
-        return result
+        return build(screen)
 
     def close_first(method):
         @wraps(method)
@@ -294,7 +281,6 @@ def install_profile(owner):
             and admitted(screen)
         ):
             element = incoming.ui_element
-            entry = getattr(screen, "_ww_flirt_entry", None)
             flirt = screen.profile_elements.get("flirt")
             blocked = False
             if flirt is not None and element is flirt and flirt.is_enabled:
@@ -302,7 +288,7 @@ def install_profile(owner):
                     blocked = runtime.guard_auto(game, screen.the_cat)
                 except ValueError:
                     pass
-            if (entry is not None and element is entry and entry.is_enabled) or blocked:
+            if blocked:
                 screen._ww_flirt_window = RelationshipMatters(screen.the_cat)
                 return
         return handle(screen, incoming)
@@ -325,7 +311,6 @@ def install_profile(owner):
             screen._ww_flirt_window = RelationshipMatters(screen.the_cat, resume=state)
 
     owner.build_profile = build_profile
-    owner.toggle_relations_tab = personal
     owner.close_current_tab = close_first(close_tab)
     owner.clear_profile = close_first(clear)
     owner.exit_screen = close_first(leave)

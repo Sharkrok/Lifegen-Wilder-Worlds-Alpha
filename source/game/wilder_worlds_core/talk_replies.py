@@ -9,13 +9,73 @@ KEY = "ww_action_dialogue"
 STATES = frozenset({"sick", "grieving", "shunned", "injured"})
 
 
-def conversation_order(shuffled, history, speaker=None, listener=None):
+TALK_TOPICS = {
+    "general": "Just talk",
+    "clan": "Clan life & duties",
+    "family": "Family & friends",
+    "faith": "Faith & omens",
+    "recent": "Recent events",
+    "outside": "Life outside the Clans",
+}
+TOPIC_WORDS = {
+    "clan": ("patrol", "hunt", "hunting", "prey", "territory", "camp", "mentor", "apprentice",
+             "training", "duties", "warrior", "deputy", "ceremony", "herbs", "medicine cat"),
+    "family": ("parent", "parents", "mother", "father", "sibling", "siblings", "brother", "sister",
+               "littermate", "littermates", "kits", "family", "friends", "friend", "mate"),
+    "faith": ("starclan", "dark forest", "silverpelt", "omen", "prophecy", "moonpool",
+              "moonstone", "faith", "ancestors", "stars", "dream"),
+    "recent": ("recent", "last moon", "this week", "yesterday", "today", "gathering",
+               "battle", "war", "ceremony", "murder", "grief", "death", "illness", "outbreak"),
+    "outside": ("kittypet", "loner", "rogue", "outsider", "twoleg", "housefolk", "twolegs",
+                "fence", "housecat", "barn", "farm", "city"),
+}
+
+
+def stage_topic(game, player, target, topic):
+    """Carry a single chosen topic into the normal Talk screen."""
+    game._ww_talk_topic = (game.clan, player, target, topic) if topic in TOPIC_WORDS else None
+
+
+def take_topic(game, speaker, listener):
+    if game is None:
+        return None
+    request = getattr(game, "_ww_talk_topic", None)
+    game._ww_talk_topic = None
+    if (request and request[0] is game.clan and request[1] is listener
+            and request[2] is speaker):
+        return request[3]
+    return None
+
+
+def prefer_topic(candidates, topic):
+    """Prefer matching openings; native cast, season and relationship checks still apply."""
+    import re
+
+    words = TOPIC_WORDS.get(topic)
+    if not words:
+        return candidates
+    pattern = re.compile(r"\b(?:" + "|".join(re.escape(word) for word in words) + r")\b", re.I)
+
+    def matches(entry):
+        key, block = entry
+        if key == "WW_warrior_vigil":
+            return -1
+        intro = block.get("intro", ())
+        opening = " ".join(str(line) for line in intro) if isinstance(intro, list) else str(intro)
+        text = str(key).replace("_", " ") + " " + opening
+        return 0 if pattern.search(text) else 1
+
+    return sorted(candidates, key=matches)
+
+
+def conversation_order(shuffled, history, speaker=None, listener=None, *, game=None):
     """Try fresh openings first. Keep every candidate for the cast checks."""
     from dialogue.voices import disposition
 
     stance = disposition(speaker, listener)
+    topic = take_topic(game, speaker, listener)
     if len(shuffled) < 2 or (not history and stance == "neutral"):
-        return shuffled
+        return prefer_topic(shuffled, topic)
 
     # Several scenes share the same speech but apply to different cats.
     # Compare the actual lines as well as the keys available in this bank.
@@ -62,7 +122,7 @@ def conversation_order(shuffled, history, speaker=None, listener=None):
     }.get(stance, ())
 
     # A stable sort keeps the original shuffle for ties and uses no more draws.
-    return sorted(shuffled, key=priority)
+    return prefer_topic(sorted(shuffled, key=priority), topic)
 
 
 def plain(key, block, protected):

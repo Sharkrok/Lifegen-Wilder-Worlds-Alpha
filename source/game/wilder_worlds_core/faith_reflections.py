@@ -24,6 +24,11 @@ def experience(player, owner, game, *, listener=None):
         observed = []
     if observed:
         row = max(observed, key=lambda item: item["tick"])
+        readings = (player.history.beginning or {}).get(READINGS, [])
+        if listener is not None and isinstance(readings, list) and any(
+                isinstance(item, dict) and item.get("source") == row["uid"]
+                and item.get("wait") == news.tick(game) for item in readings):
+            return None
         return dict(kind="sign", key=row["uid"], description=row["description"])
     if listener is not None:
         waking = (player.history.beginning or {}).get("ww_waking")
@@ -61,6 +66,61 @@ def offer(speaker, player, owner, game):
     if source is None:
         source = dict(kind="belief", key=f"belief:{now}")
     return dict(tick=now, speaker=speaker.ID, group=group, source=source)
+
+
+READINGS = "ww_sign_readings"
+
+
+def reading(speaker, player, owner, game):
+    """Only a firsthand observation can prompt this question. No scheme data travels with it."""
+    data = news.history(player) or {}
+    if omen_observations.KEY not in data or rank(speaker) not in ("medicine cat", "leader"):
+        return None
+    from .staged_omens import VISIBLE_SIGN
+
+    try:
+        recent = omen_observations.recent(player, owner, game, weeks=4)
+    except ValueError:
+        return None
+    group = current_group(player, game.clan)
+    rows = data.get(READINGS, [])
+    if not isinstance(rows, list) or not all(isinstance(r, dict) for r in rows):
+        return None
+    now = news.tick(game)
+    for sign in reversed(recent):
+        if sign["group"] != group or sign["description"] != VISIBLE_SIGN:
+            continue
+        previous = [r for r in rows if r.get("source") == sign["uid"]]
+        if any(r.get("listener") == speaker.ID or r.get("wait") == now for r in previous):
+            return None
+        return dict(kind="reading", speaker=speaker.ID, player=player.ID, tick=now, source=sign["uid"],
+                    leader=rank(speaker) == "leader", second=any(r.get("opinion") for r in previous))
+    return None
+
+
+def read_sign(speaker, player, ticket, reply):
+    rows = history_beginning(player).setdefault(READINGS, [])
+    row = dict(source=ticket["source"], tick=ticket["tick"])
+    if reply == "leave":
+        row["wait"] = ticket["tick"]
+        words = "[You decide to wait. You can still picture the blue wings against the earth.]"
+    else:
+        row["listener"] = speaker.ID
+        row["observation"] = "A torn blue butterfly lay in the clearing."
+        row["opinion"] = reply == "ask"
+        if reply != "ask":
+            words = ("I’ll bear that in mind. Until we know more, I don’t want any names put to this."
+                     if ticket["leader"] else "I’m glad you told me exactly what you saw. Let me think on it.")
+        elif speaker.no_faith or speaker.get_effective_faith() < 1:
+            words = "Have you ever seen a kit chasing a butterfly? I’d want more to go on before I called it a warning."
+        elif temperament(speaker) == "quiet":
+            words = "[t_c lowers their voice.] I wonder if we’ve been careless with something precious. That’s only my guess."
+        else:
+            words = "Perhaps StarClan wants us to pay attention. I couldn’t tell you what to look for yet."
+        if row["opinion"]:
+            row["interpretation"] = words
+    history_beginning(player)[READINGS] = (rows + [row])[-16:]
+    return words
 
 
 def dark_discussion(speaker, player):
@@ -108,10 +168,15 @@ def conversation(speaker, player, owner, game, ticket):
     if not ticket or ticket != offer(speaker, player, owner, game):
         return {META: {}, "intro": ["Let's talk another time."]}
     source = ticket["source"]
-    intro = {"loss": "[You mention r_c:0 and ask t_c how they think about the cats who have died.]",
-             "sign": "[You tell t_c about the sign you observed: " + source.get("description", "") + "]",
-             "dream": "[You bring up the dream you spoke about before.]",
-             "belief": "[You ask t_c what they believe about the ancestors.]"}[source["kind"]]
+    if source["kind"] == "loss":
+        lost = owner.all_cats[source["cat"]]
+        intro = f"[You ask {speaker.name} whether {lost.name} can still hear you.]"
+    elif source["kind"] == "sign":
+        intro = f"[You tell {speaker.name} what you saw. {source['description']}]"
+    elif source["kind"] == "dream":
+        intro = "[You bring up the dream you spoke about before.]"
+    else:
+        intro = f"[You ask {speaker.name} what it’s like to walk among the stars.]"
     choices = {"stars": choice("I still want to believe StarClan is listening.", "stars")}
     if dark_discussion(speaker, player):
         choices["dark"] = choice("Perhaps the cats of the Dark Forest have something to teach us.", "dark")
@@ -123,7 +188,7 @@ def conversation(speaker, player, owner, game, ticket):
             "intro_choices": choices,
             "stars": ["I hope that brings you comfort."], "dark": ["Be careful whose voice you follow."],
             "uncertain": ["Take your time."], "own": ["It's your life to live."],
-            "leave": ["[You sit quietly for a moment.] "]}
+            "leave": ["[You sit quietly for a moment.]"]}
 
 
 def change_faith(player, answer):
@@ -183,7 +248,7 @@ def answer(speaker, player, owner, game, ticket, selected):
         reply = {"stars": "Then hold on to that, if it helps.", "uncertain": "Fair enough. You don't have to make up your mind today.",
                  "own": "Well, they're your paws. You'll have to decide where they take you."}[selected]
     else:
-        reply = {"stars": "I hope you find comfort in that, y_c.", "uncertain": "There's no hurry. You can think it over for as long as you need.",
+        reply = {"stars": "I hope they hear you. I like to think they do.", "uncertain": "There's no hurry. You can think it over for as long as you need.",
                  "own": "I respect that. I can listen whenever you'd like to talk."}[selected]
     if after != before:
         reply += (" [Your faith shifts a little towards StarClan.]" if selected == "stars"

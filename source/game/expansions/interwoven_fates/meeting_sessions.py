@@ -191,7 +191,7 @@ def _people(owner, game, row):
     return saved, context, first, second
 
 
-def _finish(owner, game, row, *, met, text, effects=None, shared_text=None):
+def _finish(owner, game, row, *, met, text, effects=None, shared_text=None, waited=False):
     saved, context, first, second = _people(owner, game, row)
     if met:
         from . import family_plans
@@ -211,6 +211,14 @@ def _finish(owner, game, row, *, met, text, effects=None, shared_text=None):
             memory = meeting_scenes.recollection(last.get("scene"), last.get("choice"))
             if memory:
                 receipt.update(memory=memory, speaker=first.ID, mates=context["mates"])
+        if waited:
+            receipt["waited"] = first.ID
+            if "the-warriors-path" in getattr(getattr(game, "_wilder_worlds_runtime", None), "selected", ()):
+                from expansions.the_warriors_path.activities import assigned
+
+                duty = assigned(second, game, row["period"])
+                if duty and duty["status"] in ("active", "completed"):
+                    receipt["on_duty"] = True
         previous = pair.get(meetings.KEY) or {}
         if isinstance(previous.get("war_conversation"), dict):
             receipt["war_conversation"] = deepcopy(previous["war_conversation"])
@@ -244,6 +252,8 @@ def _finish(owner, game, row, *, met, text, effects=None, shared_text=None):
                     receipt.pop("keep_private", None)
                 if key[0] == "broken_confidence":
                     receipt.pop("broken_by", None)
+                if key == ("passing_voices", "hold_back"):
+                    receipt.update(memory="held_back", speaker=first.ID, mates=True)
                 if key[0] in meeting_scenes.WAR_SCENES:
                     receipt["war_conversation"] = dict(scene=key[0], choice=key[1], tick=context["tick"],
                                                         duration=context.get("war_duration", 0))
@@ -513,6 +523,7 @@ def step(owner, game, row, choice, *, revision=None, rng=random):
                     game,
                     row,
                     met=False,
+                    waited=True,
                     text=account
                     + f" You wait until your paws go numb. Still no sign of {second.name}. You take the long way back to camp.",
                 )
@@ -537,6 +548,7 @@ def step(owner, game, row, choice, *, revision=None, rng=random):
                     game,
                     row,
                     met=False,
+                    waited=True,
                     text=account
                     + f" Every rustle makes you lift your head. By the time you turn for home, there’s still no sign of {second.name}.",
                 )
@@ -557,9 +569,14 @@ def step(owner, game, row, choice, *, revision=None, rng=random):
                     and int.from_bytes(seed[:2], "big") % 3 == 0):
                 selected = meeting_scenes.mate_proposal(context, second, first, initiated_by="partner")
             if selected is None:
+                selected = meeting_scenes.after_waiting(pair.get(meetings.KEY), context, second, first)
+            if selected is None:
                 selected = meeting_scenes.planned_reunion(plan, context, second, first)
             if selected is None:
                 selected = border_friends.reunion(first, second, game)
+            last = pair.get(meetings.KEY) or {}
+            if selected is None and (last.get("memory") == "held_back" or seed[4] % 6 == 0):
+                selected = meeting_scenes.passing_voices(last, context, second, first)
             if selected is None:
                 selected = meeting_scenes.recall(pair.get(meetings.KEY), context, second, first)
                 if selected is None:

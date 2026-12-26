@@ -803,7 +803,10 @@ def events(patrol, row, owner, game, season, biome, camp):
     from integration.core_features.patrol_choices import contract
 
     generated = patrol.generate_patrol_events([record for record, _, _ in authored])
-    for event, (record, proceed, avoid) in zip(generated, authored):
+    # Eligibility filters can remove prey or reorder lessons during generation.
+    lessons = {row[0]["patrol_id"]: row for row in authored}
+    for event in generated:
+        record, proceed, avoid = lessons[event.patrol_id]
         event._ww_mentor_lesson = True
         event._ww_lesson_preparations = record["lesson_preparations"]
         event._ww_lesson_learner = record["lesson_learner"]

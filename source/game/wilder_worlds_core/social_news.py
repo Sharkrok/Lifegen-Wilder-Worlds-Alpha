@@ -300,7 +300,12 @@ def report_facts(speaker, owner, game):
                 warning = _patrol_warning(speaker, owner, public, source)
                 if warning and valid(warning, game, owner) and not knows(speaker, warning["uid"]):
                     result.append(warning)
-            continue
+                continue
+            # Only a named recipient of the public report may retell routine news.
+            # Deaths, disappearances and special warnings have their own audiences.
+            if (speaker.ID in party or public.get("fallen") or public["effects"].get("dead_cats")
+                    or public["effects"].get("lost_cats")):
+                continue
         actors = party if body else list(dict.fromkeys([*party, *recorded]))
         from .patrol_accounts import text as report_text
 
@@ -315,6 +320,9 @@ def report_facts(speaker, owner, game):
         statement = account if body else "I was on the patrol. " + account
         source_text = ("I was there when they brought the body back. Nobody saw what happened."
                        if body else "I was on that patrol in " + public["territory"] + ".")
+        if not firsthand and not body:
+            statement = "I heard about it when the patrol got back. " + account
+            source_text = "I heard the report in camp. I didn’t see it myself."
         fact = dict(
             schema=1,
             uid=seal(source),
@@ -594,6 +602,45 @@ def received(speaker, owner, game, *, only_topics=None):
     return result
 
 
+def last_confidence(speaker, listener, game):
+    """Remember how this listener handled a disclosure, never someone else's reply."""
+    now = tick(game)
+    for row in reversed((ledger(speaker) or {}).get("talks", ())):
+        fact = row.get("fact")
+        when = row.get("tick")
+        if (row.get("speaker") != speaker.ID or row.get("listener") != listener.ID
+                or type(when) is not int or not 0 <= now - when <= 8
+                or not isinstance(fact, dict) or fact.get("sentiment") not in ("uneasy", "rely")
+                or fact.get("private") is not True or fact.get("world") != str(game.clan.name)
+                or not isinstance(fact.get("uid"), str) or not isinstance(row.get("id"), str)
+                or memory(listener, row["id"]) != row):
+            continue
+        source = heard_source(listener, row)
+        if source and source.get("pledged") is row.get("pledged"):
+            return row
+    return None
+
+
+def confidence_tone(previous, speaker, now):
+    from dialogue.voices import temperament
+
+    if not previous:
+        return None
+    age = now - previous["tick"]
+    if previous.get("reply") == "press":
+        # Pushing for names or proof can close the conversation even between friends.
+        wait = 3 if temperament(speaker) == "quiet" else 2
+        if age < wait:
+            return "wait"
+        if age <= 6:
+            return "cautious"
+    if previous.get("reply") == "space" and age == 0:
+        return "wait"
+    if previous.get("reply") == "support" and previous.get("pledged") and age > 0:
+        return "safe"
+    return None
+
+
 def confidences(speaker, player, owner, game):
     if not confides(speaker, player):
         return []
@@ -621,6 +668,12 @@ def confidences(speaker, player, owner, game):
     from .camp_conflicts import confidences as camp_confidences
 
     result.extend(camp_confidences(speaker, player, owner, game))
+    now = tick(game)
+    tone = confidence_tone(last_confidence(speaker, player, game), speaker, now)
+    from .private_questions import guarded
+
+    if tone == "wait" or guarded(player, speaker, game):
+        return result
     for ident, relation in speaker.relationships.items():
         cat = owner.all_cats.get(ident)
         if (
@@ -648,7 +701,13 @@ def confidences(speaker, player, owner, game):
             subject=cat.ID,
             sentiment=sentiment,
         )
+        if negative and tone == "cautious" and listener.trust < 65:
+            continue
         statement = personal_words(speaker, player, cat, positive)
+        if tone == "cautious":
+            statement = "Let me finish this time. " + statement
+        elif tone == "safe" and negative:
+            statement += " You let me say it in my own time before. That helped."
         result.append(
             dict(
                 schema=1,

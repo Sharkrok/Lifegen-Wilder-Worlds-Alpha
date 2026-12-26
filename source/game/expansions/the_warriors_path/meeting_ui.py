@@ -157,7 +157,7 @@ class MeetingWindow:
             set_context(self.details, [partner, *litter], whole=False)
         self.widgets.append(self.details)
         if saved["phase"] != "completed":
-            self.button((20, 554, 230, 30), "End visit early", ("end",))
+            self.button((225, 595, 280, 32), "End visit early", ("end",))
         self.button((20, 595, 180, 32), "Weekly plans", ("plans",))
         self.button((530, 595, 150, 32), "Close", ("close",))
         ui.focus(self.actions, None, fallback=("close",))

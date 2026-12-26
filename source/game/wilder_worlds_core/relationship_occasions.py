@@ -230,6 +230,74 @@ def inner_voice(line, observer, subject):
     uneasy = stance in ("guarded", "hostile")
     kit = getattr(observer, "moons", 12) < 6
     mates = subject.ID in (getattr(observer, "mate", None) or ())
+    if line.startswith("r_c caught a giant piece of prey "):
+        if kit:
+            return "You spread your paws to show how big a catch you’ll bring home one day. Wider. Wider still. That ought to beat r_c."
+        if close:
+            return "You’re proud of r_c. You’d just like to know what it feels like to be the one dragging a catch that size into camp."
+        if temperament(observer) == "blunt":
+            return "Let every cat crowd around r_c today. Tomorrow you’ll bring back something it takes two cats to carry."
+        return "You picture the heads turning as you haul that great weight through the entrance. Then you blink, and it’s r_c carrying it again."
+    if line.startswith(("r_c gets all the praise ", "m_c is jealous that r_c was praised ")):
+        if getattr(observer, "mentor", None) == subject.ID:
+            return "Of course r_c deserves the praise. Still, just once, you’d like to hear someone say how well their apprentice is doing."
+        if close:
+            return "You call out r_c’s name with the others. It comes out a little thin. You’d hoped they’d notice you too."
+        return "You wash one paw very thoroughly until the last cat has finished praising r_c."
+    if line.startswith("m_c wishes ") and "had r_c's mentor instead" in line:
+        return "You watch r_c lean in to catch a quiet word from their mentor. What would it be like to trade places for just one lesson?"
+    if line.startswith("m_c hopes ") and "assigned to patrol with r_c tomorrow" in line:
+        if mates:
+            return "If you’re on the same patrol as r_c tomorrow, you might get the whole walk home together."
+        if getattr(observer, "mentor", None) == subject.ID:
+            return "Maybe you’ll be on patrol with r_c tomorrow. You’ve been practising, and you want your mentor to see."
+        return "You try to look casual as the patrols are sorted out. Please let r_c’s name come just after yours tomorrow."
+    if line.startswith("m_c is worried that r_c might be sending the Clan "):
+        duty = rank(observer) if getattr(getattr(observer, "status", None), "rank", None) else None
+        if duty in ("medicine cat", "medicine cat apprentice"):
+            return "You count the empty nests in the medicine den. If the Clan follows r_c, how many will still be empty tomorrow?"
+        if duty == "deputy":
+            return "You think of the cats you’ll have to send out at dawn. If r_c is wrong, how will you face them?"
+        if duty == "leader":
+            return "You’ve heard r_c out. Now you have to decide whether following that advice would put your Clan in danger."
+        if duty == "elder":
+            return "There’s something familiar about the way the Clan falls silent when r_c speaks. You wish you couldn’t remember when you last heard that silence."
+        return "One by one, you picture the cats who would follow r_c into trouble. How many would come home?"
+    if line.startswith("m_c wonders why they always see r_c out "):
+        if close:
+            return "There goes r_c again, slipping out of the den in the dark. Is something keeping them awake? You nearly get up to ask."
+        return "You keep your chin on your paws. Another night, another glimpse of r_c outside the den. Where do they go?"
+    if line.startswith("m_c worries that one of ") and "friends prefers r_c" in line:
+        return "You used to know just where to sit beside your friend. Lately you catch yourself checking whether r_c got there first."
+    if line.startswith("m_c worries that the Clan trusts r_c "):
+        return "If you and r_c gave two different accounts of the same patrol, whose word would the Clan take? You’re afraid you know."
+    if line.startswith("m_c sees r_c stumble while hunting "):
+        return "One paw goes astray and r_c nearly lands on their nose. You bite back a purr. How can a cat make even that look sweet?"
+    if line.startswith("m_c wonders if r_c is trying to avoid "):
+        if mates:
+            return "You can forgive a missed evening. It’s how relieved r_c looked when duty called that keeps you awake."
+        return "There’s always another duty when you ask r_c to stay. Would the answer be different if someone else asked?"
+    if line.startswith("m_c worries that r_c isn't being honest "):
+        if uneasy:
+            return "You’ve started listening for the things r_c leaves out. When did you stop taking their word for it?"
+        return "You want to believe every word r_c says about the two of you. Why do you keep wondering whether you heard the whole truth?"
+    if line.startswith("m_c worries that r_c will never feel "):
+        return "You’ve imagined telling r_c so often that you know every word by heart. It’s the quiet afterwards you can’t bear to imagine."
+    if line.startswith("m_c worries r_c has far too much love "):
+        return "You love how fiercely r_c cares for the Clan. Sometimes you wonder if there’s room in that heart for you too."
+    if line.startswith("m_c is jealous that r_c "):
+        if "last Gathering" in line:
+            return "You want to ask r_c what happened at the Gathering. You also want to know why you couldn’t have gone instead."
+        if "border skirmish" in line:
+            return "You’ve heard every detail of the skirmish by now. In your own telling, you’re the one standing on the border in r_c’s place."
+        if "border patrol" in line:
+            return "You’d give a whisker to be out checking the scent marks this morning. Why did r_c get to go?"
+        if "went on patrol without" in line:
+            return "You watch r_c leave with the patrol. One backward glance would have been nice."
+        if "medicine cat" in line:
+            return "What does r_c get to hear behind the leaves of the medicine den? Nobody ever asks you to keep a secret that important."
+        if "more attention" in line:
+            return "You start to speak, but every ear is turned towards r_c. You close your mouth again."
     if line.startswith(("m_c hears a nice story about r_c", "m_c heard a story about something kind r_c did.")):
         if kit:
             return "You save the softest bit of moss for r_c. You want to do something nice in return."
@@ -316,6 +384,9 @@ def private_scene(game, relation, line):
 
     actors = {"m_c": relation.cat_from, "r_c": relation.cat_to}
     other = "m_c" if role == "r_c" else "r_c"
+    from .private_questions import observe
+
+    observe(game, actors[role], actors[other], line)
     words = inner_voice(line, actors[role], actors[other])
     event = Single_Event(relation.adjust_interaction_string(words), ["relation", "interaction"], cat_dict=actors)
     event._ww_event_unknown_fields = {"ww_private_thought": str(actors[role].ID)}

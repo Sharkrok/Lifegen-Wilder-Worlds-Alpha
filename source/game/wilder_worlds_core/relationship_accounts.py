@@ -24,6 +24,93 @@ def decision_owner(types, text, roles):
     return str(actor)
 
 
+# Only change the displayed account. The original names and wording identify
+# shared history entries and determine who can see private thoughts.
+_ACTIONS = {
+    "is": "are", "was": "were", "has": "have", "does": "do", "doesn’t": "don’t",
+    "doesn't": "don't", "tries": "try", "watches": "watch", "catches": "catch",
+    "goes": "go", "offers": "offer", "notices": "notice", "thinks": "think",
+    "starts": "start", "guides": "guide", "checks": "check", "helps": "help",
+    "sees": "see", "compliments": "compliment", "reassures": "reassure",
+    "finds": "find", "digs": "dig", "asks": "ask", "tells": "tell", "says": "say",
+    "takes": "take", "picks": "pick", "makes": "make", "shares": "share",
+    "feels": "feel", "laughs": "laugh", "sits": "sit", "gives": "give",
+    "brings": "bring", "spends": "spend", "visits": "visit", "smiles": "smile",
+    "walks": "walk", "chats": "chat", "wants": "want", "decides": "decide",
+    "vents": "vent", "praises": "praise", "thanks": "thank", "greets": "greet",
+    "looks": "look", "hears": "hear", "learns": "learn", "remembers": "remember",
+}
+
+
+def interaction_view(text, event, viewer, owner):
+    if not isinstance(text, str):
+        return text
+    name = str(getattr(viewer, "name", ""))
+    if not name or name not in text or any(c in text for c in '“”"<>'):
+        return text
+    cast = {str(c.ID): c for c in (getattr(event, "cat_dict", {}) or {}).values()
+            if hasattr(c, "ID")}
+    for key in event.cats_involved or ():
+        if str(key) not in cast:
+            cast[str(key)] = getattr(owner, "all_cats", {}).get(key)
+    if str(viewer.ID) not in cast or any(
+        not cat or str(getattr(cat, "name", "")) == name
+        for key, cat in cast.items() if key != str(viewer.ID)
+    ):
+        return text
+
+    if "interaction" not in event.types:
+        if "ceremony" in event.types and text.startswith(f"At {name}'s "):
+            gift = re.fullmatch(
+                r"At .+?'s (warrior naming ceremony|Dark Forest graduation), (.+?) gives their former "
+                r"apprentice (.+?), chosen to honor (.+?)\. The gift is placed in their inventory\.", text
+            )
+            if gift:
+                occasion, mentor, item, reason = gift.groups()
+                return (f"At your {occasion}, {mentor} gives you {item} to honor {reason}. "
+                        "You can find it in your wardrobe.")
+        if "relation" in event.types and text.startswith(name + " "):
+            rest = text[len(name) + 1:]
+            loss = re.fullmatch(r"always considered (.+?) a force for good in (.+?)\. What will their collective future look like without .+\?", rest)
+            if loss and "birth_death" in event.types:
+                return (f"You always thought {loss[1]} brought out the best in {loss[2]}. "
+                        f"It’s hard to picture the Clan’s future without {loss[1]}.")
+            rejection = re.fullmatch(r"confessed to (.+?)\. Everyone tiptoes around .+? processes the rejection\.", rest)
+            if rejection:
+                return (f"You told {rejection[1]} how you felt. They didn’t feel the same way. "
+                        "Now every conversation seems to go quiet when you come near.")
+        return text
+
+    def address(match):
+        start = match.start() == 0 or text[:match.start()].endswith((". ", "! ", "? "))
+        if match["possessive"]:
+            return "Your" if start else "your"
+        word = match["next"]
+        pronoun = "You" if start else "you"
+        if not word:
+            return pronoun
+        if word in _ACTIONS:
+            return pronoun + " " + _ACTIONS[word]
+        if start and word.endswith("s") and word not in ("as", "always", "sometimes"):
+            return match[0]
+        return pronoun + " " + word
+
+    pattern = rf"(?<!\w){re.escape(name)}(?!\w)(?:(?P<possessive>['’]s\b)| (?P<next>[\w’']+))?"
+    scene = re.sub(pattern, address, text)
+    if scene == text:
+        return text
+    scene = scene.replace("tries to have a conversation with you but it ends up awkward when neither of them speak up",
+                          "opens their mouth to speak, then looks away. You can’t think of anything to say either")
+    scene = scene.replace("says something vulnerable to you", "draws you aside. It takes a few tries to get the words out, but at last they tell you what’s weighing on them")
+    scene = scene.replace("You can't help but smile seeing ", "You find yourself smiling when you see ")
+    scene = scene.replace("plan all their days together", "plan your days together")
+    scene = scene.replace("share little secrets about themselves", "trade secrets in low voices")
+    scene = scene.replace("talk about what they see in the clouds", "pick out shapes in the clouds")
+    scene = re.sub(r"You are sharing the latest gossip (?:he|she|they) heard", "You share the latest gossip you heard", scene)
+    scene = re.sub(r"(You notice that .+? brought) (?:him|her|them) a big piece of prey", r"\1 you a big piece of prey", scene)
+    return scene
+
+
 def account(text):
     if not isinstance(text, str):
         return text

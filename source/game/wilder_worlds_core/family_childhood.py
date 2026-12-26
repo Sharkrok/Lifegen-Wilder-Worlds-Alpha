@@ -97,11 +97,35 @@ def render(stage, parent, kit, text, session):
     if stage == "feelings":
         if kit.moons < 2:
             return f"{parent.name} answers each little squeak from {kit.name} with a soft trill."
+        child = getattr(kit, "relationships", {}).get(parent.ID)
+        carer = getattr(parent, "relationships", {}).get(kit.ID)
+        if child and carer and kit.moons >= 3:
+            if min(child.trust, child.comfort) < 0:
+                answer = ("“I’ll sit over here. You can tell me when you’re ready.”"
+                          if carer.trust >= 10 else "“Fine. I’ll leave you alone.”")
+                return f'{kit.name} pulls away. “You’ll just get cross with me.” {parent.name} stops. {answer}'
+            if min(carer.like, carer.comfort) < 0:
+                return (f'“Will you stay till I fall asleep?” {kit.name} asks. '
+                        f'{parent.name} looks towards the entrance. “For a little while.”')
+            if child.trust >= 20:
+                answer = ("“I’ll come and say goodbye first. Even if you’re asleep.”"
+                          if carer.comfort >= 15 else "“I can try. Sometimes they call us out early.”")
+                return (f'{kit.name} hooks a paw over {parent.name}’s tail. '
+                        f'“What if I wake up and you’re gone?” {answer}')
         return (
             f"{kit.name} starts over twice. Each time, {parent.name} waits. "
             "“It’s all right. I’ve got time.”"
         )
     if stage == "origins":
+        from .parentage_visibility import public_blood
+
+        if kit.moons >= 3 and not any(public_blood(kit)):
+            edge = kit.relationships.get(parent.ID)
+            if edge and edge.trust < 0:
+                return (f'“You know who they were, don’t you?” {kit.name} snaps. '
+                        f'{parent.name} draws a breath. “What makes you think that?”')
+            return (f'“When the others talk about who they look like, I never know what to say.” '
+                    f'{kit.name} glances up at {parent.name}. “Do you think I look like anyone?”')
         return f'“What would you like to know, {kit.name}?” {parent.name} asks. “We can start there.”'
     if stage == "close" and kit.moons < 2:
         return f"{parent.name} falls quiet as {kit.name} settles into the moss."

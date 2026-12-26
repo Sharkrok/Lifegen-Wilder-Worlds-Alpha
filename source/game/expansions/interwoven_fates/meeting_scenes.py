@@ -342,7 +342,92 @@ SCENES = (
               "You tell them a ridiculous story from camp. {partner} laughs so suddenly that you both glance toward the trees, then laugh again.", like=4, romance=2),
         requires=("mates",),
     ),
+    scene(
+        "rain_signal",
+        "Rain beads on {partner}’s whiskers. “Last time it poured like this I kept thinking, what if you were waiting and I couldn’t get here?”",
+        reply("wait", "Agree on how long to wait",
+              "“Until the light changes. After that we both go home.” {partner} touches noses with you. “Even if I’m only a few tail-lengths away?”", trust=4),
+        reply("safe", "Tell them to stay safe",
+              "“I’d sooner miss you for a week than spend the rest of my life wishing you’d stayed home.” For once, {partner} has nothing to say. They lean into you.", comfort=4),
+        requires=("mates", "wet"),
+    ),
+    scene(
+        "small_hours",
+        "“I know how you sound when you’re trying to be quiet.” {partner} flicks an ear. “What do you sound like when you first wake up?”",
+        reply("grumble", "Give them your sleepiest grumble",
+              "{partner} makes an even worse noise. You bury your face in their shoulder to stifle a laugh.", like=3, comfort=2),
+        reply("wish", "Admit you wish they could find out",
+              "“I’d like just one morning when neither of us has to get up first and sneak away.” {partner} rests their cheek against yours.", romance=3, trust=2),
+        requires=("mates", "comfortable"),
+    ),
+    scene(
+        "what_to_call_it",
+        "“When I get back, someone always asks where I’ve been.” {partner} studies a paw. “I nearly said I was out with someone I like.”",
+        reply("slow", "Ask to take things slowly",
+              "“I like you too. I’m still working out what that means.” {partner} relaxes. “Good. I thought I was the only one.”", trust=3),
+        reply("glad", "Tell them how that sounds to you",
+              "“Someone you like?” You can’t quite keep the delight out of your voice. “Say it again.”", romance=3, like=2),
+        requires=("courting", "romance_open"),
+    ),
 )
+
+
+def after_waiting(last, context, partner, actor):
+    """Only the cat who made the trip can say they waited."""
+    from dialogue.voices import disposition, temperament
+
+    if (not isinstance(last, dict) or last.get("waited") != actor.ID or last.get("met") is not False
+            or type(last.get("tick")) is not int or not 1 <= context["tick"] - last["tick"] <= 8):
+        return None
+    style = temperament(partner)
+    if strained(context, partner, actor):
+        reason = "“I’m here now. I’m not ready to talk about the last time.”"
+    elif last.get("on_duty") is True:
+        reason = "“I was on duty. I kept looking for someone to take my place. I couldn’t tell them why.”"
+    elif disposition(partner, actor) not in ("devoted", "close"):
+        reason = "“I couldn’t get away. Can we leave it at that for now?”"
+    else:
+        reason = {
+            "quiet": "“I got as far as the entrance. I thought of all the questions I’d have to answer and I just stood there.”",
+            "blunt": "“I lost my nerve. I hate saying it, but you deserve to hear it.”",
+            "wry": "“I had a lovely excuse ready. The truth is I was scared. I’m sorry.”",
+            "plain": "“I couldn’t bring myself to leave camp. Then I lay awake wondering how long you’d wait.”",
+        }[style]
+    waited = {
+        "quiet": "“I hoped you’d gone home.” {partner} studies your paws. “Were you there long?”",
+        "blunt": "“Next time, go home if I’m late. I mean it. I don’t want you caught on my account.”",
+        "wry": "“I owe you a whole evening, then.” For once, {partner} isn’t smiling.",
+        "plain": "“Every time I thought of you sitting there, I wanted to come looking for you.”",
+    }[style]
+    return scene("after_waiting", "Last time, every rustle sounded like {partner} coming to meet you. Now that you’re face to face, you hesitate.",
+                 reply("ask_absence", "Ask what kept them", "“What happened last time?” you ask. " + reason, respect=2),
+                 reply("admit_wait", "Tell them you waited", "“I waited for you.” " + waited, trust=2),
+                 reply("let_pass", "Leave it alone tonight", "You let the question go. “Tell me about your day instead.” {partner} settles beside you.", comfort=2))
+
+
+def passing_voices(last, context, partner, actor):
+    from dialogue.voices import temperament
+
+    if not context["mates"] or strained(context, partner, actor):
+        return None
+    if (isinstance(last, dict) and last.get("speaker") == actor.ID and last.get("met") is True
+            and last.get("memory") == "held_back" and type(last.get("tick")) is int
+            and 1 <= context["tick"] - last["tick"] <= 8):
+        return scene("clear_air", "“About the last time we heard that patrol,” {partner} begins. “Did you think I didn’t want to be seen with you?”",
+                     reply("hurt", "Admit that it hurt", "“For a moment I did.” {partner} touches your cheek. “I was afraid they’d follow you home.”", trust=3),
+                     reply("understand", "Tell them you understood", "“I heard them too.” You brush shoulders. Neither of you draws away.", comfort=3))
+    if not context["border"] or context["public_bond"] or not context["comfortable"]:
+        return None
+    warning = {
+        "quiet": "{partner} pulls away mid-purr. A patrol is passing. One ear stays turned towards you.",
+        "blunt": "“Wait.” {partner} draws back. “Patrol. Don’t give them anything to talk about.”",
+        "wry": "“I’d rather not have an audience.” {partner} steps away as patrol voices drift closer.",
+        "plain": "You lean in to touch noses. At the sound of a passing patrol, {partner} takes a quick step back.",
+    }[temperament(partner)]
+    return scene("passing_voices", warning,
+                 reply("signal", "Wait, then agree on a signal", "Once the voices fade, you agree that a flick of the tail means danger. “That way you’ll know why I’ve moved away.”", trust=3),
+                 reply("hold_back", "Give them some distance", "You stay where you are. Even after the last pawsteps fade, the gap between you feels a little too wide.", respect=2),
+                 reply("ask_now", "Ask once the patrol passes", "“Are you ashamed of us?” you whisper at last. “No. I’m afraid of losing this.” {partner} rests their chin on your shoulder.", comfort=3))
 
 
 def planned_reunion(plan, context, partner, actor):
@@ -526,6 +611,9 @@ def strained(context, partner, actor):
 
 def recollection(scene_id, choice):
     return {
+        ("rain_signal", "wait"): "wait_limit",
+        ("small_hours", "grumble"): "morning_grumble",
+        ("what_to_call_it", "slow"): "slow_courtship",
         ("risk", "private"): "secret",
         ("privacy", "promise"): "secret",
         ("risk", "together"): "together",
@@ -575,6 +663,28 @@ def recall(last, context, partner, actor):
     tone = temperament(partner)
     close = disposition(partner, actor) in ("devoted", "close")
     tense = strained(context, partner, actor)
+    if not tense and context["mates"] and memory == "wait_limit":
+        prompt = ("“I’m here. Plenty of light left.” {partner} gives you a quick, relieved nudge."
+                  if tone == "blunt" and not context.get("night") else
+                  "“I kept thinking about when we said we’d turn back.” {partner} exhales. “I’m glad we made it.”")
+        return scene("in_time", prompt,
+                     reply("rest", "Sit close until they catch their breath",
+                           "You wait until {partner} settles before asking about their day.", comfort=3),
+                     reply("early", "Suggest heading back a little earlier",
+                           "“Together for a little while, then straight home.” {partner} nods.", respect=3))
+    if not tense and context["mates"] and memory == "morning_grumble":
+        return scene("morning_call",
+                     "You hear an unmistakable sleepy grumble. {partner} is already grinning." if tone == "wry" else
+                     "“I tried doing your waking-up noise again.” {partner} glances away. “It sounds better when you do it.”",
+                     reply("echo", "Answer with the same sound",
+                           "You trade increasingly dreadful impressions until you’re both breathless.", like=4),
+                     reply("nuzzle", "Greet them with a nuzzle instead",
+                           "“I’d wake up for that,” {partner} murmurs.", romance=3))
+    if (not tense and memory == "slow_courtship" and not context["mates"]
+            and context.get("courting") and context.get("romance_open")):
+        return scene("own_pace", "“Last time you said you wanted to go slowly. Is this all right?” {partner} sits a whisker away.",
+                     reply("yes", "Stay where you are", "“Right here is good.” Your tails brush.", comfort=3),
+                     reply("room", "Ask for a little more room", "{partner} shifts over. “How’s that?” You relax.", respect=3))
     if not tense and memory == "became_mates" and context["mates"]:
         return scene("first_mates_visit",
                      "{partner} greets you with a purr. “I still get excited thinking about it. You're my mate now.”",
