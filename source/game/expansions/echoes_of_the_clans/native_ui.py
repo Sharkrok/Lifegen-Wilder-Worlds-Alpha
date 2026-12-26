@@ -655,6 +655,15 @@ def island_view(game, scene):
             size,
             seated_left=pos["x"] >= crop.centerx,
         )
+    from wilder_worlds_core import spirit_visits, spirit_visits_ui
+
+    encounter = spirit_visits.visit(Cat, game, report)
+    if encounter:
+        # On the roots beside the rock, outside every delegation and seating choice.
+        scene["visitor"] = spirit_visits_ui.Visitor(
+            game, encounter, (506, 350, 34, 34), container=scene["window"],
+            names=scene["hover_names"],
+        )
     caption_rect = (
         (artwork.x, 592, 248, 28)
         if game_setting_get("keybinds")
@@ -1403,6 +1412,8 @@ def handle(screen, event, game):
         raise ValueError("The Gathering window belongs to an earlier world state")
 
     scene["report"] = current(game, scene["id"])
+    if scene.get("visitor") and scene["visitor"].handle(game, event):
+        return True
     if event.type == pygame.KEYDOWN:
         menu = scene.get("roster_group_menu")
         if (
@@ -1728,6 +1739,8 @@ def gv_text(container, rect, text, centered=False):
 def gs_close(game, report_window=True):
     scene = getattr(game, "_gathering_island_scene", None)
     if scene:
+        if scene.get("visitor"):
+            scene["visitor"].close()
         for key in ("inspector", "window", "modal"):
             if scene.get(key):
                 scene[key].kill()

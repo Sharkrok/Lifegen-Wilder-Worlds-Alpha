@@ -1544,12 +1544,23 @@ def install(screen_class, route):
             from .den_work import consume
 
             consume(screen, Cat, game)
+            from wilder_worlds_core import spirit_visits, spirit_visits_ui
+
+            seat = getattr(screen, "_spirit_seat", None)
+            encounter = spirit_visits.visit(Cat, game) if seat else None
+            previous = getattr(screen, "_camp_spirit", None)
+            if previous:
+                previous.close()
+            screen._camp_spirit = spirit_visits_ui.Visitor(game, encounter, seat) if encounter else None
         return result
 
     @wraps(original_handle)
     def handle(screen, event):
         import pygame_gui
 
+        visitor = getattr(screen, "_camp_spirit", None)
+        if visitor and visitor.handle(game, event):
+            return
         briefing = getattr(screen, "_ww_lesson_briefing", None)
         if briefing is not None and briefing.window.alive():
             return briefing.handle(event)
@@ -1578,6 +1589,10 @@ def install(screen_class, route):
 
     @wraps(original_exit)
     def exit_screen(screen):
+        visitor = getattr(screen, "_camp_spirit", None)
+        if visitor:
+            visitor.close()
+            screen._camp_spirit = None
         briefing = getattr(screen, "_ww_lesson_briefing", None)
         if briefing is not None:
             briefing.close()

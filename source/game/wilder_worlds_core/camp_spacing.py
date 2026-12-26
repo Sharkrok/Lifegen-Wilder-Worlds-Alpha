@@ -357,3 +357,14 @@ def separate(screen, layout_name, den_labels):
         cat.placement = position
         screen.taken_spaces[cat.ID] = anchor
         occupied.draw(mask, (rect.x - padding, rect.y - padding))
+
+    # A visitor uses leftover space. Never displace a Clanmate or cover a control.
+    screen._spirit_seat = None
+    from .spirit_visits import senses
+    if clan_camp and senses(game.clan.your_cat):
+        footprint = pygame.Mask(size, fill=True)
+        for point, _ in sorted(all_authored | all_overflow):
+            rect = ui_scale(pygame.Rect(point, SPRITE_SIZE))
+            if overflow_bounds.contains(rect) and available(rect, footprint, 0):
+                screen._spirit_seat = (*point, *SPRITE_SIZE)
+                break
