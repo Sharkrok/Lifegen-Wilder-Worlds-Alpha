@@ -1,3 +1,48 @@
+Lifegen Wilder Worlds | Alpha v0.1.11
+Build WW-ALPHA-0.1.11-2026.12.26 | LifeGen v0.7.7.5
+
+Wilder Worlds — Relationships & Daily Life
+
+- Friends can seek you out after a patrol, bring up a promise you made or ask why you haven’t spent much time together lately.
+- Cats remember how you handled a confidence. A cat you pressed for answers may be more guarded the next time you speak.
+- Apprentices can tell you which part of a lesson they’re struggling with and come back to tell you whether your advice helped.
+- Kits can have very different feelings about a parent taking on an apprentice, especially if they’ve already been turned away when asking for attention.
+- Added more dialogue for mates and cross-Clan relationships. Missed visits, boundaries and moments you’ve shared can come up again when you’re alone together.
+- Added more everyday conversations about nursery life, illness, sharing prey, gifts and the little things cats notice around camp.
+
+Gatherings & Clan Activities
+
+- Meet cats from other Clans, listen in on conversations and catch up with familiar faces at Gatherings. What you hear depends on who you sit with and what’s been happening in their Clan.
+- Sitting with the same cross-Clan love interest can attract attention. A friend might ask about it later, and some Clanmates are less understanding than others.
+- Use Plan outing in Clan activities to see who’s free at dawn, during the day, at dusk or at night. Cats can make plans of their own and still be available later in the day.
+- Secret visits stay private. If you notice a cat’s unexplained absence, you may get a chance to ask where they went the following week.
+- Open Requests in Clan activities to answer invitations and follow up on conversations.
+
+Patrols & Expeditions
+
+- Deputies give expeditions priority and consider the skills needed for the trip. An experienced deputy is more likely to pick a well-suited patrol.
+- Cats who dislike each other can miss one another’s signals on patrol. A successful outing can also earn a rival’s respect.
+- Deputies plan two watches per Clan border, with an earlier second patrol during shorter days. Medicine cats are more likely to search for herbs away from the borders.
+- Expedition reports now appear in the Events feed when the patrol returns.
+
+Health, Loss & the Dark Forest
+
+- Restored more of the original Clan death scenes. Cats can react to a loss through memories of familiar routines, shared keepsakes and the vigil.
+- Medicine cats can trade surplus herbs once a moon.
+- Dark Forest commanders can rally their forces against the Clans and choose new leaders and deputies after a victory. Spirits lost in the fighting fade.
+- The Dark Forest option on the murder screen is staying out of this update.
+
+Bug Fixes & Quality of Life
+
+- Fixed cases where the player missed the chance to name their kits and where a personal outing could fail to start.
+- Corrected cat name colours in medicine records and improved clickable cat names in event and activity reports.
+- Moved overlapping Events controls and made room for the cat preview on the murder screen.
+- Fixed a patrol outcome that could cost a leader the same life twice.
+- Corrected dialogue that referred to your cat as though you weren’t there, repeated lines and missing names.
+- Reduced repeated work when processing patrol records and journal entries.
+
+Thank you so much for all the screenshots, suggestions, feedback and bug reports!! Your input continues to help shape Wilder Worlds.
+
 Lifegen Wilder Worlds | Alpha v0.1.10 Hotfix 1
 Build WW-ALPHA-0.1.10-HF1-2026.12.22 | LifeGen v0.7.7.5
 
