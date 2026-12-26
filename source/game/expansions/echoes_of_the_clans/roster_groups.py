@@ -4,6 +4,14 @@ ALL = "all"
 LIVING_DF = "living_dark_forest"
 
 
+def living(cat):
+    """An old Gathering report can outlive one of its delegates."""
+    return (cat is not None and not getattr(cat, "dead", False)
+            and not getattr(cat, "faded", False) and not getattr(cat, "example", False)
+            and getattr(getattr(cat, "status", None), "group", None)
+            not in ("starclan", "unknown_residence", "dark_forest"))
+
+
 def choices(report):
     labels = report["labels"]
     counts = Counter(labels[group] for group in report["attendance"])
@@ -30,14 +38,12 @@ def attendees(report, owner, selected=ALL):
         for row in rows:
             if row["id"] not in ids:
                 continue
+            cat = owner.fetch_cat(row["id"])
+            if not living(cat):
+                continue
             if selected == LIVING_DF:
-                cat = owner.fetch_cat(row["id"])
                 if (
-                    cat is None
-                    or not cat.joined_df
-                    or cat.dead
-                    or cat.faded
-                    or cat.example
+                    not cat.joined_df
                     or cat.moons < 0
                     or (cat.history.beginning or {}).get("brook_soul_lost")
                 ):
