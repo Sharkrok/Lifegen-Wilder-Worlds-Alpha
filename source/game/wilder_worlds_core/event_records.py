@@ -599,6 +599,12 @@ def review_for_game(game):
 
     def review(raw):
         accepted = _camp_exchange(raw)
+        if ("ww_hideaway_receipt" in raw and raw.get("types") == ["alert"]
+                and valid_viewpoint(raw) and valid_origin(raw.get(ORIGIN))
+                and raw["cats_involved"] == [raw[VIEWPOINT]] and raw.get("cat_dict") == {}
+                and isinstance(raw.get("text"), str) and raw["text"].strip()
+                and raw["ww_hideaway_receipt"] == f"hideaway|{raw[ORIGIN]['tick']}|{raw[VIEWPOINT]}"):
+            accepted.add("ww_hideaway_receipt")
         if "ww_camp_story_witnesses" in raw and _camp_scene(raw):
             accepted.add("ww_camp_story_witnesses")
         if "ww_player_ceremony" in raw and _player_ceremony(raw):
