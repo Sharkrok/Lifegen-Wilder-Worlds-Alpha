@@ -2,6 +2,7 @@ from wilder_worlds_core.clan_foundation import calendar_moon
 from wilder_worlds_core.record_copy import copy_records as deepcopy
 from wilder_worlds_core.record_copy import copy_json_record
 import json
+import marshal
 import pickle
 
 from wilder_worlds_core.services import rank
@@ -101,9 +102,10 @@ class TerritoryHost:
         groups = [("1", str(clan.name))] + [
             (str(c.group_ID), str(c.name)) for c in clan.all_other_clans
         ]
-        signature = pickle.dumps(
-            (str(clan.name), str(clan.biome), clan.age, clock.week, groups, records),
-            protocol=5,
+        # Compare every replica, including nested changes at the same revision.
+        # These bytes are only compared in memory, never loaded or saved.
+        signature = marshal.dumps(
+            (str(clan.name), str(clan.biome), clan.age, clock.week, groups, records)
         )
         previous = self._read_snapshot
         if previous is not None and previous[0] is clan and previous[1] == signature:

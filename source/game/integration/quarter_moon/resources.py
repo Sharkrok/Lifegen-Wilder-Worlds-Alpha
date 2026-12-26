@@ -57,7 +57,13 @@ def install_condition(owner, game):
     def nutrient(*args, **kwargs):
         if active(game) and (not getattr(game, '_ww_weekly_nutrition_processing', False)):
             return
-        return original(*args, **kwargs)
+        start = len(getattr(game, "cur_events_list", ()))
+        result = original(*args, **kwargs)
+        patient = args[0] if args else kwargs.get("cat")
+        if getattr(patient, "dead", False):
+            from wilder_worlds_core.event_records import share_clinic_loss
+            share_clinic_loss(game, patient, start)
+        return result
     owner.handle_nutrient = staticmethod(nutrient)
 
 def feeding_rank(cat):

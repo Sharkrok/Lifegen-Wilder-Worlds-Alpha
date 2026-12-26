@@ -1,6 +1,6 @@
 from wilder_worlds_core.record_copy import copy_json_record
 import json
-import pickle
+import marshal
 import re
 from integration.quarter_moon.clock import Calendar
 from wilder_worlds_core.moonpool import IDENTITY as MOONPOOL_ID, NAME as MOONPOOL_NAME
@@ -326,7 +326,8 @@ def choose(records, clan, *, current_tick=None):
         if isinstance(row, dict) and row.get("clan") == clan:
             # Several cats carry the same map. Compare the full record, since
             # a damaged copy can still have the right revision number.
-            signature = pickle.dumps(row, protocol=5)
+            # These bytes live only for this comparison. Never write them to a save.
+            signature = marshal.dumps(row)
             if signature in checked:
                 continue
             candidates.append(validate(row, current_tick=current_tick))

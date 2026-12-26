@@ -33,9 +33,14 @@ def restore_cat(cat, data):
     cooldowns.restore(cat, data)
     rewards.restore(cat, data)
     narrative.restore(cat, data, cat=True)
+    if data.get("ww_battle_faded") is True and cat.dead:
+        cat.set_faded()
+        cat._ww_battle_faded = True
 
 
 def save_cat(cat, data):
+    if getattr(cat, "_ww_battle_faded", False):
+        data["ww_battle_faded"] = True
     value = getattr(cat, "_ww_weekly_age", None)
     if value is not None:
         data[CAT_KEY] = Calendar.load(cat.moons, value).encode()

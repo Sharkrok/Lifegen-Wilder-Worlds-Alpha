@@ -83,6 +83,8 @@ class TerritoryWindow:
             container=self.window,
             object_id=f"@buttonstyles_{style.value}",
             tool_tip_text=tooltip,
+            # Page changes belong to this window, including when another screen
+            # wrapper handles the posted button event before the territory view.
             command=(lambda: self.activate(action)) if action[0] == "page" else None,
         )
         if not enabled:
@@ -210,6 +212,11 @@ class TerritoryWindow:
             )
             self.button((290, 560, 160, 35), "Close", ("close",))
             self.focus_action(self.keyboard_choice)
+            return
+        if self.mode == "result":
+            # Survey results can contain a whole habitat's prey and herb lists.
+            self.text((20, 55, 710, 495), self.notice + "\n\n")
+            self.footer(game_setting_get("keybinds"))
             return
         if self.mode == "map":
             scope = self.snapshot.get("residence_scope") or {}
@@ -381,8 +388,6 @@ class TerritoryWindow:
             names.append(("Follow the trail" if clue else "Scout new routes", "scout"))
             if remote:
                 names = [("Travel to " + site["region"], "travel")]
-            elif outside and actor and site.get("region") == "Wildwood":
-                names.append(("Find wildcats", "search_wildcat"))
             elif outside and actor and site.get("region") == "City":
                 from wilder_worlds_core.outsider_factions import ACTIONS, claim, faction_for, grievance, rivalry
 
@@ -459,6 +464,20 @@ class TerritoryWindow:
         self.footer(game_setting_get("keybinds"))
 
     def footer(self, keybinds):
+        if self.mode != "result":
+            self.draw_notice()
+        self.button((180, 575, 170, 35), "Back" if self.mode != "map" else "Close", ("back",))
+        if self.mode != "map":
+            self.button((390, 575, 170, 35), "Close", ("close",))
+        if keybinds:
+            self.text(
+                (20, 620, 710, 35),
+                "Tab or arrows to move. Enter to choose.",
+                centered=True,
+            )
+        self.focus_action(self.keyboard_choice)
+
+    def draw_notice(self):
         self.text(
             (
                 20,
@@ -469,20 +488,11 @@ class TerritoryWindow:
             "North is at the top. Territory sizes are not to scale.\n"
             "Your Clan is shown in bold."
             if self.mode == "overview"
-            else "" if self.mode == "map" else self.notice,
+            else "" if self.mode == "map" or self.long_visit_report() else self.notice,
         )
-        self.button(
-            (180, 575, 170, 35), "Back" if self.mode != "map" else "Close", ("back",)
-        )
-        if self.mode != "map":
-            self.button((390, 575, 170, 35), "Close", ("close",))
-        if keybinds:
-            self.text(
-                (20, 620, 710, 35),
-                "Tab or arrows to move. Enter to choose.",
-                centered=True,
-            )
-        self.focus_action(self.keyboard_choice)
+
+    def long_visit_report(self):
+        return self.mode == "visit" and len(self.notice) > 200
 
     def draw_location(self, site, *, closure=None, wait=False, read_only=False):
         from .territory_details import read, resource_text, survey_text
@@ -624,6 +634,8 @@ class TerritoryWindow:
                 + ".\n\n"
                 + details["seasonal_note"]
             )
+        if not read_only and self.long_visit_report():
+            text = self.notice + "\n\n" + text
         x = 35 + width if caption else 30
         self.text((x, 130, 730 - x, 385 if read_only else 245), text)
 
@@ -727,6 +739,7 @@ class TerritoryWindow:
             action = self.actions.get(event.ui_element)
             if action is not None and event.ui_element.is_enabled:
                 if action[0] == "page":
+                    # The button command handles the completed click once.
                     return True
                 return self.activate(action)
         return False
@@ -739,7 +752,10 @@ class TerritoryWindow:
             self.close()
             return True
         if kind == "back":
-            if self.mode == "overview":
+            if self.mode == "result":
+                self.mode, self.notice = "visit", ""
+                focus = ("actors",)
+            elif self.mode == "overview":
                 self.mode, self.page = "map", self.map_page
                 focus = ("overview",)
             elif self.mode == "actors":
@@ -765,6 +781,7 @@ class TerritoryWindow:
             focus = ("actors",)
         elif kind == "detail":
             self.detail_tab = action[1]
+            self.notice = ""
             focus = next(
                 (
                     ("detail", key)
@@ -806,6 +823,9 @@ class TerritoryWindow:
                 )
                 if ok:
                     self.on_change()
+                    if action[1] in ("observe", "scout"):
+                        self.mode = "result"
+                        focus = ("back",)
                     if action[1] in ("observe", "scout") and "interwoven-fates" in self.runtime.selected:
                         from expansions.interwoven_fates import private_sightings
 

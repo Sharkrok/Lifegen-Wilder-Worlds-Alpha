@@ -132,7 +132,8 @@ def observation(details, site):
 
 def summary(value):
     names = lambda rows: ", ".join(name.replace("_", " ") for name in rows)
-    parts = [value["weather"]]
+    weather = value["weather"].strip()
+    parts = [weather if weather.endswith((".", "!", "?")) else weather + "."]
     if value["prey"]:
         parts.append("Possible prey in this habitat: " + names(value["prey"]) + ".")
     if value["herbs"]:

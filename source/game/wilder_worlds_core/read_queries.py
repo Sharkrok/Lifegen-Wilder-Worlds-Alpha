@@ -145,9 +145,18 @@ def weekly_patrols():
     log = StringIO()
     output = _PATROL_LOG.set(log)
     token = _WEEK_POOLS.set({})
+    # Each patrol builds a large temporary rollback graph. Let reference counting
+    # release it before the cyclic collector scans the surviving world again.
+    import gc
+
+    collect_later = gc.isenabled()
+    if collect_later:
+        gc.disable()
     try:
         yield
     finally:
+        if collect_later:
+            gc.enable()
         _WEEK_POOLS.reset(token)
         _PATROL_LOG.reset(output)
         _write_patrol_log(log)
