@@ -200,10 +200,6 @@ class EventsScreen(Screens):
             elif element == self.you:
                 switch_set_value(Switch.cat, game.clan.your_cat.ID)
                 self.change_screen(GameScreen.PROFILE)
-            elif element == getattr(self, "ww_role_button", None):
-                self.ww_event_role = (self.ww_event_role + 1) % len(self.ww_role_labels)
-                self.ww_role_button.set_text(self.ww_role_labels[self.ww_event_role])
-                self.update_events_display()
             elif element == self.faith_toggle_button:
                 if self.faith_toggle is True:
                     self.faith_toggle = False
@@ -381,13 +377,6 @@ class EventsScreen(Screens):
             self.death_button.show()
         self.full_event_display_container = pygame_gui.core.UIContainer(ui_scale(pygame.Rect((45, 266), (700, 700))), starting_height=1, container=self.event_screen_container, manager=MANAGER)
         self.events_frame = pygame_gui.elements.UIImage(ui_scale(pygame.Rect((161, 0), (534, 370))), get_box(BoxStyles.FRAME, (534, 370)), starting_height=8, container=self.full_event_display_container, manager=MANAGER)
-        self.ww_event_role = getattr(self, "ww_event_role", 0)
-        self.ww_role_labels = ("Any role", "Kits", "Apprentices", "Warriors", "Medicine", "Leaders", "Elders")
-        self.ww_role_button = UISurfaceImageButton(
-            ui_scale(pygame.Rect((467, 640), (128, 32))), self.ww_role_labels[self.ww_event_role],
-            get_button_dict(ButtonStyles.SQUOVAL, (128, 32)), object_id="@buttonstyles_squoval",
-            container=self.event_screen_container, manager=MANAGER,
-            tool_tip_text="Filter events by the current roles of cats named in them. Click to cycle.")
         y_pos = 0
         for event_type in self.tabs:
             self.event_buttons[f'{event_type}'] = UISurfaceImageButton(ui_scale(pygame.Rect((16, 19 + y_pos), (150, 30))), event_type.capitalize() if event_type in ('patrols', 'gatherings') else f'screens.events.{event_type}', get_button_dict(ButtonStyles.VERTICAL_TAB, (150, 30)), object_id='@buttonstyles_vertical_tab', starting_height=1, container=self.full_event_display_container, manager=MANAGER, anchors={'right_target': self.events_frame})
@@ -424,10 +413,10 @@ class EventsScreen(Screens):
             return
         if not is_page_update:
             x_pos = 4
-            self.page_control['first'] = UISurfaceImageButton(ui_scale(pygame.Rect((255, x_pos), (34, 34))), Icon.ARROW_DOUBLELEFT, get_button_dict(ButtonStyles.ICON, (34, 34)), object_id='@buttonstyles_icon', starting_height=1, container=self.event_screen_container, anchors={'top_target': self.events_frame}, manager=MANAGER)
+            self.page_control['first'] = UISurfaceImageButton(ui_scale(pygame.Rect((368, x_pos), (34, 34))), Icon.ARROW_DOUBLELEFT, get_button_dict(ButtonStyles.ICON, (34, 34)), object_id='@buttonstyles_icon', starting_height=1, container=self.event_screen_container, anchors={'top_target': self.events_frame}, manager=MANAGER)
             self.page_control['previous'] = UISurfaceImageButton(ui_scale(pygame.Rect((2, x_pos), (34, 34))), Icon.ARROW_LEFT, get_button_dict(ButtonStyles.ICON, (34, 34)), object_id='@buttonstyles_icon', starting_height=1, container=self.event_screen_container, anchors={'top_target': self.events_frame, 'left_target': self.page_control['first']}, manager=MANAGER)
-            self.page_control['number'] = pygame_gui.elements.UITextBox(f'{self.current_page}/{self.current_page_amount}', ui_scale(pygame.Rect((10, x_pos + 2), (-1, -1))), starting_height=1, container=self.event_screen_container, object_id=get_text_box_theme('#text_box_30_horizleft') if not game_setting_get('dark mode') else '#text_box_30_horizleft_light', anchors={'top_target': self.events_frame, 'left_target': self.page_control['previous']}, manager=MANAGER)
-            self.page_control['next'] = UISurfaceImageButton(ui_scale(pygame.Rect((10, x_pos), (34, 34))), Icon.ARROW_RIGHT, get_button_dict(ButtonStyles.ICON, (34, 34)), object_id='@buttonstyles_icon', starting_height=2, container=self.event_screen_container, anchors={'top_target': self.events_frame, 'left_target': self.page_control['number']}, manager=MANAGER)
+            self.page_control['number'] = pygame_gui.elements.UITextBox(f'{self.current_page}/{self.current_page_amount}', ui_scale(pygame.Rect((0, x_pos + 2), (70, 32))), starting_height=1, container=self.event_screen_container, object_id=get_text_box_theme('#text_box_30_horizcenter') if not game_setting_get('dark mode') else '#text_box_30_horizcenter_light', anchors={'top_target': self.events_frame, 'left_target': self.page_control['previous']}, manager=MANAGER)
+            self.page_control['next'] = UISurfaceImageButton(ui_scale(pygame.Rect((0, x_pos), (34, 34))), Icon.ARROW_RIGHT, get_button_dict(ButtonStyles.ICON, (34, 34)), object_id='@buttonstyles_icon', starting_height=2, container=self.event_screen_container, anchors={'top_target': self.events_frame, 'left_target': self.page_control['number']}, manager=MANAGER)
             self.page_control['last'] = UISurfaceImageButton(ui_scale(pygame.Rect((2, x_pos), (34, 34))), Icon.ARROW_DOUBLERIGHT, get_button_dict(ButtonStyles.ICON, (34, 34)), object_id='@buttonstyles_icon', starting_height=1, container=self.event_screen_container, anchors={'top_target': self.events_frame, 'left_target': self.page_control['next']}, manager=MANAGER)
         self.page_control['number'].set_text(f'{self.current_page}/{self.current_page_amount}')
         self.page_control['first'].enable()
@@ -630,18 +619,6 @@ class EventsScreen(Screens):
                 self.display_events = [x for x in self._ww_local_events if 'faith' in x.types]
             else:
                 self.display_events = [x for x in self._ww_local_events if x.text and ('interaction' in x.types or 'relation' in x.types)]
-        if getattr(self, "ww_event_role", 0):
-            role_sets = (
-                (), ("newborn", "kitten"),
-                ("apprentice", "medicine cat apprentice", "mediator apprentice", "queen's apprentice", "queen apprentice"),
-                ("warrior",), ("medicine cat", "medicine cat apprentice"),
-                ("leader", "deputy"), ("elder",),
-            )
-            selected = role_sets[self.ww_event_role]
-            from wilder_worlds_core.services import rank
-            self.display_events = [event for event in self.display_events if any(
-                identifier in Cat.all_cats and rank(Cat.all_cats[identifier]) in selected
-                for identifier in event.cats_involved or ())]
         # SET UP PAGES
         if not is_page_update:
             self.current_page_amount = int(ceil(len(self.display_events) / constants.EVENTS_PER_PAGE)) if len(self.display_events) else 1
