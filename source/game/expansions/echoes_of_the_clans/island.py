@@ -7,14 +7,14 @@ ART_CROP = (0, 68, 300, 200)
 
 # Paw positions on the 300-pixel artwork, from the crest to the foot of the rock.
 LEADER_PERCHES = (
-    (151, 146), (157, 161), (183, 130), (138, 162), (174, 150), (165, 135),
-    (188, 143), (144, 155), (164, 151),
+    (151, 143), (161, 158), (185, 130), (145, 157), (178, 145), (168, 132),
+    (187, 142), (152, 151), (164, 148),
 )
-DEPUTIES = ((123, 177), (135, 193), (106, 179), (141, 177), (115, 191), (104, 195))
+DEPUTIES = ((123, 180), (135, 193), (106, 180), (141, 180), (115, 191), (104, 195))
 MEDICINE = ((155, 211), (169, 206), (181, 212), (194, 206))
-CLAN_ANCHORS = ((63, 215), (115, 232), (218, 233), (167, 239), (245, 207), (79, 243))
+CLAN_ANCHORS = ((59, 214), (113, 240), (212, 230), (181, 245), (248, 205), (79, 240))
 ROLE_ANCHORS = {"deputies": (123, 186), "medicine": (174, 207)}
-INTERACTION_ANCHORS = ((133, 230), (212, 226), (168, 242), (91, 218))
+INTERACTION_ANCHORS = ((135, 237), (218, 226), (168, 246), (91, 222))
 
 
 def medicine_places(count):
@@ -34,121 +34,112 @@ def on_grass(x, y):
     # and the full width of a 40-pixel sprite, even when facing the other way.
     if not (44 <= x <= 259 and 193 <= y <= 263):
         return False
+    # Follow the curve of the hollow under the rock. Each step leaves room
+    # above the paws for the seated cat's ears, clear of the groups above.
+    for right, top in ((63, 203), (95, 210), (114, 220), (145, 226),
+                       (163, 231), (205, 235), (215, 222), (229, 206),
+                       (239, 201), (259, 193)):
+        if x <= right:
+            if y < top:
+                return False
+            break
     if y >= 257:
         return 148 <= x <= 184
     if y >= 248:
         return 89 <= x <= 186
     if y >= 239:
         return 66 <= x <= 188 or 216 <= x <= 240
-    if y >= 211 and x > 250:
-        return False
-    if x < 94:
-        return y >= 202
-    if x > 205:
-        return y >= 195
-    return y >= (210 if x < 143 else 225)
+    return y < 211 or x <= 250
 
 
 AUDIENCE = tuple(
-    (x, y) for y in (197, 207, 218, 230, 242, 254)
-    for x in range(44 + y % 8, 260, 12)
+    (x, y) for y in (196, 207, 218, 229, 240, 251, 262)
+    for x in range(44 + y % 8, 260, 10)
     if on_grass(x, y)
 )
 
-# Leave gaps at the edges of the groups so a late arrival can still sit down.
-OPENINGS = ((212, 197), (44, 203), (45, 235), (171, 262), (104, 255), (240, 247))
+def audience_seats(step, rng):
+    """Stagger neighbouring groups and leave headroom for the next row's tails."""
+    seats = []
+    for column, x in enumerate(range(45, 260, step)):
+        ground = [y for y in range(193, 264) if on_grass(x, y)]
+        if not ground:
+            continue
+        # A seated cat is taller than the space between two companions.
+        height = step + 2
+        rows, spare = divmod(ground[-1] - ground[0], height)
+        low = 0 if column % 2 else spare // 2
+        offsets = sorted(rng.randint(low, low + (spare + 1) // 2) for _ in range(rows + 1))
+        seats.extend((x, ground[0] + n * height + offset) for n, offset in enumerate(offsets))
+    return seats
 
 
 def open_seat(positions, ident):
-    """Check both sides of a cat against the paw positions drawn at Fourtrees."""
+    """Check the entire sitting pose, including a raised tail, on either side."""
     cat = positions.get(ident)
     if not cat or cat["zone"] == "leaders":
         return None
-    # Try level ground first, then a step ahead or behind in a staggered group.
-    # Leave a full sprite's width between the new seat and every other neighbour.
-    for dy in (2, -4, 5):
+    step = cat.get("spacing", 11)
+    for dy in (2, -2, 0, 1, -1, 3, -3, 4, -4, 5, -5):
         y = cat["y"] + dy
-        choices = []
         for side in (-1, 1):
-            x = cat["x"] + 11 * side
+            x = cat["x"] + min(step, 11) * side
             if not on_grass(x, y):
                 continue
-            gap = min(
-                ((p["x"] - x)**2 + (p["y"] - y)**2
-                 for i, p in positions.items() if i != ident), default=10000
-            )
-            if gap >= 16**2:
-                choices.append((gap, x, y))
-        if choices:
-            return max(choices)[1:]
+            if all(abs(p["x"] - x) >= step or abs(p["y"] - y) >= step + 2
+                   for i, p in positions.items() if i != ident):
+                return x, y
     return None
 
 
 def clustered(report, positions, player_id):
-    """Arrange the crowd in loose knots without changing the saved island grid."""
+    """Keep the Clan groups together without letting a tail obscure another face."""
     rng = Random(f"{report['id']}|clearing")
-    placed = {}
-    partners = {}
-    for i, p in positions.items():
-        if p["zone"] == "leaders" or p.get("role") in ("deputy", "medicine cat", "medicine cat apprentice"):
-            placed[i] = p["x"], p["y"]
+    officials = ("leader", "deputy", "medicine cat", "medicine cat apprentice")
+    audience = {
+        i: p for i, p in positions.items()
+        if p["zone"] != "leaders" and p.get("role") not in officials
+    }
+    if not audience:
+        return positions
 
+    # Hold places near each group so joining a friend never moves their neighbours.
+    openings = ((45, 205), (56, 220), (109, 255), (178, 263), (210, 229), (254, 196))
+    for step in range(12, 0, -1):
+        free = audience_seats(step, rng)
+        if len(free) >= len(audience) + len(openings):
+            break
+
+    for x, y in openings:
+        free.remove(min(free, key=lambda point: (point[0] - x)**2 + (point[1] - y)**2))
+
+    def near(i, point):
+        p = audience[i]
+        return (p["x"] - point[0])**2 + (p["y"] - point[1])**2
+
+    def sit(i, point):
+        free.remove(point)
+        audience[i].update(x=point[0], y=point[1], spacing=step)
+
+    seated = set()
     for pair in report.get("seating_connections", ()):
-        if len(pair) != 2:
+        if len(pair) != 2 or player_id in pair or not all(i in audience for i in pair):
             continue
         a, b = pair
-        if player_id in pair or a in partners or b in partners or a == b:
+        if a == b or a in seated or b in seated:
             continue
-        if all(i in positions and i not in placed for i in pair):
-            partners[a], partners[b] = b, a
+        neighbours = [(u, v) for u in free for v in free
+                      if abs(u[0] - v[0]) == step and abs(u[1] - v[1]) <= 5]
+        if neighbours:
+            first, second = min(neighbours, key=lambda uv: near(a, uv[0]) + near(b, uv[1]))
+            sit(a, first)
+            sit(b, second)
+            seated.update(pair)
 
-    def clearance(x, y, ignore=None):
-        return min(((x - px)**2 + (y - py)**2 for i, (px, py) in placed.items()
-                    if i != ignore), default=9999)
-
-    def next_to(friend):
-        a, b = placed[friend]
-        choices = [(a + dx, b + dy) for dx in (-9, 9) for dy in (-4, 2, 4)]
-        choices = [point for point in choices if on_grass(*point)]
-        rng.shuffle(choices)
-        return max(choices, key=lambda point: clearance(*point, ignore=friend))
-
-    # Seat the player last. Choosing someone mustn't reshuffle the crowd.
-    order = [i for i in positions if i != player_id]
-    if player_id in positions:
-        order.append(player_id)
-    for i in [*partners, *order]:
-        if i in placed:
-            continue
-        p = positions[i]
-        bx, by = p["base"]
-        x = round(.63 * p["x"] + .37 * bx) + rng.randint(-4, 4)
-        y = round(.63 * p["y"] + .37 * by) + rng.randint(-4, 4)
-        if not on_grass(x, y):
-            x, y = min(AUDIENCE, key=lambda slot: (slot[0] - x)**2 + (slot[1] - y)**2)
-        best = (-1, x, y)
-        for radius in range(0, 46, 3):
-            for _ in range(6 if radius else 1):
-                a = x + rng.randint(-radius, radius)
-                b = y + rng.randint(-radius, radius)
-                if not on_grass(a, b):
-                    continue
-                if any(max(abs(a - u), abs(b - v)) < 16 for u, v in OPENINGS):
-                    continue
-                score = clearance(a, b)
-                if score > best[0]:
-                    best = score, a, b
-                if score >= 10**2:
-                    break
-            if best[0] >= 10**2:
-                break
-        _, a, b = best
-        placed[i] = a, b
-        other = partners.get(i)
-        if other:
-            placed[other] = next_to(i)
-    for i, (x, y) in placed.items():
-        positions[i].update(x=x, y=y)
+    # Place the MC last so the rest of the crowd stays put after a choice.
+    for i in sorted(audience, key=lambda ident: ident == player_id):
+        if i not in seated:
+            sit(i, min(free, key=lambda point: near(i, point)))
     return positions
 
 
