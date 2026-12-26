@@ -407,9 +407,9 @@ def remember_observed_company(owner, game, report, reports, notes):
 
 
 def _record(owner, game, report, actor):
-    from .island import layout
+    from .gathering_evening import evening, places
 
-    positions = layout(report)["placements"]
+    positions = places(report, actor, evening(actor, report), owner)
     book = history_beginning(actor)
     memory = book.get(KEY, {})
     state = book.get("brook_gatherings", {})

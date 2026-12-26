@@ -92,7 +92,39 @@ def open_seat(positions, ident):
     return None
 
 
-def clustered(report, positions, player_id):
+def affinity(a, b):
+    """A grudge on either side outweighs familiarity or an old partnership."""
+    warmth = []
+    for cat, other in ((a, b), (b, a)):
+        bond = getattr(cat, "relationships", {}).get(other.ID)
+        values = [getattr(bond, key, 0) or 0 for key in ("like", "trust", "comfort", "romance")]
+        if min(values) < 0 or getattr(bond, "dislike", 0) > 20:
+            return -1
+        warmth.append(max(values))
+    if b.ID in (getattr(a, "mate", None) or ()) or a.ID in (getattr(b, "mate", None) or ()):
+        return 120
+    return (2 * min(warmth) + max(warmth)) / 3
+
+
+def company_pairs(report, audience, player_id, cats):
+    """Prefer familiar Clanmates, but let stronger friendships cross Clan lines."""
+    from itertools import combinations
+
+    promised = {frozenset(pair) for pair in report.get("seating_connections", ()) if len(pair) == 2}
+    pairs = []
+    for a, b in combinations((i for i in audience if i != player_id), 2):
+        bond = affinity(cats[a], cats[b]) if cats else 0
+        if bond < 0:
+            continue
+        if frozenset((a, b)) in promised:
+            pairs.append((200, a, b))
+        elif bond >= 18:
+            bonus = 12 if audience[a]["group"] == audience[b]["group"] else 0
+            pairs.append((bond + bonus, a, b))
+    return sorted(pairs, reverse=True)
+
+
+def clustered(report, positions, player_id, cats=None):
     """Keep the Clan groups together without letting a tail obscure another face."""
     rng = Random(f"{report['id']}|clearing")
     officials = ("leader", "deputy", "medicine cat", "medicine cat apprentice")
@@ -122,11 +154,8 @@ def clustered(report, positions, player_id):
         audience[i].update(x=point[0], y=point[1], spacing=step)
 
     seated = set()
-    for pair in report.get("seating_connections", ()):
-        if len(pair) != 2 or player_id in pair or not all(i in audience for i in pair):
-            continue
-        a, b = pair
-        if a == b or a in seated or b in seated:
+    for warmth, a, b in company_pairs(report, audience, player_id, cats):
+        if a in seated or b in seated:
             continue
         neighbours = [(u, v) for u in free for v in free
                       if abs(u[0] - v[0]) == step and abs(u[1] - v[1]) <= 5]
@@ -134,12 +163,27 @@ def clustered(report, positions, player_id):
             first, second = min(neighbours, key=lambda uv: near(a, uv[0]) + near(b, uv[1]))
             sit(a, first)
             sit(b, second)
-            seated.update(pair)
+            seated.update((a, b))
+            # Bring close friends shoulder to shoulder. Keep the outer cat
+            # in front so the raised tail points away from the other face.
+            outer, inner = sorted((a, b), key=lambda i: abs(audience[i]["x"] - 150), reverse=True)
+            outside, inside = audience[outer], audience[inner]
+            if (outside["x"] < 150) == (inside["x"] < 150) and outside["y"] >= inside["y"]:
+                shift = 1 if warmth >= 42 else 0
+                x = outside["x"] + (shift if outside["x"] < 150 else -shift)
+                if on_grass(x, outside["y"]):
+                    outside["x"] = x
 
     # Place the MC last so the rest of the crowd stays put after a choice.
     for i in sorted(audience, key=lambda ident: ident == player_id):
         if i not in seated:
-            sit(i, min(free, key=lambda point: near(i, point)))
+            rivals = [audience[j] for j in seated if cats and affinity(cats[i], cats[j]) < 0]
+            def cost(point):
+                return near(i, point) + sum(
+                    1500 for p in rivals if (point[0] - p["x"])**2 + (point[1] - p["y"])**2 < 23**2
+                )
+            sit(i, min(free, key=cost))
+            seated.add(i)
     return positions
 
 

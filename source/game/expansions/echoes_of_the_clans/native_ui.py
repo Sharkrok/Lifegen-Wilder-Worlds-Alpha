@@ -159,7 +159,7 @@ def gathering_floor(game, scene, row):
     player = game.clan.your_cat
     if not row:
         scene["seat_choices"], scene["decline_choices"] = {}, {}
-        positions = evening.places(report, player, {})
+        positions = evening.places(report, player, {}, Cat)
         offers = evening.company(report, player, Cat, positions)
         requests = [(cat, group, note) for cat, group, note in offers if note]
         asking = scene.get("requests_open")
@@ -196,7 +196,7 @@ def gathering_floor(game, scene, row):
             scene["seat_choices"][id(btn)] = cat.ID
             scene["action_buttons"]["seat", (cat.ID,)] = btn
         return
-    lineup = evening.speakers(report)
+    lineup = evening.speakers(report, Cat)
     index = row["step"] - 1
     if index < 0:
         title = "A moment together" if row.get("touch") else "Where you’ve settled"
@@ -291,7 +291,8 @@ def active(
     save_control(scene)
     if before:
         if row:
-            count = len(evening.speakers(report))
+            from scripts.cat.cats import Cat
+            count = len(evening.speakers(report, Cat))
             label = "Review news" if row["step"] >= count else "Next speaker" if row["step"] else "Hear the leaders"
             if row["step"] < 0:
                 label = "Listen in"
@@ -613,7 +614,7 @@ def island_view(game, scene):
     from .gathering_evening import evening, places
 
     player = game.clan.your_cat
-    placements = places(report, player, evening(player, report))
+    placements = places(report, player, evening(player, report), Cat)
     image = fourtrees_background(
         load_image(f"resources/images/ww_locations/{VENUE}.png"), placements
     )
@@ -631,7 +632,7 @@ def island_view(game, scene):
         size = 43 if pos["zone"] == "leaders" else 40
         if "spacing" in pos:
             # The opaque sitting pose fills about four fifths of its sprite.
-            size = 3 * pos["spacing"]
+            size = min(34, 3 * pos["spacing"])
         if healers > 4 and pos["role"] in ("medicine cat", "medicine cat apprentice"):
             size = 28
         sprite(
@@ -654,7 +655,7 @@ def island_view(game, scene):
         "Moon "
         + str(calendar_moon(game.clan, report["moon"]))
         + " - "
-        + str(len(gv_ids(report)))
+        + str(len(placements))
         + (" cats • The Clans settle down to listen" if scene.get("floor_action") == "resume"
            else " cats • Talk to cats before choosing your seat" if scene.get("floor_action")
            else " cats • Choose a cat to talk"),
@@ -1622,7 +1623,7 @@ def handle(screen, event, game):
             row = evening.evening(player, report)
             if row:
                 row["step"] += 1
-                row["finished"] = row["step"] > len(evening.speakers(report))
+                row["finished"] = row["step"] > len(evening.speakers(report, Cat))
         if scene["floor_action"] != "choose" and getattr(game, "_gv_host", None):
             game._gv_host.save_button.reset_save()
         _open_active_view(game, report, "news", _remember_active_views(scene))

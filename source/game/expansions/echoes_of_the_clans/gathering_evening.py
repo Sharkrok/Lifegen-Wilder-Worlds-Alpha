@@ -5,6 +5,7 @@ from random import Random
 from dialogue.voices import temperament
 from wilder_worlds_core.services import history_beginning
 from . import clearing
+from .roster_groups import living
 from .island import clustered, layout, open_seat
 
 KEY = "ww_gathering_evening"
@@ -68,14 +69,14 @@ def company(report, player, owner, positions=None):
     from .social import distant
 
     if positions is None:
-        positions = places(report, player, {})
+        positions = places(report, player, {}, owner)
     passed = declined(player, report)
     groups = {i: g for g, ids in report["delegations"].items() for i in ids}
     order = perspective(player, owner, groups)
     offers, others = [], []
     for i, group in groups.items():
         cat = owner.all_cats.get(i)
-        if cat is None or cat is player or cat.dead:
+        if cat is player or not living(cat):
             continue
         if i in passed or str(cat.status.rank) == "leader" or getattr(cat, "faded", False):
             continue
@@ -114,10 +115,12 @@ def sweethearts(player, cat):
     )
 
 
-def places(report, player, seat):
-    positions = {i: dict(pos) for i, pos in layout(report)["placements"].items()}
+def places(report, player, seat, owner=None):
+    cats = owner.all_cats if owner is not None else None
+    positions = {i: dict(pos) for i, pos in layout(report)["placements"].items()
+                 if cats is None or living(cats.get(i))}
     target = seat.get("friend")
-    clustered(report, positions, player.ID)
+    clustered(report, positions, player.ID, cats)
     space = open_seat(positions, target) if target else None
     if space and player.ID in positions:
         positions[player.ID].update(x=space[0], y=space[1])
@@ -134,7 +137,7 @@ def choose(report, player, owner, target, week, *, invitations=()):
     chosen = owner.all_cats.get(target)
     reactions = [decline(report, player, cat, chosen) for cat in invitations if cat is not chosen]
     row = dict(meeting=report["id"], friend=target, step=0, reactions=[s for s in reactions if s])
-    positions = places(report, player, row)
+    positions = places(report, player, row, owner)
     origin = positions.get(target) or positions.get(player.ID)
     nearby = []
     if origin:
@@ -174,9 +177,11 @@ def choose(report, player, owner, target, week, *, invitations=()):
     history_beginning(player)[KEY] = row
 
 
-def speakers(report):
+def speakers(report, owner=None):
     result = []
     for group, cats in report.get("attendance", {}).items():
+        if owner is not None:
+            cats = [c for c in cats if living(owner.all_cats.get(c["id"]))]
         speaker = next((c for role in ("leader", "deputy") for c in cats if c["role"] == role), None)
         if speaker:
             result.append((group, speaker))
