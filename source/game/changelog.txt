@@ -12,8 +12,12 @@ Wilder Worlds — Relationships & Daily Life
 
 Gatherings & Clan Activities
 
-- Meet cats from other Clans, listen in on conversations and catch up with familiar faces at Gatherings. What you hear depends on who you sit with and what’s been happening in their Clan.
-- Sitting with the same cross-Clan love interest can attract attention. A friend might ask about it later, and some Clanmates are less understanding than others.
+- You’ll have time to mingle before the Gathering begins. Introduce yourself, catch up with cats from other Clans or listen in on a conversation before choosing where to sit.
+- Friends and family may save you a spot, or you might catch the eye of someone across the clearing. Check Requests to see who’s inviting you over. Turning someone down can occasionally lead to hurt feelings or jealousy.
+- You can see which side of a cat has room for you before you sit down. Who you sit with and who’s sitting nearby will affect the gossip you hear.
+- Cross-Clan mates and love interests can share little moments during the Gathering. A Clanmate who notices your tails touching might have a few questions for you later.
+- Leaders now take turns sharing their Clan’s news. Some are quick to boast about their new warriors, while others keep their problems to themselves or challenge another Clan.
+- Apprentices and warriors who stayed behind may be waiting to hear all about the Gathering when you return. A cat might also pull you aside to ask if you saw someone in particular. Whether they tell you why depends on how much they trust you.
 - Use Plan outing in Clan activities to see who’s free at dawn, during the day, at dusk or at night. Cats can make plans of their own and still be available later in the day.
 - Secret visits stay private. If you notice a cat’s unexplained absence, you may get a chance to ask where they went the following week.
 - Open Requests in Clan activities to answer invitations and follow up on conversations.
@@ -30,15 +34,15 @@ Health, Loss & the Dark Forest
 - Restored more of the original Clan death scenes. Cats can react to a loss through memories of familiar routines, shared keepsakes and the vigil.
 - Medicine cats can trade surplus herbs once a moon.
 - Dark Forest commanders can rally their forces against the Clans and choose new leaders and deputies after a victory. Spirits lost in the fighting fade.
-- The Dark Forest option on the murder screen is staying out of this update.
 
 Bug Fixes & Quality of Life
 
 - Fixed cases where the player missed the chance to name their kits and where a personal outing could fail to start.
 - Corrected cat name colours in medicine records and improved clickable cat names in event and activity reports.
+- Cats at Gatherings now sit in groups, with close companions tucked up beside one another. Cats well enough to attend use their usual poses.
 - Moved overlapping Events controls and made room for the cat preview on the murder screen.
 - Fixed a patrol outcome that could cost a leader the same life twice.
-- Corrected dialogue that referred to your cat as though you weren’t there, repeated lines and missing names.
+- Fixed repeated lines, missing names and dialogue that referred to your cat as though you weren’t there.
 - Reduced repeated work when processing patrol records and journal entries.
 
 Thank you so much for all the screenshots, suggestions, feedback and bug reports!! Your input continues to help shape Wilder Worlds.
