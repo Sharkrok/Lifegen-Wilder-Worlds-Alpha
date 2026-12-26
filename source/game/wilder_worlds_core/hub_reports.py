@@ -428,8 +428,8 @@ def local_feed(screen, game, owner, events):
 
         for words, ids in personal_feed.camp_roundup(viewer, owner, start, now):
             local.append(Single_Event(words, ["misc", "relation"], ids))
-    local.extend(injured_returns(game, start, now))
     local = personal_feed.deduplicate_announcements(local, owner)
+    local.extend(injured_returns(game, start, now, local, owner))
     screen.gathering_events = gatherings
     screen._ww_gathering_keys = frozenset(keys)
     alert = screen.alert.get("gatherings")
@@ -441,7 +441,10 @@ def local_feed(screen, game, owner, events):
     return local
 
 
-def injured_returns(game, start, now):
+def injured_returns(game, start, now, feed=(), owner=None):
+    from .death_episodes import saved, token
+    from .event_records import PUBLIC_DEATH
+    from .patrol_accounts import text as account
     from .patrol_evidence import review
     from .litter_news import joined_names
 
@@ -450,6 +453,17 @@ def injured_returns(game, start, now):
         return []
     viewer = game.clan.your_cat
     results = []
+    # Link a public summary to the precise patrol and death episode. A second
+    # patrol on the same border, or a private journal entry, is not evidence.
+    losses = {}
+    for index, event in enumerate(feed):
+        fields = getattr(event, "_ww_event_unknown_fields", {}) or {}
+        if not (PUBLIC_DEATH in fields or getattr(event, "_ww_public_projection", False)):
+            continue
+        for uid in event.cats_involved:
+            cat = owner.all_cats.get(uid)
+            if cat and cat.dead and ("death", token(cat)) in personal_feed.outcome_keys(event, owner):
+                losses[uid, (saved(cat) or {}).get("tick")] = index
     for record in state.records.values():
         patrol = record.get("patrol")
         if not isinstance(patrol, dict):
@@ -459,6 +473,31 @@ def injured_returns(game, start, now):
             continue
         seen = metadata.get("injured_return")
         public = patrol.get("public_report")
+        if (losses and isinstance(public, dict) and isinstance(public.get("fallen"), list)
+                and type(public.get("moon")) is int and type(public.get("week")) is int
+                and public.get("group") == str(viewer.status.group_ID)):
+            when = public["moon"] * 4 + public["week"]
+            try:
+                review(public)
+                shareable = can_share(public)
+                narrative = account(public) if shareable and known(record, viewer) else None
+            except (KeyError, TypeError, ValueError):
+                shareable = False
+            if shareable:
+                from .event_parties import patrol_loss
+
+                for uid in public["fallen"]:
+                    index = losses.pop((uid, when), None)
+                    if index is None:
+                        continue
+                    view = copy(feed[index])
+                    view.text = patrol_loss(view.text, public)
+                    if narrative and narrative not in view.text:
+                        view.text = narrative + "<br>" + view.text
+                        view.cats_involved = list(dict.fromkeys([
+                            *view.cats_involved, *(c["id"] for c in public["participants"])
+                        ]))
+                    feed[index] = view
         if (not isinstance(seen, dict) or seen.get("viewer") != viewer.ID
                 or type(seen.get("tick")) is not int or not start <= seen["tick"] <= now
                 or not isinstance(public, dict) or not public.get("returned_injuries")):
@@ -486,6 +525,14 @@ def injured_returns(game, start, now):
                 name = escape(cat["name"])
                 descriptions.append(f"{name} returns from patrol with {wounds}."
                                     if seen["tick"] == returned_tick else f"You notice {name} in camp with {wounds}.")
+        if (can_share(public) and known(record, viewer)
+                and public["group"] == str(viewer.status.group_ID)):
+            try:
+                summary = account(public)
+            except (KeyError, TypeError, ValueError):
+                summary = None
+            if summary and not any(summary in row.text for row in feed if isinstance(row.text, str)):
+                descriptions.insert(0, summary + "<br>")
         description = " ".join(descriptions)
         item = Single_Event(description, ["health"], [viewer.ID, *injured])
         item._ww_event_origin = dict(tick=seen["tick"], groups=[public["group"]])

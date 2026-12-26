@@ -152,6 +152,77 @@ def witnessed(event, viewer):
     return True
 
 
+def public_loss(cat):
+    """Describe this loss without publishing private history, witnesses or a killer."""
+    import re
+    from .death_episodes import saved
+
+    name = escape(str(cat.name))
+    unknown = f"{name} has died. No one has told you how."
+    rows = getattr(cat.history, "died_by", None)
+    if not isinstance(rows, (list, tuple)) or not rows or not isinstance(rows[-1], dict):
+        return unknown
+    last = rows[-1]
+    when = (saved(cat) or {}).get("tick")
+    if when is not None and last.get("moon") != when // 4:
+        return unknown
+    murder = getattr(cat.history, "murder", None) or {}
+    if not isinstance(murder, dict):
+        return unknown
+    for crime in murder.get("is_victim", ()) or ():
+        if not isinstance(crime, dict) or crime.get("moon", last.get("moon")) != last.get("moon"):
+            continue
+        revealed = crime.get("revealed")
+        if isinstance(revealed, dict) and revealed.get("to_clan") is True:
+            return f"{name} was murdered."
+        return unknown
+
+    text = last.get("text")
+    if not isinstance(text, str):
+        return unknown
+    if text.startswith("conditions.pregnancy.kitting_death"):
+        return f"{name} died while giving birth."
+    condition = re.fullmatch(r"m_c died from an injury or illness \(([^()]+)\)\.?", text)
+    if condition:
+        from scripts.cat.cats import ILLNESSES, INJURIES
+
+        cause = condition[1]
+        if cause in ILLNESSES:
+            return f"{name} died of {escape(cause)}."
+        if cause in INJURIES:
+            return f"{name} died from injuries ({escape(cause)})."
+
+    # Only copy a self-contained account. Other records can contain private
+    # names, unreplaced story tokens, or an account of a different cat.
+    sentence = text.removeprefix("m_c ").rstrip(".")
+    if re.fullmatch(
+        r"(?:was killed in (?:a border ambush by|a battle with)|died of wounds from a fight with) "
+        r"[\w’' -]{1,50}Clan", sentence
+    ):
+        return f"{name} {escape(sentence)}."
+    if re.fullmatch(
+        r"(?:was killed|died) (?:in (?:a border ambush by a hostile Clan|a battle with a warring Clan)"
+        r"|by an invading rogue|of (?:an injury|injuries) inflicted by (?:an enemy warrior|an invading rogue|a (?:fox|dog|badger))"
+        r"|of (?:starvation|old age|frostbite)|from a red fox bite"
+        r"|after a small injury progressed to something worse)", sentence
+    ):
+        return f"{name} {sentence}."
+    if sentence == "died to wounds inflicted by a hostile Clan":
+        return f"{name} died of wounds from a fight with another Clan."
+    if re.match(r"^died of frostbite after searching for [a-z -]+ in leaf-bare$", sentence):
+        return f"{name} {sentence}."
+    try:
+        from expansions.echoes_of_the_clans.disclosures import history_cause
+    except ImportError:
+        return unknown
+    cause = history_cause(cat, last)
+    if cause in ("old age", "starvation", "greencough", "whitecough", "yellowcough", "redcough"):
+        return f"{name} died of {cause}."
+    if cause == "drowning":
+        return f"{name} drowned."
+    return f"{name} died from {escape(cause)}." if cause else unknown
+
+
 def public_clan_news(event, viewer, owner=None):
     from .event_records import PUBLIC_INJURIES, VISIBLE_INJURIES, valid_origin, valid_public_injuries
     from .hearing_jurisdiction import member
@@ -248,8 +319,7 @@ def public_clan_news(event, viewer, owner=None):
             notices.append(f"{names} {'has' if len(kits) == 1 else 'have'} been welcomed into the nursery.")
         participants.extend(parents + kits)
     if deaths:
-        names = joined_names([escape(str(cat.name)) for cat in deaths])
-        notices.append(f"{names} {'has' if len(deaths) == 1 else 'have'} died.")
+        notices.extend(public_loss(cat) for cat in deaths)
     view = copy(event)
     view.text = " ".join(notices)
     view.cats_involved = list(dict.fromkeys(cat.ID for cat in participants + deaths))
@@ -283,6 +353,19 @@ def for_viewer(event, viewer, owner=None):
             return None
     # Only a battle report this viewer received can replace a separate death notice.
     fields = getattr(event, "_ww_event_unknown_fields", {}) or {}
+    from .event_records import PUBLIC_DEATH
+    if owner and PUBLIC_DEATH in fields and len(event.cats_involved) == 1:
+        from .death_episodes import token
+
+        cat = owner.all_cats.get(event.cats_involved[0])
+        if cat and cat.dead and fields[PUBLIC_DEATH] == token(cat):
+            # The death notice may have been created before history was written.
+            event = copy(event)
+            lead, _, memory = event.text.partition("<br>")
+            context = public_loss(cat)
+            if lead.endswith("the clearing falls silent."):
+                context += " " + lead
+            event.text = context + ("<br>" + memory if memory else "")
     casualties = fields.get("ww_battle_deaths")
     if owner and isinstance(casualties, list) and casualties and "other_clans" in event.types:
         from .death_episodes import token

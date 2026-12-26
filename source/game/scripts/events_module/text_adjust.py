@@ -243,6 +243,7 @@ def ongoing_event_text_adjust(Cat, text, clan=None, other_clan_name=None):
     :param clan: the name of the clan
     :param other_clan_name: the other Clan's name if another Clan is involved
     """
+    text = _ww_clan_reference(text, other_clan_name)
     cat_dict = {}
     if 'lead_name' in text:
         kitty = Cat.fetch_cat(game.clan.leader)
@@ -287,6 +288,7 @@ def event_text_adjust(Cat: Type['Cat'], text, *, patrol_leader=None, main_cat=No
     :param OtherClan other_clan: OtherClan object for other_clan (o_c_n), if present
     :param str chosen_herb: string of chosen_herb (chosen_herb), if present
     """
+    text = _ww_clan_reference(text, other_clan)
     text = _ww_moonpool.template(text)
     if not patrol_apprentices:
         patrol_apprentices = []
@@ -524,6 +526,7 @@ def history_text_adjust(text, other_clan_name, clan, other_cat_rc=None):
     we want to handle history text on its own because it needs to preserve the pronoun tags and cat abbreviations.
     this is so that future pronoun changes or name changes will continue to be reflected in history
     """
+    text = _ww_clan_reference(text, other_clan_name)
     vowels = ['A', 'E', 'I', 'O', 'U']
     if 'o_c_n' in text:
         pos = 0
@@ -594,3 +597,4 @@ def shorten_text_to_fit(name, length_limit, font_size=None, font_type='resources
     return short_name
 from wilder_worlds_core.role_management import clan_name as _ww_lead_ceremony_clan
 from wilder_worlds_core import moonpool as _ww_moonpool
+from wilder_worlds_core.event_parties import clan_reference as _ww_clan_reference
