@@ -80,7 +80,7 @@ def attach(owner):
         return
     reason = policy.reason(first, second, game, Pregnancy_Events, get_clan_setting)
     # Show eligible adult interactions even when the current week or bond blocks them.
-    is_affair = not reason and cross is None and policy.affair(first, second)
+    is_affair = cross is None and policy.affair(first, second)
     title = "Affair" if is_affair else "Mate / Kits"
     tip = reason or ("Talk about kits when you next meet." if cross is not None else "Ask about having kits.")
     rect = ui_scale(pygame.Rect((300, 148), (34, 34)))
@@ -156,7 +156,11 @@ def handle(owner, event):
         text = result["text"]
         queued = result.get("outcome") == "queued"
         if queued:
-            button.set_tooltip("Mate · You’re already planning to ask when you meet.")
+            button.set_tooltip("Mate / Kits · You’re already planning to ask when you meet.")
+        elif result.get("outcome") == "planned":
+            button.set_tooltip("Mate / Kits · You’ve already chosen to try for kits this moon.")
+        else:
+            button.set_tooltip("You’ve already invited this cat this week.")
     except ValueError as error:
         text = str(error)
     button.disable()

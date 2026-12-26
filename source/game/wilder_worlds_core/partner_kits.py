@@ -55,18 +55,17 @@ def established(first, second):
 def active_intent(game):
     actor = game.clan.your_cat
     intent = (actor.history.beginning or {}).get(KEY, {}).get("intent")
-    if (
-        not intent
-        or intent.get("resolved")
-        or not intent["created_tick"] <= tick(game) <= intent["due_tick"]
-    ):
+    if (not isinstance(intent, dict) or intent.get("resolved")
+            or type(intent.get("created_tick")) is not int
+            or type(intent.get("due_tick")) is not int
+            or not intent["created_tick"] <= tick(game) <= intent["due_tick"]):
         return None
     from scripts.cat.cats import Cat
 
-    partner = Cat.all_cats.get(intent["partner"])
+    partner = Cat.all_cats.get(intent.get("partner"))
     group = current_group(actor, game.clan)
     if (
-        group != intent["group"]
+        group is None or group != intent.get("group")
         or not partner
         or not direct(actor, partner)
         or current_group(partner, game.clan) != group
@@ -79,13 +78,12 @@ def refresh_intent(game):
     from scripts.game_structure.game.switches import Switch, switch_set_value
 
     current = active_intent(game)
-    if current is not None:
-        switch_set_value(Switch.have_kits, True)
-    else:
+    # The switch belongs to the running game. A plan belongs to this player and save.
+    switch_set_value(Switch.have_kits, current is not None)
+    if current is None:
         intent = (game.clan.your_cat.history.beginning or {}).get(KEY, {}).get("intent")
-        if intent and not intent.get("resolved"):
+        if isinstance(intent, dict) and intent:
             intent["resolved"] = True
-            switch_set_value(Switch.have_kits, False)
 
 
 def cross_request(first, second, game, *, commit=False):
@@ -120,9 +118,7 @@ def reason(first, second, game, pregnancy, settings):
     if any(cat.ID in game.clan.pregnancy_data for cat in (first, second)):
         return "One of these cats is already expecting kits."
     if direct(first, second):
-        from scripts.game_structure.game.switches import Switch, switch_get_value
-
-        if switch_get_value(Switch.have_kits) or active_intent(game):
+        if active_intent(game):
             return "You have already chosen to try for kits."
         single, allow_affair = settings("single parentage"), settings("affair")
     else:
@@ -147,6 +143,11 @@ def reason(first, second, game, pregnancy, settings):
         ).get("tick") == tick(game):
             return "You have already invited this cat this week."
         single, allow_affair = False, True
+    for cat in (first, second):
+        if getattr(cat, "no_kits", False):
+            return "Kits are turned off for one of you. Check Cat Settings."
+        if getattr(cat, "birth_cooldown", 0) > 0 or "recovering from birth" in getattr(cat, "injuries", {}):
+            return "One of you needs more time to recover after having kits."
     if not pregnancy.check_if_can_have_kits(first, single, True, allow_affair):
         return "You cannot try for kits at the moment."
     allowed, adopted = pregnancy.check_second_parent(
@@ -158,6 +159,8 @@ def reason(first, second, game, pregnancy, settings):
         settings("same sex birth"),
         settings("same sex adoption") if direct(first, second) else False,
     )
+    if not allowed and first.gender == second.gender and not settings("same sex birth") and not settings("same sex adoption"):
+        return "Check your Clan’s settings for same-sex birth or adoption."
     return "" if allowed else "This pair cannot try for kits at the moment."
 
 
@@ -359,7 +362,6 @@ def attempt(
         return dict(outcome="queued", text=f"Next time you see {second.name}, you can ask about having kits together.")
     value = state(first)
     if direct(first, second):
-        first.no_kits = False
         value["intent"] = dict(
             partner=second.ID,
             group=current_group(first, game.clan),
@@ -372,7 +374,7 @@ def attempt(
         return dict(
             outcome="planned",
             text=f"You and {second.name} have chosen to try for kits at the next moon. "
-            "This improves the chance of kits; it does not guarantee a pregnancy.",
+            "You’re more likely to have kits together, but it may take more than one try.",
         )
     from . import affair_replies
 
@@ -490,9 +492,9 @@ def after_turn(game):
     actor = game.clan.your_cat
     intent = (actor.history.beginning or {}).get(KEY, {}).get("intent")
     if (
-        intent
+        isinstance(intent, dict) and intent
         and not intent.get("resolved")
-        and (tick(game) >= intent["due_tick"] or active_intent(game) is None)
+        and (active_intent(game) is None or tick(game) >= intent["due_tick"])
     ):
         intent["resolved"] = True
         switch_set_value(Switch.have_kits, False)
