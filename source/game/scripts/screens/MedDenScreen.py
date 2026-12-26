@@ -143,6 +143,7 @@ class MedDenScreen(Screens):
             self.cat_bg.disable()
             log_text = _ww_visible_herb_log(game)
             self.log_box = pygame_gui.elements.UITextBox(f"{f'<br>-------------------------------<br>'.join(log_text)}<br>", ui_scale(pygame.Rect((150, 450), (540, 180))), object_id='#text_box_26_horizleft_verttop_pad_14_0_10', manager=MANAGER)
+            _ww_bind_herb_names(self.log_box, game, Cat)
             self.log_box.hide()
             tab_rect = ui_scale(pygame.Rect((109, 462), (100, 30)))
             tab_rect.topright = ui_scale_offset((0, 462))
@@ -454,7 +455,7 @@ _ww_physical_medicine_ui(MedDenScreen)
 
 from html import escape as _ww_literal_patient_name
 
-from wilder_worlds_core.residence_resources import visible_herb_log as _ww_visible_herb_log
+from wilder_worlds_core.residence_resources import visible_herb_log as _ww_visible_herb_log, bind_herb_names as _ww_bind_herb_names
 from wilder_worlds_core.medicine_ui import clinic_clan as _ww_clinic_clan
 
 from wilder_worlds_core.medical_care import patient_tab as _ww_patient_tab

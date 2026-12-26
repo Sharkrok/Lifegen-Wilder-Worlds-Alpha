@@ -89,7 +89,7 @@ def active(cat, game):
 
 
 @contextmanager
-def changing(owner, game, rng):
+def changing(owner, game, rng, *, score_only=None):
     from scripts.game_structure.game.switches import (
         Switch,
         switch_get_value,
@@ -99,8 +99,13 @@ def changing(owner, game, rng):
     native_stream = random.getstate()
     saved = switch_get_value(Switch.saved_clan)
     outside = dict(owner.outside_cats)
+    scope = {}
+    if score_only is not None:
+        # Only the cat's history changes when a departure cannot be attempted.
+        scope = dict(participants=(), history_participants=(score_only,),
+                     journal_readonly=("records", "snapshot", "backup"))
     try:
-        with savepoint(owner, game, rng):
+        with savepoint(owner, game, rng, **scope):
             yield
             switch_set_value(Switch.saved_clan, False)
     except BaseException:

@@ -194,7 +194,7 @@ def install_profile(cls):
                 from .feature_ui import button
 
                 screen.profile_elements["ww_share"] = button(
-                    None, (25, 99, 105, 30), "Share", tooltip="Save a PNG of this cat"
+                    None, (452, 25, 92, 30), "Share", tooltip="Save a PNG of this cat"
                 )
         return result
 

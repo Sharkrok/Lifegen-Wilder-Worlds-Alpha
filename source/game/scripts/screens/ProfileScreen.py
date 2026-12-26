@@ -1347,6 +1347,12 @@ class ProfileScreen(Screens):
             bs_blurb = i18n.t('cat.backstories.other_clan_cat', clan=clan[0])
         if bs_blurb is not None:
             adjust_text = str(bs_blurb).replace('This cat', str(self.the_cat.name))
+            if "lives alone in" in adjust_text:
+                for cat_id in self.the_cat.mate:
+                    partner = self.the_cat.fetch_cat(cat_id)
+                    if partner is not None and not partner.dead:
+                        adjust_text = adjust_text.replace("lives alone in", "lives in")
+                        break
             if self.the_cat.dead:
                 adjust_text = str(adjust_text).replace('is part', 'was part')
             text = adjust_text

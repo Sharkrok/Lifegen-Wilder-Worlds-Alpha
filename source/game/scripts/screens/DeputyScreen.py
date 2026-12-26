@@ -75,7 +75,7 @@ class DeputyScreen(Screens):
         super().screen_switches()
         self.the_cat = game.clan.your_cat
         self.mentor = Cat.fetch_cat(self.the_cat.mentor)
-        self.heading = pygame_gui.elements.UITextBox('', ui_scale(pygame.Rect((150, 25), (500, 40))), object_id=get_text_box_theme('#text_box_34_horizcenter'), manager=MANAGER)
+        self.heading = pygame_gui.elements.UITextBox('Choose your deputy', ui_scale(pygame.Rect((150, 25), (500, 40))), object_id=get_text_box_theme('#text_box_34_horizcenter'), manager=MANAGER)
         # Layout Images:
         self.mentor_frame = pygame_gui.elements.UIImage(ui_scale(pygame.Rect((315, 113), (281, 197))), pygame.transform.scale(image_cache.load_image('resources/images/choosing_cat1_frame_ment.png').convert_alpha(), (281, 197)), manager=MANAGER)
         self.list_frame = pygame_gui.elements.UIImage(ui_scale(pygame.Rect((75, 360), (650, 226))), get_box(BoxStyles.ROUNDED_BOX, (650, 226)), starting_height=1)

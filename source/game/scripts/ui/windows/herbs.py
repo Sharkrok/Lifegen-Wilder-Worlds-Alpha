@@ -70,6 +70,7 @@ class HerbManagementWindow(GameWindow):
 
         scale_rect = ui_scale(pygame.Rect((0, 0), (151, 28)))
         scale_rect.bottomleft = ui_scale_offset((0, -25))
+        _ww_bind_herb_names(self.log, game, Cat)
         self.med_den_button = UISurfaceImageButton(
             scale_rect,
             "screens.core.medicine_cat_den",
@@ -92,7 +93,7 @@ class HerbManagementWindow(GameWindow):
 
         return super().process_event(event)
 
-from wilder_worlds_core.residence_resources import visible_herb_log as _ww_visible_herb_log
+from wilder_worlds_core.residence_resources import visible_herb_log as _ww_visible_herb_log, bind_herb_names as _ww_bind_herb_names
 from wilder_worlds_core.medical_care import medics as _ww_medicine_medics
 from wilder_worlds_core.medicine_ui import install_herb_window as _ww_install_herb_window
 _ww_install_herb_window(HerbManagementWindow)

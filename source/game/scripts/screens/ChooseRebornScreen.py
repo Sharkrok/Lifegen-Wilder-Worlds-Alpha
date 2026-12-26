@@ -145,7 +145,7 @@ class ChooseRebornScreen(Screens):
             ui_scale(pygame.Rect((75, 360), (650, 226))), list_frame, starting_height=1
         )
 
-        self.heading = pygame_gui.elements.UITextBox("",
+        self.heading = pygame_gui.elements.UITextBox('Choose a cat to play as',
                                                      ui_scale(pygame.Rect((150, 25), (500, 40))),
                                                      object_id=get_text_box_theme("#text_box_34_horizcenter"),
                                                      manager=MANAGER)

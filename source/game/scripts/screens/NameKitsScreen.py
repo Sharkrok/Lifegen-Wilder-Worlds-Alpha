@@ -94,13 +94,13 @@ class NameKitsScreen(Screens):
         self.the_cat = game.clan.your_cat
         list_frame = get_box(BoxStyles.ROUNDED_BOX, (650, 194))
         self.list_frame = pygame_gui.elements.UIImage(ui_scale(pygame.Rect((75, 360), (650, 194))), list_frame, starting_height=1)
-        self.heading = pygame_gui.elements.UITextBox('', ui_scale(pygame.Rect((150, 25), (500, 40))), object_id=get_text_box_theme('#text_box_34_horizcenter'), manager=MANAGER)
+        self.heading = pygame_gui.elements.UITextBox('Choose a kit to name', ui_scale(pygame.Rect((150, 25), (500, 40))), object_id=get_text_box_theme('#text_box_34_horizcenter'), manager=MANAGER)
         # Layout Images:
         self.mentor_frame = pygame_gui.elements.UIImage(ui_scale(pygame.Rect((315, 113), (281, 197))), pygame.transform.scale(image_cache.load_image('resources/images/choosing_cat1_frame_ment.png').convert_alpha(), (281, 197)), manager=MANAGER)
         self.questionmarks = pygame_gui.elements.UITextBox('???', ui_scale(pygame.Rect((110, 192), (100, 25))), object_id='#text_box_30_horizcenter', manager=MANAGER)
         self.placeholder_kit = pygame_gui.elements.UILabel(ui_scale(pygame.Rect((280, 192), (35, 29))), '-kit', object_id=get_text_box_theme('#text_box_30_horizcenter'), manager=MANAGER)
         self.back_button = UISurfaceImageButton(ui_scale(pygame.Rect((25, 60), (105, 30))), 'buttons.back', get_button_dict(ButtonStyles.SQUOVAL, (105, 30)), object_id='@buttonstyles_squoval', manager=MANAGER)
-        self.confirm_mentor = UISurfaceImageButton(ui_scale(pygame.Rect((92, 240), (153, 30))), "it's official!", get_button_dict(ButtonStyles.SQUOVAL, (153, 30)), object_id='@buttonstyles_squoval')
+        self.confirm_mentor = UISurfaceImageButton(ui_scale(pygame.Rect((92, 240), (153, 30))), "Confirm name", get_button_dict(ButtonStyles.SQUOVAL, (153, 30)), object_id='@buttonstyles_squoval')
         self.confirm_mentor.disable()
         self.previous_page_button = UISurfaceImageButton(ui_scale(pygame.Rect((315, 579), (34, 34))), Icon.ARROW_LEFT, get_button_dict(ButtonStyles.ICON, (34, 34)), object_id='@buttonstyles_icon', starting_height=0)
         self.next_page_button = UISurfaceImageButton(ui_scale(pygame.Rect((451, 579), (34, 34))), Icon.ARROW_RIGHT, get_button_dict(ButtonStyles.ICON, (34, 34)), object_id='@buttonstyles_icon', starting_height=0)
@@ -235,13 +235,8 @@ class NameKitsScreen(Screens):
             i += 1
 
     def get_valid_cats(self):
-        player = self.the_cat
-        if player is None or player.dead or player.inheritance is None:
-            return []
-        if not player.status.group.is_any_clan_group():
-            return []
-        children = set(player.inheritance.get_children())
-        return [cat for cat in Cat.all_cats_list if cat.ID in children and (not cat.dead) and cat.status.alive_in_your_cat_group and (cat.age == CatAge.NEWBORN)]
+        from integration.quarter_moon.new_life import naming_candidates
+        return naming_candidates(self.the_cat, Cat.all_cats_list)
 
     def on_use(self):
         # Due to a bug in pygame, any image with buttons over it must be blited

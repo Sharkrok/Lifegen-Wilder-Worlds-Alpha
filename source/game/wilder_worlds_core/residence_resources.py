@@ -237,6 +237,16 @@ class HerbLog(list):
         )
 
 
+def bind_herb_names(widget, game, owner):
+    from .clan_colors import affiliation
+    from .name_cards import set_context
+
+    # A namesake in another Clan must not override the patient in this log.
+    group = affiliation(game.clan.your_cat, game.clan)
+    local = (cat for cat in owner.all_cats.values() if affiliation(cat, game.clan) == group)
+    set_context(widget, local, whole=False)
+
+
 def visible_herb_log(game):
     residence = key(game)
     return [
