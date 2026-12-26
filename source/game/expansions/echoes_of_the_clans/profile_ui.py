@@ -81,7 +81,7 @@ def buttons(screen, game):
         if button:
             button.enable() if available(
                 report, game.clan.your_cat, cat, action
-            ) else button.disable()
+            ) or (action == "talk" and available(report, game.clan.your_cat, cat, "moment")) else button.disable()
     from pygame_gui.elements import UIButton
 
     allowed = [getattr(screen, key, None) for key in READ_BUTTONS]
@@ -108,28 +108,54 @@ def close(screen):
     screen._echoes_topic_target = None
 
 
-def show_topics(screen, report, game):
+def bind_attendees(widget, report):
+    from scripts.cat.cats import Cat
+    from wilder_worlds_core.name_cards import set_context
+
+    people = [Cat.all_cats[i] for group in report["delegations"].values()
+              for i in group if i in Cat.all_cats]
+    set_context(widget, people, whole=False)
+
+
+def show_topics(screen, report, game, page=0, incident=None):
     from html import escape
+    from scripts.cat.cats import Cat
+    from .clearing import moments
     from .native_ui import gv_button, gv_text, gv_window
 
-    from scripts.cat.cats import Cat
-
-    choices = topics(report, game.clan.your_cat, screen.the_cat, owner=Cat, game=game)
+    player, target = game.clan.your_cat, screen.the_cat
+    scenes = moments(report, player, target)
+    if incident in scenes:
+        story = scenes[incident]
+        message = story[1].format(cat=target.name)
+        choices = [(f"moment|{incident}|a", story[2]), (f"moment|{incident}|b", story[4]),
+                   ("page|0", "Leave them be and change the subject")]
+    else:
+        message = f"Talk to {target.name}"
+        choices = [("look|" + key, story[0]) for key, story in scenes.items()]
+        options = topics(report, player, target, owner=Cat, game=game)
+        if not options and available(report, player, target, "talk"):
+            options = {"": "Ask how they’re doing"}
+        choices.extend(("talk:" + key if key else "talk", label) for key, label in options.items())
+        pages = (len(choices) + 4) // 5
+        if pages > 1:
+            page %= pages
+            choices = choices[5 * page:5 * page + 5]
+            choices.append((f"page|{(page + 1) % pages}", f"More topics  ({page + 1}/{pages})"))
     if not choices:
         return False
     close(screen)
-    extra = max(0, len(choices) - 3) * 46
-    window = gv_window((170, 181 - extra // 2, 460, 326 + extra), "At the Gathering", dismissible=True)
+    height = 208 + 44 * len(choices)
+    window = gv_window((148, (700 - height) // 2, 504, height), "At the Gathering", dismissible=True)
     screen._echoes_conversation = window
-    screen._echoes_conversation_body = gv_text(
-        window, (18, 47, 424, 52), "Talk to " + escape(str(screen.the_cat.name)), True
-    )
-    screen._echoes_topic_target = screen.the_cat
+    screen._echoes_conversation_body = gv_text(window, (18, 44, 468, 90), escape(message), True)
+    bind_attendees(screen._echoes_conversation_body, report)
+    screen._echoes_topic_target = target
     screen._echoes_topic_buttons = {
-        gv_button(window, (70, 103 + n * 46, 320, 36), label): "talk:" + topic
-        for n, (topic, label) in enumerate(choices.items())
+        gv_button(window, (34, 138 + n * 44, 436, 36), label): action
+        for n, (action, label) in enumerate(choices)
     }
-    screen._echoes_conversation_ok = gv_button(window, (155, 261 + extra, 150, 34), "Back")
+    screen._echoes_conversation_ok = gv_button(window, (177, height - 65, 150, 34), "Back")
     return True
 
 
@@ -141,7 +167,7 @@ def show_conversation(screen, row):
     window = gv_window((170, 210, 460, 260), "At the Gathering", dismissible=True)
     screen._echoes_conversation = window
     screen._echoes_conversation_row = row
-    message = escape(row["text"])
+    message = escape(row["text"] + row.get("aside", ""))
     if row.get("friend_visit"):
         from scripts.game_structure import game
 
@@ -192,9 +218,10 @@ def restore_display(screen, game, state):
         return
     row = state.get("conversation")
     if row is not None and any(
-        item is row for item in report.get("player_interactions", ())
+        item is row for item in report.get("social", ())
     ):
         show_conversation(screen, row)
+        bind_attendees(screen._echoes_conversation_body, report)
         scrollbar = screen._echoes_conversation_body.scroll_bar
         if scrollbar is not None:
             scrollbar.set_scroll_from_start_percentage(state["scroll"])
@@ -244,11 +271,16 @@ def handle(screen, event, game):
                 close(screen)
             elif action:
                 target = screen._echoes_topic_target
+                if target is screen.the_cat and action.startswith(("page|", "look|")):
+                    kind, key = action.split("|")
+                    return show_topics(screen, report, game, int(key) if kind == "page" else 0,
+                                       key if kind == "look" else None)
                 close(screen)
                 if target is screen.the_cat:
                     row = service(game, "converse", report["id"], str(target.ID), action)
                     if row:
                         _after_conversation(screen, game, row)
+                        bind_attendees(screen._echoes_conversation_body, report)
                     elif action.startswith("talk:herbs."):
                         show_topics(screen, report, game)
                     buttons(screen, game)

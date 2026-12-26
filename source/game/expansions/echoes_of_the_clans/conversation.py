@@ -19,9 +19,12 @@ def available(report, first, second, action):
         or str(second.ID) not in ids
         or getattr(first, "faded", False)
         or getattr(second, "faded", False)
-        or action not in ("talk", "flirt", "insult")
+        or action not in ("talk", "flirt", "insult", "moment")
     ):
         return False
+    if action == "moment":
+        return not any(row.get("action") == "moment" and row.get("ids") == [str(first.ID), str(second.ID)]
+                       for row in report.get("social", ()))
     if action == "flirt" and not (
         first.is_dateable(second) and second.is_dateable(first)
     ):
@@ -228,6 +231,10 @@ def topics(report, first, second, *, owner=None, game=None):
           and rank(second) == "warrior" and second.moons >= 14):
         options["signal"] = "Suggest a border signal"
     edge = second.relationships.get(first.ID)
+    if not wary and (second.ID in getattr(first, "mate", ()) or (
+            getattr(first.relationships.get(second.ID), "romance", 0) >= 12
+            and first.is_dateable(second) and second.is_dateable(first))):
+        options["company"] = "Sit close together"
     if not wary and edge and edge.like >= 20:
         options["catch_up"] = "Catch up with them"
         if edge.trust >= 20:
@@ -280,6 +287,7 @@ def exchange(first, second, topic, week, world=None):
     previous = contact(first, second) or {}
     from dialogue.voices import disposition
     wary = disposition(second, first) in ("guarded", "hostile")
+    turn = week // 4 + sum(map(ord, str(second.ID)))
     reply = previous.get("response")
     note = dict(home=str(first.status.group_ID), neighbor=str(second.status.group_ID),
                 topic=topic, week=week)
@@ -298,7 +306,12 @@ def exchange(first, second, topic, week, world=None):
     elif previous.get("topic") == "gathering_pact" and 0 < week - previous.get("week", week) <= 16:
         opening = "“You found me! I remembered what we said last time.”"
     elif previous:
-        opening = "“There you are! I wondered if you’d come.”"
+        opening = (
+            "“There you are! I wondered if you’d come.”",
+            "“Over here! Can you squeeze in?”",
+            "“I’ve been looking for you.”",
+            "“It’s good to see you again.”",
+        )[turn % 4]
     else:
         opening = "“Mind if I join you?”"
 
@@ -327,21 +340,65 @@ def exchange(first, second, topic, week, world=None):
         else:
             detail = "“See how the grass bends? I wait for the wind to rustle it before I move.”"
         changes = {"respect": 2, "like": 1}
+    elif topic == "company" and not wary and (
+            second.ID in getattr(first, "mate", ()) or (
+                getattr(first.relationships.get(second.ID), "romance", 0) >= 12
+                and getattr(second.relationships.get(first.ID), "romance", 0) >= 12
+                and first.is_dateable(second) and second.is_dateable(first))):
+        detail = (
+            "You sit so close your whiskers brush. “Don’t look at me like that. I’m trying to keep a straight face.”",
+            "A tail curls over your paws, hidden from the rest of the clearing. “I missed you.”",
+            "You lean into the warmth of their flank. For once, you hope every leader has a long speech ready.",
+            "“When we leave, let me go first. Last time I watched you walk away I nearly followed you.”",
+            "You leave a careful whisker of space between you. Little by little it disappears.",
+            "You feel a familiar paw press against yours. “I had so much to tell you. Now you’re here and I can’t think of a word.”",
+            "You sit facing the leaders, tails just touching. “A whole moon,” comes a whisper by your ear. “And now it’ll be over in a heartbeat.”",
+        )[turn % 7]
+        changes = {"comfort": 3, "like": 2}
     elif topic == "gathering_pact":
-        detail = "“Let's look for each other here next time. Even if we only have a moment to say hello.” You agree to try."
+        detail = (
+            "You make plans for the next Gathering. “Even if we only have time to touch noses, come and find me.”",
+            "You agree to meet here next moon. “And if I’m late, save me a place. I’ll do the same for you.”",
+            "You pick out a spot where you can find each other next time. “I’ll be easy to spot. I’ll be the one looking for you.”",
+        )[turn % 3]
         changes = {"trust": 4, "comfort": 2}
     elif topic == "catch_up":
         from dialogue.voices import temperament
 
         style = temperament(second)
         if previous.get("rank") and previous["rank"] != rank(second):
-            detail = f"You ask about their new role as {rank(second)}. They tell you how their duties have changed since you last talked."
-        elif style == "wry":
-            detail = "“My Clan's kept me busy. I swear some cats wait until I'm about to lie down before asking for something.” You trade stories until the leaders call for quiet."
-        elif style == "quiet":
-            detail = "You ask how they've been. They tell you about the little things they've been doing between their duties, and ask how things have been for you."
+            detail = "You ask how things have changed. " + {
+                "deputy": "“I used to complain about dawn patrol. Now I’m awake even earlier, trying to decide who to send.”",
+                "leader": "“When someone asks for the leader, I still look over my shoulder. Then I remember they mean me.”",
+                "elder": "“I thought I’d enjoy sleeping in. Turns out I miss hearing who’s going on patrol.”",
+                "warrior": "“Nobody checked my crouch this morning. I caught myself looking over my shoulder twice.”",
+                "medicine cat": "“The first time someone came running for me, I nearly went to fetch my mentor.”",
+            }.get(rank(second), "“I’m getting used to it. It’s strange how differently cats look at you from one day to the next.”")
         else:
-            detail = "They tell you a little about the past moon. You share a few stories of your own, glad to finally have time to catch up."
+            prompt = (
+                "You ask how the past moon’s been. ",
+                "You settle beside them to trade news. ",
+                "You tell them a little about home, then ask how they’ve been. ",
+                "You ask what’s kept them busy since you last spoke. ",
+            )[turn // 3 % 4]
+            detail = prompt + {
+                "wry": (
+                    "“I’ve found a way to make sure someone comes looking for me. All I have to do is lie down.”",
+                    "“A kit asked if I was alive when the first Clans formed. Go on, laugh. I’ve been waiting to tell you.”",
+                    "“I made the softest nest in camp. I know because I keep finding other cats asleep in it.”"),
+                "quiet": (
+                    "“I had a whole story ready for you on the way here.” You wait. At last, the words come tumbling out.",
+                    "“I’ve been sleeping badly. It’s easier to say that here. At home everyone wants to know why.” You sit a little closer.",
+                    "“I’ve missed this.” An ear brushes yours. “Talking to someone who lets me finish.”"),
+                "blunt": (
+                    "“Better since I stopped trying to settle every quarrel in camp. Have you ever tried letting two fools wear each other out?”",
+                    "“Long. I’ve had the same cat stepping on my tail every night. Tonight I’m moving my nest.”",
+                    "“I had a row with a friend. I was wrong.” You wait for the rest. “Yes, I told them so. Eventually.”"),
+                "plain": (
+                    "“A little lonely, if I’m honest. Everyone goes straight to their nests after they eat. What’s it like in your camp?”",
+                    "“I’ve been teaching a kit to whistle through a blade of grass. I wish you could’ve seen those ears prick up when it worked.”",
+                    "“I kept wondering how you were getting on. I almost asked a patrol about you.” You trade news until the clearing falls quiet."),
+            }[style][turn % 3]
         changes = {"like": 3, "comfort": 3, "trust": 2}
     else:
         if previous.get("topic") == "company":
@@ -357,7 +414,17 @@ def exchange(first, second, topic, week, world=None):
     if not isinstance(book, dict):
         raise ValueError("Your Gathering memories need review.")
     book[str(second.ID)] = note
-    return changes, f"{second.name} turns to you. {opening} {detail}"
+    if detail.startswith("“"):
+        detail = {
+            "trail": "You ask for a hunting tip. ",
+            "signal": "You suggest a way to greet each other on patrol. ",
+            "company": "You settle close enough to hear a whisper. ",
+        }.get(topic, "") + detail
+    greeting = (
+        f"{second.name} turns to you.", f"You catch {second.name}’s eye.",
+        f"{second.name} raises their voice above the chatter.",
+    )[turn % 3]
+    return changes, f"{greeting} {opening} {detail}"
 
 
 def flirt(first, second):
@@ -423,6 +490,17 @@ def converse(owner, game, identifier, target, action, *, expected_clan, expected
         if topic not in topics(report, first, second, owner=owner, game=game):
             return None
         action = "talk"
+    from . import clearing
+
+    moment = None
+    if isinstance(action, str) and action.startswith("moment|"):
+        parts = action.split("|")
+        if (len(parts) != 3 or parts[2] not in ("a", "b")
+                or parts[1] not in clearing.moments(report, first, second)):
+            return None
+        moment, action = action, "moment"
+    elif action == "moment":
+        return None
     if not available(report, first, second, action):
         return None
     for cat in (first, second):
@@ -444,7 +522,9 @@ def converse(owner, game, identifier, target, action, *, expected_clan, expected
             else {"romance": 3, "like": 2, "comfort": 1}
         )
         response = None
-        if topic and topic.startswith("fight."):
+        if moment:
+            dialogue, changes = clearing.play(report, first, second, moment)
+        elif topic and topic.startswith("fight."):
             incident = shared_fight(owner, game, first, second)
             if incident is None:
                 return None
@@ -472,7 +552,7 @@ def converse(owner, game, identifier, target, action, *, expected_clan, expected
             changes = {"romance": 4, "comfort": 3, "trust": 2}
         elif topic:
             changes, dialogue = exchange(first, second, topic, expected_tick, game.clan)
-        if not topic:
+        if not topic and not moment:
             if action == "talk":
                 dialogue = small_talk(first, second, expected_tick)
             elif action == "flirt":
@@ -497,6 +577,11 @@ def converse(owner, game, identifier, target, action, *, expected_clan, expected
         if topic == "visit":
             row["friend_visit"] = True
         log_exchange(first, second, row["text"])
-        report.setdefault("player_interactions", []).append(row)
+        if topic in ("company", "bond_time") and changes:
+            row["aside"] = clearing.remember_seat(report, owner, first, second, expected_tick)
+        if moment:
+            row["topic"] = moment
+        else:
+            report.setdefault("player_interactions", []).append(row)
         report.setdefault("social", []).append(row)
     return row

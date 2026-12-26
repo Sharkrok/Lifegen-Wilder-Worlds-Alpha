@@ -476,7 +476,7 @@ def island_view(game, scene):
         + str(calendar_moon(game.clan, report["moon"]))
         + " - "
         + str(len(gv_ids(report)))
-        + " attending cats",
+        + " cats • Choose a cat to talk",
         True,
     )
 
@@ -603,6 +603,7 @@ def news_workspace(game, scene):
     choices = {
         "all": "All public reports",
         **{group: label for group, label in report["labels"].items()},
+        "around": "Around you",
         "exchanges": "Gathering exchanges",
     }
     selected = scene.get("news_filter", "all")
@@ -663,6 +664,12 @@ def news_workspace(game, scene):
             )
         for row in report.get("diplomatic_outcomes", ()):
             text += "<br><br>" + escape(row["text"])
+    elif selected == "around":
+        from .clearing import around_you
+
+        title = "Around you"
+        text = ("Choose a cat from the Gathering and open Talk to join in or listen.<br><br>"
+                + (around_you(report, Cat, game.clan.your_cat) or "The crowd has quieted down."))
     elif selected == "exchanges":
         from .feed_attendance import heard_exchanges
 
@@ -700,6 +707,10 @@ def news_workspace(game, scene):
     ui.text(right, (14, 8, 492, 54), "<b>" + escape(title) + "</b>")
     scene["body_rect"] = (238, 192, 492, 376)
     scene["body_text"] = ui.text(right, (14, 70, 492, 376), text)
+    if selected in ("around", "exchanges"):
+        from .profile_ui import bind_attendees
+
+        bind_attendees(scene["body_text"], report)
 
 
 def roster_view(game, scene):
