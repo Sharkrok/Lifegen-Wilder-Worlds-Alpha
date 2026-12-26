@@ -1,3 +1,4 @@
+HOVER_NAMES = "gathering hover names"
 PATROL_CONTROL = "mc patrol permissions"
 AUTO_TRAIN = "auto train"
 RANDOM_MENTORS = "random mentor assignment"
@@ -9,6 +10,13 @@ def register(display):
     from .clan_colors import ENABLED
 
     general = display["clan"]["general"]
+    general.setdefault(HOVER_NAMES, False)
+    i18n.add_translation("settings." + HOVER_NAMES, "Hover Names at Gatherings", locale="en")
+    i18n.add_translation(
+        "settings." + HOVER_NAMES + "_tooltip",
+        "Hover over a cat at Fourtrees to see their name and ID.",
+        locale="en",
+    )
     general.setdefault("broader clan news", False)
     i18n.add_translation("settings.broader clan news", "Broader Clan news", locale="en")
     i18n.add_translation(

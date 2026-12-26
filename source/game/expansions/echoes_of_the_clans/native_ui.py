@@ -547,12 +547,15 @@ def sprite(scene, container, cat, x, y, size=45, *, seated_left=None):
     rect = ui_scale(pygame.Rect(x, y, size, size))
     if seated_left is not None:
         mask = pygame.transform.scale(image, rect.size)
+    tooltip = escape(str(cat.name))
+    if seated_left is not None:
+        tooltip = f"{tooltip} (ID {escape(str(cat.ID))})" if scene["hover_names"] else None
     button = UISpriteButton(
         rect,
         image,
         mask=mask,
         cat_id=cat.ID,
-        tool_tip_text=escape(str(cat.name)),
+        tool_tip_text=tooltip,
         manager=MANAGER,
         container=container,
         starting_height=2 + max(0, int(y) // 25),
@@ -603,6 +606,14 @@ def island_view(game, scene):
     from scripts.game_structure.image_cache import load_image
     from scripts.cat.cats import Cat
     from .island import ART_CROP, VENUE
+    from scripts.clan_package.settings import get_clan_setting
+    from wilder_worlds_core.play_options import HOVER_NAMES
+
+    scene["hover_names"] = bool(get_clan_setting(HOVER_NAMES, default=False))
+    scene["hover_button"] = gv_button(
+        scene["window"], (570, 4, 174, 30),
+        "Hover Names (On)" if scene["hover_names"] else "Hover Names (Off)",
+    )
 
     crop = pygame.Rect(ART_CROP)
     artwork_height = round(ACTIVE_CONTENT_WIDTH * crop.height / crop.width)
@@ -1425,6 +1436,15 @@ def handle(screen, event, game):
     else:
         return False
     report = scene["report"]
+    if element is not None and element is scene.get("hover_button"):
+        from scripts.clan_package.settings import set_clan_setting, save_clan_settings
+        from wilder_worlds_core.play_options import HOVER_NAMES
+
+        set_clan_setting(HOVER_NAMES, not scene["hover_names"])
+        save_clan_settings()
+        view = "seated" if scene.get("floor_action") == "resume" else "island"
+        _open_active_view(game, report, view, _remember_active_views(scene))
+        return True
     selected = scene.get("report_filters", {}).get(id(element))
     if selected is not None:
         state = _remember_active_views(scene)
