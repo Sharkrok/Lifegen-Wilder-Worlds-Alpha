@@ -117,9 +117,15 @@ def valid_viewpoint(raw):
     viewer = raw.get(VIEWPOINT)
     return (
         isinstance(viewer, str) and bool(viewer.strip())
-        and isinstance(raw.get("types"), (list, tuple)) and "alert" in raw["types"]
+        and isinstance(raw.get("types"), (list, tuple))
         and isinstance(raw.get("cats_involved"), (list, tuple))
         and viewer in raw["cats_involved"]
+        and (
+            "alert" in raw["types"]
+            # The weekly recap is personal even though it appears in Miscellaneous.
+            or (tuple(raw["types"]) == ("misc",) and raw["cats_involved"][0] == viewer
+                and valid_origin(raw.get(ORIGIN)))
+        )
     )
 
 
