@@ -221,8 +221,8 @@ def open_guide(screen):
             self.page = None
             self.tool_widgets = []
             self.tool_actions = {}
-            self.controls_button = ui.button(self, (208, 525, 210, 30), "Keyboard controls")
-            self.report_button = ui.button(self, (430, 525, 210, 30), "Bug report")
+            self.controls_button = ui.button(self, (208, 508, 210, 30), "Keyboard controls")
+            self.report_button = ui.button(self, (430, 508, 210, 30), "Bug report")
             for i, name in enumerate(CHAPTERS):
                 button = ui.button(self, (15 + 120*i, 57, 119, 34), name)
                 self.sections[button] = name
@@ -279,7 +279,7 @@ def open_guide(screen):
                 button.select() if button is selected else button.unselect()
             _, title, *paragraphs = self.tabs[selected]
             body = "<b>" + escape(title) + "</b><br><br>" + "<br><br>".join(map(escape, paragraphs))
-            self.page = ui.text(self, (208, 105, 516, 416), body)
+            self.page = ui.text(self, (208, 105, 516, 390), body)
 
         def process_event(self, ev):
             if ev.type == pygame.KEYDOWN and ev.key == pygame.K_ESCAPE:
