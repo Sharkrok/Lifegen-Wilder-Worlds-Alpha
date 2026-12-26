@@ -380,10 +380,17 @@ def review_saved_arrivals(clan, registry, player, journal):
 
 def initialize_population(clan, registry, journal):
     """Upgrade the live relationships once, after the cats and event records are loaded."""
+    import os
     from copy import deepcopy
     from .affectionate_gifts import public_parents
     from .services import history_beginning
 
+    # A WW copy must retain the original contact history during comparison.
+    # The first normal play session still adds introductions from past patrols.
+    if (os.environ.get("WW_CORE_IMPORT_SOURCE_KIND") == "wilder-worlds-copy"
+            and os.environ.get("WW_CORE_IMPORT_WORKER_ID")
+            and os.environ.get("WW_CORE_IMPORT_VALIDATE_MODE") in ("convert", "reload")):
+        return
     if journal is None or getattr(journal, "error", None):
         return
     player = getattr(clan, "your_cat", None)

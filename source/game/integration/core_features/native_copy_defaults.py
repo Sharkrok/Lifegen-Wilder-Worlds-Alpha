@@ -70,4 +70,19 @@ class NativeCopyDefaults:
                 compared.append(row)
             first = compared
         changes, normalizations = adapter.compare(first, last, relative, save_id)
+        # The relationship loader writes an empty score as 0 even if the
+        # original file used 0.0. Keep checking the value and every other field.
+        if relative.startswith(save_id + '/relationships/') and relative.endswith('_relations.json'):
+            kept = []
+            for change in changes:
+                path = change['path']
+                old, new = change.get('before'), change.get('after')
+                if (change.get('issue') == 'changed_value'
+                        and path.rsplit('/', 1)[-1] in ('like', 'trust', 'respect', 'comfort', 'romance')
+                        and path.startswith(relative + '/') and path.count('/') == relative.count('/') + 2
+                        and type(old) is float and type(new) is int and old == new == 0):
+                    accepted.append(dict(path=path, rule='zero_relationship_score_representation'))
+                else:
+                    kept.append(change)
+            changes = kept
         return changes, normalizations + accepted
