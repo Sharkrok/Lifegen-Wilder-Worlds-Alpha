@@ -23,7 +23,27 @@ ROLE_ANCHORS = {"deputies": (126, 150), "medicine": (228, 158)}
 INTERACTION_ANCHORS = ((155, 169), (225, 172), (182, 201), (259, 205))
 
 
-def clustered(report, positions, player_id, companion):
+def open_seat(positions, ident):
+    """Check both sides of a cat against the paw positions drawn on the island."""
+    cat = positions.get(ident)
+    if not cat or cat["zone"] == "leaders":
+        return None
+    y = cat["y"] + 2
+    choices = []
+    for side in (-1, 1):
+        # A 40-pixel sprite spans 19 artwork units, including transparent edges.
+        # Only the intended neighbours should overlap.
+        x = cat["x"] + 11 * side
+        if not (25 <= x <= 324 and 116 <= y <= 255) or (107 < x < 230 and y < 144):
+            continue
+        gap = min((max(abs(p["x"] - x), abs(p["y"] - y))
+                   for i, p in positions.items() if i != ident), default=100)
+        if gap >= 19:
+            choices.append((gap, x, y))
+    return max(choices)[1:] if choices else None
+
+
+def clustered(report, positions, player_id):
     """Arrange the crowd in loose knots without changing the saved island grid."""
     rng = Random(f"{report['id']}|clearing")
     placed = {}
@@ -57,9 +77,6 @@ def clustered(report, positions, player_id, companion):
         order.append(player_id)
     for i in [*partners, *order]:
         if i in placed:
-            continue
-        if i == player_id and companion in placed:
-            placed[i] = next_to(companion)
             continue
         p = positions[i]
         bx, by = p["base"]

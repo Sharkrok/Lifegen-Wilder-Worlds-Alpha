@@ -158,20 +158,41 @@ def gathering_floor(game, scene, row):
     window, report = scene["window"], scene["report"]
     player = game.clan.your_cat
     if not row:
-        scene["seat_choices"] = {}
-        offers = evening.company(report, player, Cat)
-        welcome = [f"{cat.name} {note}" for cat, _, note in offers if note]
-        top = ui.text(window, (20, 82, 722, 107),
-                      "<b>Who will you sit with?</b><br>" + (escape(" ".join(welcome[:2])) if welcome else
-                      "The leaders haven’t called for silence yet. You can still mingle on the island or choose a place now."))
+        scene["seat_choices"], scene["decline_choices"] = {}, {}
+        positions = evening.places(report, player, {})
+        offers = evening.company(report, player, Cat, positions)
+        requests = [(cat, group, note) for cat, group, note in offers if note]
+        asking = scene.get("requests_open")
+        label = "All open places" if asking else f"Requests ({len(requests)})"
+        control = gv_button(window, (535, 87, 206, 32), label)
+        scene["tabs"][id(control)] = "news" if asking else "seat_requests"
+        scene["news_buttons"]["requests"] = control
+        title = "Who’s saving you a place?" if asking else "Who will you sit with?"
+        ui.text(window, (22, 85, 502, 42), "<b>" + title + "</b>")
+        options = requests if asking else offers
+        hint = ("Choose a place or turn down an invitation." if asking else
+                "Left and right are as you see them on the island.")
+        if not options:
+            hint = ("No one’s beckoning you over right now." if asking else
+                    "There’s no room beside a familiar face. You can still mingle or sit on your own.")
+        top = ui.text(window, (22, 128, 716, 56), escape(scene.get("reaction") or hint))
         bind_attendees(top, report)
-        panel = scene["action_panel"] = ui.scroll(window, (22, 196, 718, 345), max(345, ((len(offers)+1)//2)*43))
-        for n, (cat, group, note) in enumerate(offers):
-            label = str(cat.name) + " - " + report["labels"][group]
-            if note:
-                label = "Sit by " + label
-            btn = ui.button(panel, (3+344*(n%2), 43*(n//2), 338, 35),
-                            ui.fitted(label, 307), tooltip=str(cat.name)+" "+note if note else label)
+        height = 110 if asking else 52
+        panel = scene["action_panel"] = ui.scroll(window, (22, 186, 718, 350), max(350, len(options)*height))
+        for n, (cat, group, note) in enumerate(options):
+            x, _ = evening.open_seat(positions, cat.ID)
+            side = "Left" if x < positions[cat.ID]["x"] else "Right"
+            y = n * height
+            if asking:
+                invite = ui.text(panel, (4, y, 678, 63), escape(f"{cat.name} {note}"))
+                bind_attendees(invite, report)
+                y += 65
+                decline = ui.button(panel, (504, y, 174, 34), "Decline")
+                scene["decline_choices"][id(decline)] = cat.ID
+            elif note:
+                ui.text(panel, (504, y, 174, 39), "Invited you", centered=True)
+            label = f"{side} of {cat.name}  -  {report['labels'][group]}"
+            btn = ui.button(panel, (3, y, 486, 35), ui.fitted(label, 456), tooltip=label)
             scene["seat_choices"][id(btn)] = cat.ID
             scene["action_buttons"]["seat", (cat.ID,)] = btn
         return
@@ -183,6 +204,8 @@ def gathering_floor(game, scene, row):
         if row.get("touch") and row["step"] == 0:
             title = "Around you"
             text = "You turn your ears to the voices closest to you."
+        if row["step"] == 0 and row.get("reactions"):
+            text += "<br><br>" + "<br>".join(map(escape, row["reactions"]))
         if row["step"] == 0 and row["heard"]:
             text += "<br><br><b>Within earshot</b><br><br>" + "<br><br>".join(map(escape, row["heard"]))
         if row["step"] == 0:
@@ -214,6 +237,7 @@ def active(
     roster_group="all",
     news_filter="all",
     plan_filter="open",
+    reaction="",
 ):
     from scripts.ui.generate_button import ButtonStyles
 
@@ -223,6 +247,9 @@ def active(
     player = game.clan.your_cat
     row = evening.evening(player, report)
     before = not row.get("finished") and not report.get("resolved") and report.get("attended", True)
+    requests_open = view == "seat_requests"
+    if requests_open:
+        view = "news"
     if before and row:
         view = "island" if view == "seated" else "news"
     window = gv_window((6, 6, 788, 688), "Gathering")
@@ -234,6 +261,8 @@ def active(
         view=view,
         tabs={},
         actions={},
+        requests_open=requests_open,
+        reaction=reaction,
         tab_buttons={},
         news_buttons={},
         action_buttons={},
@@ -1509,6 +1538,19 @@ def handle(screen, event, game):
             else:
                 _highlight_keyboard(opened, "news_buttons", "back")
         return True
+    passed = scene.get("decline_choices", {}).get(id(element))
+    if passed:
+        from scripts.cat.cats import Cat
+        from . import gathering_evening as evening
+
+        player = game.clan.your_cat
+        offers = evening.company(report, player, Cat)
+        inviter = next((cat for cat, _, note in offers if note and cat.ID == passed), None)
+        reaction = evening.decline(report, player, inviter) if inviter else ""
+        if inviter and getattr(game, "_gv_host", None):
+            game._gv_host.save_button.reset_save()
+        active(game, report, "seat_requests", reaction=reaction)
+        return True
     companion = scene.get("seat_choices", {}).get(id(element))
     if companion or (element is scene.get("end") and scene.get("floor_action")):
         from scripts.cat.cats import Cat
@@ -1516,7 +1558,12 @@ def handle(screen, event, game):
 
         player = game.clan.your_cat
         if companion or scene["floor_action"] == "alone":
-            evening.choose(report, player, Cat, companion, tick(game))
+            offers = evening.company(report, player, Cat)
+            if companion and not any(cat.ID == companion for cat, _, _ in offers):
+                active(game, report, "news", reaction="That space has filled up. Choose another place.")
+                return True
+            invitations = [cat for cat, _, note in offers if note]
+            evening.choose(report, player, Cat, companion, tick(game), invitations=invitations)
         elif scene["floor_action"] == "next":
             row = evening.evening(player, report)
             if row:
@@ -1762,7 +1809,8 @@ def homecoming(game, report, rows):
     scene = dict(id=report["id"], phase="farewell", window=window, report=report,
                  welcome=row, news_buttons={}, expected_clan=game.clan, expected_tick=tick(game))
     game._gathering_island_scene = scene
-    ui.portrait(window, cat, 255, 40, 120)
+    # Keep the 50-pixel line art at an even scale so the outline stays one width.
+    ui.portrait(window, cat, 265, 51, 100)
     words = waiting_cats.greeting(row, cat, target)
     if row.get("asked"):
         words += "\n\n“Why do you ask?”\n" + waiting_cats.why(row, cat, target)

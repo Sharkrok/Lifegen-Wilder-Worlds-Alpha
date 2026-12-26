@@ -5,7 +5,7 @@ from random import Random
 from dialogue.voices import temperament
 from wilder_worlds_core.services import history_beginning
 from . import clearing
-from .island import clustered, layout
+from .island import clustered, layout, open_seat
 
 KEY = "ww_gathering_evening"
 
@@ -30,9 +30,46 @@ def previous_touch(player, other, week):
     return None
 
 
-def company(report, player, owner):
-    from .gathering_observations import perspective
+DECLINES = "ww_gathering_declines"
 
+
+def declined(player, report):
+    record = (player.history.beginning or {}).get(DECLINES, {})
+    return record.get("cats", []) if record.get("meeting") == report["id"] else []
+
+
+def decline(report, player, inviter, chosen=None):
+    """An unanswered invitation can sting once, even after a reload."""
+    from .social import relationship
+
+    if chosen is inviter or evening(player, report):
+        return ""
+    passed = declined(player, report)
+    if inviter.ID in passed:
+        return ""
+    history_beginning(player)[DECLINES] = dict(meeting=report["id"], cats=passed + [inviter.ID])
+    rng = Random(f"{report['id']}|{player.ID}|{inviter.ID}|passed")
+    if rng.random() >= .08:
+        return ""
+    if chosen and rng.random() < .5:
+        relationship(inviter, chosen, {"like": -2})
+        text = f"{inviter.name} gives {chosen.name} a long look, then turns away with a flick of the tail."
+        edge = inviter.relationships[chosen.ID]
+    else:
+        relationship(inviter, player, {"comfort": -2})
+        text = f"{inviter.name}’s ears droop. They tuck their tail against their paws."
+        edge = inviter.relationships[player.ID]
+    edge.log.append(text)
+    return text
+
+
+def company(report, player, owner, positions=None):
+    from .gathering_observations import perspective
+    from .social import distant
+
+    if positions is None:
+        positions = places(report, player, {})
+    passed = declined(player, report)
     groups = {i: g for g, ids in report["delegations"].items() for i in ids}
     order = perspective(player, owner, groups)
     offers, others = [], []
@@ -40,14 +77,22 @@ def company(report, player, owner):
         cat = owner.all_cats.get(i)
         if cat is None or cat is player or cat.dead:
             continue
-        if str(cat.status.rank) == "leader" or getattr(cat, "faded", False):
+        if i in passed or str(cat.status.rank) == "leader" or getattr(cat, "faded", False):
             continue
         edge = cat.relationships.get(player.ID)
+        if distant(cat, player) or getattr(edge, "respect", 0) < 0:
+            continue
         familiar = order(cat)[0] <= 1
         fond = getattr(edge, "like", 0) >= 25
+        loved = sweethearts(player, cat)
+        willing = familiar or loved or any(
+            getattr(edge, key, 0) >= 5 for key in ("like", "trust", "comfort", "romance")
+        )
+        if not willing or not open_seat(positions, i):
+            continue
         rng = Random(f"{report['id']}:{player.ID}:{i}:welcome")
         note = ""
-        if (fond or familiar or sweethearts(player, cat)) and getattr(edge, "like", 0) >= 0:
+        if fond or familiar or loved:
             if rng.random() < (.8 if familiar else .55):
                 if group != str(player.status.group_ID):
                     note = rng.choice(("catches your eye and shifts over.", "meets your gaze for a heartbeat, then glances at the gap beside them."))
@@ -72,17 +117,23 @@ def sweethearts(player, cat):
 def places(report, player, seat):
     positions = {i: dict(pos) for i, pos in layout(report)["placements"].items()}
     target = seat.get("friend")
-    return clustered(report, positions, player.ID, target)
+    clustered(report, positions, player.ID)
+    space = open_seat(positions, target) if target else None
+    if space and player.ID in positions:
+        positions[player.ID].update(x=space[0], y=space[1])
+    return positions
 
 
 def distance(a, b):
     return (a["x"] - b["x"]) ** 2 + (a["y"] - b["y"]) ** 2
 
 
-def choose(report, player, owner, target, week):
+def choose(report, player, owner, target, week, *, invitations=()):
     if evening(player, report):
         return
-    row = dict(meeting=report["id"], friend=target, step=0)
+    chosen = owner.all_cats.get(target)
+    reactions = [decline(report, player, cat, chosen) for cat in invitations if cat is not chosen]
+    row = dict(meeting=report["id"], friend=target, step=0, reactions=[s for s in reactions if s])
     positions = places(report, player, row)
     origin = positions.get(target) or positions.get(player.ID)
     nearby = []
