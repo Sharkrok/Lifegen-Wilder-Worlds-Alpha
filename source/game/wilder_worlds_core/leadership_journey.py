@@ -175,8 +175,14 @@ def savepoint(
 
     if graph is None:
         graph = Graph()
+    from .read_queries import patrol_batch
+
+    patrol = patrol_batch() is not None
     graph.object(game)
-    graph.object(game.clan)
+    # Neighboring Clans publish a replacement ledger via neighbor_life.write.
+    # An automatic crew needs the original ledger back on failure, including
+    # its top-level keys, without traversing every past event at each stop.
+    graph.object(game.clan, shallow_fields=("_ww_neighbor_life",) if patrol else ())
     graph.visit(owner.all_cats)
     for name in ("all_cats_list", "ordered_cat_list"):
         if hasattr(owner, name):
@@ -196,9 +202,7 @@ def savepoint(
     )
     if any(owner.all_cats.get(cat.ID) is not cat for cat in history_cats):
         raise ValueError("The action history holders are no longer registered.")
-    from .read_queries import patrol_batch
-
-    automatic = patrol_batch() is not None or getattr(game, "_ww_weekly_turn_processing", False)
+    automatic = patrol or getattr(game, "_ww_weekly_turn_processing", False)
     history_snapshot = graph.history if automatic else graph.object
     saved_histories = {id(cat) for cat in history_cats}
     for cat in history_cats:

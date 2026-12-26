@@ -1,7 +1,8 @@
-from copy import deepcopy
 import random
 import re
 from uuid import uuid4
+
+from .record_copy import copy_records
 
 from integration.quarter_moon.clock import Calendar
 
@@ -70,11 +71,11 @@ def read(clan):
             pregnancies={},
             observed={},
         )
-    return deepcopy(validate(value))
+    return copy_records(validate(value))
 
 
 def write(clan, value):
-    setattr(clan, FIELD, deepcopy(validate(value)))
+    setattr(clan, FIELD, copy_records(validate(value)))
 
 
 def save(clan, data):
@@ -258,7 +259,7 @@ def after_week(game, owner, rng=None):
     observe(world, game, owner.all_cats)
     world["last_tick"] = tick
     write(game.clan, world)
-    return deepcopy(world["events"][before:])
+    return copy_records(world["events"][before:])
 
 
 def significant_milestone(row):
