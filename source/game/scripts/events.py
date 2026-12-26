@@ -1116,7 +1116,7 @@ def generate_lifegen_events(attempts=None, *, rare=None, affair=None, shown=None
             if not event_text:
                 continue
         # process_text_dict["y_c"] = (str(game.clan.your_cat.name), random.choice(game.clan.your_cat.pronouns))
-        processed_text = process_text(event_text, process_text_dict)
+        processed_text = process_text(_ww_role_wording(key, event_text), process_text_dict)
         processed_text = event_text_adjust(Cat=Cat, text=processed_text, clan=resident, other_clan=other_clan if other_clan is not None else random.choice(neighbors) if neighbors else None, clan_officials=officials)
         gift_pair = None
         peace_text = None
@@ -2937,6 +2937,7 @@ from expansions.echoes_of_the_clans.diplomacy import defer_native_choice as _ww_
 from wilder_worlds_core.medical_offices import restore_primary as _ww_restore_primary_medic
 from wilder_worlds_core.affectionate_gifts import PEACE_TEXT as _ww_gift_peace_text, apply as _ww_apply_gift, event_roles as _ww_gift_roles, is_peace_offering as _ww_is_peace_offering
 from wilder_worlds_core.monthly_flavor_resources import CICADA_TEXT as _ww_cicada_text
+from wilder_worlds_core.role_event_words import wording as _ww_role_wording
 
 def _ww_available_cicada_wings(cat):
     accessories = {'CICADA WINGS': 'cicada wings', 'BLACK CICADA': 'black cicada wings'}

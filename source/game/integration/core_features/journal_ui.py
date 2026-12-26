@@ -83,7 +83,7 @@ def close(owner):
 
 def attach_profile(screen):
     screen.profile_elements['ww_journal'] = button(
-        (25, 138, 105, 30), 'Journal', tooltip='Read the Clan journal'
+        (590, 61, 105, 30), 'Journal', tooltip='Read the Clan journal'
     )
 
 

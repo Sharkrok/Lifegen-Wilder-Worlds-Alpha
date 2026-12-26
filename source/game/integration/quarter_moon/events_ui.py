@@ -149,13 +149,15 @@ def _buttons(screen, game):
         screen._ww_week_button = screen.timeskip_button
         screen._ww_moon_button = button(
             (332, 223, 98, 30), "Skip moon", screen.event_screen_container,
-            tooltip="Advance four weeks and read their events together. Stops for your choices.",
+            tooltip="Skip a moon or finish its remaining weeks. Stops when you need to make a choice.",
         )
     run = _run(screen, game)
     done = len(run.weeks) if run else 0
-    screen._ww_moon_button.set_text(
-        f"{WEEKS_PER_MOON - done} left" if 0 < done < WEEKS_PER_MOON else "Skip moon"
-    )
+    remaining = WEEKS_PER_MOON - done
+    label = "Skip moon"
+    if 0 < remaining < WEEKS_PER_MOON:
+        label = "Skip 1 week" if remaining == 1 else f"Skip {remaining} weeks"
+    screen._ww_moon_button.set_text(label)
 
 
 def pause_for_calendar(screen, game):

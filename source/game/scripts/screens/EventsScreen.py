@@ -384,7 +384,7 @@ class EventsScreen(Screens):
         self.ww_event_role = getattr(self, "ww_event_role", 0)
         self.ww_role_labels = ("Any role", "Kits", "Apprentices", "Warriors", "Medicine", "Leaders", "Elders")
         self.ww_role_button = UISurfaceImageButton(
-            ui_scale(pygame.Rect((610, 640), (128, 32))), self.ww_role_labels[self.ww_event_role],
+            ui_scale(pygame.Rect((467, 640), (128, 32))), self.ww_role_labels[self.ww_event_role],
             get_button_dict(ButtonStyles.SQUOVAL, (128, 32)), object_id="@buttonstyles_squoval",
             container=self.event_screen_container, manager=MANAGER,
             tool_tip_text="Filter events by the current roles of cats named in them. Click to cycle.")
@@ -703,27 +703,7 @@ class EventsScreen(Screens):
             display_element_container.background_colour = alternate_color if i % 2 else default_color
             display_element_container.rebuild()
             # TEXT BOX
-            notice = event_object.text
-            words = notice.lower()
-            heading = None
-            if 'ceremony' in event_object.types:
-                heading = 'Ceremony'
-            elif 'birth_death' in event_object.types:
-                heading = 'Births and deaths'
-                if any(term in words for term in ('expecting kits', 'pregnant', 'expecting a litter')):
-                    heading = 'Pregnancy news'
-            elif 'relation' in event_object.types:
-                if any(term in words for term in ('broke up', 'no longer mates', 'have separated')):
-                    heading = 'Separation'
-                elif any(term in words for term in ('became mates', 'become mates')):
-                    heading = 'New mates'
-                elif 'affair' in words:
-                    heading = 'Relationship news'
-                elif 'confess' in words or 'reject' in words:
-                    heading = 'Courtship'
-            if heading:
-                notice = '<b>' + heading + '</b><br>' + notice
-            display_element_event = pygame_gui.elements.UITextBox(notice, ui_scale(pygame.Rect((0, 0), (509, -1))), object_id=get_text_box_theme('#text_box_30_horizleft'), starting_height=1, container=display_element_container, manager=MANAGER, text_kwargs=getattr(event_object, 'cat_dict'), anchors={'left': 'left', 'right': 'right'})
+            display_element_event = pygame_gui.elements.UITextBox(event_object.text, ui_scale(pygame.Rect((0, 0), (509, -1))), object_id=get_text_box_theme('#text_box_30_horizleft'), starting_height=1, container=display_element_container, manager=MANAGER, text_kwargs=getattr(event_object, 'cat_dict'), anchors={'left': 'left', 'right': 'right'})
             _ww_name_cards.set_context(display_element_event, (Cat.all_cats[i] for i in event_object.cats_involved if i in Cat.all_cats), whole=False, heard=getattr(event_object, '_ww_heard_names', None))
             self.event_display_boxes.append(display_element_event)
             if event_object.cats_involved:

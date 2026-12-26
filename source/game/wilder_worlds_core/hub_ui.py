@@ -56,7 +56,7 @@ def portrait(cat, logo, manager):
         )
         rect.size = (max(1, round(bounds.width * scale)), max(1, round(bounds.height * scale)))
         rect.midbottom = logo.relative_rect.midbottom
-        sprite = sprite.subsurface(bounds)
+        sprite = sprite.subsurface(bounds).copy()
     control = UISpriteButton(rect, sprite, cat_id=cat.ID, manager=manager)
     # Keep the whole emblem clickable even when the MC is a newborn.
     control.button.set_dimensions(logo.rect.size)

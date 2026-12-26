@@ -421,6 +421,13 @@ def local_feed(screen, game, owner, events):
         item = Single_Event(escape(row["text"], quote=False), ["relation"], row["cats"])
         item._ww_heard_patrol = row["patrol"]
         local.append(item)
+    from .play_options import _enabled
+
+    if _enabled("broader clan news") and not nursery_patrols.young(viewer):
+        from scripts.event_class import Single_Event
+
+        for words, ids in personal_feed.camp_roundup(viewer, owner, start, now):
+            local.append(Single_Event(words, ["misc", "relation"], ids))
     local.extend(injured_returns(game, start, now))
     local = personal_feed.deduplicate_announcements(local, owner)
     screen.gathering_events = gatherings
@@ -510,7 +517,7 @@ def injury_words(name):
 
 def patrol_alert(screen, viewer, displayed):
     """Keep the patrol tab's unread marker in sync with the reports opened."""
-    viewpoint = getattr(screen, "_ww_hub_viewpoint", None)
+    viewpoint = getattr(screen, "_ww_hub_viewpoint", viewer.ID)
     if getattr(screen, "_ww_patrol_alert_viewpoint", None) != viewpoint:
         screen._ww_patrol_alert_viewpoint = viewpoint
         screen._ww_seen_patrol_reports = set()
@@ -523,9 +530,10 @@ def patrol_alert(screen, viewer, displayed):
             return ("heard", event.text, tuple(event.cats_involved or ()))
         return None
 
-    if screen.current_display == "patrols":
-        screen._ww_seen_patrol_reports.update(key for event in displayed if (key := identity(event)) is not None)
     available = {key for event in screen.patrol_events if (key := identity(event)) is not None}
+    if screen.current_display == "patrols":
+        # Opening the category acknowledges its badge, including reports on later pages.
+        screen._ww_seen_patrol_reports.update(available)
     screen._ww_seen_patrol_reports.intersection_update(available)
     alert = getattr(screen, "alert", {}).get("patrols")
     if alert is not None:
@@ -611,12 +619,8 @@ def categorize(screen, game, owner):
     screen.misc_events = [event for event in screen.misc_events if ordinary(event)]
     heard = [item for item in screen.all_events if getattr(item, "_ww_heard_patrol", False)]
     screen.patrol_events = heard + views
-    alert = getattr(screen, "alert", {}).get("patrols")
-    if alert is not None:
-        if screen.patrol_events:
-            alert.show()
-        else:
-            alert.hide()
+    if hasattr(screen, "current_display"):
+        patrol_alert(screen, game.clan.your_cat, ())
     if not screen.patrol_events:
         empty = "No patrol reports have reached you yet. Completed outings will appear here."
         if optional_callback(game, "native.hub.patrol-reports"):

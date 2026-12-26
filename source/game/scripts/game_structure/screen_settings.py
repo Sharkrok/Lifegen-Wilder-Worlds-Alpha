@@ -184,6 +184,7 @@ def set_display_mode(
     ):
         MANAGER.preload_fonts(
             [
+                {"name": "notosans", "point_size": floor(20 * screen_scale), "style": "bold"},
                 {
                     "name": "notosans",
                     "point_size": floor(11 * screen_scale),

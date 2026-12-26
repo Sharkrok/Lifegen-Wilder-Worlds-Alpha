@@ -350,22 +350,30 @@ class Catalogue:
             ("Illnesses", "Illnesses"),
             ("Treatments", "Remedies"),
             ("Herbs", "Herbs"),
+            ("Healers", "Healers"),
         )
         for n, (key, label) in enumerate(tabs):
             style = (
                 ButtonStyles.MENU_LEFT
                 if n == 0
                 else ButtonStyles.MENU_RIGHT
-                if n == 3
+                if n == len(tabs) - 1
                 else ButtonStyles.MENU_MIDDLE
             )
             self.control(
-                (20 + n * 165, 51, 165, 32),
+                (20 + n * 132, 51, 132, 32),
                 label,
                 ("tab", key),
                 key != self.tab,
                 style=style,
             )
+        if self.tab == "Healers":
+            from . import healer_exchange
+
+            self.list_choices = set()
+            self.search = self.search_frame = None
+            healer_exchange.draw(self, previous_focus)
+            return
         if self.tab == "Care":
             for n, (key, label) in enumerate(
                 (
@@ -399,18 +407,16 @@ class Catalogue:
             )
             self.text(
                 (265, 91, 410, 34),
-                "Select a condition, remedy or herb to read its details.",
+                "Search by name or select an entry to read more.",
             )
+        self.text((20, 132, 66, 34), "Search")
         if not retained:
-            self.search_frame = ui.panel(self.window, (20, 132, 240, 36))
+            self.search_frame = ui.inset(self.window, (88, 132, 172, 34))
             self.widgets.append(self.search_frame)
             self.search = UITextEntryLine(
-                ui_scale(pygame.Rect(10, 4, 218, 27)),
+                ui_scale(pygame.Rect(5, 3, 162, 28)),
                 manager=MANAGER,
                 container=self.search_frame,
-                placeholder_text="Search care actions"
-                if self.tab == "Care"
-                else "Search catalogue",
                 object_id="#search_entry_box",
             )
             self.search.set_text(self.query)
@@ -498,6 +504,8 @@ class Catalogue:
                     (6, n * 73 + 34, 196, 35), escape(sub), container=self.list_panel
                 )
             detail = "No entries match this search or filter."
+            if self.tab == "Treatments" and self.known_only and not self.query and not entries:
+                detail = "You haven’t learned any remedies yet. Select Known entries to see all remedies."
             title = "No available action" if self.tab == "Care" else "Catalogue"
             if self.tab == "Care" and self.selected:
                 operation, provider_id, illness, target_id = self.options[self.selected]
@@ -630,12 +638,12 @@ class Catalogue:
             return True
         if (
             event.type == pygame_gui.UI_TEXT_ENTRY_CHANGED
-            and event.ui_element is self.search
+            and self.search is not None and event.ui_element is self.search
         ):
             self.query = event.text
             self.draw(keep_search=True)
             return True
-        if ui.page_details(event, self.body, editing=self.search.is_focused):
+        if ui.page_details(event, self.body, editing=bool(self.search and self.search.is_focused)):
             return True
         action = ui.keyboard(
             event,
@@ -672,6 +680,17 @@ class Catalogue:
             else:
                 self.topic = action[1]
             self.feedback = ""
+        elif action[0] == "next_healer":
+            self.exchange_index += 1
+            self.feedback = ""
+        elif action[0] == "exchange":
+            from .healer_exchange import commit
+
+            try:
+                row = self.exchange_rows[self.exchange_index]
+                self.feedback = commit(self.owner, self.game, row, action[1])
+            except ValueError as error:
+                self.feedback = str(error)
         elif action[0] == "perform":
             try:
                 self.feedback = work.perform(
@@ -712,7 +731,7 @@ def install_den(cls, owner, game):
             (505, 25, 200, 30), "Care & knowledge"
         )
         screen._ww_medicine_catalogue_entry.set_tooltip(
-            "Make rounds and study as a healer, request your own care, spend recovery time, or browse the medicine reference."
+            "Make rounds, request care or study remedies. Open Healers for apprenticeship requirements and monthly exchanges."
         )
         pending = game.__dict__.pop("_ww_open_medicine_rounds", None)
         if pending == (game.clan, game.clan.your_cat, medicine.stamp(game).tick):

@@ -36,7 +36,7 @@ def snapshot(subject, owner, game, event):
     family = []
     for cat in owner.all_cats.values():
         if (
-            cat in (subject, doctor, game.clan.your_cat)
+            cat is subject or cat is doctor
             or not member(cat, group)
             or not present(cat, owner, game)
             or patient_tab(cat) != "in_den"

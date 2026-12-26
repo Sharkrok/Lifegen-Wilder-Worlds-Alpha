@@ -232,6 +232,7 @@ def one_week(game, events, monthly):
         _ww_nursery_offer(Cat, game)
         from wilder_worlds_core.camp_social_invites import offer as _ww_social_offer
         _ww_social_offer(Cat, game)
+        new_life.prompt_for_new_litter(game.clan.your_cat, Cat.all_cats.values(), old)
         warning_text.repair(game)
         _ww_neighbor_life.after_week(game, Cat)
         _ww_tick_duty.expire()

@@ -1,4 +1,5 @@
 from copy import deepcopy
+import re
 from . import social_news as news
 from .hearing_jurisdiction import current_group
 from .services import rank
@@ -145,7 +146,7 @@ def attended(player, fact):
     return False
 
 
-def ceremony_detail(cat, role, people, owner, game):
+def ceremony_detail(cat, role, people, owner, game, original=""):
     """Only name cats who actually heard the ceremony."""
     from html import escape
 
@@ -193,12 +194,21 @@ def ceremony_detail(cat, role, people, owner, game):
             if getattr(bond, "trust", 0) >= 25:
                 return f"{name} barely waits for the cheering to stop. “Can we start now?” {teacher} answers with a purr."
             if getattr(bond, "trust", 0) < -10:
-                return f"{name} hesitates before touching noses with {teacher}, unsure what their apprenticeship will be like."
+                return f"{name} takes a small step back when {teacher} starts to speak."
             if role == "medicine cat apprentice":
                 return f"{teacher} promises to show {name} where each bundle in the herb store belongs after the ceremony."
             if role == "mediator apprentice":
                 return f"{teacher} reminds {name} that learning when to listen can matter as much as learning what to say."
-            return f"{teacher} lowers a head to touch noses. {name} stretches as tall as possible to meet it."
+            # Some ceremony stories already include the greeting and the first lesson.
+            if re.search(r"\bnoses?\b", original, re.I):
+                return None
+            from dialogue.voices import temperament
+
+            return {
+                "quiet": f"{teacher} bends close to touch noses with {name}. Only the new apprentice hears the first few words of advice.",
+                "blunt": f"{name} steps forward to touch noses with {teacher}. “How early can we start?”",
+                "wry": f"{name} stretches up to touch noses with {teacher} and nearly topples over.",
+            }.get(temperament(cat), f"{teacher} dips their head and {name} stretches up until their noses touch.")
     if "apprentice" in role and not mentor_id:
         return f"{name} searches the clearing for the cat who will teach them. The first training session will have to wait until a mentor is found."
     if role == "warrior" and getattr(cat, "experience", 100) < 20:
@@ -301,7 +311,7 @@ def record(
         from .event_records import stamp
 
         if isinstance(getattr(event, "text", None), str) and group == current_group(game.clan.your_cat, game.clan):
-            detail = ceremony_detail(cat, role, people or (), owner, game)
+            detail = ceremony_detail(cat, role, people or (), owner, game, event.text)
             if detail:
                 event.text += " " + detail
         thoughts = {
@@ -320,6 +330,10 @@ def record(
         fields[ATTENDANCE] = list(people)
         event._ww_event_unknown_fields = fields
         stamp(event, game, [group])
+    if people and "apprentice" in role:
+        from .family_time import notice
+
+        notice(cat, people, owner, game)
     if people:
         ceremony_bonds(cat, role, people, owner, game)
         row["attendees"] = people
