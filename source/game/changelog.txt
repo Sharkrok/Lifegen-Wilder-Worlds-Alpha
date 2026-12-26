@@ -43,7 +43,7 @@ Bug Fixes & Quality of Life
 
 - Fixed cases where you couldn’t name your kits or start a personal outing.
 - Fixed a patrol outcome that could cost a leader the same life twice.
-- Fixed kit plans carrying over to another player or save and a problem loading older weekly recaps.
+- Fixed kit plans carrying over to another player or save. Older weekly recaps and hideaway discoveries now carry over when you copy a Clan.
 - Corrected cat name colours in medicine records and improved clickable cat names in event and activity reports.
 - Fixed repeated lines, missing names and dialogue that spoke about your cat as though you weren’t there.
 - Centred the page buttons under the event log, cleared up overlapping controls and updated the Player guide.
