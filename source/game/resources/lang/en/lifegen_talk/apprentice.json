@@ -2961,7 +2961,7 @@
             }
         ],
         "intro": [
-            "Sorry, is someone talking to me right now?"
+            "Did you hear something? Sounded like a mouse squeaking."
         ]
     },
     "assertive_dislike1_2": {
@@ -2993,7 +2993,7 @@
             }
         ],
         "intro": [
-            "Can't you see I'm busy, mousebrain? Go bother someone else!"
+            "I've got moss in my mouth and mud up to my ears. Find someone else to pester!"
         ]
     },
     "assertive_jealous1": {
@@ -3156,7 +3156,7 @@
             }
         ],
         "intro": [
-            "Go away!!!"
+            "Oh, go chase your tail."
         ]
     },
     "assertive_jealous": {
@@ -3274,8 +3274,8 @@
             }
         ],
         "intro": [
-            "Hey, y_c. You're looking smaller than usual. Maybe it's time to catch up on your training.",
-            "*Snrk.*"
+            "Hey, y_c. Want me to show you how to crouch? Even the kits have got it by now.",
+            "[t_c gives a short, sharp laugh.]"
         ]
     },
     "assertive_elder": {
@@ -4287,7 +4287,7 @@
             "y_c! I made something cool, do you think r_c:0 would like it? I made it with a thick water reed and some rocks.",
             "It's sort of like an, uh... Like, you can tilt it, and it makes a cool noise.",
             "Here, try it. Just pick it up with your jaws and tilt your head around.",
-            "[You do as t_c orders. When you tilt the reed, you hear many pebbles hitting its walls in a way that sounds like the pitter-patter of rain, then resting against the tightly-shut ends.",
+            "[You tip the reed as t_c showed you. Tiny pebbles patter from one end to the other. It sounds just like rain on the den roof.]",
             "[It's mesmerizing, and you have to force yourself to set it back down when you're done admiring the sound.]",
             "Hah, I take it you like it then? Here, why don't you have this one? I can always make another, after all!"
         ]
@@ -6131,7 +6131,7 @@
             }
         },
         "intro": [
-            "[You frantically look around camp to find assistance, your fur on end. t_c spots you in your panic and runs up to you.",
+            "[You cast about for someone to help, your fur on end. At the sight of you, t_c comes running.]",
             "y_c, are you okay? You looked stressed, what's wrong?",
             "[Before you can answer, the nursery begins to rumble as kits fly out the den and crash into your back. Their tiny paws cling to your fur and you hold your tongue as you feel some clamp on your tail.]",
             "[Their chatter fills your ears like a kittypet's ringing bell.]",
@@ -6203,17 +6203,17 @@
             }
         ],
         "intro": [
-            "[r_c:0 wasn't available for training today for t_c, so you offered a paw in support. Now, at sunhigh, where the breeze is light and the smells are clear you find yourself walking with the apprentice, guided by {PRONOUN/t_c/poss} judgement.]",
-            "[You may be a mediator, but you know the territory well, probably better than most. Yet this was a good chance for t_c to test {PRONOUN/t_c/poss} knowledge. As of so far, {PRONOUN/t_c/subject} {VERB/t_c/were/was} doing well.]",
-            "[The territory is vast and beautiful, a sense of pride swells deep in your chest. t_c trots forwards, {PRONOUN/t_c/poss} head held high with twitching whiskers. {PRONOUN/t_c/subject/CAP} {VERB/t_c/turn/turns} to you.]",
-            "y_c thanks for coming with me, I was worried I wouldn't be able to go out today.",
-            "It's good practice, navigating the land and its structure. I'm pretty sure we're close to o_c_n territory. Yeah, we definitely are, there's the border.",
-            "[You both press forward, only to stop part way- a stench is in the air, there's a cat not from your Clan... Here, and they're close...]",
-            "y_c wait, someone's here. [You freeze and watch as two opposing warriors stalk along the edge of the border, just nearly crossing over the territory, t_c begins to hiss. You study them, you blink a couple of times before you begin to smile.]",
-            "[You know these cats! You meow a greeting, they immediately begin to relax as they recognise you.]",
-            "Huh? Do you know them? Oh, well I'm sorry for my behaviour...",
-            "[t_c quickly apologises and greets the warriors, all while stunned as you talk to them like you would a Clanmate.]",
-            "[You swear you can see a spark in {PRONOUN/t_c/poss} eyes as {PRONOUN/t_c/subject} {VERB/t_c/gain/gains} a new perspective and respect for you as the Clan's mediator.]"
+            "[With r_c:0 busy today, you've offered to go out with t_c. At sunhigh the apprentice takes the lead.]",
+            "[You know this stretch of ground well. You hang back to see which way t_c will turn.]",
+            "[At a fork in the trail, t_c pauses to taste the breeze.]",
+            "Thanks for coming with me, y_c. I thought I'd be stuck in camp all day.",
+            "We should be close to o_c_n territory. Can you smell the border?",
+            "[There's something fresher than the scent marks. A twig cracks a few tail-lengths away.]",
+            "y_c, wait. There are two of them.",
+            "[Two warriors come into view on the far side of the border. You recognize them and call a greeting. Beside you, a hiss dies in t_c's throat.]",
+            "You know them? Oh. I thought they were going to cross.",
+            "[By the time you've finished exchanging news, t_c has edged forward to greet the warriors too.]",
+            "When we get back, will you tell me how you met them?"
         ]
     },
     "stable_apprentice_33": {
@@ -6413,7 +6413,7 @@
         "intro": [
             "Hey. I saw you practicing your fighting techniques earlier.",
             "They looked pretty good, but they could be better.",
-            "Your form is sloppy, unpracticed. It needs work. If you wanted, I could definitely show you how to fix it sometime.If you want.",
+            "You leave your belly wide open when you turn. I could show you after training. If you want.",
             "[If you didn't know any better, you'd think that t_c was blushing.]"
         ]
     },
@@ -6688,7 +6688,7 @@
         },
         "intro": [
             "[You're just about to bite into a tasty-looking mouse when you see t_c stomping towards you, {PRONOUN/t_c/poss} pelt ruffled and {PRONOUN/t_c/poss} tail flicking irritably. What happened this time?]",
-            "y_c. I need you to tell r_c:0 that {PRONOUN/r_c:0/subject} can't just leave me alone to clean out the entire elders' den because {PRONOUN/r_c:0/subject} 'needed to fetch more moss.' {PRONOUN/r_c:0/subject/CAP} {VERB/t_c/were/was} in the medicine den until sunhigh!",
+            "y_c. I need you to tell r_c:0 that {PRONOUN/r_c:0/subject} can't just leave me alone to clean out the entire elders' den because {PRONOUN/r_c:0/subject} 'needed to fetch more moss.' {PRONOUN/r_c:0/subject/CAP} {VERB/r_c:0/were/was} in the medicine den until sunhigh!",
             "[You haul yourself to your paws and stare longingly at your mouse as t_c drags you to the opposite side of the clearing.]"
         ]
     },
@@ -8381,10 +8381,10 @@
             }
         ],
         "intro": [
-            "[Recently, you and t_c encountered a mud puddle that looked suspiciously like Dark Forest mud. t_c has avoided that area since then, but today, {PRONOUN/t_c/subject} {VERB/t_c/ask/asks} you to visit it with {PRONOUN/t_c/object}.]",
-            "I just... I can't stop thinking about it. Do you think it means the Dark Forest is growing in influence? Do you think it's... like... Becoming more real?",
-            "[t_c starts off at a quick trot, but as you approach the middle of the territory, {PRONOUN/t_c/subject} {VERB/t_c/slow/slows} down. By the time you reach the mud puddle {PRONOUN/t_c/subject}{VERB/t_c/'re/'s} dragging {PRONOUN/t_c/poss} paws.]",
-            "I... I thought we might've imagined it, or something. But that's it, right? And it's as big as it was before..."
+            "[Ever since you found a pool of mud that smelled like the Dark Forest, t_c has given it a wide berth. Today, to your surprise, t_c asks you to go back together.]",
+            "What if it gets bigger every time we dream about it?",
+            "[You have to trot to keep up with t_c at first. By the time the pool comes into sight, you're a tail-length ahead.]",
+            "There. I kept hoping we'd imagined it. Does it look bigger to you?"
         ],
         "intro_choices": {
             "choice1": {
@@ -8401,20 +8401,20 @@
             }
         },
         "leave": [
-            "[If anything, the puddle seems bigger, and it's a bit unnerving. You quickly turn away, and t_c follows.]",
-            "[Neither of you say much for the rest of the day.]"
+            "[The mud has swallowed a tuft of grass you remember growing at the edge. You turn away, and t_c hurries after you.]",
+            "[On the way back you catch t_c checking the soles of both forepaws.]"
         ],
         "touch": [
-            "[t_c squeaks as you dip one paw into the mud. It clings to your fur, sticky and thick, even as you pull back. It smells like decay.]",
-            "Y-you should clean that off before we go back to camp. Here, there's a tuft of grass you can wipe your paw on...",
-            "[When you're done cleaning off, t_c silently leads the way home. {PRONOUN/t_c/subject/CAP} {VERB/t_c/seem/seems} even less at ease than before.]"
+            "[You dip a paw into the pool. Thick mud clings between your toes, and the stench of rot catches in your throat.]",
+            "Quick, wipe it off on the grass! What if it gets into your nest?",
+            "[You rub your paw clean. All the way home, you can still feel the mud between your toes.]"
         ],
         "call": [
-            "[You call out. t_c hesitantly joins in.]",
-            "r_c:0? Um... can you hear us?",
-            "[You listen for a moment. The scent of rot wafts off of the mud.]",
-            "I... I guess we can ask tonight. But what if they use that information to... I don't know... invade our territory or something?",
-            "Let's get back to camp. I'm sorry... I think this was a bad idea."
+            "[Your call dies away. After a long pause, t_c tries too.]",
+            "r_c:0? It's us. Can you hear us?",
+            "[A bubble breaks on the surface. You hold your breath, listening.]",
+            "What if something else heard us?",
+            "Come on. I don't want to wait for an answer."
         ]
     },
     "neurotic_choice_dfpuddle_SQ45~3": {

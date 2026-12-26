@@ -366,8 +366,8 @@
             }
         ],
         "intro": [
-            "What did I do in a past life to wind up related to you, y_c?",
-            "Must've been really terrible."
+            "You know what makes me laugh, y_c?",
+            "Cats come to me to make peace with their kin. If only they knew."
         ]
     },
     "assertive_medapp1_3": {
@@ -1134,7 +1134,7 @@
             }
         ],
         "intro": [
-            "Sorry, is someone talking to me right now?"
+            "[t_c waits until you finish.] Was there a point to any of that?"
         ]
     },
     "assertive_dislike1_2_6": {
@@ -1166,7 +1166,7 @@
             }
         ],
         "intro": [
-            "Can't you see I'm busy, mousebrain? Go bother someone else!"
+            "I'm still sorting out the last quarrel. Don't start another one."
         ]
     },
     "assertive_dislike1_3_6": {
@@ -1200,7 +1200,7 @@
             }
         ],
         "intro": [
-            "Go away!!!"
+            "For both our sakes, walk away."
         ]
     },
     "assertive_dislike1_4_6": {
@@ -1238,8 +1238,8 @@
             }
         ],
         "intro": [
-            "Hey, y_c. You're looking smaller than usual. Maybe it's time to catch up on your training.",
-            "*Snrk.*"
+            "It's a gift, y_c. Most cats need a second cat to start an argument.",
+            "[t_c gives a short, sharp laugh.]"
         ]
     },
     "assertive_jealous1_2_5": {
@@ -1820,7 +1820,7 @@
             "[{PRONOUN/t_c/subject/CAP} {VERB/t_c/hiccup/hiccups} as {PRONOUN/t_c/subject} {VERB/t_c/say/says} that, shaking more. Who made this sweet cat so upset?]",
             "I was trying to mediate an issue for someone, and they...",
             "They asked why I was even trying to be a mediator if I couldn't do this small thing for them, and  that I should've just become a warrior like everycat else...",
-            "[As {PRONOUN/t_c/subject} {VERB/t_c/bury/buries} {PRONOUN/t_c/poss} face in your fur, you give {PRONOUN/t_c/object} the best reassuring words you can. t_c does {PRONOUN/t_c/poss} best, and is always happy to help everycat, you can't understand who would say otherwise.",
+            "[t_c buries {PRONOUN/t_c/poss} face in your fur. You remind {PRONOUN/t_c/object} how often you’ve seen those same paws hurry to help another cat.]",
             "Thank you... sorry again you had to see me like this. Can we go get something to eat? ... I don't really want to be alone right now."
         ]
     },

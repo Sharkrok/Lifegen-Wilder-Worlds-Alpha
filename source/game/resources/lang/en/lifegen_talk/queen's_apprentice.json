@@ -2026,16 +2026,16 @@
             }
         },
         "intro": [
-            "[You're up late. It's a beautiful night in c_n and you wanted to see the stars.]",
-            "[Surprisingly, you were not alone. You exited the camp to spot t_c, sobbing to {PRONOUN/t_c/self}.]",
-            "... How many of these little stars used to be kits? ... The smallest of us, taken too soon...",
-            "[Ah, you understand. You sit by {PRONOUN/t_c/object} and explain that... sadly, a lot of them probably were kits and apprentices.",
-            "That's way too young...",
-            "[It is, you as a leader have seen plenty of grief in your lifetime. However, the kits aren't in any pain up there.]",
-            "[When you got your lives, you saw kits playing with stardust and running around happily.]",
-            "[They're were happy up there, they were away from harm and heartbreak.]",
-            "... Thank you... That makes me feel a bit better.",
-            "[You stay there to comfort t_c for a while before sending {PRONOUN/t_c/object} back to camp to go to bed, t_c exhausted after all of that crying.]"
+            "[You slip out of camp for a better look at the stars.]",
+            "[A quiet sob draws you to t_c, gazing up at the sky.]",
+            "How many of those little stars do you think were kits?",
+            "[You settle beside t_c. You wish you could say none of them were.]",
+            "Some of them never even got to be apprentices.",
+            "[You remember the night you received your lives. One memory in particular comes back to you.]",
+            "[You tell t_c about the kits you saw chasing one another through the stardust.]",
+            "[One had a fleck of light balanced on the end of a whisker. You show t_c how carefully the kit walked to keep it there.]",
+            "I can just see it. [A small purr breaks through.] Thank you.",
+            "[You stay until t_c can barely keep {PRONOUN/t_c/poss} eyes open. Then you walk back to camp together.]"
         ]
     },
     "sweet_queenapp_23_2": {

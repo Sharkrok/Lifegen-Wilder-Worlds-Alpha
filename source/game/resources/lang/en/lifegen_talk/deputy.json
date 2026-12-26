@@ -765,135 +765,135 @@
     ]
   },
   "assertive_mentor": {
-    "frequency": 2,
-    "cats": {
-      "y_c": {
-        "condition": [
-          "blind:any:false"
-        ],
-        "rank": [
-          "apprentice",
-          "medicine cat apprentice",
-          "mediator apprentice"
-        ]
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "rank": [
+                  "apprentice",
+                  "medicine cat apprentice",
+                  "mediator apprentice"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "assertive",
+                  "unlawful"
+              ],
+              "condition": [
+                  "blind:any:false"
+              ]
+          }
       },
-      "t_c": {
-        "cluster": [
-          "assertive",
-          "unlawful"
-        ],
-        "condition": [
-          "blind:any:false"
-        ]
-      }
-    },
-    "relationships": [
-      {
-        "cats_from": [
-          "t_c"
-        ],
-        "cats_to": [
-          "y_c"
-        ],
-        "relationship": [
-          "mentor/app"
-        ]
-      }
-    ],
-    "intro": [
-      "Hey, y_c! Ready to start the day? I was thinking we could ditch the training grounds today and, instead, practice more real-world applied stuff.",
-      "Ah, don't look so worried. We don't have to do everything totally by the rules all the time! Sometimes, it's better to go off the beaten path.",
-      "I'll meet you by the camp entrance, m'kay?"
-    ]
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "mentor/app"
+              ]
+          }
+      ],
+      "intro": [
+          "You’re leading the way today, y_c.",
+          "I want to know what you notice when I’m not pointing things out with my tail. If I miss something, you tell me.",
+          "Meet me at the camp entrance once you’ve eaten."
+      ]
   },
   "assertive_mentor1": {
-    "frequency": 2,
-    "cats": {
-      "y_c": {
-        "condition": [
-          "blind:any:false"
-        ],
-        "rank": [
-          "apprentice",
-          "medicine cat apprentice",
-          "mediator apprentice"
-        ]
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "rank": [
+                  "apprentice",
+                  "medicine cat apprentice",
+                  "mediator apprentice"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "assertive",
+                  "unabashed",
+                  "upstanding"
+              ]
+          }
       },
-      "t_c": {
-        "cluster": [
-          "assertive",
-          "unabashed",
-          "upstanding"
-        ]
-      }
-    },
-    "relationships": [
-      {
-        "cats_from": [
-          "t_c"
-        ],
-        "cats_to": [
-          "y_c"
-        ],
-        "relationship": [
-          "mentor/app",
-          "max_like_-50"
-        ]
-      }
-    ],
-    "intro": [
-      "What's going on, y_c? ... Hey, don't give me that nasty look! I can see you, you know!",
-      "For an apprentice, you sure have a lot of attitude. I get you've got spirit, but if this is gonna work out, the two of us have to work together.",
-      "So drop it. And I'd better not catch you looking at me like that again!"
-    ]
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "mentor/app",
+                  "max_like_-50"
+              ]
+          }
+      ],
+      "intro": [
+          "You’ve been glaring at me since I opened my mouth, y_c.",
+          "If you think I got something wrong, say so. I’ve been wrong before.",
+          "[t_c waits, ears pricked. For once, you have the last word.]"
+      ]
   },
   "assertive_mentor2": {
-    "frequency": 2,
-    "cats": {
-      "y_c": {
-        "condition": [
-          "blind:any:false"
-        ],
-        "rank": [
-          "apprentice",
-          "medicine cat apprentice",
-          "mediator apprentice",
-          "queen's apprentice"
-        ]
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "rank": [
+                  "apprentice",
+                  "medicine cat apprentice",
+                  "mediator apprentice",
+                  "queen's apprentice"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "assertive",
+                  "unlawful",
+                  "unabashed",
+                  "sweet",
+                  "stable"
+              ],
+              "condition": [
+                  "blind:any:false"
+              ]
+          }
       },
-      "t_c": {
-        "cluster": [
-          "assertive",
-          "unlawful",
-          "unabashed",
-          "sweet",
-          "stable"
-        ],
-        "condition": [
-          "blind:any:false"
-        ]
-      }
-    },
-    "relationships": [
-      {
-        "cats_from": [
-          "t_c"
-        ],
-        "cats_to": [
-          "y_c"
-        ],
-        "relationship": [
-          "min_respect_50",
-          "mentor/app",
-          "min_like_20"
-        ]
-      }
-    ],
-    "intro": [
-      "Alright, y_c! You're totally mastering that skill I taught you the other day ... you're improving so fast, pretty soon, you're gonna be outperforming me! Haha!",
-      "I have nothing to say, except for, I guess ... I'm proud of you.",
-      "You're turning into a fine member of c_n already."
-    ]
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "min_respect_50",
+                  "mentor/app",
+                  "min_like_20"
+              ]
+          }
+      ],
+      "intro": [
+          "I almost stepped in to help you today.",
+          "Then I remembered what happened the last time I did that. You had it figured out before I’d finished telling you how.",
+          "Keep that up and I’ll have to find something harder to teach you."
+      ]
   },
   "assertive_jealous1_2": {
       "frequency": 2,
@@ -930,8 +930,8 @@
           }
       ],
       "intro": [
-          "What did I do in a past life to wind up related to you, y_c?",
-          "Must've been really terrible."
+          "Do you know how often I hear your name, y_c?",
+          "Every time someone thinks being kin means I'll make excuses for you."
       ]
   },
   "assertive_parent4": {
@@ -2855,138 +2855,138 @@
     ]
   },
   "assertive_dislike1_2": {
-    "frequency": 2,
-    "cats": {
-      "y_c": {
-        "condition": [
-          "blind:any:false"
-        ]
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "assertive",
+                  "unlawful"
+              ],
+              "condition": [
+                  "blind:any:false"
+              ]
+          }
       },
-      "t_c": {
-        "cluster": [
-          "assertive",
-          "unlawful"
-        ],
-        "condition": [
-          "blind:any:false"
-        ]
-      }
-    },
-    "relationships": [
-      {
-        "cats_from": [
-          "t_c"
-        ],
-        "cats_to": [
-          "y_c"
-        ],
-        "relationship": [
-          "max_like_-50"
-        ]
-      }
-    ],
-    "intro": [
-      "Sorry, is someone talking to me right now?"
-    ]
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "max_like_-50"
+              ]
+          }
+      ],
+      "intro": [
+          "[t_c looks straight past you.] Right. Is that everyone?"
+      ]
   },
   "assertive_dislike1_2_2": {
-    "frequency": 2,
-    "cats": {
-      "y_c": {},
-      "t_c": {
-        "cluster": [
-          "assertive",
-          "unabashed",
-          "brooding"
-        ],
-        "condition": [
-          "blind:any:false"
-        ]
-      }
-    },
-    "relationships": [
-      {
-        "cats_from": [
-          "t_c"
-        ],
-        "cats_to": [
-          "y_c"
-        ],
-        "relationship": [
-          "max_like_-50"
-        ]
-      }
-    ],
-    "intro": [
-      "Can't you see I'm busy, mousebrain? Go bother someone else!"
-    ]
+      "frequency": 2,
+      "cats": {
+          "y_c": {},
+          "t_c": {
+              "cluster": [
+                  "assertive",
+                  "unabashed",
+                  "brooding"
+              ],
+              "condition": [
+                  "blind:any:false"
+              ]
+          }
+      },
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "max_like_-50"
+              ]
+          }
+      ],
+      "intro": [
+          "Unless the camp's on fire, whatever you want can wait."
+      ]
   },
   "assertive_dislike1_3_2": {
-    "frequency": 2,
-    "cats": {
-      "y_c": {
-        "condition": [
-          "blind:any:false"
-        ]
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "assertive"
+              ],
+              "condition": [
+                  "blind:any:false"
+              ]
+          }
       },
-      "t_c": {
-        "cluster": [
-          "assertive"
-        ],
-        "condition": [
-          "blind:any:false"
-        ]
-      }
-    },
-    "relationships": [
-      {
-        "cats_from": [
-          "t_c"
-        ],
-        "cats_to": [
-          "y_c"
-        ],
-        "relationship": [
-          "max_like_-50"
-        ]
-      }
-    ],
-    "intro": [
-      "Go away!!!"
-    ]
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "max_like_-50"
+              ]
+          }
+      ],
+      "intro": [
+          "Out of my way. I've work to do."
+      ]
   },
   "assertive_dislike1_4_2": {
-    "frequency": 2,
-    "cats": {
-      "y_c": {
-        "condition": [
-          "blind:any:false"
-        ]
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "assertive",
+                  "cool"
+              ]
+          }
       },
-      "t_c": {
-        "cluster": [
-          "assertive",
-          "cool"
-        ]
-      }
-    },
-    "relationships": [
-      {
-        "cats_from": [
-          "t_c"
-        ],
-        "cats_to": [
-          "y_c"
-        ],
-        "relationship": [
-          "max_like_-50"
-        ]
-      }
-    ],
-    "intro": [
-      "Hey, y_c. You're looking smaller than usual. Maybe it's time to catch up on your training.",
-      "*Snrk.*"
-    ]
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "max_like_-50"
+              ]
+          }
+      ],
+      "intro": [
+          "You know, y_c, if talking caught prey, you'd feed the whole Clan.",
+          "[t_c gives a short, sharp laugh.]"
+      ]
   },
   "assertive_rom": {
     "frequency": 2,
@@ -3527,43 +3527,43 @@
     ]
   },
   "bloodthirsty_rom_Rr_2": {
-    "frequency": 2,
-    "cats": {
-      "y_c": {
-        "condition": [
-          "blind:any:false"
-        ],
-        "rank": [
-          "apprentice",
-          "warrior"
-        ]
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "rank": [
+                  "apprentice",
+                  "warrior"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "assertive",
+                  "brooding"
+              ]
+          }
       },
-      "t_c": {
-        "cluster": [
-          "assertive",
-          "brooding"
-        ]
-      }
-    },
-    "relationships": [
-      {
-        "cats_from": [
-          "t_c"
-        ],
-        "cats_to": [
-          "y_c"
-        ],
-        "relationship": [
-          "min_romance_20"
-        ]
-      }
-    ],
-    "intro": [
-      "Hey. I saw you practicing your fighting techniques earlier.",
-      "They looked pretty good, but they could be better.",
-      "Your form is sloppy, unpracticed. It needs work. If you wanted, I could definitely show you how to fix it sometime.If you want.",
-      "[If you didn't know any better, you'd think that t_c was blushing.]"
-    ]
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "min_romance_20"
+              ]
+          }
+      ],
+      "intro": [
+          "Hey. I saw you practicing your fighting techniques earlier.",
+          "They looked pretty good, but they could be better.",
+          "You put too much weight on your forepaws. Meet me when the patrols are back and I’ll show you what I mean. Just us, I thought.",
+          "[If you didn't know any better, you'd think that t_c was blushing.]"
+      ]
   },
   "bloodthirsty_love_Rr_2": {
     "frequency": 2,
@@ -4070,40 +4070,40 @@
     ]
   },
   "silly_deputy_plotting": {
-    "frequency": 2,
-    "cats": {
-      "y_c": {
-        "condition": [
-          "blind:any:false"
-        ]
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "silly"
+              ],
+              "condition": [
+                  "blind:any:false"
+              ]
+          },
+          "r_c:0": {
+              "rank": [
+                  "warrior"
+              ],
+              "cluster": [
+                  "brooding"
+              ]
+          },
+          "r_c:1": {
+              "rank": [
+                  "warrior"
+              ]
+          }
       },
-      "t_c": {
-        "cluster": [
-          "silly"
-        ],
-        "condition": [
-          "blind:any:false"
-        ]
-      },
-      "r_c:0": {
-        "rank": [
-          "warrior"
-        ],
-        "cluster": [
-          "brooding"
-        ]
-      },
-      "r_c:1": {
-        "rank": [
-          "warrior"
-        ]
-      }
-    },
-    "intro": [
-      "Oh, hi y_c! I had a question for you, actually.",
-      "Well... is it mean to send r_c:0 on a border patrol if I know {PRONOUN/r_c:0/subject} {VERB/t_c/don't/doesn't} like them?",
-      "{PRONOUN/r_c:1/subject/CAP} told me I was as helpful as a Twoleg kit chasing prey, and I'm feeling extra petty today."
-    ]
+      "intro": [
+          "Oh, hi y_c! I had a question for you, actually.",
+          "Well... is it mean to send r_c:0 on a border patrol if I know {PRONOUN/r_c:0/subject} {VERB/r_c:0/don't/doesn't} like them?",
+          "{PRONOUN/r_c:1/subject/CAP} told me I was as helpful as a Twoleg kit chasing prey, and I'm feeling extra petty today."
+      ]
   },
   "silly_deputy_weather": {
     "frequency": 2,
@@ -5786,36 +5786,36 @@
     ]
   },
   "gnk_youdeaf_J1": {
-    "frequency": 2,
-    "cats": {
-      "y_c": {
-        "condition": [
-          "deaf:any:true"
-        ],
-        "age": [
-          "not_kitten"
-        ],
-        "rank": [
-          "warrior"
-        ]
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "deaf:any:true"
+              ],
+              "age": [
+                  "not_kitten"
+              ],
+              "rank": [
+                  "warrior"
+              ]
+          },
+          "t_c": {
+              "age": [
+                  "not_kitten"
+              ],
+              "rank": [
+                  "deputy",
+                  "warrior"
+              ]
+          }
       },
-      "t_c": {
-        "age": [
-          "not_kitten"
-        ],
-        "rank": [
-          "deputy",
-          "warrior"
-        ]
-      }
-    },
-    "intro": [
-      "... ?",
-      "[t_c flicks {PRONOUN/t_c/poss} tail towards the camp entrance and looks at you imploringly, asking if you'd like to join {PRONOUN/t_c/poss} patrol.]",
-      "[You cock your head. What type?]",
-      "[t_c crouches and smacks one of {PRONOUN/t_c/poss} paws overtop of the other.]",
-      "[The sign for hunting! You give {PRONOUN/t_c/object} a nod and quickly stand up to join.]"
-    ]
+      "intro": [
+          "[A flicker of movement catches your eye.]",
+          "[t_c points {PRONOUN/t_c/poss} tail towards the camp entrance, then beckons you over.]",
+          "[You tilt your head. What sort of patrol?]",
+          "[t_c drops into a crouch and pins one paw beneath the other.]",
+          "[Hunting! You nod and spring to your paws.]"
+      ]
   },
   "neurotic_deputy_SQ9": {
     "frequency": 2,
@@ -6449,90 +6449,90 @@
     ]
   },
   "neurotic_choice_dfpuddle_SQ45~2_2": {
-    "frequency": 2,
-    "cats": {
-      "y_c": {
-        "age": [
-          "not_kitten"
-        ],
-        "rank": [
-          "warrior",
-          "apprentice",
-          "deputy",
-          "leader",
-          "df_trainee"
-        ]
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "age": [
+                  "not_kitten"
+              ],
+              "rank": [
+                  "warrior",
+                  "apprentice",
+                  "deputy",
+                  "leader",
+                  "df_trainee"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "neurotic"
+              ],
+              "age": [
+                  "not_kitten"
+              ],
+              "rank": [
+                  "warrior",
+                  "deputy",
+                  "apprentice",
+                  "leader",
+                  "df_trainee"
+              ]
+          },
+          "r_c:0": {
+              "residence": [
+                  "df"
+              ]
+          }
       },
-      "t_c": {
-        "cluster": [
-          "neurotic"
-        ],
-        "age": [
-          "not_kitten"
-        ],
-        "rank": [
-          "warrior",
-          "deputy",
-          "apprentice",
-          "leader",
-          "df_trainee"
-        ]
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "min_like_-10"
+              ]
+          }
+      ],
+      "intro": [
+          "[Ever since you found a pool of mud that smelled like the Dark Forest, t_c has given it a wide berth. Today, to your surprise, t_c asks you to go back together.]",
+          "I keep thinking about the patrols that come this way. What if some cat steps in it?",
+          "[You have to trot to keep up with t_c at first. By the time the pool comes into sight, you're a tail-length ahead.]",
+          "There. I kept hoping we'd imagined it. Does it look bigger to you?"
+      ],
+      "intro_choices": {
+          "choice1": {
+              "text": "[Quickly leave.]",
+              "next_scene": "leave"
+          },
+          "choice2": {
+              "text": "[Touch the puddle.]",
+              "next_scene": "touch"
+          },
+          "choice3": {
+              "text": "[Call to the Dark Forest.]",
+              "next_scene": "call"
+          }
       },
-      "r_c:0": {
-        "residence": [
-          "df"
-        ]
-      }
-    },
-    "relationships": [
-      {
-        "cats_from": [
-          "t_c"
-        ],
-        "cats_to": [
-          "y_c"
-        ],
-        "relationship": [
-          "min_like_-10"
-        ]
-      }
-    ],
-    "intro": [
-      "[Recently, you and t_c encountered a mud puddle that looked suspiciously like Dark Forest mud. t_c has avoided that area since then, but today, {PRONOUN/t_c/subject} {VERB/t_c/ask/asks} you to visit it with {PRONOUN/t_c/object}.]",
-      "I just... I can't stop thinking about it. Do you think it means the Dark Forest is growing in influence? Do you think it's... like... Becoming more real?",
-      "[t_c starts off at a quick trot, but as you approach the middle of the territory, {PRONOUN/t_c/subject} {VERB/t_c/slow/slows} down. By the time you reach the mud puddle {PRONOUN/t_c/subject}{VERB/t_c/'re/'s} dragging {PRONOUN/t_c/poss} paws.]",
-      "I... I thought we might've imagined it, or something. But that's it, right? And it's as big as it was before..."
-    ],
-    "intro_choices": {
-      "choice1": {
-        "text": "[Quickly leave.]",
-        "next_scene": "leave"
-      },
-      "choice2": {
-        "text": "[Touch the puddle.]",
-        "next_scene": "touch"
-      },
-      "choice3": {
-        "text": "[Call to the Dark Forest.]",
-        "next_scene": "call"
-      }
-    },
-    "leave": [
-      "[If anything, the puddle seems bigger, and it's a bit unnerving. You quickly turn away, and t_c follows.]",
-      "[Neither of you say much for the rest of the day.]"
-    ],
-    "touch": [
-      "[t_c squeaks as you dip one paw into the mud. It clings to your fur, sticky and thick, even as you pull back. It smells like decay.]",
-      "Y-you should clean that off before we go back to camp. Here, there's a tuft of grass you can wipe your paw on...",
-      "[When you're done cleaning off, t_c silently leads the way home. {PRONOUN/t_c/subject/CAP} {VERB/t_c/seem/seems} even less at ease than before.]"
-    ],
-    "call": [
-      "[You call out. t_c hesitantly joins in.]",
-      "r_c:0? Um... can you hear us?",
-      "[You listen for a moment. The scent of rot wafts off of the mud.]",
-      "I... I guess we can ask tonight. But what if they use that information to... I don't know... invade our territory or something?",
-      "Let's get back to camp. I'm sorry... I think this was a bad idea."
-    ]
+      "leave": [
+          "[The mud has swallowed a tuft of grass you remember growing at the edge. You turn away, and t_c hurries after you.]",
+          "[At the next fork, t_c steers you well clear of the wet ground.]"
+      ],
+      "touch": [
+          "[You dip a paw into the pool. Thick mud clings between your toes, and the stench of rot catches in your throat.]",
+          "Clean that off. Here, use this grass. We don't want a trail leading back to camp.",
+          "[You scrape off the last of the mud. Behind you, t_c scuffs earth over your pawprints.]"
+      ],
+      "call": [
+          "[Your call dies away. After a long pause, t_c tries too.]",
+          "r_c:0? Are you there?",
+          "[A bubble breaks on the surface. You hold your breath, listening.]",
+          "We should've waited until tonight. Now they know exactly where to find us.",
+          "Back to camp. Keep to the dry ground."
+      ]
   },
   "neurotic_choice_dfpuddle_SQ45~3_2": {
     "season": [
@@ -8754,45 +8754,45 @@
       ]
   },
   "upstanding_deputy_SQ4": {
-    "frequency": 2,
-    "cats": {
-      "y_c": {
-        "rank": [
-          "warrior",
-          "apprentice"
-        ]
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "rank": [
+                  "warrior",
+                  "apprentice"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "upstanding"
+              ],
+              "condition": [
+                  "blind:any:false"
+              ],
+              "rank": [
+                  "deputy"
+              ]
+          }
       },
-      "t_c": {
-        "cluster": [
-          "upstanding"
-        ],
-        "condition": [
-          "blind:any:false"
-        ],
-        "rank": [
-          "deputy"
-        ]
-      }
-    },
-    "relationships": [
-      {
-        "cats_from": [
-          "t_c"
-        ],
-        "cats_to": [
-          "y_c"
-        ],
-        "relationship": [
-          "max_like_15"
-        ]
-      }
-    ],
-    "intro": [
-      "t_c, you're on the hunting patrol with me. We're leaving now.",
-      "[You start to argue that you were just on a border patrol and haven't had time to rest, but t_c shakes {PRONOUN/t_c/poss} head.]",
-      "Don't argue! I determined this would be the best way to organize patrols, so that's what we're doing.",
-      "Now, hurry up and get ready to go."
-    ]
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "max_like_15"
+              ]
+          }
+      ],
+      "intro": [
+          "y_c, you're hunting with me. We're leaving now.",
+          "[You start to explain how little rest you've had. t_c cuts you off with a flick of {PRONOUN/t_c/poss} tail.]",
+          "I've already been around the camp once looking for another pair of paws.",
+          "You can complain to me on the way. Come on."
+      ]
   },
   "upstanding_deputy_SQ5": {
     "frequency": 2,

@@ -3119,7 +3119,7 @@
         "intro": [
             "[r_c:0 caught you being naughty and demanded to meet with your {PRONOUN/t_c/parent}, t_c, about it.]",
             "Alright ... what'd you do this time, y_c?",
-            "You ... called r_c:1 a mange-face because {PRONOUN/r_c:1/subject} {VERB/t_c/were/was} ignoring you?",
+            "You ... called r_c:1 a mange-face because {PRONOUN/r_c:1/subject} {VERB/r_c:1/were/was} ignoring you?",
             "*Snrk*",
             "I mean, uh -- That was very bad of you, y_c! Never do it again!",
             "[t_c leads you away giggling uncontrollably.]",
@@ -4111,13 +4111,13 @@
             }
         ],
         "intro": [
-            "Hey, pipsqueak! Sure, I'll play a game!",
-            "What do you want? Moss-ball? Feather toss? Hunt the pebble? Leader of the hill?",
-            "Why do I know so many kit games?",
-            "Heh. You think you're the only little tike who's ever wanted a game with ol' t_c?",
-            "Guess I'm more popular around the nursery than you might've thought.",
-            "Say, there's this fun game you might not've heard of yet ... I can teach it to you, if you want!",
-            "[t_c spends the rest of the morning explaining the rules of the game, but another cat calls {PRONOUN/t_c/object} off to do {PRONOUN/t_c/poss} duties before the game can actually begin.]"
+            "A game? Of course! Pick one.",
+            "Moss-ball, feather toss, hunt the pebble, leader of the hill...",
+            "[You ask how t_c knows so many games.]",
+            "You think you're the first kit to come looking for me?",
+            "[t_c puffs out {PRONOUN/t_c/poss} chest.]",
+            "I invented one myself. Now, listen closely. The rules are very simple.",
+            "[By the time t_c gets to the last rule, the morning's gone and someone is calling {PRONOUN/t_c/object} away. You still haven't played.]"
         ]
     },
     "assertive_youkit1": {
@@ -12269,10 +12269,10 @@
             }
         ],
         "intro": [
-            "t_c, I need you to go ask r_c:0 if we can go swimming today.",
-            "I already asked, and {PRONOUN/r_c:0/subject} said no, but maybe if {PRONOUN/r_c:0/subject} {VERB/r_c:0/hear/hears} it from you {PRONOUN/r_c:0/subject}'ll let us go!",
-            "And don't tell {PRONOUN/r_c:0/subject} I sent you, either! Pretend like it was your own idea.",
-            "Ready? Go ask {PRONOUN/r_c:0/subject}!"
+            "y_c, go and ask r_c:0 if we can go swimming.",
+            "I tried already. I got as far as the word <i>swimming</i> before {PRONOUN/r_c:0/subject} said no.",
+            "Don't say I sent you! Make it sound like you just thought of it.",
+            "[Your littermate gives you a helpful shove in the direction of r_c:0.]"
         ]
     },
     "sibling_gen11_AJ": {
@@ -13090,7 +13090,7 @@
         "intro": [
             "Hey, y_c? I had a thought yesterday.",
             "Remember the story I told you a while ago, with the cats going on an adventure to stop the big storm? And, um, remember how they teamed up with an eagle near the end?",
-            "I just wanted to remind you that that was a story, right? In real life, eagles are really dangerous, so you should never get close to them.",
+            "You know the bit about the eagle was just a story, right? Promise me you’ll keep well away if you ever see one.",
             "That's... that's all I wanted to say!"
         ]
     },
@@ -13279,12 +13279,12 @@
             }
         ],
         "intro": [
-            "Hey y_c! Come to visit 'ol t_c, have you?",
-            "Ah, you're looking for a story from when I was young. Well, young kit, I have quite a tale for you.",
-            "Once upon a time, long ago, I lived on the moon.",
-            "You want a <i>real</i> story? C'mon, what's the fun in that?",
-            "r_c:0 hasn't been telling you that every story has a life lesson, {VERB/r_c:0/have/has} {PRONOUN/r_c:0/subject}?",
-            "Well, {PRONOUN/r_c:0/subject}{VERB/r_c:0/'re/'s} wrong. Most stories are just for fun! Do you really want to hear a 'real' story?"
+            "Quick, y_c. Check behind my tail.",
+            "[You nose through t_c's fur. There's nothing there but a scrap of moss.]",
+            "Good. I thought the mouse from my first hunt had come back to bite me.",
+            "[You ask t_c if that really happened.]",
+            "Well, there was a mouse. And there was a bite.",
+            "Shall I tell you what really happened?"
         ],
         "intro_choices": {
             "choice1": {
@@ -13297,27 +13297,27 @@
             }
         },
         "real": [
-            "[t_c groans playfully.]",
-            "You're no fun, but fine, I guess I can tell you a real story.",
-            "Once upon a time, I was only a few moons older than you. It was my apprentice ceremony.",
-            "The leader was giving r_c:1 {PRONOUN/r_c:1/poss} apprentice name. You wanna know what {PRONOUN/r_c:1/subject} did?",
-            "{PRONOUN/r_c:1/subject/CAP} laughed. {PRONOUN/r_c:1/subject/CAP} laughed at the fact that I got my apprentice name after {PRONOUN/r_c:1/object}.",
-            "I was angry, but I didn't react. I turned back to the leader, waiting patiently for my apprentice name.",
-            "As soon as I started training, I tried harder than I ever had at anything. I never stopped.",
-            "And it paid off. I graduated before {PRONOUN/r_c:1/object}, and I got to see the shocked look on {PRONOUN/r_c:1/poss} face as I got my full name.",
-            "Then I laughed. But I wasn't mean. I laughed with {PRONOUN/r_c:1/object}, at the irony of the situation. {PRONOUN/r_c:1/subject/CAP} {VERB/r_c:1/weren't/wasn't} angry, but I still got back at {PRONOUN/r_c:1/object}.",
-            "Moral of the story, petty revenge is always an option, but you don't have to be mean about it.",
-            "Did you like the story?"
+            "Promise you won't laugh until the end?",
+            "[t_c waits for you to nod.]",
+            "r_c:1 and I were practicing our pounces just outside the nursery.",
+            "We'd caught the same dead leaf six times when a mouse ran right between us.",
+            "I went for its head. My littermate went for its tail.",
+            "[t_c brings both paws together with a clap.]",
+            "The mouse got away. I kept my teeth shut tight.",
+            "And then I heard r_c:1 yowling.",
+            "[You glance at t_c's teeth.]",
+            "That's right. I'd caught my littermate by the tail.",
+            "You can laugh now."
         ],
         "not_real": [
-            "Yes! This'll be so much more fun.",
-            "So, once upon a time, I lived on the moon. On the moon, there was a Twoleg.",
-            "Strangely enough, it wasn't a mean Twoleg. It was a nice one. The Twoleg fed me, gave me water, but still let me have my warrior spirit.",
-            "One day, the Twoleg left in a big metal tube, leaving me alone. Then, a cat named y_c came along.",
-            "No, it wasn't you, but {PRONOUN/r_c:1/subject} had the same name. {PRONOUN/r_c:1/subject/CAP} saved me. {PRONOUN/r_c:1/subject/CAP} took me back to my home in c_n.",
-            "That's how I convinced r_c:2 to name you y_c. y_c saved me.",
-            "[t_c watches your reaction for a moment, {PRONOUN/t_c/poss} face breaking into a grin that matches yours.]",
-            "See? Aren't fake stories much more fun?"
+            "Then I'll tell you what the mouse says happened.",
+            "[t_c sits up on {PRONOUN/t_c/poss} haunches, forepaws tucked under a quivering nose.]",
+            "There I was, taking a stroll through c_n, when the biggest, fiercest kit in the whole forest sprang at me.",
+            "Naturally, I stood my ground.",
+            "One bite of that kit's tail and the whole Clan ran squealing into the trees!",
+            "[You pounce on the tip of t_c's tail. An astonishingly high squeak comes from the other end.]",
+            "[For a moment your grandparent looks quite as surprised as you are.]",
+            "Don't you dare tell r_c:0 I can still make that noise."
         ]
     },
     "condition_J3": {
@@ -15069,7 +15069,7 @@
             }
         ],
         "intro": [
-            "[t_c brings you flowers! You start to investigate the brightly colored petals, but t_c puts out a paw to stop you.",
+            "[t_c brings you flowers! You lean in to sniff the bright petals, but a paw stops you.]",
             "These are to look at and play with, okay? Not to... eat, or anything like that?",
             "I don't think they're dangerous, but, well, you never know!"
         ],

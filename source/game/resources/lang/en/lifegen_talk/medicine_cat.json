@@ -622,7 +622,7 @@
             }
         ],
         "intro": [
-            "Sorry, is someone talking to me right now?"
+            "[t_c studies you.] Hmm. Nothing wrong with your lungs, at any rate."
         ]
     },
     "assertive_dislike1_2_8": {
@@ -654,7 +654,7 @@
             }
         ],
         "intro": [
-            "Can't you see I'm busy, mousebrain? Go bother someone else!"
+            "If you can stand there complaining, you can stand a few tail-lengths farther away."
         ]
     },
     "assertive_dislike1_3_8": {
@@ -688,7 +688,7 @@
             }
         ],
         "intro": [
-            "Go away!!!"
+            "Come back when something actually hurts."
         ]
     },
     "assertive_dislike1_4_8": {
@@ -726,8 +726,8 @@
             }
         ],
         "intro": [
-            "Hey, y_c. You're looking smaller than usual. Maybe it's time to catch up on your training.",
-            "*Snrk.*"
+            "I know just the thing for that noise, y_c. Close your mouth.",
+            "[t_c gives a short, sharp laugh.]"
         ]
     },
     "cool_medcat_AJ_2": {
@@ -1935,14 +1935,14 @@
             }
         ],
         "intro": [
-            "Oh, StarClan. When I first became an apprentice, I thought this role would be so much better than being a warrior! I still do, of course. It's so rewarding. But... it's way more labor intensive than I used to think!",
-            "Gathering herbs, sorting them, tending to those who need tended to, not to mention all the things that aren't part of the job that I want to accomplish. Oh, if only I could clone myself.",
-            "Well, maybe...",
-            "No. Bad idea. What happens if the t_c clones clone themselves ...",
-            "And then those t_c clones clone themselves, until there are too many t_cs ...",
-            "And we'd have to have r_c:0 force us all to watch the leaves change colors...",
-            "Until {PRONOUN/r_c:0/subject} {VERB/r_c:0/find/finds} out which one is really me?",
-            "[t_c exhales dramatically after finishing the long sentence, but it still seems like {PRONOUN/t_c/subject}{VERB/t_c/'re/'s} debating the impossible idea.]"
+            "I thought finding the herbs would be the hard part.",
+            "Now I've got herbs to sort, nests to change and three cats asking me where I put the moss.",
+            "What I need is another me.",
+            "One of us could stay here, and the other could go out for herbs.",
+            "[t_c looks suddenly alarmed.]",
+            "What if we both decided it was the other one's turn to clean the nests?",
+            "Would r_c:0 be able to tell us apart?",
+            "[You hear a faint call for more moss. t_c sighs.]"
         ]
     },
     "silly_med_dream": {
@@ -8027,7 +8027,7 @@
             }
         ],
         "intro": [
-            "Surprise assessment, y_c! What's the best way to dress a wound?"
+            "Quick, y_c. A warrior’s just come in with a fresh wound. What would you fetch?"
         ],
         "intro_choices": {
             "choice1": {
@@ -8044,17 +8044,17 @@
             }
         },
         "cobwebs_chervil": [
-            "That's close! But a bit too early. Chervil is only to be used AFTER a wound gets infected, not before.",
-            "It won't kill your patient, but still, not good to use valuable herbs on cats who don't need them!",
-            "Don't beat yourself up about it, though. You're doing a great job!"
+            "You’ve got the cobwebs right. What would you look for before you reached for the chervil?",
+            "[t_c gives you a moment to think.] Signs of infection. This wound’s fresh, remember?",
+            "Keep asking yourself what you see in front of you. You’re getting there."
         ],
         "yarrow": [
-            "Whoa, are you crazy?! You want a wounded patient puking all over the medicine den? Because that's just what you're asking for!",
-            "*Sigh* Maybe it's time to go over the fundamentals again ..."
+            "Yarrow? I’d rather keep my breakfast down, and I expect our warrior would too.",
+            "[t_c nudges the herb bundles towards you.] Let’s go over these again."
         ],
         "cobwebs_comfrey": [
-            "Ding ding ding, you got it right! Hehe, I knew you would.",
-            "c_n is lucky to have an apprentice as smart as you on our medical staff."
+            "That’s it! [t_c gives you an approving nod.] You didn’t even have to sniff the bundles.",
+            "Next time a patrol comes limping home, I’ll be glad to have you beside me."
         ]
     },
     "skill_J8": {

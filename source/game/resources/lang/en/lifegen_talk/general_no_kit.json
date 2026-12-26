@@ -263,9 +263,9 @@
             }
         ],
         "intro": [
-            "Alright, y_c! You're totally mastering that skill I taught you the other day ... you're improving so fast, pretty soon, you're gonna be outperforming me! Haha!",
-            "I have nothing to say, except for, I guess ... I'm proud of you.",
-            "You're turning into a fine member of c_n already."
+            "Do you remember how many tries it took us to get that right?",
+            "Today you did it without even stopping to think.",
+            "[There’s a purr in t_c’s voice.] I hope you’re as proud of yourself as I am."
         ]
     },
     "assertive_apprentice6": {
@@ -491,8 +491,8 @@
             }
         ],
         "intro": [
-            "What did I do in a past life to wind up related to you, y_c?",
-            "Must've been something really terrible."
+            "I hate it when cats say we sound alike, y_c.",
+            "It's bad enough having to listen to you once."
         ]
     },
     "assertive_dislike1_3": {
@@ -529,7 +529,7 @@
             }
         ],
         "intro": [
-            "Sorry, is someone talking to me right now?"
+            "[t_c pricks an ear.] Funny. I could've sworn I heard someone worth listening to."
         ]
     },
     "assertive_dislike1_2_3": {
@@ -603,7 +603,7 @@
             }
         ],
         "intro": [
-            "Go away!!!"
+            "Go away. And take that look off your face."
         ]
     },
     "assertive_dislike1_4_3": {
@@ -642,8 +642,8 @@
             }
         ],
         "intro": [
-            "Hey, y_c. You're looking smaller than usual. Maybe it's time to catch up on your training.",
-            "*Snrk.*"
+            "Do you ever get tired of hearing yourself talk, y_c? I do.",
+            "[t_c gives a short, sharp laugh.]"
         ]
     },
     "assertive_rom_2": {
@@ -2393,8 +2393,8 @@
             }
         ],
         "intro": [
-            "I swear, y_c, you must be the hardest working apprentice this Clan has ever seen ...",
-            "I'm proud of you and all, but try to take some time for yourself, alright? Loosen up! That's a mentor's order!"
+            "Enough practice for one day, y_c. You’ll be falling asleep on your paws.",
+            "Go and find your friends. If anyone asks, tell them your mentor insisted."
         ]
     },
     "assertive_parent": {
@@ -7674,7 +7674,7 @@
         ],
         "intro": [
             "Hey, y_c! Wanna share tongues?",
-            "[You and t_c cuddle up together, pelts brushing, soaking in the warmth of the sun together. {PRONOUN/t_c/poss/CAP} fur is soft; you bury yourself in it.",
+            "[You curl up with t_c in the sun and bury your nose in the soft fur at the nape of {PRONOUN/t_c/poss} neck.]",
             "[Suddenly, {PRONOUN/t_c/subject} {VERB/t_c/stop/stops} grooming you, as if {PRONOUN/t_c/subject} made a sudden realization.]",
             "...",
             "What's that? You want to know if something's wrong?",
@@ -23453,8 +23453,8 @@
             }
         ],
         "intro": [
-            "Wow, you've grown a lot since you were little.",
-            "Well here soon, you're gonna be double my size! And you're gonna be double as good, too!"
+            "I used to have to slow down so you could keep up with me.",
+            "Now would it kill you to take a few smaller steps?"
         ]
     },
     "silly_mentor_practice": {
@@ -23501,9 +23501,9 @@
             }
         ],
         "intro": [
-            "How'ya doin, y_c?",
-            "Hm... what do you think of some practice with me and r_c:0 today?",
-            "You can invite r_c:1 too, if you wanna!"
+            "I need your help, y_c. I’ve made a terrible mistake.",
+            "I told r_c:0 I could keep up with both of you in practice today.",
+            "Go and fetch r_c:1, too. I might as well make a complete fool of myself."
         ]
     },
     "silly_mentor_perfect": {
@@ -27438,9 +27438,9 @@
             }
         ],
         "intro": [
-            "[t_c drops a pile of mouse-bile at your paws.]",
-            "The elders are complaining about ticks. Go see that they're made comfortable.",
-            "And I don't want to hear a word of complaint, either. In c_n, our elders are to be respected."
+            "[t_c sets a wad of moss soaked in mouse bile at your paws. The smell catches in your throat.]",
+            "Ticks. The elders hardly slept last night.",
+            "Check behind their ears, too. And wash your paws before you eat."
         ]
     },
     "brooding_mentor2": {
@@ -27504,9 +27504,9 @@
             }
         ],
         "intro": [
-            "[t_c catches you staring at {PRONOUN/t_c/object} from across camp and smiles.]",
-            "Nice work, y_c.",
-            "[t_c might be one of the most brooding, impersonable cats in the Clan, sure ... But you can't help but respect {PRONOUN/t_c/object} as a mentor.]"
+            "[You’re halfway across camp when t_c calls you back.]",
+            "Good work today, y_c.",
+            "[You wait for the part about what you could have done better. Instead, t_c brushes your shoulder with {PRONOUN/t_c/poss} tail and walks on.]"
         ]
     },
     "upstanding_general6": {
@@ -30108,7 +30108,7 @@
             }
         ],
         "intro": [
-            "How did a cat like you go through with it? Since I've known you you have always complained about how much you hated violence.",
+            "How did a cat like you go through with it? Ever since we met, you've complained about how much you hated violence.",
             "...",
             "You're a liar and a coward y_c."
         ]
@@ -37077,9 +37077,9 @@
             }
         ],
         "intro": [
-            "[You're observing your apprentice from afar. {PRONOUN/t_c/subject/CAP}{VERB/t_c/'re/'s} going to wake up soon so you figure it's okay to let {PRONOUN/t_c/object} relax.]",
-            "[You see {PRONOUN/t_c/object} bandage another trainee from a completely different Clan, showing more gentleness and care then you see from most StarClan cats.]",
-            "[You once again question why {PRONOUN/t_c/subject}{VERB/t_c/'re/'s} here.]"
+            "[It won't be long before your apprentice wakes. You call a halt to training and hang back to watch t_c.]",
+            "[A trainee from another Clan holds out a bleeding paw. You watch t_c bind it more gently than most StarClan cats would.]",
+            "[As the two bend their heads together, you wonder again what brought t_c to the Dark Forest.]"
         ]
     },
     "sweet_trainee_PS4": {
@@ -38890,8 +38890,8 @@
             }
         ],
         "intro": [
-            "What did I do in a past life to wind up related to you, y_c?",
-            "Must've been really terrible."
+            "Someone said we had the same eyes, y_c.",
+            "I hope that's where the likeness ends."
         ]
     },
     "broodingapp_toqueenapp_2": {
@@ -39336,9 +39336,9 @@
             }
         ],
         "intro": [
-            "What's going on, y_c? ... Hey, don't give me that nasty look! I can see you, you know!",
-            "For an apprentice, you sure have a lot of attitude. I get you've got spirit, but if this is gonna work out, the two of us have to work together.",
-            "So drop it. And I'd better not catch you looking at me like that again!"
+            "That glare could strip the bark off a tree, y_c.",
+            "Save some of it for the next fox that comes sniffing around camp.",
+            "Now, are you going to tell me what I did to deserve it?"
         ]
     },
     "assertive_parenthate1": {
@@ -44260,12 +44260,12 @@
             }
         },
         "intro": [
-            "[You walk through camp, your paws trotting slowly as you squint. Like usual, the world is blurry. Since the recent storm, there's been some damage and r_c:0 asked for you to navigate the camp grounds to familiarize yourself in case something changed.",
+            "[You pick your way across camp, squinting. The clearing is a blur as usual, but the storm has shifted things. At r_c:0’s suggestion, you’re learning your way around again.]",
             "y_c! Stop!",
-            "[You freeze mid step. You can see the blurry shape of t_c shuffling towards you. You stretch out your paws and feel something wrapped around {PRONOUN/t_c/poss} forearm, and {PRONOUN/t_c/subject} {VERB/t_c/purr/purrs} and carefully {VERB/t_c/place/places} your paw down.]",
-            "I'm all good y_c, just overworked myself trying to repair everything, the storm really took a toll on the camp. Anyways, I noticed you forgot your walking sticks, here, let me help you.",
-            "[You sit patiently as t_c attaches the vine bands around your wrists. Just in front of your paw for each band is a little stick that allows you to feel the ground better and to detect things you may not see.]",
-            "There we go! All set, sorry I just noticed you didn't have them on and thought it was safest for you. Like what I'm wearing, my shoulder is playing up a little but hey, that's not going to slow me down. C'mon, let's go for a walk."
+            "[You freeze mid-step. The blurred shape of t_c comes closer. You reach out and feel a binding around {PRONOUN/t_c/poss} foreleg.]",
+            "Oh, this? My shoulder’s sore from patching up the dens after the storm. Here, you left your walking sticks behind. Let me help.",
+            "[You sit while t_c fastens a band of vine around each foreleg. A slender stick reaches just past each paw. You tap the ground and find the edge of a hollow.]",
+            "There. I could use a walk to loosen up this shoulder. Mind if I come along?"
         ]
     },
     "General_nokit_stable_they_jointpain_ToAny_03": {
@@ -44291,15 +44291,15 @@
             }
         },
         "intro": [
-            "[t_c stands off to the side of the medicine den and stretches out. r_c:0 stands beside {PRONOUN/t_c/object} and guides {PRONOUN/t_c/object} through the appropriate stretches to start the day.]",
-            "Thank you! You medicine cats are always so caring for me, I'm so sorry for the trouble. I'm going to lay down in the sun for a bit, see you later!",
-            "[You decide to follow t_c and meow a greeting. {PRONOUN/t_c/subject/CAP} {VERB/t_c/smile/smiles} as {PRONOUN/t_c/subject} {VERB/t_c/lay/lays} down, a soft smile on {PRONOUN/t_c/poss} face. You ask {PRONOUN/t_c/object} where {PRONOUN/t_c/subject}{VERB/t_c/'re/'s} sore.",
-            "Mainly my shoulders and back today. I've already stretched out and it's best not to over do it, so I'm all good.",
-            "[You ask if {PRONOUN/t_c/subject} would like a massage just to see if that will help. {PRONOUN/t_c/poss/CAP} eyes widen with glee.]",
-            "Seriously? No I- I couldn't ask that of you, it's okay- really? You're serious? Oh thank you y_c, that would be wonderful! I owe you one.",
-            "[You laugh and tell {PRONOUN/t_c/object} {PRONOUN/t_c/subject} {VERB/t_c/don't/doesn't} owe you anything, and it's the least you can do. You carefully knead {PRONOUN/t_c/poss} muscles and ask if the pressure is right. The only response you get is a purr.]",
-            "[Clanmates smile at the sight and even r_c:0 joins you and teaches you techniques for t_c's specific condition. It isn't long before t_c falls asleep and the medicine cat bows {PRONOUN/r_c:0/poss} head gratefully.]",
-            "[{PRONOUN/r_c:0/poss/CAP} {VERB/t_c/thank/thanks} you for taking the time to care for your Clanmate and it's the little things like this that make the biggest difference. Sometimes it's just being there for someone. You think of t_c's smile, the glowing grin of joy. You can't help but agree.]"
+            "[At the edge of the medicine den, r_c:0 guides t_c through a few slow stretches.]",
+            "Thank you. I think I’ll go and lie in the sun for a bit.",
+            "[You follow t_c and call out a greeting. A smile crosses {PRONOUN/t_c/poss} face as {PRONOUN/t_c/subject} {VERB/t_c/lie/lies} down. You ask where it hurts today.]",
+            "Mostly my shoulders and back. I’ve stretched them out a bit. Best not to overdo it.",
+            "[You offer to rub the sore spots. You haven’t even finished asking before t_c’s eyes light up.]",
+            "Really? I couldn’t ask you to… Well, if you’re sure. Thank you, y_c.",
+            "[As you settle beside t_c, r_c:0 comes over to show you where to press. Soon a soft snore tells you how much it’s helped.]",
+            "[r_c:0 dips {PRONOUN/r_c:0/poss} head in thanks. You stay a little longer, careful to keep your shadow off t_c’s back.]",
+            "[On your way out you hear another little snore. You and r_c:0 exchange a smile.]"
         ]
     },
     "gnn_youdeaf_J2_3": {
@@ -53375,7 +53375,7 @@
         ],
         "intro": [
             "Woah, already looking so grown up... Huh, it won't be long before you graduate... What then?",
-            "[t_c's gaze is clouded in doubt, and {PRONOUN/t_c/poss} {VERB/t_c/tremble/trembles} slightly. You bunt {PRONOUN/t_c/poss} head and brush your tail against {PRONOUN/t_c/poss}. You remind {PRONOUN/t_c/object} that {PRONOUN/t_c/subject}{VERB/t_c/'re/'s} your parent and you'll always need {PRONOUN/t_c/object}.]",
+            "[You feel t_c tremble as you press your forehead against {PRONOUN/t_c/poss} cheek. You tell {PRONOUN/t_c/object} that growing up doesn’t mean you’ll stop needing a parent.]",
             "Sweety... Gosh, I'm getting all teary... Thank you, I really needed to hear that."
         ]
     },
@@ -55449,7 +55449,7 @@
             }
         },
         "intro": [
-            "[You decorated the entrance of the warriors' den with the pink flowers t_c was interested in when {PRONOUN/t_c/subject} visited c_n's camp. You mixed in a few other colors, too!",
+            "[You’ve woven the pink flowers t_c admired on a visit to c_n into the entrance of the warriors’ den. A few splashes of other colors set off the pink.]",
             "[You catch sight of t_c staring at your efforts and inconspicuously try to read {PRONOUN/t_c/poss} expression. {PRONOUN/t_c/subject/CAP} {VERB/t_c/don't/doesn't} seem angry, at least. {PRONOUN/t_c/subject/CAP} {VERB/t_c/seem/seems} almost impressed, but also...]",
             "[t_c lets out a deep sigh. ...Yeah. {PRONOUN/t_c/subject/CAP} {VERB/t_c/seem/seems} sad.]",
             "[You let {PRONOUN/t_c/object} be. {PRONOUN/t_c/subject/CAP} {VERB/t_c/sit/sits} by the warriors' den until the sun begins to set.]"
@@ -55609,7 +55609,7 @@
             }
         },
         "intro": [
-            "[You walk into t_c's den to see {PRONOUN/t_c/object} sleeping. As you're about to leave, {PRONOUN/t_c/subject} {VERB/t_c/start/starts} sleep-talking.",
+            "[You find t_c asleep in the den. As you turn to leave, you hear a few mumbled words.]",
             "Hey mama! Come watch me hunt this mouse!",
             "Yes, I know it's not a real mouse, but I can still hunt it! It'll prepare me for when I join c_n!",
             "I'm telling you, I'm going to join that clan someday. Can you imagine being a warrior like that?",
@@ -55818,7 +55818,7 @@
             }
         },
         "withme": [
-            "[You tell t_c to stay by your side during the Gathering. If any of {PRONOUN/t_c/poss} former Clanmates cause trouble, or if t_c starts getting overwhelmed or upset, you'll help {PRONOUN/t_c/object} .]",
+            "[You offer to stay beside t_c at the Gathering. If any former Clanmates give {PRONOUN/t_c/object} trouble, you’ll be there to help.]",
             "[t_c closes {PRONOUN/t_c/poss} eyes and nods. For a moment, {PRONOUN/t_c/subject} {VERB/t_c/seem/seems} at a loss for words.]",
             "That...  that means a lot, y_c. Thank you."
         ],
@@ -69577,7 +69577,7 @@
             "y_c. My condition is getting worse... I might not have long left. I need to get something off my chest.",
             "The other day, when r_c:0 got in trouble for throwing r_c:1's prey into the dirtplace while {PRONOUN/r_c:1/subject} {VERB/r_c:1/weren't/wasn't} looking...",
             "That was actually me! And I blamed it on r_c:0! I just feel horrible.",
-            "[You assure t_c that every cat in the clearing definitely saw {PRONOUN/t_c/subject} do that, including r_c:1, so r_c:0 will probably be fine.",
+            "[You assure t_c that the whole clearing saw {PRONOUN/t_c/object} do it, including r_c:1. You doubt r_c:0 has much to worry about.]",
             "Hm... You're lying. You're just jealous of how wildly successful my pranks are every time.",
             "[Yeah... sure.]"
         ]
@@ -71221,11 +71221,11 @@
             }
         ],
         "intro": [
-            "t_c, put that mouse down. Has r_c:1 eaten yet? Has r_c:0?",
-            "You should know that kits and elders eat first, and furthermore-",
-            "|r_c:2|Actually, t_c, both of them just came by. They had their pick of the fresh-kill.",
-            "[r_c:2 gives you a sympathetic look. t_c pauses.]",
-            "...Ah. Really? Well then, y_c, carry on."
+            "y_c, put that mouse down. Has r_c:1 eaten yet? Has r_c:0?",
+            "How many times must you be told that the kits and elders eat first?",
+            "|r_c:2|They've both eaten, t_c. I took them their share myself.",
+            "[r_c:2 gives you a sympathetic glance. A long silence follows.]",
+            "Oh. Well. Better eat that mouse before it gets cold, y_c."
         ]
     },
     "upstanding_general_no_kit_SQ19": {
@@ -72799,8 +72799,8 @@
             }
         ],
         "intro": [
-            "I bet the first pick of the freshkill pile that you'll have three kits!",
-            "r_c:0 thinks there'll be five though. Hehe, what do you think?"
+            "I've wagered my pick of the fresh-kill that you'll have three kits.",
+            "r_c:0 says five. Which of us is getting the plumpest mouse, y_c?"
         ],
         "intro_choices": {
             "choice1": {
@@ -72817,15 +72817,15 @@
             }
         },
         "agree_tc": [
-            "Ha, I knew you would agree!",
-            "Say, what do you think of t_c -kit for a name? It has a great ring to it!"
+            "Three! You heard it here first.",
+            "Now, about names. I happen to know a very handsome cat you could name one after. You're looking right at me."
         ],
         "agree_rc": [
-            "Aw, really? Well, I guess some cats want a bigger family ...",
-            "Say, what do you think of t_c -kit for a name? It has a great ring to it!"
+            "Five? There goes my mouse.",
+            "Still, with five to name, surely you could name one after me?"
         ],
         "disagree": [
-            "Really? How many were you thinking, then?"
+            "Oh? How many are you expecting, then?"
         ],
         "disagree_choices": {
             "choice1": {
@@ -72842,19 +72842,19 @@
             }
         },
         "small": [
-            "One? Hm ... Seems a little lonely, no?",
-            "Still, I guess if that's what you want."
+            "One little kit with the whole nursery to fuss over it.",
+            "I bet that kit could get away with anything."
         ],
         "mid": [
-            "Four! Now that's a good, round, even number.",
-            "You'd have one for each role! A warrior, a mediator, a medicine cat, and a queen.",
-            "That way, you'd really always be taken care of. Hehe!"
+            "Four! One for each paw!",
+            "[t_c lifts one paw, then another, and wobbles.]",
+            "You'll have to show me how to keep track of the last two."
         ],
         "big": [
-            "TEN?!?",
-            "Is ... Is that even possible?",
-            "With ten kits, you could have, like, a whole Clan to yourself ... A whole army, even!",
-            "I'm not sure if r_c:1 would be too happy about it though ..."
+            "Ten?",
+            "[t_c takes a long look at your belly.]",
+            "I'll start gathering moss. We'll need enough for a whole new den.",
+            "You can be the one to tell r_c:1."
         ]
     },
     "introspective_leafbare5": {
@@ -73706,7 +73706,7 @@
         ],
         "no_silly": [
             "Phew ... Well, that's a relief.",
-            "So, you don't think {PRONOUN/r_c:0/subject} {VERB/t_c/hate/hates} me?"
+            "So, you don't think {PRONOUN/r_c:0/subject} {VERB/r_c:0/hate/hates} me?"
         ],
         "no_silly_choices": {
             "choice121": {
@@ -79876,7 +79876,7 @@
             "[Tufts of wool, fur, and downy plants line the lower rim of the den. The nests are plush with feathers and moss. Flowers speckle the walls.]"
         ],
         "refusenurseryJOL": [
-            "[t_c blinks, disappointment flashing across {PRONOUN/t_c/poss} face for a brief moment before {PRONOUN/t_c/subject} {VERB/t_c/smile/smiles}",
+            "[For an instant you see the disappointment on t_c’s face. Then {PRONOUN/t_c/subject} {VERB/t_c/smile/smiles}.]",
             "Ah, yeah, you're probably busy. I'll catch you around, then."
         ],
         "nurserybeddingJOL_choices": {
@@ -80194,7 +80194,7 @@
             }
         },
         "intro": [
-            "[You watch as t_c's foot gets caught in a dip in the sand and {PRONOUN/t_c/subject} unceremoniously {VERB/t_c/fall/falls} flat on {PRONOUN/t_c/poss} face.}",
+            "[A forepaw catches in a hollow and t_c lands nose first in the sand.]",
             "[t_c bolts upright and grooms {PRONOUN/t_c/poss} pelt before walking off as if nothing happened.]"
         ]
     },
@@ -80223,7 +80223,7 @@
             }
         },
         "intro": [
-            "[You watch as t_c's foot gets caught in a dip in the sand and {PRONOUN/t_c/subject} unceremoniously {VERB/t_c/fall/falls} flat on {PRONOUN/t_c/poss} face.}",
+            "[You hear a muffled squeak. When you turn, t_c is sprawled face down in the sand.]",
             "[t_c frantically searches for any onlookers, tail puffed, before scuttling off to hide in {PRONOUN/t_c/poss} den.]"
         ]
     },

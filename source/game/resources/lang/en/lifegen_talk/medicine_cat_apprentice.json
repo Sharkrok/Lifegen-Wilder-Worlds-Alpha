@@ -126,8 +126,8 @@
             }
         ],
         "intro": [
-            "What did I do in a past life to wind up related to you, y_c?",
-            "Must've been really terrible."
+            "Of all the cats I could've had for kin, y_c, it had to be you.",
+            "Pass me the mouse bile. I need something to take my mind off it."
         ]
     },
     "assertive_1_5": {
@@ -1007,7 +1007,7 @@
             }
         ],
         "intro": [
-            "Sorry, is someone talking to me right now?"
+            "[t_c starts counting under {PRONOUN/t_c/poss} breath, a little louder with every word you say.]"
         ]
     },
     "assertive_dislike1_2_7": {
@@ -1039,7 +1039,7 @@
             }
         ],
         "intro": [
-            "Can't you see I'm busy, mousebrain? Go bother someone else!"
+            "Now I've lost count! If you're going to hang about, you can sort these leaves yourself."
         ]
     },
     "assertive_dislike1_3_7": {
@@ -1073,7 +1073,7 @@
             }
         ],
         "intro": [
-            "Go away!!!"
+            "Go on, before you tread on something."
         ]
     },
     "assertive_dislike1_4_7": {
@@ -1111,8 +1111,8 @@
             }
         ],
         "intro": [
-            "Hey, y_c. You're looking smaller than usual. Maybe it's time to catch up on your training.",
-            "*Snrk.*"
+            "Have you tried resting your tongue, y_c? Just for a moon or two?",
+            "[t_c gives a short, sharp laugh.]"
         ]
     },
     "assertive_jealous1_2_6": {
@@ -2581,7 +2581,7 @@
             "Oh, are you sending out patrols, y_c?",
             "I need to go herb gathering, but r_c:1 is really busy. Could you send r_c:0 with me, please?",
             "Thank you so much! I'll see if I can find something nice while I'm out as a 'thank you' gift!",
-            "[Before you can say that you don't really need to be thanked that much for that, {PRONOUN/t_c/subject} {VERB/t_c/bound/bounds} off. At least {PRONOUN/t_c/subject}{VERB/t_c/'re/'s} happy?"
+            "[Before you can say it was nothing, t_c bounds away. You can’t help smiling at the spring in {PRONOUN/t_c/poss} step.]"
         ]
     },
     "brooding_medapp_5": {

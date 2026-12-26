@@ -389,7 +389,7 @@
             "Um, um...",
             "[t_c glances around quickly as you approach.]",
             "r_c:0!",
-            "[At t_c's call, a queen rushes from the nursery and scoops the little kit up, flashing you a dirty look as {PRONOUN/r_c:0/subject} {VERB/t_c/head/heads} back inside.]",
+            "[At t_c's call, a queen rushes from the nursery and scoops the little kit up, flashing you a dirty look as {PRONOUN/r_c:0/subject} {VERB/r_c:0/head/heads} back inside.]",
             "[You just wanted to speak with somecat who didn't understand the situation, but it seems there are none.]"
         ]
     },
@@ -467,12 +467,12 @@
             }
         },
         "intro": [
-            "Hi there! I wasn't expecting to see you around right now, I thought you would be in your den or something with all those herbs. But look at the cool feather I found!",
-            "It was a good thing I caught it too, it'll make a great toy for my new game! That cat over there gave me the idea, {PRONOUN/r_c:0/subject} even helped me find the feather too!",
-            "...What do you mean? That cat over there, the one by that pile of stones! {PRONOUN/r_c:0/subject/CAP} said that {PRONOUN/r_c:0/poss} name is r_c:0. {PRONOUN/r_c:0/subject/CAP} {VERB/r_c:0/don't/doesn't} look that familiar, but no one else has questioned it so I haven't either.",
-            "Your face is kind of funny, it's like you've just seen a ghost! Oh, and before I forget, that cat wanted me to tell you that {PRONOUN/r_c:0/subject} {VERB/t_c/don't/doesn't} blame you for not making {PRONOUN/r_c:0/object} better and that it was {PRONOUN/r_c:0/poss} time to go.",
-            "I dunno where {PRONOUN/r_c:0/subject} went, but {PRONOUN/r_c:0/subject} {VERB/r_c:0/seem/seems} pretty happy! Anyways, I really have to start setting up my new game, do you want to play it with me?",
-            "Huh. You don't look busy, but ok! Maybe later then. Bye!"
+            "Oh, y_c! I thought you’d be up to your ears in herbs. Look what I found!",
+            "[t_c bats a feather towards you.] I dreamed about this very feather last night. A cat showed me where to find it.",
+            "Right by those stones! I asked for a name, just like you’re supposed to. It was r_c:0. Do you know {PRONOUN/r_c:0/object}?",
+            "Why are you looking at me like that? Oh! I nearly forgot. {PRONOUN/r_c:0/subject/CAP} told me to tell you, “You did all you could.”",
+            "Do you know what that means? [A gust sends the feather skittering away.] Quick, catch it! Want to play?",
+            "[You shake your head.] All right. I’ll save you a turn."
         ]
     },
     "kit21": {
@@ -2660,8 +2660,8 @@
         },
         "intro": [
             "Whoa!! That was super cool, y_c!! Can you show me that move again?",
-            "You can make gifts like that ... ? Oh that's super awedsome!! Can we make gifts together sometime?",
-            "Oh, its awesome, not awedsome? .. Hehe, oops."
+            "You can make gifts like that? That’s awedsome! Can we make some together?",
+            "Oh, it’s “awesome”? I was close!"
         ]
     },
     "sweet_kit_8": {
@@ -4105,7 +4105,7 @@
         "intro": [
             "[You butt your tiny little nose into the medicine den, where you see t_c sitting up, completely unbothered, on a broken nest formerly made from intricately woven sticks. It seems as though some of them have been pulled out and laid on the floor to play sticks with r_c:0.]",
             "Oh-my-gosh! Hi, y_c! I haven't seen you since, woah.. One, two, three, four hours ago? That's, oh my goodness... That's the first time I ever counted that high! Oh, I wanna go climb stuff with you so bad...",
-            "[The medicine cat gives t_c a tentative but affectionate look, as if to say 'Not again!' {PRONOUN/r_c:0/subject/CAP} {VERB/t_c/lean/leans} down and {VERB/t_c/whisper/whispers} something in t_c's ear.]",
+            "[The medicine cat gives t_c a tentative but affectionate look, as if to say 'Not again!' {PRONOUN/r_c:0/subject/CAP} {VERB/r_c:0/lean/leans} down and {VERB/r_c:0/whisper/whispers} something in t_c's ear.]",
             "Oh, {PRONOUN/r_c:0/subject} said that's not a good idea. Awh, okay...",
             "Well, wanna play sticks with us instead?"
         ]
@@ -5649,7 +5649,7 @@
         },
         "intro": [
             "y_c, question of the day, incoming! In, 3! 2! 1!",
-            "Why does r_c:0 stink so badly? It's like {PRONOUN/r_c:0/subject} {VERB/t_c/haven't/hasn't} had a bath in a moon.",
+            "Why does r_c:0 smell so bad? I bet {PRONOUN/r_c:0/subject} {VERB/r_c:0/haven't/hasn't} washed in a moon!",
             "Hey, I said it was a question, not that I had an answer."
         ]
     },
@@ -7714,12 +7714,12 @@
             }
         },
         "intro": [
-            "Hello y_c! Welcome to c_n! It's so very nice to meet you!",
-            "[{PRONOUN/t_c/subject/CAP} {VERB/t_c/plop/plops} down next to you, forming the smallest loaf as {PRONOUN/t_c/subject} {VERB/t_c/start/starts} to purr.]",
-            "I'm t_c! That over there is the leader's den, and that's the warrior's den, and-!",
-            "[r_c:0 approaches, letting t_c know that you can't really hear {PRONOUN/t_c/object} yet.]",
-            "Oh, I don't mind repeating myself! We're gonna be denmates and so I gotta be a good role mobile!",
-            "It's model? Whoops, hehehe."
+            "Hello, y_c! Welcome to c_n!",
+            "[A tiny, purring bundle of fur settles against you.]",
+            "I'm t_c! That's the way to the warriors' den. And over there, that's the...",
+            "[A familiar scent brushes past. r_c:0 bends down to explain that your ears haven't opened yet.]",
+            "That's all right. I'll tell the story again when those little ears open.",
+            "[The purring starts up again, louder this time.]"
         ]
     },
     "sweet_kit_27": {
@@ -14220,7 +14220,7 @@
         "intro": [
             "[Sitting with t_c in your nest outside of the nursery, you're growing bored.]",
             "[You bat at {PRONOUN/t_c/poss} tail, but {PRONOUN/t_c/subject}{VERB/t_c/'re/'s} too sad to play along.]",
-            ". . ."
+            "[You tuck your paws under your chest. For once, you can wait.]"
         ]
     },
     "youkit_sh_J21": {
@@ -14282,9 +14282,9 @@
         },
         "intro": [
             "[Ever since you were shunned, t_c has seemed more on edge.]",
-            "[Unable to listen for danger, their neck must be tired from all of the wildly looking around.]",
-            " !! ",
-            "[{PRONOUN/t_c/subject/CAP} {VERB/t_c/jump/jumps} anytime {PRONOUN/t_c/subject} {VERB/t_c/see/sees} you.]"
+            "[You watch {PRONOUN/t_c/object} glance over one shoulder, then the other, checking for danger.]",
+            "[You take a step closer. Two startled eyes meet yours.]",
+            "[Even when it’s only you, t_c jumps.]"
         ]
     },
     "dead_yougrieving2_2": {
@@ -15009,7 +15009,7 @@
         ],
         "intro": [
             "r_c:1 was telling r_c:0 that I was, um, making little squeaking noises when I was asleep last night.",
-            "{PRONOUN/r_c:1/subject/CAP} {VERB/t_c/were/was} laughing at me, I think? {PRONOUN/t_c/subject/CAP} said it was cute, and that's a good thing, right? But it made me feel weird.",
+            "I think {PRONOUN/r_c:1/subject} {VERB/r_c:1/were/was} laughing at me. {PRONOUN/r_c:1/subject/CAP} said it was cute. That’s a good thing, isn’t it? I still wish nobody had heard.",
             "Can we play something? I don't wanna think about that anymore."
         ]
     },
@@ -18227,7 +18227,7 @@
             "[t_c is sitting out of the nursery chores today, sick with a stomachache.]",
             "[You go to visit {PRONOUN/t_c/object} with some herbs you collected from the medicine den.]",
             "Oughh - Ahh, the pain! The pain! It's -- Ack -- excruciating!",
-            "[You drop the herbs at t_c's paws and gently lick {PRONOUN/t_c/poss} ear, asking if there's anything you can to to make {PRONOUN/t_c/object} better.]",
+            "[You drop the herbs at t_c's paws and gently lick {PRONOUN/t_c/poss} ear, asking if there's anything you can do to make {PRONOUN/t_c/object} better.]",
             "... Psst, y_c. I'm not really sick, dummy. I'm just faking to get out of cleaning my nest.",
             "Here, want me to show you how? It's super easy. Just roll around a lot and scream about how you ate something bad.",
             "Oh, mouse-dung, here comes r_c:0! Act natural!",
@@ -18802,7 +18802,7 @@
             "[t_c is sitting out of the nursery chores today, sick with a stomachache.]",
             "[You go to visit {PRONOUN/t_c/object} with some herbs you collected from the medicine den.]",
             "Oughh - Ahh, the pain! The pain! It's -- Ack -- excruciating!",
-            "[You drop the herbs at t_c's paws and gently lick {PRONOUN/t_c/poss} ear, asking if there's anything you can to to make {PRONOUN/t_c/object} better.]",
+            "[You drop the herbs at t_c's paws and gently lick {PRONOUN/t_c/poss} ear, asking if there's anything you can do to make {PRONOUN/t_c/object} better.]",
             "... Psst, y_c. I'm not really sick, dummy. I'm just faking to get out of cleaning my nest.",
             "Here, want me to show you how? It's super easy. Just roll around a lot and scream about how you ate something bad.",
             "Oh, mouse-dung, here comes r_c:0! Act natural!",
@@ -22599,11 +22599,11 @@
             }
         ],
         "intro": [
-            "[t_c plods up to you, carrying some flowers.]",
-            "t_c, I know kits have to stay in camp, but...",
-            "I picked these flowers earlier, and I'd really like to put them on r_c:0's grave.",
-            "Would I be able to go there if you went with me?",
-            "... And if not, can you put these flowers on {PRONOUN/r_c:0/poss} grave for me, and tell {PRONOUN/r_c:0/object} that they're from me?"
+            "[t_c sets a mouthful of flowers at your paws. A few of the stems are chewed right through.]",
+            "y_c, I know kits aren't supposed to go out of camp on their own.",
+            "But I picked these for r_c:0. I want to put them on {PRONOUN/r_c:0/poss} grave.",
+            "If you came too, would that be all right?",
+            "And if I can't go, will you take them and tell {PRONOUN/r_c:0/object} they're from me?"
         ]
     },
     "rebellious_kitten_medcat_rad1": {
@@ -23265,13 +23265,13 @@
             "Hey! Can you at least acknowledge me?",
             "[t_c's angry face pokes out of the bush.]",
             "Ugh! You're so boring. Maybe I should have listened when r_c:0 told me not to talk to you.",
-            "[t_c runs away before r_c:0 can chastise {PRONOUN/t_c/object} for speaking with you."
+            "[You catch r_c:0 looking your way. In a flash, t_c is gone.]"
         ],
         "talk_to": [
             "What? Does r_c:0 know I'm talking to you? Well, not <i>exactly<i/>...",
             "[t_c looks for r_c:0 across the camp. When r_c:0 sees t_c, {PRONOUN/r_c:0/subject} {VERB/r_c:0/don't/doesn't} look happy...]",
             "Well, y_c, looks like I gotta go! I'll visit ya tomorrow!!",
-            "[t_c runs away before r_c:0 can chastise {PRONOUN/t_c/object} for speaking with you."
+            "[Before r_c:0 can scold {PRONOUN/t_c/object} for talking to you, t_c darts away.]"
         ]
     },
     "rebellious_kitten_ant3": {
@@ -25828,8 +25828,8 @@
             }
         },
         "intro": [
-            "[You watch as t_c's foot gets caught in a dip in the sand and {PRONOUN/t_c/subject} unceremoniously {VERB/t_c/fall/falls} flat on {PRONOUN/t_c/poss} face.}",
-            "[t_c pauses for a just a moment before breaking out in tears, running off to hide in the nursery.]"
+            "[You see t_c trip over a ridge of sand and land hard on {PRONOUN/t_c/poss} chin.]",
+            "[For a heartbeat t_c sits very still. Then comes a loud wail and a rush of tiny paws back to the nursery.]"
         ]
     },
     "sandtrip_kit_avix2": {
@@ -25862,8 +25862,8 @@
             }
         },
         "intro": [
-            "[You watch as t_c's foot gets caught in a dip in the sand and {PRONOUN/t_c/subject} unceremoniously {VERB/t_c/fall/falls} flat on {PRONOUN/t_c/poss} face.}",
-            "[Despite {PRONOUN/t_c/poss} size, the trip hardly hinders {PRONOUN/t_c/object}. {PRONOUN/t_c/subject/CAP} saunter off with the confidence of an apprentice after their first successful hunt.]"
+            "[You watch t_c tumble head over tail down a little slope of sand.]",
+            "[Up pops t_c, strutting away with all the pride of an apprentice carrying a first catch.]"
         ]
     },
     "sandtrip_kit_avix3": {
@@ -25896,8 +25896,8 @@
             }
         },
         "intro": [
-            "[You watch as t_c's foot gets caught in a dip in the sand and {PRONOUN/t_c/subject} unceremoniously {VERB/t_c/fall/falls} flat on {PRONOUN/t_c/poss} face.}",
-            "[{PRONOUN/t_c/subject/CAP} {VERB/t_c/sit/sits} in the sand and {VERB/t_c/sniffle/sniffles}, but soon {PRONOUN/t_c/subject}{VERB/t_c/'re/'s} distracted and {VERB/t_c/are/is} back up and running.]"
+            "[Just as you move to catch t_c, the sand gives way under {PRONOUN/t_c/poss} paws.]",
+            "[A few sniffs, a shake of the head, and t_c is off again after a fluttering leaf.]"
         ]
     },
     "sh_dfkit_avix1": {
