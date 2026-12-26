@@ -183,7 +183,18 @@ def install(cls, owner, game):
                 screen.cat_to_murder = None
             screen.screen_switches()
             return False
-        return native_action(screen, new_mentor, accomplice, accompliced)
+        victim = screen.cat_to_murder
+        leader = getattr(victim.status, "is_leader", False)
+        history = game.clan.your_cat.history
+        before = len((history.murder or {}).get("is_murderer", ())) if leader else 0
+        result = native_action(screen, new_mentor, accomplice, accompliced)
+        if leader:
+            for row in (history.murder or {}).get("is_murderer", ())[before:]:
+                if str(row.get("victim")) == str(victim.ID):
+                    row["leader_victim"] = True
+                    if not victim.dead:
+                        row["attempted"] = True
+        return result
 
     def selected(native, field):
         @wraps(native)
@@ -210,4 +221,7 @@ def install(cls, owner, game):
     cls.get_accomplice_chance, cls.change_cat = calculate_willingness, act
     cls.update_selected_cat = selected(cls.update_selected_cat, "selected_info")
     cls.update_selected_cat2 = selected(cls.update_selected_cat2, "selected_info_acc")
+    if hasattr(cls, "handle_event"):
+        from . import forest_plot
+        forest_plot.install(cls, owner, game)
     cls._ww_murder_actions = True

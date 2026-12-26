@@ -1,8 +1,11 @@
+from wilder_worlds_core.litter_news import joined_names
 from .war_command import state as brook_dw_state
 from .war_command_rules import (
     brook_dw_save,
     brook_dw_notice,
     brook_dw_commander,
+    record_of_crimes,
+    brook_dw_command_score,
     brook_dw_deputy,
 )
 from .war import kill as brook_dw_kill
@@ -46,8 +49,27 @@ def brook_dw_aligned(cat):
     )
 
 
-def brook_dw_forces(owner, game, group=FOUNDING_GROUP):
+def host(owner, game, dark_group):
+    """Compare the whole host with the combined population before committing a force."""
     import math
+    from wilder_worlds_core.hearing_jurisdiction import current_group
+
+    living = recruits = 0
+    spirits = []
+    for cat in owner.all_cats_list:
+        if getattr(cat, "example", False) or not available(cat):
+            continue
+        if cat.dead:
+            if cat.status.group == dark_group and cat.moons >= 6:
+                spirits.append(cat)
+        elif current_group(cat, game.clan):
+            living += 1
+            if cat.joined_df and cat.moons >= 6 and not cat.not_working():
+                recruits += 1
+    return living, recruits, spirits, max(8, math.ceil(living * 0.75))
+
+
+def brook_dw_forces(owner, game, group=FOUNDING_GROUP):
 
     target = Target(game, group)
     clan = [c for c in owner.all_cats_list if available(c) and target.member(c)]
@@ -70,8 +92,37 @@ def brook_dw_forces(owner, game, group=FOUNDING_GROUP):
         for c in clan
         if c.moons >= 6 and (not c.joined_df or c in officers) and (not c.not_working())
     ]
-    required = max(8, math.ceil(len(clan) * 0.75))
+    required = 2  # A local force must be able to fill both offices.
     return (clan, attackers, local, defenders, required)
+
+
+def successors(target, owner):
+    from wilder_worlds_core.services import rank
+
+    officers = target.officers(owner)
+    pool = [cat for cat in owner.all_cats_list
+            if available(cat) and target.member(cat) and cat not in officers
+            and cat.moons >= 12 and not getattr(cat, "example", False)
+            and not cat.status.is_exiled(target.group) and not cat.status.is_lost(target.group)
+            and rank(cat) in ("warrior", "mediator", "medicine cat", "queen", "elder")]
+    return sorted(pool, key=lambda c: (bool(c.joined_df), record_of_crimes(c)[0],
+                                      brook_dw_command_score(c), str(c.ID)), reverse=True)
+
+
+def choose_successors(pool, plan, commander):
+    picks = {}
+    if commander and plan.get("ordered_by") == commander.ID:
+        picks = {c.ID: c for c in pool}
+    leader = picks.get(plan.get("leader")) or pool[0]
+    deputy = picks.get(plan.get("deputy"))
+    if deputy is None or deputy is leader:
+        deputy = next(c for c in pool if c is not leader)
+    return leader, deputy
+
+
+def can_march(target, local, defenders, pool):
+    return (not target.at_war() and len(pool) >= 2 and bool(defenders)
+            and sum(c.moons >= 12 for c in local) >= 2)
 
 
 def brook_dw_global_officer(cat):
@@ -113,11 +164,11 @@ def brook_dw_oust(cat, killer, game, rng, rank, record):
             cat.pelt.scars.append("BOTHBLIND")
         cat.pelt.rebuild_sprite = True
         cat.rank_change(rank.ELDER)
-        text = f"{cat.name} was blinded in the fighting and forced to remain in the Clan as an elder under {killer.name}."
+        text = f"{cat.name} was blinded in the fighting and forced to remain in the Clan as an elder."
         cat.history.add_scar(text, other_cat=killer)
     else:
         cat.rank_change(rank.WARRIOR)
-        text = f"{cat.name} was stripped of office and forced to serve as an ordinary warrior under {killer.name}."
+        text = f"{cat.name} was stripped of office and forced to serve as an ordinary warrior."
     record(
         [cat, killer],
         game.clan.age,
@@ -229,7 +280,7 @@ def brook_dw_trigger_chance(commander):
         chance += 0.015
     chance += min(1, max(0, float(commander.experience)) / 400) * 0.015
     chance += (
-        min(5, len((commander.history.murder or {}).get("is_murderer", []))) * 0.004
+        min(5, record_of_crimes(commander)[0]) * 0.004
     )
     if (
         getattr(commander.personality, "lawfulness", 8) <= 4
@@ -237,6 +288,38 @@ def brook_dw_trigger_chance(commander):
     ):
         chance += 0.01
     return min(0.07, chance)
+
+
+def battle_sample(fighters, rate, rng):
+    """Roll for the fractional casualty instead of always rounding a small force up."""
+    expected = len(fighters) * rate
+    count = int(expected)
+    fraction = expected - count
+    if fraction and rng.random() < fraction:
+        count += 1
+    return rng.sample(fighters, k=count)
+
+
+def battle_wounds(wounded, rng):
+    """Keep serious injuries possible even in a small skirmish."""
+    for cat in wounded:
+        roll = rng.random()
+        if roll < 0.25:
+            yield cat, "broken bone", "severe", "broke a bone"
+        elif roll < 0.60:
+            yield cat, "sprain", "major", "suffered a sprain"
+        else:
+            yield cat, "bruises", "minor", "escaped with bruises"
+
+
+def battle_names(cats):
+    return joined_names([str(cat.name) for cat in cats])
+
+
+def spirit_report(killer, lost):
+    names = battle_names(lost)
+    fate = "Their spirit fades" if len(lost) == 1 else "Their spirits fade"
+    return f"{killer.name} strikes down {names} in the fighting. {fate} forever."
 
 
 def brook_dw_battle(
@@ -255,29 +338,26 @@ def brook_dw_battle(
     record = target.recorder(record)
     clan, attackers, local, defenders, required = brook_dw_forces(owner, game, group)
     commander = owner.fetch_cat(state["commander_id"])
-    adults = [c for c in local if c.moons >= 12]
-    if len(attackers) < required or len(adults) < 2 or len(defenders) < 2:
+    pool = successors(target, owner)
+    population, recruits, army, threshold = host(owner, game, dark_group)
+    if (not commander or not can_march(target, local, defenders, pool)
+            or len(army) + recruits < threshold):
         brook_dw_notice(
-            "The Dark Forest offensive disperses before battle; its living recruits can no longer sustain the attack.",
+            "The Dark Forest offensive falls apart before its forces can strike.",
             [commander] + local,
             game,
             record,
             "dark_forest_campaign_aborted",
-            {"required": required, "living_attackers": len(attackers)},
+            {"required": threshold, "living_attackers": recruits, "spirits": len(army)},
         )
         state["campaign"] = None
         return
     old_leader, old_deputy = target.officers(owner)
-    spirits = [
-        c
-        for c in owner.all_cats_list
-        if available(c)
-        if c.dead
-        and c.status.group == dark_group
-        and (c.moons >= 6)
-        and (not (c.history.beginning or {}).get("brook_soul_lost"))
-        and (brook_dw_own_dead(c, game, group) or brook_dw_global_officer(c))
-    ]
+    # Commit a detachment. Other spirits remain available for later campaigns.
+    spirits = [c for c in army if brook_dw_own_dead(c, game, group) or brook_dw_global_officer(c)]
+    reserves = [c for c in army if c not in spirits]
+    if reserves:
+        spirits.extend(rng.sample(reserves, k=min(len(reserves), len(clan))))
     import math
 
     star_patrol = []
@@ -292,7 +372,8 @@ def brook_dw_battle(
         and brook_dw_own_dead(c, game, group)
     ]
     if (
-        len(attackers) + len(spirits) >= math.ceil(1.5 * len(clan))
+        (recruits + len(army) >= math.ceil(1.5 * population)
+         or len(attackers) + len(spirits) >= math.ceil(1.5 * len(clan)))
         and star_candidates
         and (rng.random() < 0.35)
     ):
@@ -335,31 +416,28 @@ def brook_dw_battle(
         "cooldown_moons": 60,
     }
     narrative = []
-    wounded = rng.sample(
-        attackers + defenders, k=math.ceil(0.8 * len(attackers + defenders))
-    )
-    for cat in wounded:
-        brook_dw_injure(cat)
+    wounded = battle_sample(attackers + defenders, 0.8, rng)
+    injuries = {}
+    for cat, injury, severity, description in battle_wounds(wounded, rng):
+        if injury not in cat.injuries:
+            cat.get_injured(injury, event_triggered=True, lethal=False, severity=severity)
+        injuries.setdefault(description, []).append(cat)
         record(
             [cat],
             game.clan.age,
             game.clan.name,
             "dark_forest_battle_injury",
-            f"{cat.name} suffered a severe broken bone while fighting in the Dark Forest battle.",
+            f"{cat.name} {description} in the Dark Forest battle.",
             {
-                "injury": "broken bone",
-                "severity": "severe",
+                "injury": injury,
+                "severity": severity,
                 "side": "dark_forest" if cat in attackers else "clan",
             },
         )
     spirit_killer = max(defenders, key=lambda c: (float(c.experience), str(c.ID)))
-    destroyed = rng.sample(spirits, k=math.ceil(0.85 * len(spirits)))
+    destroyed = battle_sample(spirits, 0.85, rng)
     for spirit in destroyed:
-        narrative.append(
-            brook_dw_soul_loss(
-                spirit, spirit_killer, owner, game, unknown_group, record
-            )
-        )
+        brook_dw_soul_loss(spirit, spirit_killer, owner, game, unknown_group, record)
     if state.get("commander_id") in {c.ID for c in destroyed}:
         state["commander_id"] = None
     if state.get("dark_deputy_id") in {c.ID for c in destroyed}:
@@ -381,14 +459,10 @@ def brook_dw_battle(
             f"{spirit.name} escaped the battle as a torn and weakened spirit.",
             {"severity": "severe", "soul_lost": False},
         )
-    star_lost = rng.sample(
-        star_patrol, k=math.ceil((0.65 if dark_wins else 0.4) * len(star_patrol))
-    )
+    star_lost = battle_sample(star_patrol, 0.65 if dark_wins else 0.4, rng)
     star_killer = max(local, key=lambda c: float(c.experience))
     for spirit in star_lost:
-        narrative.append(
-            brook_dw_soul_loss(spirit, star_killer, owner, game, unknown_group, record)
-        )
+        brook_dw_soul_loss(spirit, star_killer, owner, game, unknown_group, record)
     for spirit in star_patrol:
         if spirit in star_lost:
             continue
@@ -407,32 +481,40 @@ def brook_dw_battle(
             {"severity": "severe", "soul_lost": False},
         )
     brook_dw_guides(owner, game, dark_group, star_group, record)
+    # Keep the full history and genealogy, including when the commander was the player.
+    for lost in destroyed + star_lost:
+        lost.set_faded()
+        lost._ww_battle_faded = True
     details.update(
         {
             "spirit_participant_ids": [c.ID for c in spirits],
             "soul_lost_ids": [c.ID for c in destroyed],
-            "injured_living_ids": [c.ID for c in wounded],
             "starclan_participant_ids": [c.ID for c in star_patrol],
             "starclan_soul_lost_ids": [c.ID for c in star_lost],
         }
     )
     if dark_wins:
-        victor = max(adults, key=lambda c: (float(c.experience), str(c.ID)))
-        deputy = max(
-            (c for c in adults if c.ID != victor.ID),
-            key=lambda c: (float(c.experience), str(c.ID)),
-        )
+        victor, deputy = choose_successors(pool, state["campaign"], commander)
         narrative.append(
-            f"The Dark Forest invades {target.name}Clan and defeats its defenders. {victor.name}, the most experienced attacking Clanmate, seizes command."
+            f"The Dark Forest breaks through {target.name}Clan’s last line of defence."
         )
+        from wilder_worlds_core.leader_lives import counter
+
+        fallen_officers = []
         for officer in (old_leader, old_deputy):
             if officer and officer not in (victor, deputy):
-                narrative.append(
-                    brook_dw_oust(officer, victor, game, rng, rank, record)
-                )
+                multiple_lives = officer.status.is_leader and counter(officer, game).remaining > 1
+                account = brook_dw_oust(officer, local[0], game, rng, rank, record)
+                # An officer who lost several lives has a separate account of the attack.
+                if officer.dead and not multiple_lives:
+                    fallen_officers.append(officer)
+                else:
+                    narrative.append(account)
+        if fallen_officers:
+            narrative.append(f"{local[0].name} kills {battle_names(fallen_officers)} in the fight to seize power.")
         target.replace_officers(victor, deputy, owner, rank)
         narrative.append(
-            f"{victor.name} takes the leadership and chooses fellow Dark Forest attacker {deputy.name} as deputy. The former deputy does not inherit the leadership."
+            f"Under {commander.name}’s orders, {victor.name} takes the leadership and {deputy.name} becomes deputy."
         )
         details.update(
             {
@@ -451,33 +533,29 @@ def brook_dw_battle(
         )
         killer = max(defenders, key=lambda c: (float(c.experience), str(c.ID)))
         punishments = []
+        killed, exiled, shunned = [], [], []
         for rebel in local:
             if rng.random() < 0.25:
-                narrative.append(
-                    brook_dw_kill(
-                        rebel,
-                        killer,
-                        game,
-                        record,
-                        "The invading force was defeated.",
-                        murder=False,
-                    )
-                )
+                brook_dw_kill(rebel, killer, game, record, "The invading force was defeated.", murder=False)
+                killed.append(rebel)
                 punishments.append({"id": rebel.ID, "outcome": "killed"})
             else:
                 brook_dw_injure(rebel)
                 if rng.random() < 0.4:
+                    exiled.append(rebel)
                     rebel.exile()
                     outcome = "severely_injured_exiled"
                     line = f"{rebel.name} is severely injured and exiled for fighting against the Clan."
                 else:
+                    shunned.append(rebel)
                     if not rebel.status.is_shunned():
                         rebel.status.shun_from_group(
                             group_ID=str(rebel.status.group_ID)
                         )
                     outcome = "severely_injured_shunned"
                     line = f"{rebel.name} is severely injured and shunned by the Clan they betrayed."
-                narrative.append(line)
+                if rebel not in wounded:
+                    wounded.append(rebel)
                 punishments.append({"id": rebel.ID, "outcome": outcome})
                 record(
                     [rebel, killer],
@@ -487,18 +565,26 @@ def brook_dw_battle(
                     line,
                     {"outcome": outcome},
                 )
+        if killed:
+            narrative.append(f"{killer.name} kills {battle_names(killed)} as the invaders retreat.")
+        for cats, action in ((exiled, "exiles"), (shunned, "shuns")):
+            if cats:
+                narrative.append(f"The Clan {action} {battle_names(cats)} for their betrayal.")
         details["punishments"] = punishments
+    details["injured_living_ids"] = [c.ID for c in wounded]
     state["last_battle"] = game.clan.age
     state["battles"].append({"moon": game.clan.age, **details})
     state["campaign"] = None
-    if wounded:
-        narrative.append(
-            "Most living fighters were injured: "
-            + ", ".join((str(c.name) for c in wounded))
-            + "."
-        )
+    # Group within this battle and cause only. Each cat keeps its own history above.
+    for killer, lost in ((spirit_killer, destroyed), (star_killer, star_lost)):
+        if lost:
+            narrative.append(spirit_report(killer, lost))
+    for description, cats in injuries.items():
+        survivors = [cat for cat in cats if not cat.dead]
+        if survivors:
+            narrative.append(f"{battle_names(survivors)} {description}.")
     brook_dw_notice(
-        " ".join(narrative),
+        "<br>".join(narrative),
         clan + attackers + spirits + star_patrol + [commander],
         game,
         record,
@@ -559,7 +645,7 @@ def brook_dark_war_month(
                     "commander_id": commander.ID if commander else None,
                 },
             )
-    elif commander:
+    elif commander and commander is not game.clan.your_cat:
         recent = [
             v
             for v in (state.get("last_start"), state.get("last_battle"))
@@ -568,18 +654,14 @@ def brook_dark_war_month(
         cooldown = not recent or moon - max(recent) >= 60
         chance = brook_dw_trigger_chance(commander)
         eligible = []
-        if cooldown:
+        _, recruits, army, threshold = host(owner, game, dark_group)
+        if cooldown and recruits + len(army) >= threshold:
             for group in sorted(groups(game.clan)):
                 target = Target(game, group)
                 clan, attackers, local, defenders, required = brook_dw_forces(
                     owner, game, group
                 )
-                if (
-                    not target.at_war()
-                    and len(attackers) >= required
-                    and len([c for c in local if c.moons >= 12]) >= 2
-                    and len(defenders) >= 2
-                ):
+                if can_march(target, local, defenders, successors(target, owner)):
                     eligible.append(
                         (target, clan, attackers, local, defenders, required)
                     )
@@ -602,7 +684,9 @@ def brook_dark_war_month(
                 {
                     "living_attackers": len(attackers),
                     "clan_population": len(clan),
-                    "required_attackers": required,
+                    "required_attackers": threshold,
+                    "total_recruits": recruits,
+                    "total_spirits": len(army),
                     "battle_moon": moon + 2,
                     "cooldown_moons": 60,
                     "monthly_trigger_chance": chance,

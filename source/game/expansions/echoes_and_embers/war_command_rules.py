@@ -57,11 +57,35 @@ def brook_dw_save(state, owner, game):
         cat.history.beginning["brook_dark_war"] = copy.deepcopy(state)
 
 
+def record_of_crimes(cat):
+    """One victim counts once, including a leader who lost several lives."""
+    from wilder_worlds_core.afterlife_deeds import COUNT
+
+    victims, leaders = set(), set()
+    for row in (cat.history.murder or {}).get("is_murderer", ()) or ():
+        if (not isinstance(row, dict) or row.get("attempted")
+                or row.get("kind") in {"attempt", "claim", "report", "accusation", "rumor", "rumour", "allegation"}
+                or any(row.get(flag) for flag in ("allegation", "alleged", "rumor", "rumour", "false_accusation"))
+                or not all(row.get(flag, True) is True for flag in ("confirmed", "success", "completed"))):
+            continue
+        victim = row.get("victim")
+        if type(victim) not in (int, str) or not str(victim).strip() or str(victim) == str(cat.ID):
+            continue
+        key = str(victim)
+        target = getattr(cat, "all_cats", {}).get(key)
+        if target is not None and not target.dead and getattr(target.status, "is_leader", False):
+            continue
+        victims.add(key)
+        if row.get("leader_victim") or (target and getattr(target.status, "is_leader", False)):
+            leaders.add(key)
+    attacks = (cat.history.beginning or {}).get(COUNT, 0)
+    other = max(0, attacks - len(victims)) if type(attacks) is int else 0
+    return len(victims), len(leaders), other
+
+
 def brook_dw_command_score(cat):
-
-    crimes = (cat.history.murder or {}).get("is_murderer", [])
-
-    return float(cat.experience) + 75 * len(crimes)
+    kills, leaders, other = record_of_crimes(cat)
+    return float(cat.experience) + 150 * kills + 100 * leaders + 15 * min(other, 10)
 
 
 def brook_dw_notice(text, cats, game, record, kind, details=None):
@@ -135,7 +159,7 @@ def brook_dw_commander(state, owner, game, dark_group, record, *, inherited=Fals
     spirits = [c for c in eligible if c.dead]
 
     max_crimes = max(
-        (len((c.history.murder or {}).get("is_murderer", [])) for c in spirits),
+        (record_of_crimes(c)[0] for c in spirits),
         default=0,
     )
 
@@ -146,7 +170,7 @@ def brook_dw_commander(state, owner, game, dark_group, record, *, inherited=Fals
         for c in eligible
         if c.dead
         or (
-            len((c.history.murder or {}).get("is_murderer", []))
+            record_of_crimes(c)[0]
             >= max(5, max_crimes * 3 + 3)
             and brook_dw_command_score(c) >= max(1000, max_score * 2)
         )
@@ -183,7 +207,7 @@ def brook_dw_commander(state, owner, game, dark_group, record, *, inherited=Fals
         chosen.history.beginning["brook_dark_commander"] = True
 
     if chosen and not inherited:
-        crimes = len((chosen.history.murder or {}).get("is_murderer", []))
+        crimes = record_of_crimes(chosen)[0]
 
         text = (
             f"{chosen.name} assumes command of the Dark Forest, respected for their battle experience"
@@ -198,9 +222,7 @@ def brook_dw_commander(state, owner, game, dark_group, record, *, inherited=Fals
             "dark_forest_commander",
             {
                 "experience": chosen.experience,
-                "recorded_murders": len(
-                    (chosen.history.murder or {}).get("is_murderer", [])
-                ),
+                "recorded_murders": crimes,
                 "selection_score": brook_dw_command_score(chosen),
                 "previous_commander_id": old.ID if old else None,
             },

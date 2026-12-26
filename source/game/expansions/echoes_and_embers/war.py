@@ -10,7 +10,8 @@ def kill(cat, killer, game, record, reason, murder=True):
     mentorship.require(
         getattr(game, encounters.BUSY, False), "Dark Forest war is not resolving"
     )
-    lives = counter(cat, game).remaining if cat.status.is_leader else 0
+    leader = cat.status.is_leader
+    lives = counter(cat, game).remaining if leader else 0
     if cat.status.is_leader:
         counter(cat, game).remaining = 0
     text = (
@@ -25,6 +26,8 @@ def kill(cat, killer, game, record, reason, murder=True):
     record_conflict(cat)
     if murder:
         killer.history.add_murder(killer.ID, cat)
+        if leader:
+            killer.history.murder["is_murderer"][-1]["leader_victim"] = True
         killer.history.reveal_murder(cat, killer.ID, clan_reveal=True)
     record(
         [cat, killer],
