@@ -23,6 +23,76 @@ ROLE_ANCHORS = {"deputies": (126, 150), "medicine": (228, 158)}
 INTERACTION_ANCHORS = ((155, 169), (225, 172), (182, 201), (259, 205))
 
 
+def clustered(report, positions, player_id, companion):
+    """Arrange the crowd in loose knots without changing the saved island grid."""
+    rng = Random(f"{report['id']}|clearing")
+    placed = {}
+    partners = {}
+    for pair in report.get("seating_connections", ()):
+        if len(pair) != 2:
+            continue
+        a, b = pair
+        if player_id in pair or a in partners or b in partners or a == b:
+            continue
+        if all(i in positions and positions[i]["zone"] != "leaders" for i in pair):
+            partners[a], partners[b] = b, a
+
+    def clearance(x, y, ignore=None):
+        return min(((x - px)**2 + (y - py)**2 for i, (px, py) in placed.items()
+                    if i != ignore), default=9999)
+
+    for i, p in positions.items():
+        if p["zone"] == "leaders":
+            placed[i] = p["x"], p["y"]
+
+    def next_to(friend):
+        a, b = placed[friend]
+        choices = [(a + dx, b + dy) for dx in (-9, 9) for dy in (-4, 2, 4)]
+        rng.shuffle(choices)
+        return max(choices, key=lambda point: clearance(*point, ignore=friend))
+
+    # Seat the player last. Choosing someone mustn't reshuffle the crowd.
+    order = [i for i in positions if i != player_id]
+    if player_id in positions:
+        order.append(player_id)
+    for i in [*partners, *order]:
+        if i in placed:
+            continue
+        if i == player_id and companion in placed:
+            placed[i] = next_to(companion)
+            continue
+        p = positions[i]
+        bx, by = p["base"]
+        x = max(32, min(319, round(.63 * p["x"] + .37 * bx) + rng.randint(-4, 4)))
+        y = round(.63 * p["y"] + .37 * by) + rng.randint(-4, 4)
+        # Keep paws on dry ground below the pool and off the leaders' rock.
+        if 107 < x < 230:
+            y = max(y, 146)
+        y = max(119, min(250, y))
+        best = None
+        for radius in range(0, 46, 3):
+            for _ in range(6 if radius else 1):
+                a = x + rng.randint(-radius, radius)
+                b = y + rng.randint(-radius, radius)
+                if not (32 <= a <= 319 and 118 <= b <= 252) or (107 < a < 230 and b < 144):
+                    continue
+                score = clearance(a, b)
+                if best is None or score > best[0]:
+                    best = score, a, b
+                if score >= 12**2:
+                    break
+            if best and best[0] >= 12**2:
+                break
+        _, a, b = best
+        placed[i] = a, b
+        other = partners.get(i)
+        if other:
+            placed[other] = next_to(i)
+    for i, (x, y) in placed.items():
+        positions[i].update(x=x, y=y)
+    return positions
+
+
 def layout(report):
     attendance = report.get("attendance", {})
     roster = {

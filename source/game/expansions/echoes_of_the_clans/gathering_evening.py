@@ -5,7 +5,7 @@ from random import Random
 from dialogue.voices import temperament
 from wilder_worlds_core.services import history_beginning
 from . import clearing
-from .island import layout
+from .island import clustered, layout
 
 KEY = "ww_gathering_evening"
 
@@ -72,17 +72,7 @@ def sweethearts(player, cat):
 def places(report, player, seat):
     positions = {i: dict(pos) for i, pos in layout(report)["placements"].items()}
     target = seat.get("friend")
-    if target not in positions or player.ID not in positions:
-        return positions
-    # Move into the closest ground space without moving a leader off the perch.
-    dest = positions[target]
-    options = [i for i, p in positions.items() if i != target and p["zone"] != "leaders"]
-    if options and positions[player.ID]["zone"] != "leaders":
-        nearest = min(options, key=lambda i: distance(positions[i], dest))
-        for axis in ("x", "y"):
-            a, b = positions[player.ID], positions[nearest]
-            a[axis], b[axis] = b[axis], a[axis]
-    return positions
+    return clustered(report, positions, player.ID, target)
 
 
 def distance(a, b):

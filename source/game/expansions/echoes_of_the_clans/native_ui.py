@@ -198,7 +198,7 @@ def gathering_floor(game, scene, row):
     faces = [cat for cat in faces if cat is not None]
     for n, cat in enumerate(faces):
         from scripts.cat.sprites.display_sprites import generate_sprite
-        portrait = ui.portrait(window, cat, 380 - 61 * len(faces) + n * 122, 75, 118)
+        portrait = ui.portrait(window, cat, 321 + (2*n - len(faces) + 1)*37, 75, 118)
         if cat.not_working():
             portrait.set_image(generate_sprite(cat, disable_sick_sprite=True))
     panel = ui.panel(window, (20, 200, 722, 368))
@@ -224,7 +224,7 @@ def active(
     row = evening.evening(player, report)
     before = not row.get("finished") and not report.get("resolved") and report.get("attended", True)
     if before and row:
-        view = "news"
+        view = "island" if view == "seated" else "news"
     window = gv_window((6, 6, 788, 688), "Gathering")
     scene = dict(
         id=report["id"],
@@ -253,9 +253,9 @@ def active(
     x = ACTIVE_CONTENT_X
     for (key, label, style), width in zip(tabs, ACTIVE_TAB_WIDTHS):
         button = gv_button(window, (x, 42, width, 30), label, style=style)
-        scene["tabs"][id(button)] = key
+        scene["tabs"][id(button)] = "seated" if before and row and key == "island" else key
         scene["tab_buttons"][key] = button
-        if key == view or (before and row):
+        if key == view or (before and row and key == "delegates"):
             button.disable()
         x += width
     scene["end"] = gv_button(window, (300, ACTIVE_FOOTER_Y, 200, 32), "End Gathering")
@@ -266,7 +266,11 @@ def active(
             label = "Review news" if row["step"] >= count else "Next speaker" if row["step"] else "Hear the leaders"
             if row["step"] < 0:
                 label = "Listen in"
-            scene["floor_action"] = "next"
+            if view == "island":
+                label = "Back to Gathering"
+                scene["floor_action"] = "resume"
+            else:
+                scene["floor_action"] = "next"
         elif view == "news":
             label = "Sit on my own"
             scene["floor_action"] = "alone"
@@ -479,9 +483,7 @@ def sprite(scene, container, cat, x, y, size=45, *, paw_anchor=False):
     image = cat.sprite.copy()
 
     mask = None if scene["view"] == "delegates" else cat.sprite_mask
-    from .attendance import grieving_official
-
-    if grieving_official(cat):
+    if cat.not_working():
         from scripts.cat.sprites.display_sprites import generate_sprite
 
         image = generate_sprite(cat, disable_sick_sprite=True)
@@ -502,6 +504,7 @@ def sprite(scene, container, cat, x, y, size=45, *, paw_anchor=False):
         manager=MANAGER,
         container=container,
         starting_height=2 + max(0, int(y) // 25),
+        mask_padding=0 if paw_anchor else None,
     )
     scene["cat_ids"][id(button)] = str(cat.ID)
     scene["cat_ids"][id(button.button)] = str(cat.ID)
@@ -544,11 +547,10 @@ def island_view(game, scene):
 
     player = game.clan.your_cat
     placements = places(report, player, evening(player, report))
-    ground_size = 32 if len(placements) > 60 else 36
     for identifier, pos in sorted(placements.items(), key=lambda item: item[1]["y"]):
         x = artwork.x + round((pos["x"] - crop.x) * artwork.width / crop.width)
         y = artwork.y + round((pos["y"] - crop.y) * artwork.height / crop.height)
-        size = 40 if pos["zone"] == "leaders" else ground_size
+        size = 42 if pos["zone"] == "leaders" else 40
         sprite(
             scene,
             scene["window"],
@@ -570,7 +572,9 @@ def island_view(game, scene):
         + str(calendar_moon(game.clan, report["moon"]))
         + " - "
         + str(len(gv_ids(report)))
-        + (" cats • Talk to cats before choosing your seat" if scene.get("floor_action") else " cats • Choose a cat to talk"),
+        + (" cats • The Clans settle down to listen" if scene.get("floor_action") == "resume"
+           else " cats • Talk to cats before choosing your seat" if scene.get("floor_action")
+           else " cats • Choose a cat to talk"),
         True,
     )
 
