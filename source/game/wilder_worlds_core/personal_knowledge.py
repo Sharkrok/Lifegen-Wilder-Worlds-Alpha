@@ -57,8 +57,9 @@ def learn(cat, topics, moon, source, details, *, preserve_history=False):
             pending = True
     if not pending:
         return False
-    book = dict(beginning or {}) if preserve_history else deepcopy(beginning or {})
-    value = deepcopy(book.get(KEY, {})) if preserve_history else book.get(KEY, {})
+    book = dict(beginning or {})
+    value = dict(current)
+    value["known"] = dict(current.get("known", {}))
     if (
         not isinstance(value, dict)
         or type(value.get("version", 1)) is not int
@@ -77,6 +78,8 @@ def learn(cat, topics, moon, source, details, *, preserve_history=False):
     for topic in topics:
         row = value["known"].setdefault(topic, dict(learned_moon=moon, sources={}))
         if source not in row["sources"]:
+            row = value["known"][topic] = dict(row)
+            row["sources"] = dict(row["sources"])
             row["sources"][source] = deepcopy(details)
             changed = True
     if changed:

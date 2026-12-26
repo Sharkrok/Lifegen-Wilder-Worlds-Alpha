@@ -196,12 +196,18 @@ def savepoint(
     )
     if any(owner.all_cats.get(cat.ID) is not cat for cat in history_cats):
         raise ValueError("The action history holders are no longer registered.")
+    from .read_queries import patrol_batch
+
+    automatic = patrol_batch() is not None or getattr(game, "_ww_weekly_turn_processing", False)
+    history_snapshot = graph.history if automatic else graph.object
+    saved_histories = {id(cat) for cat in history_cats}
     for cat in history_cats:
-        graph.object(cat.history)
+        history_snapshot(cat.history)
     for cat in scoped:
         graph.object(cat)
+        if id(cat) not in saved_histories:
+            history_snapshot(cat.history)
         for name in (
-            "history",
             "status",
             "name",
             "pelt",

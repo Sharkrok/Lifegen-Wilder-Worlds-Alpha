@@ -17,6 +17,28 @@ class Graph:
         self._shallow = {}
         self._factories = []
 
+    def history(self, history):
+        """Checkpoint the mutable part of a patrol or meeting history."""
+        beginning = getattr(history, "beginning", None)
+        if not isinstance(beginning, dict):
+            self.object(history)
+            return
+        self.object(history, shallow_fields=("beginning",))
+        # The nested relationship transaction sees this same history again.
+        # It already has an index snapshot and the mutable rows below.
+        self.seen.add(id(vars(history)))
+        # These actions append life events, and publish new knowledge and
+        # map records by replacement. Roll back the index and list themselves.
+        # Keep tracing unfinished, unversioned and other live records.
+        for key, value in beginning.items():
+            if key == "brook_life_events" and isinstance(value, list):
+                self.shallow(value)
+            elif (key in ("brook_pois", "ww_residence_maps", "brook_personal_knowledge")
+                  and isinstance(value, dict) and value.get("version") == 1):
+                self.shallow(value)
+            else:
+                self.visit(value)
+
     def relationships(self, cat):
         # Logs and interactions can lead back to other cats. Keep those references
         # and save just the containers that a relationship change can mutate.
