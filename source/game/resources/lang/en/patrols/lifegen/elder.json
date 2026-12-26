@@ -309,7 +309,7 @@
         "min_max_status": {},
         "frequency": 4,
         "intro_text": "You wake up from a nightmare, your heart racing and your eyes wide. You have no idea what spurred on said nightmare, but you're unable to go back to sleep with it still whirling in your mind. You quickly leave the den, deciding to take a walk outside for a little while, though you soon start to hear rustling in the bushes.",
-        "decline_text": "Yeah, no, that's too much for you. You return to camp, even more freaked out then you were before, and unable to go back to sleep.",
+        "decline_text": "You turn back for camp. Even curled up in your nest, you prick your ears at every rustle.",
         "chance_of_success": 50,
         "success_outcomes": [
             {

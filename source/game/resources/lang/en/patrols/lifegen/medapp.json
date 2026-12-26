@@ -138,7 +138,7 @@
         ],
         "fail_outcomes": [
             {
-                "text": "You struggle to find the correct herbs and accidently pick a few wrong ones. Your mentor corrects you, reminding you to be patient and observant.",
+                "text": "Your mentor nudges a few leaves out of your bundle. Side by side, the two plants look quite different. How did you miss that?",
                 "exp": 0,
                 "frequency": 4
             }

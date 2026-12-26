@@ -437,7 +437,7 @@
         "types": [
             "general"
         ],
-        "event": "You strike out on your own today with pep in your step. However, it's not long at all before you catch r_c:1 clumsily tracking you. You are quick to confront r_c:2 and scold {PRONOUN/r_c:2/object} to StarClan and back for {PRONOUN/r_c:2/poss} lack of skill. If {PRONOUN/r_c:2/subject} {VERB/r_c:0/were/was} going to track you, {PRONOUN/r_c:2/subject} should have at least done it well."
+        "event": "You strike out on your own today with pep in your step. However, it's not long at all before you catch r_c:1 clumsily tracking you. You are quick to confront r_c:2 and scold {PRONOUN/r_c:2/object} to StarClan and back for {PRONOUN/r_c:2/poss} lack of skill. If {PRONOUN/r_c:2/subject} {VERB/r_c:2/were/was} going to track you, {PRONOUN/r_c:2/subject} should have at least done it well."
     },
     "stable24": {
         "cats": {

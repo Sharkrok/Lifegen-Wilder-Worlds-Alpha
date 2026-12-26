@@ -1986,7 +1986,7 @@
                 "frequency": 1
             },
             {
-                "text": "s_c is a fantastic hunter, and p_l isn't shy about telling {PRONOUN/s_c/object} so. {PRONOUN/p_l/subject/CAP} {VERB/s_c/blush/blushes}, but {VERB/s_c/work/works} through it, showing p_l how to hold {PRONOUN/p_l/poss} balance on a branch so stably {PRONOUN/p_l/subject}'ll be able to nap while waiting to ambush prey below.",
+                "text": "s_c is a fantastic hunter, and p_l isn't shy about telling {PRONOUN/s_c/object} so. {PRONOUN/s_c/subject/CAP} {VERB/s_c/blush/blushes}, but {VERB/s_c/work/works} through it, showing p_l how to hold {PRONOUN/p_l/poss} balance on a branch so stably {PRONOUN/p_l/subject}'ll be able to nap while waiting to ambush prey below.",
                 "exp": 10,
                 "stat_skill": [
                     "HUNTER,3"

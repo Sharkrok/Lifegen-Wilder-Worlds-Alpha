@@ -12752,7 +12752,7 @@
             "failed_murder"
         ],
         "frequency": 4,
-        "event_text": "r_c doesn't understand why the spirits seem so agitated whenever {PRONOUN/r_c/poss}{VERB/r_c/'re/'s} with m_c.",
+        "event_text": "r_c doesn't understand why the spirits seem so agitated whenever {PRONOUN/r_c/subject}{VERB/r_c/'re/'s} with m_c.",
         "m_c": {},
         "r_c": {
             "skill": ["GHOST,2"]

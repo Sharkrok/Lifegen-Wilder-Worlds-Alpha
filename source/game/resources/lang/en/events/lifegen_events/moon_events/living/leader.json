@@ -518,7 +518,7 @@
         "types": [
             "general"
         ],
-        "event": "r_c:1 is clearly starstruck by you. You wonder if that will change as {PRONOUN/r_c:1/subject} {VERB/r_c:0/grow/grows} older."
+        "event": "r_c:1 is clearly starstruck by you. You wonder if that will change as {PRONOUN/r_c:1/subject} {VERB/r_c:1/grow/grows} older."
     },
     "neurotic34": {
         "cats": {

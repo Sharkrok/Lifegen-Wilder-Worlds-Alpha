@@ -47,7 +47,7 @@
                 "art": "gen_warrior_crouching"
             },
             {
-                "text": "Blissfully avoiding any self-reflection, s_c decides {PRONOUN/s_c/subject}{VERB/r_c/'re/'s} doing a fantastic job and that it's worthless to ever consider otherwise.",
+                "text": "Blissfully avoiding any self-reflection, s_c decides {PRONOUN/s_c/subject}{VERB/s_c/'re/'s} doing a fantastic job and that it's worthless to ever consider otherwise.",
                 "stat_trait": [
                     "oblivious",
                     "confident",
@@ -10238,7 +10238,7 @@
                 "frequency": 1
             },
             {
-                "text": "r_c shows off a technique {PRONOUN/r_c/subject}{VERB/p_l/'ve/'s} been practicing, but {PRONOUN/r_c/subject} {VERB/r_c/don't/doesn't} quite pull it off. s_c reassures {PRONOUN/r_c/object} that {PRONOUN/r_c/subject} {VERB/r_c/don't/doesn't} need to worry; practice will make perfect, and s_c is sure {PRONOUN/r_c/subject}'ll meet {PRONOUN/r_c/poss} own admirably high standards soon enough.",
+                "text": "r_c shows off a technique {PRONOUN/r_c/subject}{VERB/r_c/'ve/'s} been practicing, but {PRONOUN/r_c/subject} {VERB/r_c/don't/doesn't} quite pull it off. s_c reassures {PRONOUN/r_c/object} that {PRONOUN/r_c/subject} {VERB/r_c/don't/doesn't} need to worry; practice will make perfect, and s_c is sure {PRONOUN/r_c/subject}'ll meet {PRONOUN/r_c/poss} own admirably high standards soon enough.",
                 "exp": 20,
                 "stat_trait": [
                     "loyal",
@@ -17038,7 +17038,7 @@
                         ],
                         "amount": -5,
                         "log": {
-                            "cats_from": "cat_from and cat_to hoped to spend some quality time together, but the afternoon didn't go to plan."
+                            "cats_from": "cat_from and cat_to hoped to spend some quality time together, but the afternoon didn't go according to plan."
                         }
                     }
                 ],
@@ -21394,7 +21394,7 @@
                 "frequency": 4
             },
             {
-                "text": "s_c lashes {PRONOUN/s_c/poss} tail. Of course app1 will never be a warrior if {PRONOUN/app1/subject} {VERB/app1/think/thinks} like <i>that.</i> c_n doesn't want warriors who think like <i>that.</i> Half of glory, {PRONOUN/s_c/subject} {VERB/p_l/explain/explains}, is believing you deserve it. s_c challenges app1: focus on <i>that</i>. When s_c and app1 return to the training grounds, the other trainees notice app1 fighting with a newfound vigor.",
+                "text": "s_c lashes {PRONOUN/s_c/poss} tail. Of course app1 will never be a warrior if {PRONOUN/app1/subject} {VERB/app1/think/thinks} like <i>that.</i> c_n doesn't want warriors who think like <i>that.</i> Half of glory, {PRONOUN/s_c/subject} {VERB/s_c/explain/explains}, is believing you deserve it. s_c challenges app1: focus on <i>that</i>. When s_c and app1 return to the training grounds, the other trainees notice app1 fighting with a newfound vigor.",
                 "exp": 10,
                 "can_have_stat": [
                     "p_l"
@@ -22611,7 +22611,7 @@
                 "frequency": 4
             },
             {
-                "text": "s_c explains that doing good and upholding the Code is always going to be a struggle against evil and rule-breakers. {PRONOUN/s_c/subject/CAP} {VERB/app1/need/needs} to be powerful to enforce the Code. p_l agrees to teach {PRONOUN/s_c/object} some moves.",
+                "text": "s_c explains that doing good and upholding the Code is always going to be a struggle against evil and rule-breakers. {PRONOUN/s_c/subject/CAP} {VERB/s_c/need/needs} to be powerful to enforce the Code. p_l agrees to teach {PRONOUN/s_c/object} some moves.",
                 "exp": 10,
                 "can_have_stat": [
                     "app1"

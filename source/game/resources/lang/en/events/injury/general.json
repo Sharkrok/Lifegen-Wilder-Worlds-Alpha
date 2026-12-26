@@ -3030,7 +3030,7 @@
             "any"
         ],
         "frequency": 4,
-        "event_text": "m_c was wounded during a harsh training exercise lead by r_c.",
+        "event_text": "m_c was wounded during a harsh training exercise led by r_c.",
         "m_c": {
             "status": [
                 "apprentice",

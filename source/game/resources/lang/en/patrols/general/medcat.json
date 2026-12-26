@@ -324,7 +324,7 @@
                 "frequency": 1
             },
             {
-                "text": "s_c wasn't able to relax and kept the rest of the patrol from relaxing with all {PRONOUN/s_c/poss} {VERB/r_c/movement/movements}. The patrol returns to camp grumpy and with no herbs.",
+                "text": "s_c keeps shifting about. By the time the patrol gives up trying to rest, everyone is cross and no one has gathered any herbs.",
                 "exp": 0,
                 "stat_trait": [
                     "nervous",
@@ -4702,7 +4702,7 @@
                 "frequency": 1
             },
             {
-                "text": "r_c asks s_c if {PRONOUN/s_c/subject} {VERB/p_l/remember/remembers} story_list, a particular story the elders are fond of. s_c nods eagerly and launches into recounting it. r_c is surprised at how readily s_c recites the tale, listening to {PRONOUN/s_c/object} talk in content silence. s_c's thrilled to share {PRONOUN/s_c/poss} knowledge, and it's all too soon that they have their jaws too full of herbs to continue.",
+                "text": "r_c asks s_c if {PRONOUN/s_c/subject} {VERB/s_c/remember/remembers} story_list, a particular story the elders are fond of. s_c nods eagerly and launches into recounting it. r_c is surprised at how readily s_c recites the tale, listening to {PRONOUN/s_c/object} talk in content silence. s_c's thrilled to share {PRONOUN/s_c/poss} knowledge, and it's all too soon that they have their jaws too full of herbs to continue.",
                 "exp": 20,
                 "herbs": [
                     "random_herbs"
@@ -4936,7 +4936,7 @@
                 "frequency": 4
             },
             {
-                "text": "The two end up talking too much and fail to gather any herbs before its time to return to camp.",
+                "text": "By the time the two finish talking, they have to turn back for camp without a single herb.",
                 "exp": 0,
                 "relationships": [
                     {
@@ -11353,7 +11353,7 @@
         },
         "frequency": 4,
         "intro_text": "p_l heads out into the territory to stock up on cobwebs, something the Clan never seems to have enough of.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "The only web p_l finds is speckled with dead flies. The search will have to wait.",
         "chance_of_success": 80,
         "success_outcomes": [
             {
@@ -11412,11 +11412,11 @@
         ],
         "frequency": 4,
         "intro_text": "p_l heads out into the territory with app1, both to stock up on cobwebs and to teach the apprentice how to gather one of the Clan's most vital medical tools.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/object} also bringing {PRONOUN/p_l/poss} apprentice, and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "“Start at the edge,” p_l says. The spider starts at the other end. app1 decides to try again another day.",
         "chance_of_success": 80,
         "success_outcomes": [
             {
-                "text": "p_l finds plenty of cobwebs, gently collecting them on the ends of sticks. app1 works hard alongside {PRONOUN/p_l/object} to gather as many as {PRONOUN/app1/subject} can, p_l's eyes glittering with joy and pride as {PRONOUN/app1/subject} {VERB/p_l/work/works}.",
+                "text": "p_l finds plenty of cobwebs, gently collecting them on the ends of sticks. app1 works hard alongside {PRONOUN/p_l/object} to gather as many as {PRONOUN/app1/subject} can, p_l's eyes glittering with joy and pride as {PRONOUN/app1/subject} {VERB/app1/work/works}.",
                 "exp": 20,
                 "herbs": [
                     "cobwebs"
@@ -11526,7 +11526,7 @@
         },
         "frequency": 4,
         "intro_text": "c_n can never have enough cobwebs, p_l instructs {PRONOUN/p_l/poss} team, leading them out to search for them.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP}{VERB/p_l/'re/'s} stopped before {PRONOUN/p_l/subject} {VERB/p_l/leave/leaves} camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "A paw catches in a web and the whole thing comes away in dirty strands. The patrol heads back without it.",
         "chance_of_success": 30,
         "success_outcomes": [
             {
@@ -11699,7 +11699,7 @@
         },
         "frequency": 4,
         "intro_text": "p_l heads out on an herb-gathering patrol, searching for the evergreen, ever-reliable horsetail to harvest for the herb stores.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "A paw sinks into the mud beside the horsetail. p_l backs out while the ground still holds.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -11758,7 +11758,7 @@
         },
         "frequency": 4,
         "intro_text": "p_l heads out on an herb-gathering patrol, searching for the evergreen, ever-reliable horsetail to harvest for the herb stores. app1 trots after {PRONOUN/p_l/object}, asking {PRONOUN/p_l/object} why horsetail grows so weirdly without leaves.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind — especially when also bringing {PRONOUN/p_l/poss} apprentice — and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "“Look closely,” p_l begins. Then a call from camp cuts the lesson short, and app1 races back alongside {PRONOUN/p_l/object}.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -11907,7 +11907,7 @@
         },
         "frequency": 4,
         "intro_text": "Bringing a motley assortment of Clanmates along with {PRONOUN/p_l/object}, p_l heads out on an herb-gathering patrol, searching for the evergreen, ever-reliable horsetail to harvest for the herb stores.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP}{VERB/p_l/'re/'s} stopped before {PRONOUN/p_l/subject} {VERB/p_l/leave/leaves} camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "The patrol’s chatter falls silent at a strong whiff of fox among the horsetail. p_l leads the others away.",
         "chance_of_success": 30,
         "success_outcomes": [
             {
@@ -13956,7 +13956,7 @@
         },
         "frequency": 4,
         "intro_text": "p_l wanders off into the territory, keeping an eye out for the purple flowers that grow on betony.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "A glimpse of purple sends p_l halfway up a bank. Just a feather caught in the grass. The search can wait.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -13979,7 +13979,7 @@
                 "frequency": 1
             },
             {
-                "text": "s_c is able to find the sought-after herb quickly, as {PRONOUN/s_c/subject} can easily spot the purple blossoms among the other plants, and {PRONOUN/p_l/subject} {VERB/s_c/bring/brings} back a great haul of betony for the herb stores. {PRONOUN/s_c/subject/CAP}{VERB/s_c/'re/'s} even able to pick out a goldenrod bush on {PRONOUN/s_c/poss} path home.",
+                "text": "s_c is able to find the sought-after herb quickly, as {PRONOUN/s_c/subject} can easily spot the purple blossoms among the other plants, and {PRONOUN/s_c/subject} {VERB/s_c/bring/brings} back a great haul of betony for the herb stores. {PRONOUN/s_c/subject/CAP}{VERB/s_c/'re/'s} even able to pick out a goldenrod bush on {PRONOUN/s_c/poss} path home.",
                 "exp": 10,
                 "stat_skill": [
                     "SENSE,2"
@@ -14030,7 +14030,7 @@
         ],
         "frequency": 4,
         "intro_text": "p_l wanders off into the territory, keeping an eye out for the purple flowers that grow on betony. app1 leads the way, {PRONOUN/app1/poss} tail up and waving jauntily.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/object} also bringing {PRONOUN/p_l/poss} apprentice, and decide to go another day.",
+        "decline_text": "“A fine patch of betony,” says p_l. “Shame about the ants.” app1 is already backing away.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -14181,7 +14181,7 @@
         },
         "frequency": 4,
         "intro_text": "p_l wanders off into the territory while leading a gathering patrol, keeping an eye out for the purple flowers that grow on betony.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "By the time the patrol finds betony, every leaf is crawling with little green insects. They leave the lot.",
         "chance_of_success": 30,
         "success_outcomes": [
             {
@@ -14337,7 +14337,7 @@
         },
         "frequency": 4,
         "intro_text": "The berry brambles will be at their peak leaf growth soon, if they aren't there already. p_l heads out to replenish the Clan's stocks.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "The brambles are thick with bees. One warning buzz is enough for p_l.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -14411,7 +14411,7 @@
         ],
         "frequency": 4,
         "intro_text": "The berry brambles will be at their peak leaf growth soon, if they aren't there already. p_l heads out to replenish the Clan's stocks, bringing app1 along.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/object} also bringing {PRONOUN/p_l/poss} apprentice, and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "app1 reaches for a leaf and catches a whisker on a thorn. By the time p_l works it free, the lesson has lost its appeal.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -14544,7 +14544,7 @@
         },
         "frequency": 4,
         "intro_text": "The berry brambles will be at their peak leaf growth soon, if they aren't there already. p_l heads out to replenish the Clan's stocks, bringing along anyone who isn't busy with other work.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "A startled squeak comes from deep in the brambles. The patrol leaves the nest of young mice in peace.",
         "chance_of_success": 30,
         "success_outcomes": [
             {
@@ -14667,7 +14667,7 @@
         },
         "frequency": 4,
         "intro_text": "With the full sun of greenleaf fueling plant growth everywhere, it's the perfect time to hunt for burdock. p_l heads out to replenish the Clan's stocks.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "The soil around the burdock is baked hard. After a few scrapes, p_l gives up on digging.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -14741,7 +14741,7 @@
         ],
         "frequency": 4,
         "intro_text": "With the full sun of greenleaf fueling plant growth everywhere, it's the perfect time to hunt for burdock. p_l heads out to replenish the Clan's stocks, bringing app1 along.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/object} also bringing {PRONOUN/p_l/poss} apprentice, and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "“Wait for rain,” p_l advises as app1 shakes dust from between sore claws. “We’ll be here till moonrise otherwise.”",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -14893,7 +14893,7 @@
         },
         "frequency": 4,
         "intro_text": "With the full sun of greenleaf fueling plant growth everywhere, it's the perfect time to hunt for burdock. p_l heads out to replenish the Clan's stocks, bringing along anyone who isn't busy with other work.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "Even with several cats digging, the stubborn root won’t budge. The patrol heads home to wait for softer ground.",
         "chance_of_success": 30,
         "success_outcomes": [
             {
@@ -15193,7 +15193,7 @@
         },
         "frequency": 4,
         "intro_text": "p_l heads out into the sunshine, padding away from camp in a search for one of the most elusive herbs.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "Even a nose as keen as p_l’s can’t pick out catmint over the sharp reek of fox. The search ends there.",
         "chance_of_success": 40,
         "success_outcomes": [
             {
@@ -15263,7 +15263,7 @@
         ],
         "frequency": 4,
         "intro_text": "p_l waits until they're out of camp to reveal to app1 that they're off to find catmint — a 'helpful' group of 'helpers' can be a little... well, unhelpful. Catmint is just too exciting for many of their Clanmates to keep their heads around, and p_l wants to take advantage of the peak greenleaf growing season.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/object} also bringing {PRONOUN/p_l/poss} apprentice, and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "“What if we find some and we can’t stop rolling in it?” A glance at app1’s eager face settles it. p_l postpones the trip.",
         "chance_of_success": 40,
         "success_outcomes": [
             {
@@ -15411,7 +15411,7 @@
         },
         "frequency": 4,
         "intro_text": "As p_l looks at the twitching tails and wide eyes of the patrol set up to 'help' {PRONOUN/p_l/object} gather catmint, {PRONOUN/p_l/poss} heart sinks. These overly excited warriors don't look like they're going to be useful, and catmint is too important to be silly about collecting. Yes, it smells wonderful. <i>Please</i> get over it.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "At the third argument over who gets to carry the catmint, p_l turns the whole party around.",
         "chance_of_success": 50,
         "success_outcomes": [
             {
@@ -15565,7 +15565,7 @@
         },
         "frequency": 4,
         "intro_text": "The heat of greenleaf warms {PRONOUN/p_l/poss} pelt as p_l wanders, aimlessly searching for daisies to harvest their leaves.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "A warm breeze sets the daisies nodding. With a yawn, p_l decides a nap sounds better.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -15639,7 +15639,7 @@
         ],
         "frequency": 4,
         "intro_text": "The heat of greenleaf warms {PRONOUN/p_l/poss} pelt as p_l wanders, aimlessly searching for daisies to harvest their leaves, bringing app1 along for a lesson.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/object} also bringing {PRONOUN/p_l/poss} apprentice, and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "app1 flops down in the shade. “Just until it cools off,” p_l agrees, settling beside the apprentice.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -15787,7 +15787,7 @@
         },
         "frequency": 4,
         "intro_text": "The heat of greenleaf warms {PRONOUN/p_l/poss} pelt as p_l wanders, aimlessly searching for daisies to harvest their leaves. {PRONOUN/p_l/subject/CAP} {VERB/p_l/assemble/assembles} a little group of warriors to help {PRONOUN/p_l/object} carry the herbs.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "The patrol finds a fine patch of daisies flattened beneath a broad trail of hoofprints. There’s little point in stopping.",
         "chance_of_success": 30,
         "success_outcomes": [
             {
@@ -15931,7 +15931,7 @@
         },
         "frequency": 4,
         "intro_text": "Greenleaf's bounty means that finding dandelions shouldn't be any trouble. If {PRONOUN/p_l/subject}{VERB/p_l/'re/'s} lucky, {PRONOUN/p_l/subject} might also be able to find additional herbs, such as wild garlic.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "One sniff of a fluffy seed head sends p_l into a fit of sneezing. Enough for today.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -16005,7 +16005,7 @@
         ],
         "frequency": 4,
         "intro_text": "Greenleaf's bounty means that finding dandelions — and hopefully other plants, like wild garlic — shouldn't be any trouble.  p_l heads out to look for them, taking app1 to learn about one of the most useful common herbs in the medicine cat arsenal.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/object} also bringing {PRONOUN/p_l/poss} apprentice, and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "A drift of white seeds sticks to app1’s nose. The lesson dissolves into sneezes and helpless purrs.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -16217,7 +16217,7 @@
         },
         "frequency": 4,
         "intro_text": "Greenleaf's bounty means that finding dandelions shouldn't be any trouble. p_l heads out to look for them, bringing a group of {PRONOUN/p_l/poss} Clanmates along for the gathering patrol. With this many warriors, they should bring back a good haul, and might even be able to grab another herb — wild garlic, perhaps? — as well.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "A gust lifts a cloud of white fluff. By the time it clears, the patrol would rather groom than gather herbs.",
         "chance_of_success": 30,
         "success_outcomes": [
             {
@@ -16381,7 +16381,7 @@
         },
         "frequency": 4,
         "intro_text": "The thick growth of greenleaf will serve c_n well today, p_l decides, thinking about gathering elder leaves. There's a particular tree in a sheltered dip along a stream {PRONOUN/p_l/subject} {VERB/p_l/want/wants} to check on today.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "An irate bird dives at p_l from the elder branches. The leaves can wait until its chicks have flown.",
         "chance_of_success": 60,
         "success_outcomes": [
             {
@@ -16467,7 +16467,7 @@
         },
         "frequency": 4,
         "intro_text": "The thick growth of greenleaf will serve c_n well today, p_l decides, thinking about gathering elder leaves. There's a particular tree in a sheltered dip along a stream {PRONOUN/p_l/subject} {VERB/p_l/want/wants} to check on today, bringing app1 to show {PRONOUN/app1/object} why choosing to harvest from a sheltered plant can be helpful.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/object} also bringing {PRONOUN/p_l/poss} apprentice, and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "The lowest branch is well out of reach. “I don’t think standing on your head will help,” p_l tells app1.",
         "chance_of_success": 60,
         "success_outcomes": [
             {
@@ -16646,7 +16646,7 @@
         },
         "frequency": 4,
         "intro_text": "The thick growth of greenleaf will serve c_n well today, p_l decides, thinking about gathering elder leaves. There's a particular tree in a sheltered dip along a stream {PRONOUN/p_l/subject} {VERB/p_l/want/wants} to check on today, bringing a group of {PRONOUN/p_l/poss} Clanmates with {PRONOUN/p_l/object}.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "The patrol gets close enough to hear the unmistakable hum of a wasps’ nest in the elder. Every cat turns back.",
         "chance_of_success": 20,
         "success_outcomes": [
             {
@@ -16787,7 +16787,7 @@
         },
         "frequency": 4,
         "intro_text": "Greenleaf is truly the best time of year to be a medicine cat, with the world so full of flowers and green growth. p_l heads out to gather fresh goldenrod for the stores. If luck is on {PRONOUN/p_l/poss} side, there might be some marigold {PRONOUN/p_l/subject} can add to {PRONOUN/p_l/poss} storages as well.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "The yellow flowers stand out beautifully. So does the fresh badger track between them. p_l slips away.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -16858,7 +16858,7 @@
         },
         "frequency": 4,
         "intro_text": "Greenleaf is truly the best time of year to be a medicine cat, with the world so full of flowers and green growth. p_l heads out to gather fresh goldenrod for the stores with app1.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/object} also bringing {PRONOUN/p_l/poss} apprentice, and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "app1 points out a trail of bent stems. A sniff tells p_l a fox got here first. The lesson ends early.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -17005,7 +17005,7 @@
         },
         "frequency": 4,
         "intro_text": "Greenleaf is truly the best time of year to be a medicine cat, with the world so full of flowers and green growth. p_l heads out to gather fresh goldenrod for the stores with a patrol of {PRONOUN/p_l/poss} Clanmates to assist {PRONOUN/p_l/object}.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "The goldenrod grows on a crumbling bank. When loose stones start rattling down, p_l calls everyone back.",
         "chance_of_success": 30,
         "success_outcomes": [
             {
@@ -17148,7 +17148,7 @@
         },
         "frequency": 4,
         "intro_text": "p_l heads out to find a juniper tree, wanting to restock on its needles.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "An old scratch on p_l’s nose still stings at the thought of those prickly branches. Another day, perhaps.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -17171,7 +17171,7 @@
                 "frequency": 1
             },
             {
-                "text": "s_c trots off to a good juniper tree, hopping onto a low branch to harvest its needles. From {PRONOUN/s_c/poss} vantage point, {PRONOUN/s_c/subject} {VERB/p_l/are/is} able to reach a low oak branch with a collection of large, deep green oak leaves. {PRONOUN/s_c/subject/CAP} take the opportunity to gather a pawful.",
+                "text": "s_c trots off to a good juniper tree, hopping onto a low branch to harvest its needles. From {PRONOUN/s_c/poss} vantage point, {PRONOUN/s_c/subject} {VERB/s_c/are/is} able to reach a low oak branch with a collection of large, deep green oak leaves. {PRONOUN/s_c/subject/CAP} take the opportunity to gather a pawful.",
                 "exp": 10,
                 "stat_skill": [
                     "SENSE,2"
@@ -17219,7 +17219,7 @@
         },
         "frequency": 4,
         "intro_text": "p_l heads out to find a juniper tree, wanting to restock on its needles. It's also a good opportunity for app1 to learn more about the plant.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/object} also bringing {PRONOUN/p_l/poss} apprentice, and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "app1 peers into the juniper and meets a pair of bright eyes. Neither cat wants to find out who lives there.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -17281,7 +17281,7 @@
                 "frequency": 1
             },
             {
-                "text": "s_c trots off to a good juniper tree, hopping onto a low branch to harvest its needles. From {PRONOUN/s_c/poss} vantage point, {PRONOUN/s_c/subject} {VERB/p_l/are/is} able to reach a low oak branch with a collection of large, deep green oak leaves. {PRONOUN/p_l/subject/CAP} take the opportunity to gather a pawful. As {PRONOUN/s_c/subject} {VERB/s_c/work/works}, {PRONOUN/s_c/subject} {VERB/s_c/chat/chats} with app1 about juniper's calming effects and the importance of oak leaves in curing deadly infections. Juniper is one of the few herbs their Clanmates compete to go on patrols to help collect, everyone likes the scent.",
+                "text": "s_c trots off to a good juniper tree, hopping onto a low branch to harvest its needles. From {PRONOUN/s_c/poss} vantage point, {PRONOUN/s_c/subject} {VERB/s_c/are/is} able to reach a low oak branch with a collection of large, deep green oak leaves. {PRONOUN/p_l/subject/CAP} take the opportunity to gather a pawful. As {PRONOUN/s_c/subject} {VERB/s_c/work/works}, {PRONOUN/s_c/subject} {VERB/s_c/chat/chats} with app1 about juniper's calming effects and the importance of oak leaves in curing deadly infections. Juniper is one of the few herbs their Clanmates compete to go on patrols to help collect, everyone likes the scent.",
                 "exp": 20,
                 "stat_skill": [
                     "SENSE,2"
@@ -17367,7 +17367,7 @@
         },
         "frequency": 4,
         "intro_text": "p_l heads out to find a juniper tree, wanting to restock on its needles. Some of {PRONOUN/p_l/poss} Clanmates volunteer to come with {PRONOUN/p_l/object}, hoping to keep a few pleasantly smelling needles for scenting their own nests, though they'll have to be careful about placing them so the needles don't spike anyone.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "One cat pushes a branch aside and lets it snap back into another’s face. p_l leads the grumbling patrol away.",
         "chance_of_success": 30,
         "success_outcomes": [
             {
@@ -17409,7 +17409,7 @@
                 "frequency": 1
             },
             {
-                "text": "s_c trots off to a good juniper tree, hopping onto a low branch to harvest its needles. From {PRONOUN/s_c/poss} vantage point, {PRONOUN/s_c/subject} {VERB/p_l/are/is} able to reach a low oak branch with a collection of large, deep green oak leaves. {PRONOUN/p_l/subject/CAP} take the opportunity to gather a pawful. {PRONOUN/s_c/poss/CAP} patrol follows {PRONOUN/s_c/poss} lead, pulling twigs off, although a couple times s_c does need to remind them that the carpet of dead needles on the ground wouldn't be useful for the herb stores.",
+                "text": "s_c trots off to a good juniper tree, hopping onto a low branch to harvest its needles. From {PRONOUN/s_c/poss} vantage point, {PRONOUN/s_c/subject} {VERB/s_c/are/is} able to reach a low oak branch with a collection of large, deep green oak leaves. {PRONOUN/p_l/subject/CAP} take the opportunity to gather a pawful. {PRONOUN/s_c/poss/CAP} patrol follows {PRONOUN/s_c/poss} lead, pulling twigs off, although a couple times s_c does need to remind them that the carpet of dead needles on the ground wouldn't be useful for the herb stores.",
                 "exp": 10,
                 "stat_skill": [
                     "SENSE,2"
@@ -18009,7 +18009,7 @@
         },
         "frequency": 4,
         "intro_text": "Greenleaf is truly the best time of year to be a medicine cat, with the world so full of flowers and green growth. p_l heads out to gather fresh mallow for the stores.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "The mallow has wilted in the heat. Better to come back in the cool of the morning, p_l decides.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -18080,7 +18080,7 @@
         },
         "frequency": 4,
         "intro_text": "Greenleaf is truly the best time of year to be a medicine cat, with the world so full of flowers and green growth. p_l heads out to gather fresh mallow for the stores with app1.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/object} also bringing {PRONOUN/p_l/poss} apprentice, and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "“Feel how limp that is?” p_l lets app1 test a leaf between two pads. They leave the plants to recover.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -18227,7 +18227,7 @@
         },
         "frequency": 4,
         "intro_text": "Greenleaf is truly the best time of year to be a medicine cat, with the world so full of flowers and green growth. p_l heads out to gather fresh mallow for the stores with a patrol of {PRONOUN/p_l/poss} Clanmates to assist {PRONOUN/p_l/object}.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "A shower soaks the mallow. Nobody wants to carry a dripping bundle back to the dry herb stores.",
         "chance_of_success": 30,
         "success_outcomes": [
             {
@@ -18370,7 +18370,7 @@
         },
         "frequency": 4,
         "intro_text": "More marigold would be useful, particularly with greenleaf in full swing. The season will bring the marigold to bloom, and the flowers are just as useful as the leaves to p_l, <i>and</i> extremely easy to spot from a distance.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "A butterfly opens its wings where p_l thought there was an orange bloom. No luck here today.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -18444,7 +18444,7 @@
         },
         "frequency": 4,
         "intro_text": "More marigold would be useful, particularly with greenleaf in full swing. The season will bring the marigold to bloom, and the flowers are just as useful as the leaves to p_l, <i>and</i> extremely easy to spot from a distance with app1.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/object} also bringing {PRONOUN/p_l/poss} apprentice, and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "app1 finds a single marigold among the grass. “Let it go to seed,” p_l suggests. “Next time there might be a dozen.”",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -18593,7 +18593,7 @@
         },
         "frequency": 4,
         "intro_text": "More marigold would be useful, particularly with greenleaf in full swing. The season will bring the marigold to bloom, and the flowers are just as useful as the leaves to p_l, <i>and</i> extremely easy to spot from a distance, especially with a patrol of {PRONOUN/p_l/poss} Clanmates to assist {PRONOUN/p_l/object}.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "The patrol stops short of the flowers. A snake lies curled in a patch of sunlight between the stems.",
         "chance_of_success": 30,
         "success_outcomes": [
             {
@@ -18720,7 +18720,7 @@
         },
         "frequency": 4,
         "intro_text": "Once mullein starts to tower over the other plants, it's a good time to harvest it.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "Something has eaten a neat row of holes through every mullein leaf. p_l leaves the rest for the hungry culprit.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -18791,7 +18791,7 @@
         },
         "frequency": 4,
         "intro_text": "Once mullein starts to tower over the other plants, it's a good time to harvest it. p_l explains to app1 how mullein's height make it easy to spot from a distance.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/object} also bringing {PRONOUN/p_l/poss} apprentice, and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "“Soft as a kit’s ear, remember?” app1 tries leaf after leaf. None feels quite right, so the pair head back.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -18938,7 +18938,7 @@
         },
         "frequency": 4,
         "intro_text": "Once mullein starts to tower over the other plants, it's a good time to harvest it.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "The tall stalks sway against the wind. A warning flick of p_l’s tail sends the patrol quietly back the way it came.",
         "chance_of_success": 30,
         "success_outcomes": [
             {
@@ -19082,7 +19082,7 @@
         },
         "frequency": 4,
         "intro_text": "Greenleaf encourages the oak to reach its full potential, wide and towering, and p_l goes to collect a harvest of its leaves.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "A squirrel scolds p_l from the nearest oak, raining bits of bark on the path. There’s always tomorrow.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -19153,7 +19153,7 @@
         },
         "frequency": 4,
         "intro_text": "Greenleaf encourages the oak to reach its full potential, wide and towering, and p_l goes to collect a harvest of its leaves with app1.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/object} also bringing {PRONOUN/p_l/poss} apprentice, and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "“All those leaves and not one low enough to reach.” app1 looks so put out that p_l has to stifle a purr.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -19259,7 +19259,7 @@
         },
         "frequency": 4,
         "intro_text": "Greenleaf encourages the oak to reach its full potential, wide and towering, and p_l goes to collect a harvest of its leaves, taking a patrol with {PRONOUN/p_l/object} to make the task easier.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "A cracking sound overhead sends the patrol scrambling. No one volunteers to go back under the oak.",
         "chance_of_success": 30,
         "success_outcomes": [
             {
@@ -19383,7 +19383,7 @@
         },
         "frequency": 4,
         "intro_text": "As the plantain starts to choke off the paths the Clan uses to get about, fueled by greenleaf, it's a great time to clean up the paths and bring a good harvest home.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "Every plantain leaf beside the path bears a muddy pawprint. p_l decides to try a quieter trail another day.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -19454,7 +19454,7 @@
         },
         "frequency": 4,
         "intro_text": "As the plantain starts to choke off the paths the Clan uses to get about, fueled by greenleaf, it's a great time to clean up the paths and bring a good harvest home. app1 asks why the plant might choose such a strange spot to grow, and p_l gives {PRONOUN/app1/object} {PRONOUN/p_l/poss} best guess.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/object} also bringing {PRONOUN/p_l/poss} apprentice, and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "app1 squints at the trampled leaves. “I can’t tell which is which.” p_l agrees to find better examples another time.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -19583,7 +19583,7 @@
         },
         "frequency": 4,
         "intro_text": "As the plantain starts to choke off the paths the Clan uses to get about, fueled by greenleaf, it's a great time to clean up the paths and bring a good harvest home. p_l brings along {PRONOUN/p_l/poss} Clanmates, both for carrying and because the deputy has mentioned particular paths that need to be cleared sooner rather than later.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "A hunting patrol is creeping up on prey beside the path. p_l waves the others away before a paw can spoil the stalk.",
         "chance_of_success": 30,
         "success_outcomes": [
             {
@@ -19707,7 +19707,7 @@
         },
         "frequency": 4,
         "intro_text": "With greenleaf bringing the poppies to seed, and only so much time before the plants die off in leaf-fall, p_l is keen to go collect as much as possible.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "The poppy heads are still green. p_l leaves them to ripen in the sun.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -19775,7 +19775,7 @@
         },
         "frequency": 4,
         "intro_text": "With greenleaf bringing the poppies to seed, and only so much time before the plants die off in leaf-fall, p_l is keen to go collect as much as possible. Even app1 knows how much the Clan depends on poppy seeds being in their herb stores.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/object} also bringing {PRONOUN/p_l/poss} apprentice, and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "“Hear anything?” app1 shakes a poppy head and listens. No rattle yet. The seeds will have to wait.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -19899,7 +19899,7 @@
         },
         "frequency": 4,
         "intro_text": "With greenleaf bringing the poppies to seed, and only so much time before the plants die off in leaf-fall, p_l is keen to go collect as much as possible. {PRONOUN/p_l/subject/CAP} {VERB/p_l/bring/brings} {PRONOUN/p_l/poss} Clanmates with {PRONOUN/p_l/object} to help, the warriors keen to make sure the Clan is well provisioned with this important herb.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "The wind would scatter the tiny seeds the moment the patrol opened a pod. They agree to try again on a still day.",
         "chance_of_success": 30,
         "success_outcomes": [
             {
@@ -20006,7 +20006,7 @@
         },
         "frequency": 4,
         "intro_text": "p_l heads out to find ragwort, keeping the particular fractal shape of its furled leaves in {PRONOUN/p_l/poss} mind to distinguish it from every other low-growing patch of greenery.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "Two plants look just alike in the tangle of leaves. Unwilling to guess, p_l leaves both alone.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -20077,7 +20077,7 @@
         },
         "frequency": 4,
         "intro_text": "p_l heads out to find ragwort, keeping the particular fractal shape of its furled leaves in {PRONOUN/p_l/poss} mind to distinguish it from every other low-growing patch of greenery, and does {PRONOUN/p_l/poss} best to describe the shape to app1.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/object} also bringing {PRONOUN/p_l/poss} apprentice, and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "app1 confidently points to two different plants. p_l decides it’s time to look at the dried leaves back in camp again.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -20237,7 +20237,7 @@
         },
         "frequency": 4,
         "intro_text": "p_l heads out to find ragwort, keeping the particular fractal shape of its furled leaves in {PRONOUN/p_l/poss} mind to distinguish it from every other low-growing patch of greenery. {PRONOUN/p_l/subject/CAP} {VERB/p_l/bring/brings} warriors with {PRONOUN/p_l/object} to carry it back to camp.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "The patrol spends so long debating which leaves to pick that p_l calls a halt. Better to check the stores first.",
         "chance_of_success": 30,
         "success_outcomes": [
             {
@@ -20529,7 +20529,7 @@
         },
         "frequency": 4,
         "intro_text": "p_l heads out to find tansy, scenting the air for its sharp smell and eyes on the lookout for tansy's strange, orb-like yellow flowers that greenleaf has brought out in abundance.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "The smell of tansy clings to p_l’s nose so strongly that even the scent of the trail is fading. Time to turn back.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -20600,7 +20600,7 @@
         },
         "frequency": 4,
         "intro_text": "p_l heads out to find tansy with app1. {PRONOUN/p_l/subject/CAP} {VERB/p_l/instruct/instructs} app1 to scent the air for its sharp smell and keep {PRONOUN/app1/poss} eyes on the lookout for tansy's strange, orb-like yellow flowers that greenleaf has brought out in abundance.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/object} also bringing {PRONOUN/p_l/poss} apprentice, and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "app1 sneezes straight into the yellow flowers. “That answers my question,” p_l murmurs. “You can smell it.” They move on.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -20747,7 +20747,7 @@
         },
         "frequency": 4,
         "intro_text": "p_l heads out to find tansy, scenting the air for its sharp smell and eyes on the lookout for tansy's strange, orb-like yellow flowers that greenleaf has brought out in abundance. {PRONOUN/p_l/subject/CAP}{VERB/p_l/'ve/'s} brought some of {PRONOUN/p_l/poss} Clanmates with {PRONOUN/p_l/object} to hopefully help {PRONOUN/p_l/object} carry a good harvest home.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "Bees crowd every yellow flower. After a close call with a curious nose, the patrol gives them room.",
         "chance_of_success": 30,
         "success_outcomes": [
             {
@@ -20888,7 +20888,7 @@
         },
         "frequency": 4,
         "intro_text": "p_l has finally put enough time aside to go search for thyme.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "A rumble from the sky cuts short p_l’s search for thyme. The first raindrops are already falling.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -20959,7 +20959,7 @@
         },
         "frequency": 4,
         "intro_text": "p_l has finally put enough time aside to go search for thyme with app1.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/object} also bringing {PRONOUN/p_l/poss} apprentice, and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "app1 rolls onto the fragrant patch in delight. p_l sighs. “I meant for you to sniff it.” They leave the flattened stems behind.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -21107,7 +21107,7 @@
         },
         "frequency": 4,
         "intro_text": "p_l has finally put enough time aside to go search for thyme with a gathering patrol.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "A dog’s bark cuts through the chatter. The patrol breaks off the search for thyme and heads for cover.",
         "chance_of_success": 30,
         "success_outcomes": [
             {
@@ -21251,7 +21251,7 @@
         },
         "frequency": 4,
         "intro_text": "p_l heads out on what promises to be a fragrant patrol, searching for wild garlic.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "The garlic is strong enough to hide almost any scent. Uneasy about the rustling nearby, p_l turns back.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -21322,7 +21322,7 @@
         },
         "frequency": 4,
         "intro_text": "p_l heads out on what promises to be a fragrant patrol, searching for wild garlic with app1.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/object} also bringing {PRONOUN/p_l/poss} apprentice, and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "“Will I smell like that all day?” app1 asks. A reminder about hunting practice brings the search to an abrupt end.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -21468,7 +21468,7 @@
         },
         "frequency": 4,
         "intro_text": "p_l heads out on what promises to be a fragrant patrol, searching for wild garlic with a gathering patrol.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "The patrol passes a hunting party. One pleading look from the hunters persuades p_l to leave the garlic alone.",
         "chance_of_success": 30,
         "success_outcomes": [
             {
@@ -21933,7 +21933,7 @@
         },
         "frequency": 4,
         "intro_text": "Hmm. p_l heads out, deciding that c_n needs more blackberry leaves in their stores.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "The bare canes scratch at p_l’s muzzle. There isn’t a leaf left on them.",
         "chance_of_success": 40,
         "success_outcomes": [
             {
@@ -22039,7 +22039,7 @@
         },
         "frequency": 4,
         "intro_text": "p_l heads out with app1, deciding that c_n needs more blackberry leaves in their stores.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/object} also bringing {PRONOUN/p_l/poss} apprentice, and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "app1 paws the snow off a promising branch. Thorns, more thorns, and one shrivelled leaf. They head home.",
         "chance_of_success": 40,
         "success_outcomes": [
             {
@@ -22439,7 +22439,7 @@
         },
         "frequency": 4,
         "intro_text": "Hmm. p_l heads out, deciding that c_n needs more blackberry leaves in their stores, bringing along anyone who isn't busy with other work.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "A drift has buried the brambles. p_l calls everyone back before a paw finds a hidden thorn.",
         "chance_of_success": 20,
         "success_outcomes": [
             {
@@ -22723,7 +22723,7 @@
         },
         "frequency": 4,
         "intro_text": "As the snows of leaf-bare blow around camp, p_l eyes {PRONOUN/p_l/poss} herb stores. {PRONOUN/p_l/subject/CAP} should still be able to dig up burdock. p_l heads out to replenish the Clan's stocks.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "The ground rings under p_l’s claws. Digging will have to wait for the thaw.",
         "chance_of_success": 20,
         "success_outcomes": [
             {
@@ -22823,7 +22823,7 @@
         ],
         "frequency": 4,
         "intro_text": "As the snows of leaf-bare blow around camp, p_l eyes {PRONOUN/p_l/poss} herb stores. {PRONOUN/p_l/subject/CAP} should still be able to dig up burdock. p_l heads out to replenish the Clan's stocks, bringing app1 along.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/poss} apprentice along too, and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "After one scrape at the frozen soil, app1 tucks both paws under a warm belly. p_l takes the hint.",
         "chance_of_success": 20,
         "success_outcomes": [
             {
@@ -23129,7 +23129,7 @@
         },
         "frequency": 4,
         "intro_text": "As the snows of leaf-bare blow around camp, p_l eyes {PRONOUN/p_l/poss} herb stores. {PRONOUN/p_l/subject/CAP} should still be able to dig up burdock. p_l heads out to replenish the Clan's stocks, bringing along anyone who isn't busy with other work.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "The snow is already filling the patrol’s pawprints. Finding the way home matters more than finding roots.",
         "chance_of_success": 20,
         "success_outcomes": [
             {
@@ -23360,7 +23360,7 @@
         },
         "frequency": 4,
         "intro_text": "In the leaf-bare snow, the chances of finding any usable daisies seem slim. p_l hesitates — should {PRONOUN/p_l/subject} even try to look?",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "Snow stretches unbroken in every direction. p_l decides to save some warmth for the walk home.",
         "chance_of_success": 20,
         "success_outcomes": [
             {
@@ -23461,7 +23461,7 @@
         },
         "frequency": 4,
         "intro_text": "In the leaf-bare snow, the chances of finding any usable daisies seem slim. p_l hesitates — should {PRONOUN/p_l/subject} even try to look? And is bringing app1 a good idea?",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/object} also bringing {PRONOUN/p_l/poss} apprentice, and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "“Yesterday I could see them,” app1 protests. Overnight the snow has covered even the tallest stems. They turn back.",
         "chance_of_success": 20,
         "success_outcomes": [
             {
@@ -23751,7 +23751,7 @@
         },
         "frequency": 4,
         "intro_text": "In the leaf-bare snow, the chances of finding any usable daisies seem slim. p_l hesitates — should {PRONOUN/p_l/subject} and {PRONOUN/p_l/poss} patrol even try to look?",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "The wind blows a sheet of snow across the patrol’s path. No daisy leaf is worth losing the way home.",
         "chance_of_success": 20,
         "success_outcomes": [
             {
@@ -23947,7 +23947,7 @@
         },
         "frequency": 4,
         "intro_text": "The cold of leaf-bare might have killed off a lot of greenery, but p_l knows that the dandelions are only playing dead. If {PRONOUN/p_l/subject} can get {PRONOUN/p_l/poss} paws on a plant, the roots will still hold fresh, milky-white sap. Maybe there's some wild garlic out there as well...",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day",
+        "decline_text": "A few scrapes at the snow turn up only ice. p_l leaves the dandelions to sleep a little longer.",
         "chance_of_success": 40,
         "success_outcomes": [
             {
@@ -24051,7 +24051,7 @@
         },
         "frequency": 4,
         "intro_text": "The cold of leaf-bare might have killed off a lot of greenery, but p_l knows that the plants like dandelions and wild garlic are only playing dead, and if {PRONOUN/p_l/subject} can get {PRONOUN/p_l/poss} paws on a plant the roots will still hold white, milky sap, or stinky bulbs. Seems it's time for app1 to learn about what resources are still around to gather during leaf-bare.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/object} also bringing {PRONOUN/p_l/poss} apprentice, and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "app1 finds a yellow speck beneath the snow. It’s only a leaf left over from leaf-fall. The pair give up for today.",
         "chance_of_success": 40,
         "success_outcomes": [
             {
@@ -24098,7 +24098,7 @@
                 "frequency": 4
             },
             {
-                "text": "It's a truly miserable, gray day, but the colds of leaf-bare can't dampen app1's happiness when {PRONOUN/app1/subject} {VERB/p_l/uncover/uncovers} a few good dandelions. Watching {PRONOUN/app1/object} find joy in safeguarding the Clan, p_l feels a flash of affection for the apprentice. {PRONOUN/app1/poss/CAP} instincts are sharp, too — it's app1 who notices the single, unwithered wild garlic bulb a little distance away.",
+                "text": "It's a truly miserable, gray day, but the colds of leaf-bare can't dampen app1's happiness when {PRONOUN/app1/subject} {VERB/app1/uncover/uncovers} a few good dandelions. Watching {PRONOUN/app1/object} find joy in safeguarding the Clan, p_l feels a flash of affection for the apprentice. {PRONOUN/app1/poss/CAP} instincts are sharp, too — it's app1 who notices the single, unwithered wild garlic bulb a little distance away.",
                 "exp": 50,
                 "herbs": [
                     "wild_garlic",
@@ -24364,7 +24364,7 @@
         },
         "frequency": 4,
         "intro_text": "The cold of leaf-bare might have killed off a lot of greenery, but p_l knows that the dandelions are only playing dead. If {PRONOUN/p_l/subject} can get {PRONOUN/p_l/poss} paws on a plant, the roots will still hold fresh, milky-white sap, or even stinky bulbs. {PRONOUN/p_l/subject/CAP} {VERB/p_l/bring/brings} along a patrol of shivering Clanmates — more paws will make light work of digging through the snow.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "Paws are going numb and there’s still no sign of green. p_l calls the search off.",
         "chance_of_success": 20,
         "success_outcomes": [
             {
@@ -24596,7 +24596,7 @@
         },
         "frequency": 4,
         "intro_text": "It's not finding fresh juniper that's the problem. As an evergreen plant, juniper is known to grow reliably even in the cold seasons. The <i>problem</i> is that juniper grows in large shrubs; shrubs sometimes large enough to be literal trees! Climbing in these slippery conditions is a disaster just waiting to happen.",
-        "decline_text": "p_l has second thoughts about leaving {PRONOUN/p_l/poss} patients behind and decides to go another day.",
+        "decline_text": "Even the squirrels are sliding off the branches. p_l keeps all four paws on the ground and heads home.",
         "chance_of_success": 40,
         "success_outcomes": [
             {
@@ -24698,7 +24698,7 @@
         },
         "frequency": 4,
         "intro_text": "It's not finding fresh juniper that's the problem. As an evergreen plant, juniper is known to grow reliably even in the cold seasons. The <i>problem</i> is that juniper grows in large shrubs; shrubs sometimes large enough to be literal trees! Climbing in these slippery conditions might be dangerous and p_l hesitates to bring app1 along, but tells {PRONOUN/p_l/self} it's a learning opportunity.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/object} also bringing {PRONOUN/p_l/poss} apprentice, and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "Ice coats each prickly branch. p_l stops app1 just short of a noseful of frozen needles and turns for home.",
         "chance_of_success": 40,
         "success_outcomes": [
             {
@@ -24987,7 +24987,7 @@
         },
         "frequency": 4,
         "intro_text": "It's not finding fresh juniper that's the problem. As an evergreen plant, juniper is known to grow reliably even in the cold seasons. The <i>problem</i> is that juniper grows in large shrubs; shrubs sometimes large enough to be literal trees! Climbing in these slippery conditions might be dangerous. Hopefully the warriors accompanying p_l will be able to help.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "An icy branch cracks overhead. The patrol ducks as a mound of snow falls between them and the juniper.",
         "chance_of_success": 20,
         "success_outcomes": [
             {
@@ -25521,7 +25521,7 @@
         },
         "frequency": 4,
         "intro_text": "The betony plants stretch outwards, racing to take advantage of the newleaf sun. It's the perfect time to harvest them, and p_l is glad for the sun on their pelt after the long winter.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "A late frost has blackened the tips of the betony. p_l decides to give it time to put out new leaves.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -25595,7 +25595,7 @@
         ],
         "frequency": 4,
         "intro_text": "The betony plants stretch outwards, racing to take advantage of the newleaf sun. p_l takes the time to test app1 on {PRONOUN/app1/poss} knowledge of the leaves — soon these plants will flower and the purple blooms will identify them, but it's important to know them from leaf alone.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/object} also bringing {PRONOUN/p_l/poss} apprentice, and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "app1 can barely make out the tiny leaves. “Let them grow a little,” p_l suggests. “Then we’ll try again.”",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -25742,7 +25742,7 @@
         },
         "frequency": 4,
         "intro_text": "The betony plants stretch outwards, racing to take advantage of the newleaf sun. p_l points out the plants to the warriors {PRONOUN/p_l/subject} brought with {PRONOUN/p_l/object}, who just accept that this particular green shrub is different to all the other green shrubs.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "Only a few green shoots poke through the soil. p_l calls the patrol off before a clumsy paw crushes them.",
         "chance_of_success": 30,
         "success_outcomes": [
             {
@@ -25898,7 +25898,7 @@
         },
         "frequency": 4,
         "intro_text": "Newleaf should bring new leaves on the berry brambles. p_l heads out to collect some.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "The bramble buds are still tightly curled. A few more warm days should do it, p_l decides.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -25972,7 +25972,7 @@
         ],
         "frequency": 4,
         "intro_text": "Newleaf should bring new leaves on the berry brambles. p_l heads out to collect some, bringing app1 along.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/object} also bringing {PRONOUN/p_l/poss} apprentice, and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "“All prickles and no leaves,” app1 reports. A thorn sticking out of one ear proves the point. They head home.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -26101,7 +26101,7 @@
         },
         "frequency": 4,
         "intro_text": "Newleaf should bring new leaves on the berry brambles. p_l heads out to collect some, bringing along anyone who isn't busy with other work.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "The brambles have grown together over the old path. Nobody fancies digging a way through just for a few leaves.",
         "chance_of_success": 30,
         "success_outcomes": [
             {
@@ -26223,7 +26223,7 @@
         },
         "frequency": 4,
         "intro_text": "Worried about {PRONOUN/p_l/poss} stores of burdock, and anticipating the plants' newleaf growth, p_l heads out to replenish the Clan's stocks.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "The bank where the burdock grew has slipped away in the thaw. p_l will have to find a new patch.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -26297,7 +26297,7 @@
         ],
         "frequency": 4,
         "intro_text": "Worried about {PRONOUN/p_l/poss} stores of burdock, and anticipating the plants' newleaf growth, p_l heads out to replenish the Clan's stocks, bringing app1 along.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/object} also bringing {PRONOUN/p_l/poss} apprentice, and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "Mud sucks at app1’s paws with every step. p_l turns back while they can both still walk out.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -26445,7 +26445,7 @@
         },
         "frequency": 4,
         "intro_text": "Worried about {PRONOUN/p_l/poss} stores of burdock, and anticipating the plants' newleaf growth, p_l heads out to replenish the Clan's stocks, bringing along anyone who isn't busy with other work.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "The patrol sinks belly-deep into the soft ground. The burdock stays where it is.",
         "chance_of_success": 30,
         "success_outcomes": [
             {
@@ -26621,7 +26621,7 @@
         },
         "frequency": 4,
         "intro_text": "With the snows of leaf-bare nearly vanished, newleaf winning its place in the seasonal cycle, p_l heads out to gather daisy leaves.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "Meltwater covers the hollow where the daisies grew last year. p_l waits for it to drain.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -26692,7 +26692,7 @@
         },
         "frequency": 4,
         "intro_text": "With the snows of leaf-bare nearly vanished, newleaf winning its place in the seasonal cycle, p_l heads out to gather daisy leaves, bringing app1 along for a lesson.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/object} also bringing {PRONOUN/p_l/poss} apprentice, and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "app1 picks out the first daisy of newleaf among the grass. Neither cat has the heart to pluck it.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -26840,7 +26840,7 @@
         },
         "frequency": 4,
         "intro_text": "With the snows of leaf-bare nearly vanished, newleaf winning its place in the seasonal cycle, p_l heads out to gather daisy leaves. {PRONOUN/p_l/subject/CAP} {VERB/p_l/assemble/assembles} a little group of warriors to help {PRONOUN/p_l/object} carry the herbs.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "A pair of rabbits have beaten the patrol to the young leaves. Only stubs remain.",
         "chance_of_success": 30,
         "success_outcomes": [
             {
@@ -26984,7 +26984,7 @@
         },
         "frequency": 4,
         "intro_text": "p_l tastes the air, trying to decide if it's warm enough to gather catmint yet. {PRONOUN/p_l/subject/CAP}'d really like to replenish the herb stocks after leaf-bare.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "A cold gust ruffles p_l’s whiskers. Too soon to go hunting for tender new catmint.",
         "chance_of_success": 40,
         "success_outcomes": [
             {
@@ -27054,7 +27054,7 @@
         ],
         "frequency": 4,
         "intro_text": "p_l waits until they're out of camp to reveal to app1 that they're off to find catmint — a \"helpful\" group of \"helpers\" can be a little, well, unhelpful. Catmint is just too exciting for many of their Clanmates to keep their heads around.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/object} also bringing {PRONOUN/p_l/poss} apprentice, and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "“Just one sniff?” app1 pleads. But there’s barely a sprig to sniff at, and p_l leaves it to grow.",
         "chance_of_success": 40,
         "success_outcomes": [
             {
@@ -27200,7 +27200,7 @@
         },
         "frequency": 4,
         "intro_text": "As p_l looks at the twitching tails and wide eyes of the patrol set up to 'help' {PRONOUN/p_l/object} gather catmint, {PRONOUN/p_l/poss} heart sinks. These overly excited warriors don't look like they're going to be useful, and p_l really needs to renew c_n's stocks of catmint as newleaf brings the plants back to life.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "The patrol catches a promising scent, only to find a kittypet rolling happily in the last of the patch. Better luck tomorrow.",
         "chance_of_success": 20,
         "success_outcomes": [
             {
@@ -27370,7 +27370,7 @@
         },
         "frequency": 4,
         "intro_text": "The strengthening sun in the sky will bring dandelion plants out — always the first to take advantage of newleaf, those ones. Perhaps there will also be other herbs ready to be collected, such as some wild garlic. p_l heads out to look for them.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "A glance at the ground gives p_l pause. The leaves are scarcely wider than a whisker. Better to wait.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -27444,7 +27444,7 @@
         ],
         "frequency": 4,
         "intro_text": "The strengthening sun in the sky will bring dandelion plants out — always the first to take advantage of newleaf, those ones. p_l heads out to look for them, taking app1 to learn about one of the most useful common herbs in their arsenal. Maybe there will be some other herbs ready to be collected as well, such as wild garlic, if they're lucky.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/object} also bringing {PRONOUN/p_l/poss} apprentice, and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "app1 blows at a yellow flower. “You’re a little early for that,” p_l purrs. They agree to come back when there’s more to gather.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -27592,7 +27592,7 @@
         },
         "frequency": 4,
         "intro_text": "The strengthening sun in the sky will bring dandelion plants out — always the first to take advantage of newleaf, those ones. p_l heads out to look for them, bringing a group of {PRONOUN/p_l/poss} Clanmates along for the gathering patrol, with the instructions to also be on the lookout for wild garlic, as they don't tend to grow far from dandelions.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "A sharp whiff of garlic leads the patrol in circles. They give up before the whole morning slips away.",
         "chance_of_success": 30,
         "success_outcomes": [
             {
@@ -27756,7 +27756,7 @@
         },
         "frequency": 4,
         "intro_text": "As newleaf brings green back to the world, p_l has been eagerly anticipating the unfurling of the new leaf buds on the elder trees. There's a particular tree in a sheltered dip along a stream {PRONOUN/p_l/subject} {VERB/p_l/want/wants} to check on today. Maybe that juniper {PRONOUN/p_l/subject} saw growing nearby the other day is ready to be plucked as well...",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "The tree has buds, but few have opened. p_l will try again after the next rain.",
         "chance_of_success": 60,
         "success_outcomes": [
             {
@@ -27845,7 +27845,7 @@
         ],
         "frequency": 4,
         "intro_text": "As newleaf brings green back to the world, p_l has been eagerly anticipating the unfurling of the new leaf buds on the elder trees. There's a particular tree in a sheltered dip along a stream {PRONOUN/p_l/subject} {VERB/p_l/want/wants} to check on today, bringing app1 to show {PRONOUN/app1/object} why choosing to harvest from a sheltered plant can be helpful.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/object} also bringing {PRONOUN/p_l/poss} apprentice, and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "A tug from app1 sends a shower of cold droplets down both cats’ necks. That’s enough of the elder for today.",
         "chance_of_success": 60,
         "success_outcomes": [
             {
@@ -28024,7 +28024,7 @@
         },
         "frequency": 4,
         "intro_text": "As newleaf brings green back to the world, p_l has been eagerly anticipating the unfurling of the new leaf buds on the elder trees. There's a particular tree in a sheltered dip along a stream {PRONOUN/p_l/subject} {VERB/p_l/want/wants} to check on today, bringing a group of {PRONOUN/p_l/poss} Clanmates with {PRONOUN/p_l/object}.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "A fallen branch blocks the sheltered path. p_l takes the patrol home while the other branches are still overhead.",
         "chance_of_success": 20,
         "success_outcomes": [
             {
@@ -28165,7 +28165,7 @@
         },
         "frequency": 4,
         "intro_text": "Newleaf has brought new life to c_n's territory, and p_l heads out to gather fresh goldenrod for the stores. It sure would be nice to get some marigold, too, if it's matured enough to be harvested.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "New grass has hidden the old stems. Without them to mark the patch, p_l decides to wait for flowers.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -28239,7 +28239,7 @@
         ],
         "frequency": 4,
         "intro_text": "Newleaf has brought new life to c_n's territory, and p_l heads out to gather fresh goldenrod and marigold for the stores with app1.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/object} also bringing {PRONOUN/p_l/poss} apprentice, and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "“I’ll know it when it’s yellow,” app1 admits. Until then the two agree to leave the new growth alone.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -28386,7 +28386,7 @@
         },
         "frequency": 4,
         "intro_text": "Newleaf has brought new life to c_n's territory, and p_l heads out to gather fresh goldenrod and marigold for the stores with a patrol of {PRONOUN/p_l/poss} Clanmates to assist {PRONOUN/p_l/object}.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "Three cats point out three different plants. p_l sends everyone back to camp to study last season’s bundles.",
         "chance_of_success": 30,
         "success_outcomes": [
             {
@@ -28529,7 +28529,7 @@
         },
         "frequency": 4,
         "intro_text": "With newleaf having won against the snows of leaf-bare, it's far safer to go gather juniper needles from the trees.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "A crust of old snow gives way under one paw. p_l pulls back from the steep path to the juniper.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -28603,7 +28603,7 @@
         ],
         "frequency": 4,
         "intro_text": "With newleaf having won against the snows of leaf-bare, it's far safer to go gather juniper needles from the trees. p_l heads out, promising app1 {PRONOUN/app1/subject}'ll enjoy learning about this herb.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/object} also bringing {PRONOUN/p_l/poss} apprentice, and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "app1 is halfway up the bank when the mud starts to slide. At a call from p_l, the apprentice scrambles back down.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -28751,7 +28751,7 @@
         },
         "frequency": 4,
         "intro_text": "With newleaf having won against the snows of leaf-bare, it's far safer to go gather juniper needles from the trees. p_l heads out with a gathering patrol, promising the warriors that they can pick up a few needles for the dens of the camp to help freshen them up, so long as they gather enough for the herb stores first.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "The warriors are already arguing about who gets the best-smelling sprigs for their den. p_l calls off the outing.",
         "chance_of_success": 30,
         "success_outcomes": [
             {
@@ -29387,7 +29387,7 @@
         },
         "frequency": 4,
         "intro_text": "Newleaf has brought new life to c_n's territory, and p_l heads out to gather fresh mallow for the stores.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "Rain has spattered every mallow leaf with grit. p_l leaves the next shower to wash them clean.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -29461,7 +29461,7 @@
         ],
         "frequency": 4,
         "intro_text": "Newleaf has brought new life to c_n's territory, and p_l heads out to gather fresh mallow for the stores with app1.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/object} also bringing {PRONOUN/p_l/poss} apprentice, and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "app1 spots a snail on the first leaf, then another on the next. “They need it more,” p_l concedes.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -29608,7 +29608,7 @@
         },
         "frequency": 4,
         "intro_text": "Newleaf has brought new life to c_n's territory, and p_l heads out to gather fresh mallow for the stores with a patrol of {PRONOUN/p_l/poss} Clanmates to assist {PRONOUN/p_l/object}.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "The patch of mallow is smaller than a single pawprint. The patrol leaves it to spread.",
         "chance_of_success": 30,
         "success_outcomes": [
             {
@@ -29754,7 +29754,7 @@
         },
         "frequency": 4,
         "intro_text": "With newleaf comes the opportunity to scout out c_n's territory and find where marigold might be growing this year.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "The old patch is bare. p_l decides to wait for the first splash of orange before trying again.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -29831,7 +29831,7 @@
         ],
         "frequency": 4,
         "intro_text": "With newleaf comes the opportunity to scout out c_n's territory and find where marigold might be growing this year with app1.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/object} also bringing {PRONOUN/p_l/poss} apprentice, and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "“There!” app1 bounds forward. A startled ginger mouse bolts from the grass. At least one of them got some exercise.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -29981,7 +29981,7 @@
         },
         "frequency": 4,
         "intro_text": "With newleaf comes the opportunity to scout out c_n's territory and find where marigold might be growing this year. p_l goes with a patrol of {PRONOUN/p_l/poss} Clanmates to assist {PRONOUN/p_l/object}.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "A thrush keeps fluttering at the patrol’s paws. When p_l spots the fledgling among the stems, everyone backs away.",
         "chance_of_success": 30,
         "success_outcomes": [
             {
@@ -30108,7 +30108,7 @@
         },
         "frequency": 4,
         "intro_text": "With newleaf comes the opportunity to scout out c_n's territory and find where mullein might be growing this year.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "A few soft leaves hug the ground. p_l leaves the mullein to grow tall enough to spare some.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -30179,7 +30179,7 @@
         },
         "frequency": 4,
         "intro_text": "With newleaf comes the opportunity to scout out c_n's territory and find where mullein might be growing this year with app1.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/object} also bringing {PRONOUN/p_l/poss} apprentice, and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "The young leaves are harder to tell apart than app1 expected. The pair head home to compare scents in the medicine den.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -30326,7 +30326,7 @@
         },
         "frequency": 4,
         "intro_text": "With newleaf comes the opportunity to scout out c_n's territory and find where mullein might be growing this year. p_l goes with a patrol of {PRONOUN/p_l/poss} Clanmates to assist {PRONOUN/p_l/object}.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "Everyone fans out to search. At a warning cry from camp, they come running back empty-pawed.",
         "chance_of_success": 30,
         "success_outcomes": [
             {
@@ -30470,7 +30470,7 @@
         },
         "frequency": 4,
         "intro_text": "As the branches of the oak trees start to green, p_l heads out to collect its leaves.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "The oak leaves are still soft and tightly curled. p_l gives the tree another few sunrises.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -30543,7 +30543,7 @@
         },
         "frequency": 4,
         "intro_text": "As the branches of the oak trees start to green, p_l brings app1 to collect its leaves.",
-        "decline_text": "p_l suddenly becomes aware of the fact that {PRONOUN/p_l/object} being out of camp leaves {PRONOUN/p_l/poss} patients without enough care, especially with app1 coming along. {PRONOUN/p_l/subject/CAP} {VERB/p_l/decide/decides}, hastily, that they can go another day.",
+        "decline_text": "“They’re hardly bigger than my claws!” app1 marvels. The two leave the little leaves to grow.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -30652,7 +30652,7 @@
         },
         "frequency": 4,
         "intro_text": "As the branches of the oak trees start to green, p_l heads out to collect its leaves with {PRONOUN/p_l/poss} Clanmates coming along. Many paws will make light work, after all.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "The cats pause under the oak at a flurry of wings. An angry jay chases the entire patrol away.",
         "chance_of_success": 30,
         "success_outcomes": [
             {
@@ -30776,7 +30776,7 @@
         },
         "frequency": 4,
         "intro_text": "The plantain plants have reawakened, and p_l plans to go gather some of their leaves.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "A stream of muddy water runs down the path. p_l postpones the search until the ground dries.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -30847,7 +30847,7 @@
         },
         "frequency": 4,
         "intro_text": "The plantain plants have reawakened, and p_l plans to go gather some of their leaves. app1 asks to come along!",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/object} also bringing {PRONOUN/p_l/poss} apprentice, and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "app1 hesitates over a tiny rosette. “If we take those two, what’s left?” The two leave it alone.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -30975,7 +30975,7 @@
         },
         "frequency": 4,
         "intro_text": "The plantain plants have reawakened, and p_l plans to go gather some of their leaves with a gathering patrol.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "The patrol nearly treads on the first new shoots. p_l steers everyone off the path to give the plants a chance.",
         "chance_of_success": 30,
         "success_outcomes": [
             {
@@ -31118,7 +31118,7 @@
         },
         "frequency": 4,
         "intro_text": "As the poppy starts to bloom and set seed in newleaf, p_l jumps at the opportunity.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "Every poppy head p_l checks is still full of milky sap. The seeds need more time.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -31189,7 +31189,7 @@
         ],
         "frequency": 4,
         "intro_text": "As the poppy starts to bloom and set seed in newleaf, p_l jumps at the opportunity, explaining to app1 that they have to take advantage of its short growing season while they can.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/object} also bringing {PRONOUN/p_l/poss} apprentice, and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "“Petals first, seeds later.” p_l shows app1 the buds and they leave the patch undisturbed.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -31313,7 +31313,7 @@
         },
         "frequency": 4,
         "intro_text": "As the poppy starts to bloom and set seed in newleaf, p_l jumps at the opportunity. {PRONOUN/p_l/subject/CAP} {VERB/p_l/assemble/assembles} a good-sized patrol full of Clanmates to help {PRONOUN/p_l/object} out with the gathering of this important herb.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "There are barely enough ripe seeds to cover the tip of a tongue. They decide to leave the seeds for another day.",
         "chance_of_success": 30,
         "success_outcomes": [
             {
@@ -31420,7 +31420,7 @@
         },
         "frequency": 4,
         "intro_text": "With newleaf bringing ragwort back on the medicinal menu, p_l heads out to find where the silly plants have decided to sprout this year.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "A familiar scent stops p_l short. Fox. The ragwort can wait.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -31491,7 +31491,7 @@
         },
         "frequency": 4,
         "intro_text": "With newleaf bringing ragwort back on the medicinal menu, p_l heads out to find where the silly plants have decided to sprout this year. {PRONOUN/p_l/subject/CAP} {VERB/p_l/explain/explains} to app1 the annoyances of the type of plant that dies completely in leaf-bare, leaving them having to search for all-new spots every newleaf.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/object} also bringing {PRONOUN/p_l/poss} apprentice, and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "One look at the mass of new shoots and app1’s ears droop. “Let’s come back when they’ve flowered,” p_l offers.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -31673,7 +31673,7 @@
         },
         "frequency": 4,
         "intro_text": "With newleaf bringing ragwort back on the medicinal menu, p_l heads out to find where the silly plants have decided to sprout this year. {PRONOUN/p_l/subject/CAP} {VERB/p_l/describe/describes} ragwort to the warriors with {PRONOUN/p_l/object}, though {PRONOUN/p_l/subject}'d be surprised if anyone manages to spot it.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "“Find the ragwort,” p_l repeats. Every nose points a different way. Perhaps a lesson in camp should come first.",
         "chance_of_success": 30,
         "success_outcomes": [
             {
@@ -31815,7 +31815,7 @@
         },
         "frequency": 4,
         "intro_text": "As newleaf brings green to c_n's lands, p_l goes out in a search for tansy. It can be reassuring, in a way, to be the only cat gathering the sometimes-dangerous herb.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "The first few stems are too tender to stand up to a good tug. p_l leaves them to strengthen.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -31886,7 +31886,7 @@
         },
         "frequency": 4,
         "intro_text": "As newleaf brings green to c_n's lands, p_l goes out in a search for tansy. {PRONOUN/p_l/subject/CAP} {VERB/p_l/bring/brings} app1 with {PRONOUN/p_l/object} for an important lesson on its use.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/object} also bringing {PRONOUN/p_l/poss} apprentice, and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "app1 sniffs the leaves so hard that a sneeze sends a nearby bird flapping away. The hunters’ glares cut the lesson short.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -32037,7 +32037,7 @@
         },
         "frequency": 4,
         "intro_text": "As newleaf brings green to c_n's lands, p_l goes out in a search for tansy. There shouldn't be any problem collecting it with other cats — these warriors are all strong and healthy.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "The warriors are willing, but there’s so little tansy that p_l sends them back to their other duties.",
         "chance_of_success": 30,
         "success_outcomes": [
             {
@@ -32179,7 +32179,7 @@
         },
         "frequency": 4,
         "intro_text": "With the newleaf sun hidden behind cloudy drizzle, it's a damp day to find thyme.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "The drizzle thickens into rain, washing the scent from the trail. p_l turns for home.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -32252,7 +32252,7 @@
         },
         "frequency": 4,
         "intro_text": "With the newleaf sun hidden behind cloudy drizzle, it's a damp day to find thyme. p_l lets app1 take the lead, testing {PRONOUN/app1/poss} knowledge.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/object} also bringing {PRONOUN/p_l/poss} apprentice, and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "Water drips from the tips of app1’s whiskers. “Tomorrow,” p_l decides. “When we can smell something besides wet fur.”",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -32399,7 +32399,7 @@
         },
         "frequency": 4,
         "intro_text": "With the newleaf sun hidden behind cloudy drizzle, it's a damp day to find thyme, and the gathering patrol would rather have this over with quickly.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "A growing puddle cuts off the patrol’s route to the thyme. No one objects when p_l turns back.",
         "chance_of_success": 30,
         "success_outcomes": [
             {
@@ -32542,8 +32542,8 @@
             ]
         },
         "frequency": 4,
-        "intro_text": "p_l uses the blustery newleaf morning to try catch the scent of wild garlic on the breeze.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "intro_text": "p_l lifts {PRONOUN/p_l/poss} muzzle. There’s a hint of wild garlic on the newleaf wind.",
+        "decline_text": "The wind shifts with every breath. After following the same scent back to the same stump twice, p_l gives up.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -32613,8 +32613,8 @@
             ]
         },
         "frequency": 4,
-        "intro_text": "p_l uses the blustery newleaf morning to try catch the scent of wild garlic on the breeze, encouraging app1 to try the technique.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/object} also bringing {PRONOUN/p_l/poss} apprentice, and {VERB/p_l/decide/decides} to go another day.",
+        "intro_text": "“Close your eyes,” p_l tells app1. “Which way is the scent of garlic coming from?”",
+        "decline_text": "A gust smacks a wet leaf across app1’s nose. The next one sends both cats scurrying for shelter.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -32759,8 +32759,8 @@
             ]
         },
         "frequency": 4,
-        "intro_text": "p_l uses the blustery newleaf morning to try catch the scent of wild garlic on the breeze, a patrol of warriors assisting {PRONOUN/p_l/object}.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "intro_text": "The patrol sets out to find wild garlic. Every gust brings a fresh wave of its sharp scent.",
+        "decline_text": "The warriors can smell garlic in every direction at once. The patrol abandons the search until the wind drops.",
         "chance_of_success": 30,
         "success_outcomes": [
             {
@@ -33218,7 +33218,7 @@
         },
         "frequency": 4,
         "intro_text": "The betony plants have started to dramatically give up on life as leaf-fall progresses, so p_l takes the opportunity to go harvest from them.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "The leaves crumble at a touch. p_l lets the wind take them.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -33241,7 +33241,7 @@
                 "frequency": 1
             },
             {
-                "text": "s_c is able to find the sought-after herb quickly, as {PRONOUN/s_c/subject} can easily pick out the shape of its leaves among the other plants, and {PRONOUN/s_c/subject} {VERB/s_c/organize/organizes} the patrol to bring back a great haul of betony for the herb stores. {PRONOUN/s_c/subject/CAP}{VERB/p_l/'re/'s} even able to pick out a goldenrod bush on their path home.",
+                "text": "s_c is able to find the sought-after herb quickly, as {PRONOUN/s_c/subject} can easily pick out the shape of its leaves among the other plants, and {PRONOUN/s_c/subject} {VERB/s_c/organize/organizes} the patrol to bring back a great haul of betony for the herb stores. {PRONOUN/s_c/subject/CAP}{VERB/s_c/'re/'s} even able to pick out a goldenrod bush on their path home.",
                 "exp": 10,
                 "stat_skill": [
                     "SENSE,2"
@@ -33292,7 +33292,7 @@
         ],
         "frequency": 4,
         "intro_text": "The betony plants have started to dramatically give up on life as leaf-fall progresses, so p_l takes the opportunity to go harvest from them, bringing along app1 for an herb-craft lesson.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/poss} apprentice along too, and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "“Is it supposed to smell like that?” app1 asks. One sniff of the mould beneath the leaves sends both cats home.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -33353,7 +33353,7 @@
                 "frequency": 1
             },
             {
-                "text": "s_c is able to find the sought-after herb quickly, as {PRONOUN/s_c/subject} can easily pick out the shape of its leaves among the other plants. {PRONOUN/s_c/subject/CAP} {VERB/s_c/point/points} it out to app1, and the two cats bring back a great haul of betony for the herb stores. {PRONOUN/s_c/subject/CAP}{VERB/p_l/'re/'s} even able to pick out a goldenrod bush on their path home.",
+                "text": "s_c is able to find the sought-after herb quickly, as {PRONOUN/s_c/subject} can easily pick out the shape of its leaves among the other plants. {PRONOUN/s_c/subject/CAP} {VERB/s_c/point/points} it out to app1, and the two cats bring back a great haul of betony for the herb stores. {PRONOUN/s_c/subject/CAP}{VERB/s_c/'re/'s} even able to pick out a goldenrod bush on their path home.",
                 "exp": 20,
                 "stat_skill": [
                     "SENSE,2"
@@ -33443,7 +33443,7 @@
         },
         "frequency": 4,
         "intro_text": "The betony plants have started to dramatically give up on life as leaf-fall progresses, so p_l takes the opportunity to go harvest from them, bringing along a patrol to help {PRONOUN/p_l/object} carry the leaves back to the herb stores.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "The patrol searches until a gust covers the whole patch in fallen leaves. There’s little light left to start again.",
         "chance_of_success": 30,
         "success_outcomes": [
             {
@@ -33502,7 +33502,7 @@
                 "frequency": 1
             },
             {
-                "text": "s_c is able to find the sought-after herb quickly, as {PRONOUN/s_c/subject} can easily pick out the shape of its leaves among the other plants, and {PRONOUN/s_c/subject} {VERB/s_c/organize/organizes} the patrol to bring back a great haul of betony for the herb stores. {PRONOUN/s_c/subject/CAP}{VERB/p_l/'re/'s} even able to pick out a goldenrod bush on {PRONOUN/s_c/poss} path home.",
+                "text": "s_c is able to find the sought-after herb quickly, as {PRONOUN/s_c/subject} can easily pick out the shape of its leaves among the other plants, and {PRONOUN/s_c/subject} {VERB/s_c/organize/organizes} the patrol to bring back a great haul of betony for the herb stores. {PRONOUN/s_c/subject/CAP}{VERB/s_c/'re/'s} even able to pick out a goldenrod bush on {PRONOUN/s_c/poss} path home.",
                 "exp": 10,
                 "stat_skill": [
                     "SENSE,2"
@@ -33599,7 +33599,7 @@
         },
         "frequency": 4,
         "intro_text": "As leaf-fall arrives, berry plants burst into fruit and p_l heads out to take advantage.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "A flock of starlings strips the brambles as p_l watches. So much for berries.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -33673,7 +33673,7 @@
         ],
         "frequency": 4,
         "intro_text": "As leaf-fall arrives, berry plants burst into fruit and p_l heads out to take advantage, bringing app1 along.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/poss} apprentice along too, and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "app1 finds a cluster hidden under a leaf. A wasp crawls out of the ripest berry, and both cats beat a hasty retreat.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -33806,7 +33806,7 @@
         },
         "frequency": 4,
         "intro_text": "As leaf-fall arrives, berry plants burst into fruit and p_l heads out to take advantage, bringing along anyone who isn't busy with other work.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "By the time the patrol reaches the fruit, it smells sharp and sour. Even the birds have left it alone.",
         "chance_of_success": 30,
         "success_outcomes": [
             {
@@ -33928,7 +33928,7 @@
         },
         "frequency": 4,
         "intro_text": "As leaf-fall starts to hint at the cold soon to come, the burdock plants begin to wilt. p_l heads out to replenish the Clan's stocks.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "The last burdock plant stands over a fresh rabbit hole. Digging here would bring the roof down, so p_l moves on.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -33951,7 +33951,7 @@
                 "frequency": 1
             },
             {
-                "text": "s_c shows {PRONOUN/s_c/poss} usual talent for spotting herbs, trotting straight over to a burdock plant and digging at its foot. {PRONOUN/s_c/subject/CAP}{VERB/p_l/'re/'s} pleasantly surprised when {PRONOUN/s_c/subject} also {VERB/s_c/spot/spots} a hidden patch of plantain on the way back. Good gathering today, it seems!",
+                "text": "s_c shows {PRONOUN/s_c/poss} usual talent for spotting herbs, trotting straight over to a burdock plant and digging at its foot. {PRONOUN/s_c/subject/CAP}{VERB/s_c/'re/'s} pleasantly surprised when {PRONOUN/s_c/subject} also {VERB/s_c/spot/spots} a hidden patch of plantain on the way back. Good gathering today, it seems!",
                 "exp": 10,
                 "stat_skill": [
                     "SENSE,2"
@@ -34002,7 +34002,7 @@
         ],
         "frequency": 4,
         "intro_text": "As leaf-fall starts to hint at the cold soon to come, the burdock plants begin to wilt. p_l heads out to replenish the Clan's stocks, bringing app1 along.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/poss} apprentice along too, and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "app1 steps on a burr. The walk home takes twice as long with the apprentice stopping to check every pawstep.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -34064,7 +34064,7 @@
                 "frequency": 1
             },
             {
-                "text": "s_c shows {PRONOUN/s_c/poss} usual talent for spotting herbs, trotting straight over to a burdock plant and digging at its foot. {PRONOUN/s_c/subject/CAP}{VERB/p_l/'re/'s} leading the way back when {PRONOUN/s_c/subject} also {VERB/s_c/spot/spots} some plantain growing nearby. With a purr, {PRONOUN/s_c/subject} {VERB/s_c/make/makes} sure to gather some of that as well, since it's good for all sorts of stings.",
+                "text": "s_c shows {PRONOUN/s_c/poss} usual talent for spotting herbs, trotting straight over to a burdock plant and digging at its foot. {PRONOUN/s_c/subject/CAP}{VERB/s_c/'re/'s} leading the way back when {PRONOUN/s_c/subject} also {VERB/s_c/spot/spots} some plantain growing nearby. With a purr, {PRONOUN/s_c/subject} {VERB/s_c/make/makes} sure to gather some of that as well, since it's good for all sorts of stings.",
                 "exp": 20,
                 "stat_skill": [
                     "SENSE,2"
@@ -34154,7 +34154,7 @@
         },
         "frequency": 4,
         "intro_text": "As leaf-fall starts to hint at the cold soon to come, the burdock plants begin to wilt. p_l heads out to replenish the Clan's stocks, bringing along anyone who isn't busy with other work.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "Burrs cling to every pelt. p_l decides the patrol has quite enough to untangle already.",
         "chance_of_success": 30,
         "success_outcomes": [
             {
@@ -34329,8 +34329,8 @@
             ]
         },
         "frequency": 4,
-        "intro_text": "{PRONOUN/p_l/subject/CAP}'d better take the opportunity to harvest while they can. p_l doesn't have much time left before many herbs will leave c_n's territory with the cold of leaf-bare.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "intro_text": "p_l sets out in search of catmint before the first hard frost can shrivel the leaves.",
+        "decline_text": "An unfamiliar cat’s scent hangs over the patch. p_l would rather come back with company.",
         "chance_of_success": 40,
         "success_outcomes": [
             {
@@ -34419,8 +34419,8 @@
             "mentor/app"
         ],
         "frequency": 4,
-        "intro_text": "p_l waits until they're out of camp to reveal to app1 that they're off to find catmint — a \"helpful\" group of \"helpers\" can be a little, well, unhelpful. Catmint is just too exciting for many of their Clanmates to keep their heads around, and they need to ensure c_n has stocks for the coming leaf-bare.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/poss} apprentice along too, and {VERB/p_l/decide/decides} to go another day.",
+        "intro_text": "Only when camp is out of sight does p_l whisper the name of today’s herb. At the word “catmint”, app1’s ears prick up.",
+        "decline_text": "app1 finds a handful of green stems among the brown ones. p_l leaves them standing in the hope of a little more growth.",
         "chance_of_success": 40,
         "success_outcomes": [
             {
@@ -34569,8 +34569,8 @@
             ]
         },
         "frequency": 4,
-        "intro_text": "As p_l looks at the twitching tails and wide eyes of the patrol set up to 'help' {PRONOUN/p_l/object} gather catmint, {PRONOUN/p_l/poss} heart sinks. These overly excited warriors don't look like they're going to be useful, and p_l only has so much time before the catmint dies off at the end of leaf-fall.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "intro_text": "The moment p_l mentions catmint, tails start twitching. Will the warriors be able to resist a roll in the leaves?",
+        "decline_text": "One good sniff and half the patrol is rolling in the leaves. p_l herds everyone home before the patch is ruined.",
         "chance_of_success": 20,
         "success_outcomes": [
             {
@@ -34725,7 +34725,7 @@
         },
         "frequency": 4,
         "intro_text": "There's still time this leaf-fall to store away a good harvest of dried-but-potent daisy leaves, in case c_n's elders need it for their joints or cats need to unexpectedly travel.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "The daisy leaves are soaked with cold dew. p_l decides to wait until the sun dries them.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -34799,7 +34799,7 @@
         ],
         "frequency": 4,
         "intro_text": "There's still time this leaf-fall to store away a good harvest of dried-but-potent daisy leaves, in case c_n's elders need it for their joints or cats need to unexpectedly travel. p_l brings app1 along for a lesson.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/poss} apprentice along too, and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "“Would you eat that?” p_l asks. app1 eyes the black spots on the leaves. Both cats turn away.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -34947,7 +34947,7 @@
         },
         "frequency": 4,
         "intro_text": "There's still time this leaf-fall to store away a good harvest of dried-but-potent daisy leaves, in case c_n's elders need it for their joints or cats need to unexpectedly travel. p_l assembles a group of warriors to help {PRONOUN/p_l/object} carry the herbs.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "All the good leaves are on the far side of a thorn thicket. After a few attempts the patrol gives up squeezing through.",
         "chance_of_success": 30,
         "success_outcomes": [
             {
@@ -35091,7 +35091,7 @@
         },
         "frequency": 4,
         "intro_text": "Yellow flowers poke out from the leaf litter, signaling that the dandelions haven't given up on growing for the season. If dandelions are around, could there be something else needed for the herb storage, too, like wild garlic?",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "What looked like yellow flowers turns out to be a scattering of birch leaves. p_l heads back empty-pawed.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -35165,7 +35165,7 @@
         ],
         "frequency": 4,
         "intro_text": "Yellow flowers poke out from the leaf litter, signaling that the dandelions haven't given up on growing for the season. p_l heads out to look for them, taking app1 to learn about one of the most useful common herbs in their arsenal. If they were particularly lucky, p_l explains to app1, perhaps there might be some other plants, like wild garlic, around to collect as well.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/poss} apprentice along too, and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "app1 noses through the fallen leaves until a frog leaps out. The apprentice lands several tail-lengths away. So much for hunting herbs.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -35317,7 +35317,7 @@
         },
         "frequency": 4,
         "intro_text": "Yellow flowers poke out from the leaf litter, signaling that the dandelions haven't given up on growing for the season. p_l heads out to look for them, bringing a group of {PRONOUN/p_l/poss} Clanmates along for the gathering patrol. With this many cats, they might be able to collect some other herbs along the way, too, such as the wild garlic that p_l knows grows near the dandelion patch they're looking for.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "The patrol finds claw marks in the soil and a strong whiff of badger. p_l signals a quiet retreat.",
         "chance_of_success": 30,
         "success_outcomes": [
             {
@@ -35481,7 +35481,7 @@
         },
         "frequency": 4,
         "intro_text": "With leaf-fall washing the world in tones of red and brown, p_l feels the need to gather as many elder leaves as possible, before the season turns and the Clan must survive without new stocks during leaf-bare. There's a particular tree in a sheltered dip along a stream {PRONOUN/p_l/subject} {VERB/p_l/want/wants} to check on today.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "A gust shakes the last green leaves out of reach. p_l watches them sail over the brambles.",
         "chance_of_success": 60,
         "success_outcomes": [
             {
@@ -35570,7 +35570,7 @@
         ],
         "frequency": 4,
         "intro_text": "With leaf-fall washing the world in rich, warm tones, p_l feels the need to gather as many elder leaves as possible, before the season turns and the Clan must survive without new stock until newleaf. There's a tree in a dip along a stream {PRONOUN/p_l/subject} {VERB/p_l/want/wants} to check on today, and {PRONOUN/p_l/subject} {VERB/p_l/bring/brings} app1 to teach why harvesting from a sheltered plant can be helpful.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/poss} apprentice along too, and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "app1 catches a falling leaf and proudly presents it to p_l. Brown on both sides. The pair leave the bare tree behind.",
         "chance_of_success": 60,
         "success_outcomes": [
             {
@@ -35749,7 +35749,7 @@
         },
         "frequency": 4,
         "intro_text": "With leaf-fall washing the world in tones of red and brown, p_l feels the need to gather as many elder leaves as possible, before the season turns and the Clan must survive without new stocks during leaf-bare. There's a particular tree in a sheltered dip along a stream {PRONOUN/p_l/subject} {VERB/p_l/want/wants} to check on today, and {PRONOUN/p_l/subject} {VERB/p_l/bring/brings} a group of {PRONOUN/p_l/poss} Clanmates with {PRONOUN/p_l/object}.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "The wind is stripping the elder faster than the patrol can gather. A low creak sends everyone out from under the branches.",
         "chance_of_success": 20,
         "success_outcomes": [
             {
@@ -35889,7 +35889,7 @@
         },
         "frequency": 4,
         "intro_text": "Leaf-fall holds the last chances to stock up on herbs that will die off in leaf-bare, and p_l heads out to gather fresh goldenrod for the stores.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "The last yellow flowers have gone to fluff. p_l takes one look and heads home.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -35963,7 +35963,7 @@
         ],
         "frequency": 4,
         "intro_text": "Leaf-fall holds the last chances to stock up on herbs that will die off in leaf-bare, and p_l heads out to gather fresh goldenrod for the stores with app1.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/poss} apprentice along too, and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "A flurry of seeds sticks to app1’s damp whiskers. “Well,” p_l says, “now you know what it looks like when we’re too late.”",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -36110,7 +36110,7 @@
         },
         "frequency": 4,
         "intro_text": "Leaf-fall holds the last chances to stock up on herbs that will die off in leaf-bare, and p_l heads out to gather fresh goldenrod for the stores with a patrol of {PRONOUN/p_l/poss} Clanmates to assist {PRONOUN/p_l/object}.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "A cold rain beats the stems flat. The patrol hurries back before the path turns to mud.",
         "chance_of_success": 30,
         "success_outcomes": [
             {
@@ -36253,7 +36253,7 @@
         },
         "frequency": 4,
         "intro_text": "p_l sniffs the clean, fresh morning air, wondering if {PRONOUN/p_l/subject} can smell juniper berries on the breeze.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "The only ripe berries hang above a long drop. p_l keeps all four paws on solid ground.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -36327,7 +36327,7 @@
         ],
         "frequency": 4,
         "intro_text": "p_l sniffs the clean fresh morning air, wondering if {PRONOUN/p_l/subject} can smell juniper berries on the breeze. {PRONOUN/p_l/subject/CAP} {VERB/p_l/bring/brings} app1 to investigate.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/poss} apprentice along too, and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "app1 nudges a branch. A shower of berries vanishes into a crack between the rocks. The two stare after them in silence.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -36474,7 +36474,7 @@
         },
         "frequency": 4,
         "intro_text": "p_l sniffs the clean fresh morning air, wondering if {PRONOUN/p_l/subject} can smell juniper berries on the breeze. {PRONOUN/p_l/subject/CAP} {VERB/p_l/assemble/assembles} a patrol to investigate.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "The patrol follows the scent to a thrush busily swallowing the last berry. A rueful purr runs down the line.",
         "chance_of_success": 30,
         "success_outcomes": [
             {
@@ -37133,7 +37133,7 @@
         },
         "frequency": 4,
         "intro_text": "Leaf-fall holds the last chances to stock up on herbs that will die off in leaf-bare, and p_l heads out to gather fresh mallow for the stores.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "The first cold nights have turned the mallow to mush. p_l heads back to check the dried stores.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -37207,7 +37207,7 @@
         ],
         "frequency": 4,
         "intro_text": "Leaf-fall holds the last chances to stock up on herbs that will die off in leaf-bare, and p_l heads out to gather fresh mallow for the stores with app1.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/poss} apprentice along too, and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "app1 turns over a leaf to show p_l the mildew underneath. They leave the whole patch alone.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -37354,7 +37354,7 @@
         },
         "frequency": 4,
         "intro_text": "Leaf-fall holds the last chances to stock up on herbs that will die off in leaf-bare, and p_l heads out to gather fresh mallow for the stores with a patrol of {PRONOUN/p_l/poss} Clanmates to assist {PRONOUN/p_l/object}.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "Each cat brings the same news back to p_l. The frost got here first.",
         "chance_of_success": 30,
         "success_outcomes": [
             {
@@ -37497,7 +37497,7 @@
         },
         "frequency": 4,
         "intro_text": "Leaf-fall holds the last chances to stock up on herbs that will die off in leaf-bare, and p_l heads out to gather fresh marigold for the stores before the plants wither and die off.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "A few curled petals cling to a blackened stem. p_l leaves them to fall.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -37574,7 +37574,7 @@
         ],
         "frequency": 4,
         "intro_text": "Leaf-fall holds the last chances to stock up on herbs that will die off in leaf-bare, and p_l heads out to gather fresh marigold for the stores with app1 before the plants wither and die off.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/poss} apprentice along too, and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "“There used to be a whole patch here.” app1 looks so crestfallen that p_l points out where the seeds have fallen.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -37705,7 +37705,7 @@
         },
         "frequency": 4,
         "intro_text": "Leaf-fall holds the last chances to stock up on herbs that will die off in leaf-bare, and p_l heads out to gather fresh marigold for the stores with a patrol of {PRONOUN/p_l/poss} Clanmates to assist {PRONOUN/p_l/object} before the plants wither and die off.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "A sharp wind scatters the last petals across the path. The cats follow them a little way, then turn for home.",
         "chance_of_success": 30,
         "success_outcomes": [
             {
@@ -37832,7 +37832,7 @@
         },
         "frequency": 4,
         "intro_text": "As the mullein towers impressively over the other plants, it's a good time to harvest it.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "p_l spots a mouse’s winter store tucked beneath the mullein. It seems a shame to disturb all that work.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -37906,7 +37906,7 @@
         ],
         "frequency": 4,
         "intro_text": "As the mullein towers impressively over the other plants, it's a good time to harvest it. p_l explains to app1 how mullein's height make it easy to spot from a distance.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/poss} apprentice along too, and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "app1 brushes against the dry stalk and starts at the rattle. The plant has gone to seed, so the lesson will have to wait.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -38053,7 +38053,7 @@
         },
         "frequency": 4,
         "intro_text": "As the mullein towers impressively over the other plants, it's a good time to harvest it.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "A fox has left its scent on the tallest stalks. Nobody wants those leaves in the medicine den.",
         "chance_of_success": 30,
         "success_outcomes": [
             {
@@ -38197,7 +38197,7 @@
         },
         "frequency": 4,
         "intro_text": "As the oaks are washed with brilliant color, p_l heads out to gather their last green leaves.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "Red, gold, brown. Not a single green leaf. p_l turns back.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -38271,7 +38271,7 @@
         ],
         "frequency": 4,
         "intro_text": "As the oaks are washed with brilliant color, p_l heads out on a patrol to gather their last green leaves, explaining to app1 how the leaves lose their herbal potency with the reds of leaf-fall.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/poss} apprentice along too, and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "“That one’s green!” app1 insists. p_l waits for the little caterpillar to crawl off the yellow leaf before answering.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -38377,7 +38377,7 @@
         },
         "frequency": 4,
         "intro_text": "As the oaks are washed with brilliant color, p_l heads out on a gathering patrol with warriors to gather their last green leaves.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "An acorn strikes a warrior between the ears. A second one sends the patrol out from under the tree in a hurry.",
         "chance_of_success": 30,
         "success_outcomes": [
             {
@@ -38501,7 +38501,7 @@
         },
         "frequency": 4,
         "intro_text": "p_l is always amused by the plantain's enduring cheerfulness in the face of being trodden on, and it's nice that the plants grow with such enthusiasm right to the end of leaf-fall.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "A trail of frost runs down the centre of every leaf. p_l heads home to wait for the thaw.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -38575,7 +38575,7 @@
         ],
         "frequency": 4,
         "intro_text": "p_l is always amused by the plantain's enduring cheerfulness in the face of being trodden on, and it's nice that the plants grow with such enthusiasm right to the end of leaf-fall. app1 asks if they'll really die back in leaf-bare — the plant seems too determined to give up in the cold.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/poss} apprentice along too, and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "app1 has trouble teasing the plantain out of the wet litter without tearing it. p_l calls a halt before the whole patch is shredded.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -38702,8 +38702,8 @@
             ]
         },
         "frequency": 4,
-        "intro_text": "p_l is always amused by the plantain's enduring cheerfulness in the face of being trodden on, and it's nice that the plants grow with such enthusiasm right to the end of leaf-fall. The warriors {PRONOUN/p_l/subject}{VERB/p_l/'re/'s} bringing along seem to regard their task as more path clearing and less herb gathering, but if it gets {PRONOUN/p_l/object} helpers, p_l isn't too fussed about it.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "intro_text": "The warriors are keen to clear the path. p_l has a different reason for coming along. Plantain grows thickly underpaw.",
+        "decline_text": "The path looks clear enough for two cats to walk abreast. With so little plantain left, p_l calls off the work.",
         "chance_of_success": 30,
         "success_outcomes": [
             {
@@ -38827,7 +38827,7 @@
         },
         "frequency": 4,
         "intro_text": "The ragwort plants start to dramatically give up on life as leaf-fall progresses, and p_l takes the opportunity to go harvest from them.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "A cold snap has curled the ragwort into brittle scraps. p_l tries one stem and leaves the rest.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -38898,7 +38898,7 @@
         },
         "frequency": 4,
         "intro_text": "The ragwort plants start to dramatically give up on life as leaf-fall progresses, and p_l takes the opportunity to go harvest from them, bringing along app1 for an herb-craft lesson.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/poss} apprentice along too, and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "“Let it go,” p_l tells app1 as a gust whisks the last green leaf away. “You’ll never catch it.”",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -39058,7 +39058,7 @@
         },
         "frequency": 4,
         "intro_text": "The ragwort plants start to dramatically give up on life as leaf-fall progresses, and p_l takes the opportunity to go harvest from them, bringing along a patrol to help {PRONOUN/p_l/object} carry the leaves back to the herb stores.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "The patrol can hear a dog crashing through the leaves long before it comes into sight. The cats slip away.",
         "chance_of_success": 30,
         "success_outcomes": [
             {
@@ -39352,8 +39352,8 @@
             ]
         },
         "frequency": 4,
-        "intro_text": "As the tansy plants fight on though leaf-fall to fit in as much life as possible before leaf-bare, p_l goes out to harvest them.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "intro_text": "A few heads of tansy still shine yellow among the fallen leaves. p_l sets out to gather the last of them.",
+        "decline_text": "The bright yellow heads have turned dull brown. p_l decides to make the dried stores last.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -39423,8 +39423,8 @@
             ]
         },
         "frequency": 4,
-        "intro_text": "As the tansy plants fight on though leaf-fall to fit in as much life as possible before leaf-bare, p_l goes out to harvest them with app1, bringing the apprentice for an important herb-craft lesson.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/poss} apprentice along too, and {VERB/p_l/decide/decides} to go another day.",
+        "intro_text": "p_l takes app1 out to look for tansy. Can the apprentice pick out the last blooms among so many yellow leaves?",
+        "decline_text": "app1 and p_l spend so long looking for a healthy plant that the shadows reach across the path. Time to go.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -39570,8 +39570,8 @@
             ]
         },
         "frequency": 4,
-        "intro_text": "As the tansy plants fight on though leaf-fall to fit in as much life as possible before leaf-bare, p_l goes out to harvest them with a gathering patrol.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "intro_text": "With leaf-bare closing in, p_l asks the patrol to look for the small yellow buttons of tansy.",
+        "decline_text": "The wind brings a call from camp. p_l turns the patrol around to see who needs help.",
         "chance_of_success": 30,
         "success_outcomes": [
             {
@@ -39693,8 +39693,8 @@
             ]
         },
         "frequency": 4,
-        "intro_text": "The thyme plants are running out of growing time — p_l better go harvest them before leaf-fall is over.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "intro_text": "The days are growing short. p_l wants one last bundle of thyme before leaf-bare.",
+        "decline_text": "A sudden shower turns the dry trail slick. The thyme can wait, p_l decides.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -39764,8 +39764,8 @@
             ]
         },
         "frequency": 4,
-        "intro_text": "The thyme plants are running out of growing time — p_l better take app1 to harvest them before leaf-fall is over.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/poss} apprentice along too, and {VERB/p_l/decide/decides} to go another day.",
+        "intro_text": "p_l leads app1 towards a patch of thyme. There’s still time for one more lesson before leaf-bare.",
+        "decline_text": "app1 lifts a paw to reveal a mat of dead stems. There’s no scent left, even when p_l crushes one.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -39912,8 +39912,8 @@
             ]
         },
         "frequency": 4,
-        "intro_text": "The thyme plants are running out of growing time — p_l better go harvest them before leaf-fall is over. {PRONOUN/p_l/subject/CAP} {VERB/p_l/bring/brings} a patrol with {PRONOUN/p_l/object} to help.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "intro_text": "p_l asks the patrol to keep low and sniff among the fallen leaves for thyme.",
+        "decline_text": "The scent of thyme comes from beneath a thick drift of leaves. Something under there is snoring. The patrol leaves it in peace.",
         "chance_of_success": 30,
         "success_outcomes": [
             {
@@ -40057,7 +40057,7 @@
         },
         "frequency": 4,
         "intro_text": "In the crisp cool air of a leaf-fall morning, it should be easy to find wild garlic by scent.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "A chill breeze carries a trace of garlic, then nothing. p_l turns back before the cold settles in.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -40128,7 +40128,7 @@
         },
         "frequency": 4,
         "intro_text": "In the crisp cool air of a leaf-fall morning, it should be easy to find wild garlic by scent. p_l brings along app1, to see if {PRONOUN/app1/subject} can do it.",
-        "decline_text": "{PRONOUN/p_l/subject/CAP} {VERB/p_l/have/has} second thoughts about leaving {PRONOUN/p_l/poss} patients behind, especially with {PRONOUN/p_l/poss} apprentice along too, and {VERB/p_l/decide/decides} to go another day.",
+        "decline_text": "app1 follows the scent all the way back to p_l. A shred of old garlic leaf is stuck between two toes. The lesson ends in laughter.",
         "chance_of_success": 70,
         "success_outcomes": [
             {
@@ -40274,7 +40274,7 @@
         },
         "frequency": 4,
         "intro_text": "In the crisp cool air of a leaf-fall morning, it should be easy to find wild garlic by scent. p_l leads a gathering patrol to do just that.",
-        "decline_text": "They're stopped before they leave camp — these warriors are needed elsewhere. p_l's expedition will have to wait.",
+        "decline_text": "A warrior points out fresh prey tracks. Rather than spoil the trail with garlic, the patrol turns aside.",
         "chance_of_success": 30,
         "success_outcomes": [
             {

@@ -730,7 +730,7 @@
         "types": [
             "general"
         ],
-        "event": "When a dog finds the camp, you're one of the first to launch at it with a yowl. Your sheer confidence unnerves the dog enough to send it away with it's tail between its legs."
+        "event": "When a dog finds the camp, you're one of the first to launch at it with a yowl. The dog falters, then bolts with its tail between its legs."
     },
     "assertive47": {
         "cats": {
