@@ -3729,43 +3729,43 @@
     ]
   },
   "bloodthirsty_rom_Rr_4": {
-    "frequency": 2,
-    "cats": {
-      "y_c": {
-        "condition": [
-          "blind:any:false"
-        ],
-        "rank": [
-          "apprentice",
-          "warrior"
-        ]
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ],
+              "rank": [
+                  "apprentice",
+                  "warrior"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "assertive",
+                  "brooding"
+              ]
+          }
       },
-      "t_c": {
-        "cluster": [
-          "assertive",
-          "brooding"
-        ]
-      }
-    },
-    "relationships": [
-      {
-        "cats_from": [
-          "t_c"
-        ],
-        "cats_to": [
-          "y_c"
-        ],
-        "relationship": [
-          "min_romance_20"
-        ]
-      }
-    ],
-    "intro": [
-      "Hey. I saw you practicing your fighting techniques earlier.",
-      "They looked pretty good, but they could be better.",
-      "Your form is sloppy, unpracticed. It needs work. If you wanted, I could definitely show you how to fix it sometime.If you want.",
-      "[If you didn't know any better, you'd think that t_c was blushing.]"
-    ]
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "min_romance_20"
+              ]
+          }
+      ],
+      "intro": [
+          "Hey. I saw you practicing your fighting techniques earlier.",
+          "They looked pretty good, but they could be better.",
+          "I could knock you over with one paw when you stand like that. Want to prove me wrong? Just the two of us?",
+          "[If you didn't know any better, you'd think that t_c was blushing.]"
+      ]
   },
   "bloodthirsty_love_Rr_5": {
     "frequency": 2,
@@ -4710,34 +4710,34 @@
     ]
   },
   "stable_warrior_11": {
-    "frequency": 2,
-    "cats": {
-      "y_c": {
-        "condition": [
-          "blind:any:false"
-        ]
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "blind:any:false"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "stable"
+              ],
+              "condition": [
+                  "blind:any:false",
+                  "injury:any"
+              ]
+          },
+          "r_c:0": {
+              "rank": [
+                  "medicine cat",
+                  "medicine cat apprentice"
+              ]
+          }
       },
-      "t_c": {
-        "cluster": [
-          "stable"
-        ],
-        "condition": [
-          "blind:any:false",
-          "injury:any"
-        ]
-      },
-      "r_c:0": {
-        "rank": [
-          "medicine cat",
-          "medicine cat apprentice"
-        ]
-      }
-    },
-    "intro": [
-      "Why me? I mean seriously? I'm t_c, the strong independent warrior! Not some medicine cat patient.",
-      "Oh- uh, sorry r_c:0, no offense...",
-      "Mouse-dung- I think {PRONOUN/r_c:0/subject}{VERB/t_c/'re/'s} offended, y_c... Can you go talk to {PRONOUN/r_c:0/object}? So I don't have to?"
-    ]
+      "intro": [
+          "Why me? I mean seriously? I'm t_c, the strong independent warrior! Not some medicine cat patient.",
+          "Oh- uh, sorry r_c:0, no offense...",
+          "Mouse dung! I think I’ve upset r_c:0. Could you talk to {PRONOUN/r_c:0/object}, y_c? Please? I’ll only make it worse."
+      ]
   },
   "stable_warrior_12": {
     "frequency": 2,
@@ -5969,57 +5969,57 @@
     ]
   },
   "stable_warriortoNEWBORN_FROMParent10": {
-    "frequency": 2,
-    "cats": {
-      "y_c": {
-        "rank": [
-          "newborn"
-        ]
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "rank": [
+                  "newborn"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "stable"
+              ],
+              "condition": [
+                  "grief stricken"
+              ]
+          },
+          "r_c:0": {
+              "residence": [
+                  "any"
+              ]
+          }
       },
-      "t_c": {
-        "cluster": [
-          "stable"
-        ],
-        "condition": [
-          "grief stricken"
-        ]
-      },
-      "r_c:0": {
-        "residence": [
-          "any"
-        ]
-      }
-    },
-    "relationships": [
-      {
-        "cats_from": [
-          "t_c"
-        ],
-        "cats_to": [
-          "y_c"
-        ],
-        "relationship": [
-          "parent/child"
-        ]
-      },
-      {
-        "cats_from": [
-          "r_c:0"
-        ],
-        "cats_to": [
-          "t_c"
-        ],
-        "relationship": [
-          "dead/grieving"
-        ]
-      }
-    ],
-    "intro": [
-      "My darling y_c...",
-      "[{PRONOUN/t_c/subject/CAP} slowly {VERB/t_c/groom/grooms} your fur and {VERB/t_c/hold/holds} you close. The fur around {PRONOUN/t_c/poss} eyes are damp and {PRONOUN/t_c/poss} eyes are dull.]",
-      "r_c:0 would have loved to meet you... {PRONOUN/r_c:0/subject/CAP}{VERB/r_c:0/'re/'s} watching us from StarClan, that I know. {PRONOUN/r_c:0/subject/CAP} {VERB/t_c/want/wants} me to be the best {PRONOUN/t_c/parent} I can be.",
-      "For {PRONOUN/r_c:0/object}, I'll try... And for you- I promise I'll do everything I can, y_c..."
-    ]
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "parent/child"
+              ]
+          },
+          {
+              "cats_from": [
+                  "r_c:0"
+              ],
+              "cats_to": [
+                  "t_c"
+              ],
+              "relationship": [
+                  "dead/grieving"
+              ]
+          }
+      ],
+      "intro": [
+          "My darling y_c...",
+          "[{PRONOUN/t_c/subject/CAP} slowly {VERB/t_c/groom/grooms} your fur and {VERB/t_c/hold/holds} you close. The fur around {PRONOUN/t_c/poss} eyes are damp and {PRONOUN/t_c/poss} eyes are dull.]",
+          "r_c:0 would have loved to meet you... {PRONOUN/r_c:0/subject/CAP}{VERB/r_c:0/'re/'s} watching us from StarClan, that I know. {PRONOUN/r_c:0/subject/CAP} {VERB/r_c:0/want/wants} me to be the best {PRONOUN/t_c/parent} I can be.",
+          "For {PRONOUN/r_c:0/object}, I'll try... And for you- I promise I'll do everything I can, y_c..."
+      ]
   },
   "stable_warriortoKITTEN_1": {
     "frequency": 2,
@@ -7724,57 +7724,57 @@
     ]
   },
   "General_nokit_stable_they_jointpain_ToAny_04": {
-    "frequency": 2,
-    "cats": {
-      "y_c": {
-        "age": [
-          "not_kitten"
-        ]
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "age": [
+                  "not_kitten"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "stable"
+              ],
+              "age": [
+                  "not_kitten"
+              ],
+              "condition": [
+                  "constant joint pain:any:true"
+              ],
+              "rank": [
+                  "warrior"
+              ]
+          },
+          "r_c:0": {
+              "rank": [
+                  "deputy"
+              ]
+          },
+          "r_c:1": {
+              "rank": [
+                  "queen"
+              ]
+          },
+          "r_c:2": {
+              "rank": [
+                  "leader"
+              ]
+          }
       },
-      "t_c": {
-        "cluster": [
-          "stable"
-        ],
-        "age": [
-          "not_kitten"
-        ],
-        "condition": [
-          "constant joint pain:any:true"
-        ],
-        "rank": [
-          "warrior"
-        ]
-      },
-      "r_c:0": {
-        "rank": [
-          "deputy"
-        ]
-      },
-      "r_c:1": {
-        "rank": [
-          "queen"
-        ]
-      },
-      "r_c:2": {
-        "rank": [
-          "leader"
-        ]
-      }
-    },
-    "intro": [
-      "[You're aware of a session in the nursery and decide to engage today as encouraged by both r_c:2 and r_c:0. t_c sits calmly in the nursery, surrounded by the kits and apprentices. r_c:1 briefly thanks them all for being so polite and gestures for t_c to start.]",
-      "Thank you and all that you do here for the nursery. Before I begin, my name is t_c, I am a warrior and one of your fellow Clanmates here in c_n. But as some of you may already know, I have a bit of trouble with my joints.",
-      "Sometimes they ache a little, other times they hurt quite a lot and I'll need to sit down for the day. r_c:1 was kind enough to invite me here today to teach you young ones about my condition. I think it's very important that as a Clan we educate each other on these topics.",
-      "I was an apprentice at six moons and then became a warrior. I'm sure you've all heard it before but training is very hard work. But I persevered, as will all of you. When I was diagnosed, it was like my world turned upside down.",
-      "To be told that you won't be able to perform to the best of your abilities is rough. Knowing that it was something I had to live with, was rougher. But, it changed my perspective on things. On life.",
-      "I learned that while there are things I couldn't do, I learned there were things I could do differently. I learned how to adapt, change and better myself. I didn't choose this, no one chooses their conditions.",
-      "That's all the more reason to fight back. Earn your place and do so with pride. For example, on days where my joints are sore; a little fern warmed in the sun wrapped tightly helps relieve that stress. By stretching every morning I can stay flexible and of course, the medicine den is always there to support me.",
-      "If you are going to take anything away from this today; take away the fact there is no right way. Yes, there are things I can't do, I can't climb as well or jump as high. To compensate, I learnt to swim. Thanks to that, I can still hunt. I still serve c_n my way.",
-      "You kits are our future, it will be your duty to support each other, regardless of the limits of your bodies. Don't give up, give things a go and if something is absolutely out of your ability, it's okay to be upset. It's okay to second guess yourself, but don't be afraid to reach out for help and think differently.",
-      "I could ramble on and on but, I think that's enough from me. Now, I'm about to go hunting, I'm sure r_c:1 would be kind enough to let you all see how I do things.",
-      "[The queen nods and gathers a couple of warriors, together the group trots out of camp towards the nearby stream. t_c casts a cheeky grin over {PRONOUN/t_c/poss} shoulder as r_c:1 leads the way.]",
-      "Now, challenge for the kits and apprentices, who here can find the most aerodynamic stone? I think some fresh sparrow sounds lovely."
-    ]
+      "intro": [
+          "[At the urging of r_c:2 and r_c:0, you stop by the nursery. r_c:1 makes room for you beside a knot of kits and apprentices gathered around t_c.]",
+          "Before we start, which of you wants to know why a warrior's made off with the softest nest in the nursery?",
+          "[A small paw shoots up. t_c purrs.]",
+          "My joints ache today. It hurts to crouch on the hard ground, so I asked r_c:1 if I could borrow this.",
+          "When I was an apprentice, I'd have sat there until my legs shook before I'd have asked anyone for help.",
+          "I thought a warrior could leap to the highest branch and chase a squirrel all the way down again.",
+          "[t_c holds up a paw and slowly spreads {PRONOUN/t_c/poss} toes.]",
+          "Some days I have trouble doing even this. On those days I rest. On better days I can still come home with a squirrel.",
+          "Do you want to know how?",
+          "[Every kit in the nursery leans closer. You find yourself doing the same.]",
+          "I wait at the foot of the tree. My hunting partner goes up, the squirrel comes down, and there I am.",
+          "Now, who wants to be the squirrel?"
+      ]
   },
   "youdeaf_R19_3": {
     "frequency": 2,
@@ -7855,36 +7855,36 @@
     ]
   },
   "gnk_youdeaf_J1_2": {
-    "frequency": 2,
-    "cats": {
-      "y_c": {
-        "condition": [
-          "deaf:any:true"
-        ],
-        "age": [
-          "not_kitten"
-        ],
-        "rank": [
-          "warrior"
-        ]
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "deaf:any:true"
+              ],
+              "age": [
+                  "not_kitten"
+              ],
+              "rank": [
+                  "warrior"
+              ]
+          },
+          "t_c": {
+              "age": [
+                  "not_kitten"
+              ],
+              "rank": [
+                  "deputy",
+                  "warrior"
+              ]
+          }
       },
-      "t_c": {
-        "age": [
-          "not_kitten"
-        ],
-        "rank": [
-          "deputy",
-          "warrior"
-        ]
-      }
-    },
-    "intro": [
-      "... ?",
-      "[t_c flicks {PRONOUN/t_c/poss} tail towards the camp entrance and looks at you imploringly, asking if you'd like to join {PRONOUN/t_c/poss} patrol.]",
-      "[You cock your head. What type?]",
-      "[t_c crouches and smacks one of {PRONOUN/t_c/poss} paws overtop of the other.]",
-      "[The sign for hunting! You give {PRONOUN/t_c/object} a nod and quickly stand up to join.]"
-    ]
+      "intro": [
+          "[A flicker of movement catches your eye.]",
+          "[t_c points {PRONOUN/t_c/poss} tail towards the camp entrance, then beckons you over.]",
+          "[You tilt your head. What sort of patrol?]",
+          "[t_c drops into a crouch and pins one paw beneath the other.]",
+          "[Hunting! You nod and spring to your paws.]"
+      ]
   },
   "neurotic_warrior_SQ2": {
     "biome": [
@@ -8447,58 +8447,58 @@
       ]
   },
   "raspylungs_J1": {
-    "frequency": 2,
-    "cats": {
-      "y_c": {
-        "condition": [
-          "raspy lungs:any:true"
-        ],
-        "rank": [
-          "warrior",
-          "apprentice"
-        ]
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "condition": [
+                  "raspy lungs:any:true"
+              ],
+              "rank": [
+                  "warrior",
+                  "apprentice"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "stable",
+                  "silly"
+              ],
+              "condition": [
+                  "blind:any:false"
+              ],
+              "rank": [
+                  "warrior"
+              ]
+          },
+          "r_c:0": {
+              "rank": [
+                  "deputy"
+              ]
+          }
       },
-      "t_c": {
-        "cluster": [
-          "stable",
-          "silly"
-        ],
-        "condition": [
-          "blind:any:false"
-        ],
-        "rank": [
-          "warrior"
-        ]
-      },
-      "r_c:0": {
-        "rank": [
-          "deputy"
-        ]
-      }
-    },
-    "relationships": [
-      {
-        "cats_from": [
-          "t_c"
-        ],
-        "cats_to": [
-          "y_c"
-        ],
-        "relationship": [
-          "min_like_40"
-        ]
-      }
-    ],
-    "intro": [
-      "[You toss and turn in your nest as you have been all morning, trying to find the easiest position to breathe in.]",
-      "[Mouth wide open, you can't seem to take in enough air to satisfy your lungs.]",
-      "[t_c pokes {PRONOUN/t_c/poss} head into the den.]",
-      "There you are, y_c. Are you still asleep? r_c:0 wants you for our sunhigh patrol, come on!",
-      "Oh, lungs giving you trouble? I'll tell r_c:0 to find someone else.",
-      "This stuffy den air can't possibly be helping you, though. Let's go sit outside. It's really nice out today!",
-      "[Though this isn't anywhere near a solution to your problem, you can't deny that fresh air would be nice.]",
-      "[You follow t_c out into the sun, and though you continue to have trouble with your breathing, it's not so hard to deal with with t_c next to you.]"
-    ]
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "min_like_40"
+              ]
+          }
+      ],
+      "intro": [
+          "[You toss and turn in your nest as you have been all morning, trying to find the easiest position to breathe in.]",
+          "[Mouth wide open, you can't seem to take in enough air to satisfy your lungs.]",
+          "[t_c pokes {PRONOUN/t_c/poss} head into the den.]",
+          "There you are, y_c. Are you still asleep? r_c:0 wants you for our sunhigh patrol, come on!",
+          "Oh, lungs giving you trouble? I'll tell r_c:0 to find someone else.",
+          "This stuffy den air can't possibly be helping you, though. Let's go sit outside. It's really nice out today!",
+          "[Though this isn't anywhere near a solution to your problem, you can't deny that fresh air would be nice.]",
+          "[You follow t_c into the sunlight. Each breath still takes effort, but it’s easier with t_c beside you.]"
+      ]
   },
   "raspylungs_J5": {
     "frequency": 2,
@@ -9186,52 +9186,52 @@
     ]
   },
   "TinyTeddy_stable_theywarrior_youdeputy_01": {
-    "frequency": 2,
-    "cats": {
-      "y_c": {
-        "rank": [
-          "deputy"
-        ]
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "rank": [
+                  "deputy"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "stable"
+              ],
+              "rank": [
+                  "warrior"
+              ]
+          }
       },
-      "t_c": {
-        "cluster": [
-          "stable"
-        ],
-        "rank": [
-          "warrior"
-        ]
-      }
-    },
-    "intro": [
-      "Oh, hello y_c- am I on patrol later today?",
-      "Okay, very well then. Consider it done. Thank you for the heads up, I'll see to the hunting patrol at moon rise- !",
-      "Wait, you want ME to lead?",
-      "[t_c's eyes light up, a wide smile on {PRONOUN/t_c/poss} face. {PRONOUN/t_c/poss/CAP} quickly shake it off with a chuckle and try to settle {PRONOUN/t_c/poss} expression.]",
-      "Thank you, y_c, I'll see to it. I can assure you that you have placed your confidence in the right cat."
-    ]
+      "intro": [
+          "Oh, y_c! Am I on patrol later?",
+          "Of course. I’ll be ready for the hunting patrol at moonrise. Who’s going to…",
+          "Wait. You want me to lead it?",
+          "[A grin spreads across t_c’s face. You watch {PRONOUN/t_c/object} try to look solemn and fail.]",
+          "Thank you, y_c. I won’t let you down."
+      ]
   },
   "TinyTeddy_stable_theywarrior_youleader_01": {
-    "frequency": 2,
-    "cats": {
-      "y_c": {
-        "rank": [
-          "leader"
-        ]
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "rank": [
+                  "leader"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "stable"
+              ],
+              "rank": [
+                  "warrior"
+              ]
+          }
       },
-      "t_c": {
-        "cluster": [
-          "stable"
-        ],
-        "rank": [
-          "warrior"
-        ]
-      }
-    },
-    "intro": [
-      "Good to see you today, y_c, StarClan has been treating us well. They must be confident in your leadership. They must have unwavering faith in your judgement.",
-      "It's reassuring that our ancestors feel the same.",
-      "This Clan respects you as our leader, continue to lead with honour and that will never change. There's no leader I'd rather fight for then you, and that's a fact."
-    ]
+      "intro": [
+          "Good to see you, y_c. StarClan's been kind to us lately.",
+          "I reckon our ancestors know what the rest of us know. The Clan's in good paws.",
+          "There's no leader I'd rather fight for than you."
+      ]
   },
   "livingskill_grace_SQ1_3": {
     "season": [
@@ -9463,90 +9463,90 @@
     ]
   },
   "neurotic_choice_dfpuddle_SQ45~2_4": {
-    "frequency": 2,
-    "cats": {
-      "y_c": {
-        "age": [
-          "not_kitten"
-        ],
-        "rank": [
-          "warrior",
-          "apprentice",
-          "deputy",
-          "leader",
-          "df_trainee"
-        ]
+      "frequency": 2,
+      "cats": {
+          "y_c": {
+              "age": [
+                  "not_kitten"
+              ],
+              "rank": [
+                  "warrior",
+                  "apprentice",
+                  "deputy",
+                  "leader",
+                  "df_trainee"
+              ]
+          },
+          "t_c": {
+              "cluster": [
+                  "neurotic"
+              ],
+              "age": [
+                  "not_kitten"
+              ],
+              "rank": [
+                  "warrior",
+                  "deputy",
+                  "apprentice",
+                  "leader",
+                  "df_trainee"
+              ]
+          },
+          "r_c:0": {
+              "residence": [
+                  "df"
+              ]
+          }
       },
-      "t_c": {
-        "cluster": [
-          "neurotic"
-        ],
-        "age": [
-          "not_kitten"
-        ],
-        "rank": [
-          "warrior",
-          "deputy",
-          "apprentice",
-          "leader",
-          "df_trainee"
-        ]
+      "relationships": [
+          {
+              "cats_from": [
+                  "t_c"
+              ],
+              "cats_to": [
+                  "y_c"
+              ],
+              "relationship": [
+                  "min_like_-10"
+              ]
+          }
+      ],
+      "intro": [
+          "[Ever since you found a pool of mud that smelled like the Dark Forest, t_c has given it a wide berth. Today, to your surprise, t_c asks you to go back together.]",
+          "I can still smell it when I'm lying in my nest. I have to open my eyes to be sure I'm awake.",
+          "[You have to trot to keep up with t_c at first. By the time the pool comes into sight, you're a tail-length ahead.]",
+          "There. I kept hoping we'd imagined it. Does it look bigger to you?"
+      ],
+      "intro_choices": {
+          "choice1": {
+              "text": "[Quickly leave.]",
+              "next_scene": "leave"
+          },
+          "choice2": {
+              "text": "[Touch the puddle.]",
+              "next_scene": "touch"
+          },
+          "choice3": {
+              "text": "[Call to the Dark Forest.]",
+              "next_scene": "call"
+          }
       },
-      "r_c:0": {
-        "residence": [
-          "df"
-        ]
-      }
-    },
-    "relationships": [
-      {
-        "cats_from": [
-          "t_c"
-        ],
-        "cats_to": [
-          "y_c"
-        ],
-        "relationship": [
-          "min_like_-10"
-        ]
-      }
-    ],
-    "intro": [
-      "[Recently, you and t_c encountered a mud puddle that looked suspiciously like Dark Forest mud. t_c has avoided that area since then, but today, {PRONOUN/t_c/subject} {VERB/t_c/ask/asks} you to visit it with {PRONOUN/t_c/object}.]",
-      "I just... I can't stop thinking about it. Do you think it means the Dark Forest is growing in influence? Do you think it's... like... Becoming more real?",
-      "[t_c starts off at a quick trot, but as you approach the middle of the territory, {PRONOUN/t_c/subject} {VERB/t_c/slow/slows} down. By the time you reach the mud puddle {PRONOUN/t_c/subject}{VERB/t_c/'re/'s} dragging {PRONOUN/t_c/poss} paws.]",
-      "I... I thought we might've imagined it, or something. But that's it, right? And it's as big as it was before..."
-    ],
-    "intro_choices": {
-      "choice1": {
-        "text": "[Quickly leave.]",
-        "next_scene": "leave"
-      },
-      "choice2": {
-        "text": "[Touch the puddle.]",
-        "next_scene": "touch"
-      },
-      "choice3": {
-        "text": "[Call to the Dark Forest.]",
-        "next_scene": "call"
-      }
-    },
-    "leave": [
-      "[If anything, the puddle seems bigger, and it's a bit unnerving. You quickly turn away, and t_c follows.]",
-      "[Neither of you say much for the rest of the day.]"
-    ],
-    "touch": [
-      "[t_c squeaks as you dip one paw into the mud. It clings to your fur, sticky and thick, even as you pull back. It smells like decay.]",
-      "Y-you should clean that off before we go back to camp. Here, there's a tuft of grass you can wipe your paw on...",
-      "[When you're done cleaning off, t_c silently leads the way home. {PRONOUN/t_c/subject/CAP} {VERB/t_c/seem/seems} even less at ease than before.]"
-    ],
-    "call": [
-      "[You call out. t_c hesitantly joins in.]",
-      "r_c:0? Um... can you hear us?",
-      "[You listen for a moment. The scent of rot wafts off of the mud.]",
-      "I... I guess we can ask tonight. But what if they use that information to... I don't know... invade our territory or something?",
-      "Let's get back to camp. I'm sorry... I think this was a bad idea."
-    ]
+      "leave": [
+          "[The mud has swallowed a tuft of grass you remember growing at the edge. You turn away, and t_c hurries after you.]",
+          "[Every few steps, you listen for the sound of paws squelching behind you.]"
+      ],
+      "touch": [
+          "[You dip a paw into the pool. Thick mud clings between your toes, and the stench of rot catches in your throat.]",
+          "Here. Wipe it off on that grass. Can you still smell it?",
+          "[You rub your paw until the fur stands on end. Neither of you mentions the smell again.]"
+      ],
+      "call": [
+          "[Your call dies away. After a long pause, t_c tries too.]",
+          "r_c:0? It's me. Are you close?",
+          "[A bubble breaks on the surface. You hold your breath, listening.]",
+          "I thought I wanted to hear a voice. Now I'm scared I will.",
+          "Let's go home. Please."
+      ]
   },
   "neurotic_choice_dfpuddle_SQ45~3_4": {
     "season": [

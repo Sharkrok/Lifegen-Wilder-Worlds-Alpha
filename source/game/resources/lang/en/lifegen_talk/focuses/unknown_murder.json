@@ -87,8 +87,8 @@
             }
         ],
         "intro": [
-            "Who do you think did it?",
-            "Come on, you have to have a guess."
+            "Who do you think killed r_c:3?",
+            "Go on, y_c. There's no one close enough to hear us."
         ],
         "intro_choices": {
             "choice1": {
@@ -109,26 +109,26 @@
             }
         },
         "idontknow": [
-            "Fine. Keep your secrets.",
-            "I have my eye on r_c:0, personally... But don't tell {PRONOUN/r_c:0/object} I said that, alright?"
+            "You must have thought of someone. I did.",
+            "r_c:0. Mind you, I've never liked {PRONOUN/r_c:0/object} much. Keep that between us, will you?"
         ],
         "dislike_r_w1": [
-            "[t_c's eyes widen.]",
-            "See, I was thinking the same thing... {PRONOUN/r_c:0/subject/CAP}{VERB/r_c:0/'re/'s} weird, right?",
-            "Let's keep an eye on {PRONOUN/r_c:0/object}, okay? It could be one of us next..."
+            "[t_c leans so close that your whiskers brush.]",
+            "I was hoping you'd say that. I thought it was just me letting an old grudge get the better of me.",
+            "If you notice anything odd about r_c:0, come and find me."
         ],
         "r_w2_neurotic": [
-            "[t_c almost laughs.]",
-            "r_c:1? Why?",
-            "That cat jumps every time {PRONOUN/r_c:1/subject} {VERB/r_c:1/hear/hears} a woodpecker. And you think {PRONOUN/r_c:1/subject} killed r_c:3?",
-            "Hm... now that you think about it, maybe that anxiety is all just an act... Oh, maybe {PRONOUN/r_c:1/subject}{VERB/r_c:1/'ve/'s} had us fooled this whole time!",
-            "[t_c seems to be having a bit too much fun with this...]"
+            "[A snort escapes t_c.]",
+            "r_c:1?",
+            "That cat jumps every time a woodpecker starts up. You think {PRONOUN/r_c:1/subject} killed r_c:3?",
+            "[The tip of t_c's tail twitches.]",
+            "Then again, if I wanted every cat in camp to think I was harmless, that's exactly how I'd act."
         ],
         "l_n": [
-            "Whoa! y_c, lower your voice!",
-            "[t_c whips around, in the least inconspicuous way possible, to see if the leader was within earshot. It appears that {PRONOUN/r_c:2/subject}{VERB/r_c:2/'re/'s} not even in camp.]",
-            "You need to be more careful, y_c. You can't just throw out an accusation like that.",
-            "[But... {VERB/t_c/aren't/isn't} {PRONOUN/t_c/subject} the one that asked?!]"
+            "Our <i>leader</i>? Keep your voice down!",
+            "[t_c cranes {PRONOUN/t_c/poss} neck towards the entrance. No sign of r_c:2.]",
+            "You can't go around saying things like that, y_c.",
+            "[A moment ago you were sure it was t_c who'd asked.]"
         ]
     },
     "unkmurder_focus_SQ1": {
@@ -581,7 +581,7 @@
         ],
         "intro": [
             "I never thought something like this would happen to r_c:0. {PRONOUN/r_c:0/subject/CAP} {VERB/r_c:0/were/was} so careful! {PRONOUN/r_c:0/subject/CAP} took every precaution!",
-            "If someone killed {PRONOUN/r_c:0/object} , what chance do the rest of us have?"
+            "If someone killed {PRONOUN/r_c:0/object}, what chance do the rest of us have?"
         ]
     },
     "unkmurder_focus_SQ10": {
@@ -1693,7 +1693,7 @@
         "intro": [
             "StarClan had to have seen what happened to r_c:1. I hope they tell r_c:0 about it soon.",
             "Unless... what if r_c:0 was the one who... you know...",
-            "[t_c stares at the medicine den, tail twitching. When r_c:0 steps outside, blinking in the sunlight, t_c squeaks like a kit and scurries away."
+            "[You follow t_c’s gaze to the medicine den. As r_c:0 steps into the sunlight, t_c squeaks and scurries away.]"
         ]
     },
     "unkmurder_focus_SQ32": {
@@ -2711,7 +2711,7 @@
             "[t_c fidgets with {PRONOUN/t_c/poss} paws beside the medicine den. {PRONOUN/t_c/subject/CAP}{VERB/t_c/'re/'s} watching everycat, but {VERB/t_c/are/is} {PRONOUN/t_c/subject} staring at you more?]",
             "[After a bit of this, you ask what {PRONOUN/t_c/subject}{VERB/t_c/'re/'s} thinking about. {PRONOUN/t_c/subject/CAP} {VERB/t_c/jump/jumps}.]",
             "Oh, uh, nothing much! I just... I think I might have had a vision from StarClan last night?",
-            "{PRONOUN/t_c/subject/CAP}{VERB/t_c/'re/'s} definitely averting {PRONOUN/t_c/poss} eyes. What {VERB/t_c/do/does} {PRONOUN/t_c/subject} know? Did StarClan reveal... no. They couldn't have.]",
+            "[t_c won’t meet your eyes. What did StarClan show {PRONOUN/t_c/object}? For a heartbeat you wonder how much {PRONOUN/t_c/subject} {VERB/t_c/know/knows}.]",
             "I'm just trying to figure out what it means, or if it means anything at all. Dreams are confusing!",
             "[t_c gives you a weak smile and then goes back to looking away. You ask {PRONOUN/t_c/subject} for more details, but {PRONOUN/t_c/subject} just {VERB/t_c/shake/shakes} {PRONOUN/t_c/poss} head.]",
             "[...You'll have to keep an eye on {PRONOUN/t_c/object}.]"
@@ -2899,8 +2899,8 @@
             }
         ],
         "intro": [
-            "Who do you think did it?",
-            "Come on, you have to have a guess."
+            "I can't stop thinking about r_c:3. Every time I settle down to sleep, I start going over the cats in the den.",
+            "Is there anyone you wouldn't want sleeping at your back?"
         ],
         "intro_choices": {
             "choice1": {
@@ -2921,26 +2921,26 @@
             }
         },
         "idontknow": [
-            "Fine. Keep your secrets.",
-            "I have my eye on r_c:0, personally... But don't tell {PRONOUN/r_c:0/object} I said that, alright?"
+            "I wish I didn't have a name in mind either.",
+            "I keep coming back to r_c:0. Mind you, I'd blame {PRONOUN/r_c:0/object} for a thorn in my pad if I could."
         ],
         "dislike_r_w1": [
-            "[t_c's eyes widen.]",
-            "See, I was thinking the same thing... {PRONOUN/r_c:0/subject/CAP}{VERB/r_c:0/'re/'s} weird, right?",
-            "Let's keep an eye on {PRONOUN/r_c:0/object}, okay? It could be one of us next..."
+            "[You feel t_c go still beside you.]",
+            "I was afraid you'd say r_c:0.",
+            "Tell me what makes you think so. I've disliked {PRONOUN/r_c:0/object} for so long I don't trust my own nose anymore."
         ],
         "r_w2_neurotic": [
-            "[t_c almost laughs.]",
-            "r_c:1? Why?",
-            "That cat jumps every time {PRONOUN/r_c:1/subject} {VERB/r_c:1/hear/hears} a woodpecker. And you think {PRONOUN/r_c:1/subject} killed r_c:3?",
-            "Hm... now that you think about it, maybe that anxiety is all just an act... Oh, maybe {PRONOUN/r_c:1/subject}{VERB/r_c:1/'ve/'s} had us fooled this whole time!",
-            "[t_c seems to be having a bit too much fun with this...]"
+            "[t_c takes a moment to answer.]",
+            "I suppose r_c:1 does seem jumpy.",
+            "But was there ever a time when {PRONOUN/r_c:1/subject} didn't jump at the sound of a twig snapping?",
+            "I've been doing it myself since r_c:3 died.",
+            "[A rustle behind you makes t_c turn mid-breath.]"
         ],
         "l_n": [
-            "Whoa! y_c, lower your voice!",
-            "[t_c whips around, in the least inconspicuous way possible, to see if the leader was within earshot. It appears that {PRONOUN/r_c:2/subject}{VERB/r_c:2/'re/'s} not even in camp.]",
-            "You need to be more careful, y_c. You can't just throw out an accusation like that.",
-            "[But... {VERB/t_c/aren't/isn't} {PRONOUN/t_c/subject} the one that asked?!]"
+            "r_c:2?",
+            "[You both turn towards the camp entrance. The leader still hasn't come back.]",
+            "Then who in StarClan's name are we supposed to tell?",
+            "[For the first time since you sat down, t_c sounds frightened.]"
         ]
     },
     "unknown_murder_J3": {
@@ -3136,7 +3136,7 @@
         },
         "intro": [
             "Did you kill r_c:0?",
-            "Don't mess with me, y_c. I'll know if you lie. Answer the question."
+            "Look at me when you answer, y_c."
         ],
         "intro_choices": {
             "choice1": {
@@ -3153,23 +3153,23 @@
             }
         },
         "didyou": [
-            "...",
-            "... ... ... ... ... ...",
-            "... ... ... ... ... ... ... ... ... ... ... ...",
-            "Well played, y_c. I'll let you go.",
-            "[You have no idea what you're supposed to think.]"
+            "[t_c's ears flatten.]",
+            "I asked first.",
+            "[You wait. A fly settles on t_c's ear and takes off again.]",
+            "Fine. You can go.",
+            "[As you turn away, it occurs to you that neither of you answered.]"
         ],
         "killthem_no": [
-            "And you swear you're telling the truth? Swear on StarClan?",
+            "Swear it on StarClan.",
             "[You nod.]",
-            "Okay. Thank you.",
-            "[t_c turns and approaches r_c:1, standing nearby. Is this {PRONOUN/t_c/poss} investigation strategy?]"
+            "Good. I wanted to hear it from you.",
+            "[A few pawsteps away, t_c stops in front of r_c:1. You hear the same question again.]"
         ],
         "killthem_yes": [
-            "What? Seriously?",
-            "No, you're messing with me. I told you not to mess with me! I can tell that you're lying!",
-            "Ugh. I'm gonna go ask r_c:1.",
-            "[What a foolproof investigation strategy.]"
+            "You... what?",
+            "[t_c searches your face, then lashes {PRONOUN/t_c/poss} tail.]",
+            "I told you to give me a straight answer. Go on, get out of here.",
+            "[By the time you leave, t_c is already questioning r_c:1.]"
         ]
     },
     "unknown_murder_J8": {
@@ -4387,9 +4387,9 @@
             }
         },
         "intro": [
-            "Ohh, y_c~! I noticed everycat was playing a guessing game involving r_c:0!",
-            "So, y_c, do YOU think I murdered r_c:0??",
-            "Come on, come on, I wanna know!"
+            "y_c, I've been listening to all the guesses about who killed r_c:0.",
+            "Do you know what puzzles me? Nobody's mentioned <i>me</i>.",
+            "What about you? Do you think I did it?"
         ],
         "intro_choices": {
             "choice1": {
@@ -4410,26 +4410,26 @@
             }
         },
         "incredulously": [
-            "... What? Why are you looking at me like that?",
-            "I think it's a valid question!",
-            "Ugh, fine, don't answer! I'll just ask some other cat since you're no fun.",
-            "[t_c skips gleefully to r_c:1. That's <i>totally</i> going to go well.]"
+            "What? You've been looking at me like that for ages.",
+            "Is that how you'd look at a murderer?",
+            "[Before you can answer, t_c pricks up {PRONOUN/t_c/poss} ears.]",
+            "There's r_c:1. I'll ask for a second opinion."
         ],
         "as_if": [
-            "[t_c makes an offended noise.]",
-            "'As if'?? No, no, I totally could murder! You underestimate me!",
-            "Not - not like I would do it though! Ugh!",
-            "[You huff in amusement. It seems like t_c is confusing {PRONOUN/t_c/self} with this joke of {PRONOUN/t_c/inposs}.]"
+            "[t_c draws back, whiskers bristling.]",
+            "As if? I could be dangerous!",
+            "I mean, I wouldn't. But I <i>could</i>.",
+            "[t_c seems to be waiting for you to agree.]"
         ],
         "maybe": [
-            "Hehe, I get a maybe? So mysterious, y_c!",
-            "Hmmf. Keep your secrets. I'll just have to try harder next time!",
-            "[... Was this t_c's way of interrogating you?]"
+            "Maybe?",
+            "[t_c tries the word out in a whisper, then again with a growl.]",
+            "I like the way you said it better."
         ],
         "wantto": [
-            "Erm. I'm not going to answer that, even though it wasn't even an answer to my question!",
-            "Asking a question to my question, I see how it is...",
-            "[t_c continues to grumble at how 'unfair' you're being before {PRONOUN/t_c/subject} {VERB/t_c/saunter/saunters} away.]"
+            "Well, I'd like you to think about it for a little while.",
+            "[t_c tilts {PRONOUN/t_c/poss} head.]",
+            "No, wait. I was supposed to be the one asking the questions."
         ]
     },
     "unkmurd_sam1": {
@@ -4467,8 +4467,8 @@
             }
         ],
         "intro": [
-            "Hey, y_c? I uh, kinda have a secret to tell you...",
-            "Promise you won't tell anyone?"
+            "y_c? Come closer. There's something I haven't told the others.",
+            "Promise you'll keep it between us?"
         ],
         "intro_choices": {
             "choice1": {
@@ -4481,18 +4481,18 @@
             }
         },
         "yes": [
-            "Alright.. Well, I need to be honest with you.",
-            "I need to do the right thing.",
-            "I... I killed r_c:0.",
-            "[You're stunned into silence by {PRONOUN/t_c/poss} confession, and you know your shock is clear as day on your face. How could it <i>not</i> be?]",
-            "[... So why {VERB/t_c/are/is} {PRONOUN/t_c/subject} suddenly laughing?!]",
-            "Hahaha! StarClan- Ha! The look on your face!",
-            "I swear I didn't <i>actually</i> kill r_c:0. I'm just messing with you.",
-            "[You roll your eyes, stalking off to your nest. You plan not to talk to {PRONOUN/t_c/object} for the next few days, out of spite for how much {PRONOUN/t_c/subject} scared you.]"
+            "I kept thinking I could keep quiet about it.",
+            "But if there's one cat I can tell, it's you.",
+            "I killed r_c:0.",
+            "[You draw back. For a moment the only sound between you is t_c's uneven breathing.]",
+            "[Then you hear the first snort of laughter.]",
+            "Oh, y_c! You should've seen your face!",
+            "Of course I didn't kill r_c:0. You know me better than that, don't you?",
+            "[You leave t_c waiting for an answer.]"
         ],
         "no": [
-            "[There's something about t_c's tone that makes you think {PRONOUN/t_c/subject}{VERB/t_c/'re/'s} not serious.]",
-            "You're no fun."
+            "[A little twitch at the corner of t_c's mouth gives the game away.]",
+            "You used to let me get a lot further than that."
         ]
     }
 }

@@ -6937,7 +6937,7 @@
             }
         },
         "intro": [
-            "[You bump into t_c's shaking body as you're walking, but {PRONOUN/t_c/subject} quickly {VERB/t_c/flinch/flinches} away."
+            "[You brush against t_c. For an instant you feel {PRONOUN/t_c/object} trembling, then {PRONOUN/t_c/subject} {VERB/t_c/flinch/flinches} away.]"
         ]
     },
     "df_sam1": {
@@ -7513,7 +7513,7 @@
             }
         ],
         "intro": [
-            "[t_c's hacking coughs resonate through the medicine den. r_c:0 winces and runs to {PRONOUN/t_c/poss} side.",
+            "[A fit of coughing shakes t_c. Across the medicine den, r_c:0 winces and hurries to {PRONOUN/t_c/poss} side.]",
             "|r_c:0|Here, try these herbs, and I'll get more honey for your throat. Could you, uh, try to cough away from me, though? Thanks."
         ]
     },
@@ -7906,9 +7906,9 @@
             }
         ],
         "intro": [
-            "t_c, don't be sad. You can still talk to me! Think of that as a blessing.",
-            "Besides, the Dark Forest isn't as bad as they say. Yeah, it's goopy and kinda gross and everycat is always fighting over something...",
-            "But it's cool!"
+            "You're still here, y_c. I was afraid you'd be gone when I turned around.",
+            "Listen, the mud's awful and the cats here would pick a fight with their own tails, but I can bear it.",
+            "It's easier when I get to hear your voice."
         ]
     },
     "bothgrieving_general_H1": {

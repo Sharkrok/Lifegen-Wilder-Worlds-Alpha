@@ -2309,9 +2309,9 @@
             }
         ],
         "intro": [
-            "Hmph. My advice to you, y_c: don't ever get old.",
-            "I used to be one of the most valuable warriors in c_n. Now, everycat just talks about me like I'm obsolete. A nobody.",
-            "My entire life was my purpose to my Clan ... what do I do now that that purpose is over?"
+            "Take my advice, y_c. Don’t get old.",
+            "I used to come back from patrol and have half of c_n asking what I’d seen. Now they ask if my nest is warm enough.",
+            "I knew what the Clan needed from me then. What am I supposed to do now?"
         ]
     },
     "brooding_elder7": {
@@ -3390,7 +3390,7 @@
         "intro": [
             "Maybe it's nice to be an elder, after all. At first it was boring, but now I've learned to finally take advantage of it!",
             "I get to tell anycat to do whatever I want them to, and they actually go through with it because I'm an elder!",
-            "'Bring me my fresh-kill!' ,'Get these ticks off my back!'",
+            "“Bring me my fresh-kill!” “Get these ticks off my back!”",
             "Maybe the apprentices think I'm bossy and argumentative, but when they're elders, they'll finally realize I was right all along. Because I was.",
             "[t_c puffs out {PRONOUN/t_c/poss} chest in victory.]"
         ]
@@ -5052,12 +5052,12 @@
             }
         ],
         "intro": [
-            "Hey y_c! Come to visit 'ol t_c, have you?",
-            "Ah, you're looking for a story from when I was young. Well, young kit, I have quite a tale for you.",
-            "Once upon a time, long ago, I lived on the moon.",
-            "You want a <i>real</i> story? C'mon, what's the fun in that?",
-            "r_c:0 hasn't been telling you that every story has a life lesson, {VERB/r_c:0/have/has} {PRONOUN/r_c:0/subject}?",
-            "Well, {PRONOUN/r_c:0/subject}{VERB/r_c:0/'re/'s} wrong. Most stories are just for fun! Do you really want to hear a 'real' story?"
+            "There you are, y_c. Come and warm my paws.",
+            "A story, is it? One about when I was as little as you?",
+            "Well, in those days I lived on the moon.",
+            "[You give t_c a doubtful look.]",
+            "Has r_c:0 been telling you all my best stories are made up?",
+            "Do you want a true one, then?"
         ],
         "intro_choices": {
             "choice1": {
@@ -5070,27 +5070,27 @@
             }
         },
         "real": [
-            "[t_c groans playfully.]",
-            "You're no fun, but fine, I guess I can tell you a real story.",
-            "Once upon a time, I was only a few moons older than you. It was my apprentice ceremony.",
-            "The leader was giving r_c:1 {PRONOUN/r_c:1/poss} apprentice name. You wanna know what {PRONOUN/r_c:1/subject} did?",
-            "{PRONOUN/r_c:1/subject/CAP} laughed. {PRONOUN/r_c:1/subject/CAP} laughed at the fact that I got my apprentice name after {PRONOUN/r_c:1/object}.",
-            "I was angry, but I didn't react. I turned back to the leader, waiting patiently for my apprentice name.",
-            "As soon as I started training, I tried harder than I ever had at anything. I never stopped.",
-            "And it paid off. I graduated before {PRONOUN/r_c:1/object}, and I got to see the shocked look on {PRONOUN/r_c:1/poss} face as I got my full name.",
-            "Then I laughed. But I wasn't mean. I laughed with {PRONOUN/r_c:1/object}, at the irony of the situation. {PRONOUN/r_c:1/subject/CAP} {VERB/r_c:1/weren't/wasn't} angry, but I still got back at {PRONOUN/r_c:1/object}.",
-            "Moral of the story, petty revenge is always an option, but you don't have to be mean about it.",
-            "Did you like the story?"
+            "[t_c heaves a sigh that stirs the fur on your ears.]",
+            "All right. Ask r_c:1 about this one if you don't believe me.",
+            "The day we became apprentices, the leader called for r_c:1 first.",
+            "By the time it was my turn, my dear littermate was bragging about being an apprentice longer than me.",
+            "One heartbeat longer, if you please!",
+            "[t_c taps your nose.]",
+            "I spent the next few moons trying to beat r_c:1 at everything. Hunting, climbing, even getting the ticks off the elders.",
+            "And who do you suppose got a warrior name first?",
+            "[You point your nose at t_c.]",
+            "Right! I'd been a warrior longer than r_c:1. By about as long as it takes to sneeze.",
+            "[A loud, suspiciously well-timed sneeze sends you tumbling off t_c's paws.]"
         ],
         "not_real": [
-            "Yes! This'll be so much more fun.",
-            "So, once upon a time, I lived on the moon. On the moon, there was a twoleg.",
-            "Strangely enough, it wasn't a mean twoleg. It was a nice one. The twoleg fed me, gave me water, but still let me have my warrior spirit.",
-            "One day, the twoleg left in a big metal tube, leaving me alone. Then, a cat named y_c came along.",
-            "No, it wasn't you, but {PRONOUN/r_c:1/subject} had the same name. {PRONOUN/r_c:1/subject/CAP} saved me. {PRONOUN/r_c:1/subject/CAP} took me back to my home in c_n.",
-            "That's how I convinced r_c:2 to name you y_c. y_c saved me.",
-            "[t_c watches your reaction for a moment, {PRONOUN/t_c/poss} face breaking into a grin that matches yours.]",
-            "See? Aren't fake stories much more fun?"
+            "Good. Now, where was I? Ah, yes. The moon.",
+            "I shared it with a Twoleg who fed me fish every evening.",
+            "One day that Twoleg climbed into a great silver log and flew away with all the fish.",
+            "I was wondering how to get home when a kit called y_c came trotting up the sky.",
+            "Of course you could walk on the stars. You were much lighter then.",
+            "You took me by the scruff and carried me all the way back to c_n.",
+            "[You try to fit your jaws around a tuft of t_c's thick fur.]",
+            "See? You've forgotten how. Just as well I'm home."
         ]
     },
     "elder_nightmares_rad1": {

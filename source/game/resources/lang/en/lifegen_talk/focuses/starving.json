@@ -23,10 +23,10 @@
             }
         },
         "intro": [
-            "...",
-            "Oh...? Is that mouse for me?",
-            "[t_c stares longingly at the prey, eyes dull with hunger.]",
-            "No, you take it, young'un. It's not long before I take my place in StarClan, and you need your strength."
+            "[t_c lifts {PRONOUN/t_c/poss} muzzle and sniffs twice.]",
+            "Is that mouse for me?",
+            "[A pink tongue darts over {PRONOUN/t_c/poss} lips. Then t_c nudges the mouse back to you.]",
+            "Here. Take half before I change my mind."
         ]
     },
     "theystarving_1": {
@@ -42,8 +42,8 @@
             }
         },
         "intro": [
-            "[t_c kneads {PRONOUN/t_c/poss} stomach, eyes hollow with hunger.]",
-            "[Seems like this famine is really doing a number on everycat...]"
+            "[A rumble from t_c's belly breaks the silence.]",
+            "[Without a word, t_c curls a little tighter, nose tucked against hollow flanks.]"
         ]
     },
     "theystarving_2": {
@@ -62,9 +62,9 @@
             }
         },
         "intro": [
-            "Is it time for another hunting patrol already?",
-            "[t_c struggles to {PRONOUN/t_c/poss} paws and heads to the camp's entrance.]",
-            "Let's hope we catch something this time..."
+            "Are you going hunting again already?",
+            "[t_c struggles upright, ears pricked towards the camp entrance.]",
+            "If you catch anything, come and find me. Even if it's only a shrew."
         ]
     },
     "they_starving_3": {
@@ -82,11 +82,11 @@
             }
         },
         "intro": [
-            "... y_c. Hello.",
-            "This situation... I can barely describe it.",
-            "'Hunger is the killer of the mind' is something the elders used to tell me. I think I finally understand that.",
-            "I can barely focus on anything else.",
-            "We need to find more prey. The Clan can't thrive like this."
+            "Sorry, y_c. Were you saying something?",
+            "I keep losing track of what cats are telling me.",
+            "One of the elders once told me you could starve with a mouse right under your nose. I thought it was a joke.",
+            "I was halfway through a story this morning before I realized I'd been thinking about that mouse the whole time.",
+            "I can't even remember who was telling the story."
         ]
     },
     "they_starving_5": {
@@ -103,10 +103,10 @@
             }
         },
         "intro": [
-            "...",
-            "[t_c is staring up at the trees, scanning the branches.]",
-            "You know, y_c. It seems this hunger is affecting everything. The grass seems dry, and the little birds that normally sing above our camp haven't appeared.",
-            "It's demoralising. I don't know how we'll go on, y_c."
+            "Have you noticed how quiet it is?",
+            "[t_c sits very still. You wait.]",
+            "There used to be a bird up there that started before dawn. Every morning I'd wish something would catch it so I could sleep.",
+            "I'd give a lot to hear that bird again."
         ]
     },
     "they_starving_6": {
@@ -149,11 +149,11 @@
             }
         },
         "intro": [
-            "[t_c stares into the nursery, eyes hollow.]",
-            "None of the kits have been out to play today.",
-            "[t_c makes a choking sound, avoiding your gaze.]",
-            "Th-they're usually always so energetic... I don't...",
-            "y_c, I don't know what to do! This starvation, it's... I know it affects the kits. I need to get some prey. I can't think."
+            "[t_c stops just outside the nursery.]",
+            "I used to wish the kits would spend one day tucked up in their nests, out from under my paws.",
+            "[A scrap of moss rolls past the entrance. No little paws come racing after it.]",
+            "I even went in and asked who wanted to play.",
+            "y_c, not one of them got up."
         ]
     },
     "theystarving_sweet1": {
@@ -179,8 +179,8 @@
             "r_c:0": {}
         },
         "intro": [
-            "[Despite {PRONOUN/t_c/poss} obvious hunger, you can see t_c nudging what little {PRONOUN/t_c/subject} {VERB/t_c/have/has} to r_c:0.]",
-            "[{PRONOUN/t_c/subject/CAP} {VERB/t_c/look/looks} at you and {VERB/t_c/smile/smiles} tiredly. The pain means nothing to {PRONOUN/t_c/object} if it means {PRONOUN/t_c/subject} could help someone else.]"
+            "[t_c noses the last bite over to r_c:0.]",
+            "[When r_c:0 bends down to eat, t_c licks a few crumbs of fresh-kill off one paw.]"
         ]
     },
     "theystarving_sweet2": {
@@ -205,8 +205,8 @@
             }
         },
         "intro": [
-            "I'm gonna do what I can to get more food... I promise.",
-            "If I can't, you can have my portion tonight... I don't mind."
+            "If there's only enough for one of us tonight, you can have my share.",
+            "Just stay and eat it with me, will you? I hate going back to my nest on my own."
         ]
     },
     "theystarving_sweet3": {
@@ -230,9 +230,9 @@
             }
         },
         "intro": [
-            "[Despite everything, t_c continues to smile. Despite everything, {PRONOUN/t_c/subject} {VERB/t_c/keep/keeps} trying to make you happy.]",
-            "StarClan will bring us food, we just need to be patient.",
-            "[Despite everything... The look in {PRONOUN/t_c/poss} eyes tells you {PRONOUN/t_c/subject}{VERB/t_c/'re/'s} just as hopeless as you are.]"
+            "[t_c makes room for you, smoothing a hollow in the moss with one paw.]",
+            "I was just thinking how pleased we'll be to see the next hunting patrol. We ought to give them a welcome they can hear from the border.",
+            "[You settle beside t_c. Every time the entrance rustles, {PRONOUN/t_c/poss} ears prick up.]"
         ]
     },
     "youstarving_1": {
@@ -264,7 +264,7 @@
         ],
         "intro": [
             "[t_c drops a small mouse at your paws, nosing it towards you.]",
-            "Eat. We all need to keep our strength up, especially in times like these."
+            "Here. Start at this end. I've pulled the fur off for you."
         ]
     },
     "you_starving_2": {
@@ -278,10 +278,10 @@
             "t_c": {}
         },
         "intro": [
-            "Oh, y_c.",
-            "[t_c comes trotting up to you, worry carved into {PRONOUN/t_c/poss} face.]",
-            "You know... I didn't expect that you would fall victim to hunger. You always seemed too strong for it.",
-            "Please... just hold on for a little bit longer. I'll make sure that the next fresh kill goes to you."
+            "Wait a moment, y_c.",
+            "[t_c hurries to catch up, then slows to match your pace.]",
+            "Has anyone saved you a share?",
+            "I'll wait by the entrance. That way I can ask the patrol as soon as they come in."
         ]
     },
     "you_starving_3": {
@@ -295,11 +295,11 @@
             "t_c": {}
         },
         "intro": [
-            "Oh, y_c. I'm so sorry...",
-            "[t_c scans over the fresh kill pile, it appearing to be barren.]",
-            "There's still no fresh kill. Nothing's been found.",
-            "[{PRONOUN/t_c/poss/CAP} voice hitches and {PRONOUN/t_c/subject} {VERB/t_c/sniff/sniffs} quietly to {PRONOUN/t_c/self}.]",
-            "This... why would StarClan do this to us...?"
+            "I thought there was a vole left.",
+            "[t_c turns over a few scraps at the bottom of the fresh-kill pile.]",
+            "Just the pelt. I'm sorry, y_c.",
+            "[For a moment t_c keeps searching the same spot.]",
+            "What are we going to do if the next patrol comes back empty-pawed?"
         ]
     },
     "you_starving_4": {
@@ -318,10 +318,10 @@
         },
         "intro": [
             "y_c?",
-            "[You turn to look up at t_c.]",
-            "Listen... I know you're hungry, but we need more cats on hungry --- hunting. Hunting patrol.",
-            "There's nothing in the fresh kill pile, and we're getting a little desperate. Maybe you might be able to find something? A fresh pair of eyes is helpful.",
-            "I know, I know. I wouldn't ask if it wasn't essential, y_c. You know this."
+            "[t_c hesitates until you lift your head.]",
+            "I know you're hungry. I wouldn't ask you if there was anyone else left for the hunting patrol.",
+            "Do you think you could manage it? You might pick up a scent the others missed.",
+            "If you don't think your paws will carry you back, tell me. I'll keep looking."
         ]
     },
     "you_starving_6": {
@@ -335,10 +335,10 @@
             "t_c": {}
         },
         "intro": [
-            "[t_c trudges back into camp with {PRONOUN/t_c/poss} head and tail lowered in defeat. {PRONOUN/t_c/poss/CAP} dull eyes meet yours and {PRONOUN/t_c/subject} {VERB/t_c/shake/shakes} {PRONOUN/t_c/poss} head.]",
-            "There's not even so much as a mouse out there... I'm sorry. Let's try not to worry though, we have to catch at least something sooner or later!",
-            "...",
-            "Right?"
+            "[You catch t_c's scent on the breeze and lift your muzzle, hoping for a whiff of fresh-kill.]",
+            "Nothing. Not even a field mouse.",
+            "[t_c settles beside you with a long sigh.]",
+            "There has to be something out there, doesn't there?"
         ]
     },
     "you_starving_7": {
@@ -366,7 +366,7 @@
             }
         },
         "intro": [
-            "Ironic, isn't it? Greenleaf is supposed to be the time of year when prey is the most abundant, yet here we are. Starving."
+            "I'd give anything to feel full enough to walk past the fresh-kill pile without stopping."
         ]
     },
     "theystarving_silly": {
@@ -394,11 +394,11 @@
             }
         },
         "intro": [
-            "Y'know, I heard that if you imagine a meal in vivid enough detail, you can trick your brain into thinking you've eaten!",
-            "Okay, so ... I'm imagining a mouse still warm from the hunting patrol, with super tender flesh.",
-            "Now I'm imagining a ginormous fish shimmering with scales!",
-            "Now, I'm imagining one -- no, two -- no, ten squirrels, topped off with a vole or two, and maybe a sparrow to finish it all off!",
-            "... Man. If anything, all that did was make me even hungrier."
+            "Shall I tell you what I'm having for supper?",
+            "A nice plump mouse. Still warm, mind you.",
+            "And a fish so big it'll take two cats to drag it into camp.",
+            "[t_c pauses to lick {PRONOUN/t_c/poss} whiskers.]",
+            "I thought that might help. Now my mouth's watering and my belly's twice as empty."
         ]
     },
     "you_starving_8": {
@@ -441,10 +441,10 @@
         ],
         "intro": [
             "[t_c noses a small sparrow towards you.]",
-            "Please, t_c, you have to eat something.",
-            "It's very moving to see your dedication to the Clan during this period of hardship, but no cat can go without forever.",
-            "Your life is not worth any less than the rest of ours. c_n needs you healthy.",
-            "Promise me you'll eat it and regain your strength, okay?"
+            "Please, y_c. Before you start looking around for someone to give it to, listen to me.",
+            "I saved that bird for you.",
+            "I'd like to see you come and sit beside me tomorrow with enough strength to argue over who gets the bigger half.",
+            "Will you eat it? For me?"
         ]
     },
     "you_starving_9": {
@@ -484,11 +484,11 @@
             }
         ],
         "intro": [
-            "[t_c drops a tiny mouse at your paws and looks away shyly.]",
-            "I know it's not much, but ... The hunting patrol couldn't bring much back. It's all I could manage to save for you.",
-            "What about me?",
-            "[t_c looks away.]",
-            "I ... I'll be fine. Don't worry."
+            "[t_c drops a small mouse between your paws.]",
+            "Best I could find. Eat it while it's still warm.",
+            "[You nudge the mouse back towards t_c, leaving room for two.]",
+            "[For a moment neither of you moves.]",
+            "Oh, all right. One bite. Then you're finishing it."
         ]
     },
     "they_starving_4": {
@@ -505,9 +505,9 @@
             }
         },
         "intro": [
-            "Meeewwww!!!!",
-            "[A newborn kitten kneads against a queen trying to get milk, but seemingly being unable to.]",
-            "[The queen gives you a sad glance before gently licking {PRONOUN/t_c/poss} forehead.]"
+            "Mew!",
+            "[You watch t_c knead the queen's belly, rooting for milk. A moment later the thin cry comes again.]",
+            "[The queen bends to lick t_c between the ears.]"
         ]
     },
     "you_starving_5": {
@@ -525,12 +525,12 @@
             }
         },
         "intro": [
-            "Oh, good morning, y_c.",
-            "[You look over to see t_c coming over to you, a bundle of herbs wrapped in a leaf in {PRONOUN/t_c/poss} mouth. {PRONOUN/t_c/subject/CAP} gently {VERB/t_c/place/places} the package down next to you.]",
-            "Listen, I've noticed that... well, you're not doing okay. This starvation is awful for the body and the mind. I've been thinking about it since yesterday, and I decided to make some herb bundles.",
-            "They're normally for traveling, but I suppose in a morbid sense this is its own kind of adventure. Please, will you eat them? I've made a bundle for all the cats that need it, so you don't need to worry that you're taking herbs off of someone else.",
-            "In case you're wondering, it's a mixture of honey, chamomile and willow herb, and wrapped in a laurel leaf.",
-            "... There we go. Thank you y_c. Hopefully there will be more fresh-kill soon."
+            "Can you sit up, y_c?",
+            "[t_c unfolds a leaf at your paws. For a moment all you can smell is honey.]",
+            "Traveling herbs. I know, you're hardly going anywhere. I thought they might help you get through the day.",
+            "I've set some aside for the others. You can stop counting the bundles now.",
+            "[Under the sweetness you catch the familiar scent of chamomile.]",
+            "There. I'll stay a little while, if you like."
         ]
     },
     "you_starving_51": {
@@ -548,12 +548,12 @@
             }
         },
         "intro": [
-            "Oh, good morning, y_c.",
-            "[You look over to see t_c coming over to you, a bundle of herbs wrapped in a leaf in {PRONOUN/t_c/poss} mouth. {PRONOUN/t_c/subject/CAP} gently {VERB/t_c/place/places} the package down next to you.]",
-            "Listen, I've noticed that... well, you're not doing okay. This starvation is awful for the body and the mind. I've been thinking about it since yesterday, and I decided to make some herb bundles.",
-            "They're normally for traveling, but I suppose in a morbid sense this is its own kind of adventure. Please, will you eat them? I've made a bundle for all the cats that need it, so you don't need to worry that you're taking herbs off of someone else.",
-            "In case you're wondering, it's a mixture of honey, chamomile and willow herb, and wrapped in a laurel leaf.",
-            "... There we go. Thank you y_c. Hopefully there will be more fresh-kill soon."
+            "I made this one for you, y_c.",
+            "[t_c sets down a small bundle and works at a stubborn fold with one claw.]",
+            "I can usually open these with one paw. Just a moment.",
+            "[The leaf springs open. A dab of honey clings to t_c's whiskers.]",
+            "They're traveling herbs. I was allowed to mix them myself this time.",
+            "Is that enough honey? I remember how bitter the first lot tasted."
         ]
     },
     "you_starving_31": {
@@ -571,11 +571,11 @@
             "t_c": {}
         },
         "intro": [
-            "Oh, y_c. I'm so sorry...",
-            "[t_c scanned over the fresh kill pile, it appearing to be barren.]",
-            "There's still no fresh kill. Nothing's been found.",
-            "[{PRONOUN/t_c/poss/CAP} voice hitches and {PRONOUN/t_c/subject} {VERB/t_c/sniff/sniffs} quietly to {PRONOUN/t_c/self}.]",
-            "This... why would StarClan do this to us...?"
+            "Did I wake you, little one?",
+            "[A warm flank settles against yours.]",
+            "The hunters are still out. I'll listen for them.",
+            "[t_c draws you close with a sweep of {PRONOUN/t_c/poss} tail.]",
+            "You can go back to sleep. I'll wake you as soon as there's something to eat."
         ]
     },
     "starving_unlawful_Guy1": {
@@ -599,8 +599,8 @@
         },
         "intro": [
             "Psst, y_c.",
-            "[You gather the strength to look at t_c, and notice that {PRONOUN/t_c/subject} {VERB/t_c/have/has} somehow found a skinny vole.",
-            "It was supposed to be r_c:0's... But you need it more."
+            "[You muster the strength to lift your head. Somehow t_c has found a scrawny vole.]",
+            "If r_c:0 asks what happened to that vole, you haven't seen it. Now hurry up and eat."
         ]
     },
     "starve_shunned_CM1": {
@@ -621,9 +621,9 @@
             }
         },
         "intro": [
-            "[t_c looks down at your pelt, dull and thin from what feels like moons of endless hunger.]",
-            "Preparing for the Dark Forest early, y_c?",
-            "Serves you right, coward."
+            "[t_c takes a long look at your jutting ribs.]",
+            "Still expecting a share, y_c?",
+            "You'll have to wait until the rest of us have eaten. You can see how long that'll take."
         ]
     },
     "starve_shunned_CM2": {
@@ -657,12 +657,12 @@
             }
         ],
         "intro": [
-            "[Since the Clan has been so low on prey recently, you've had even rarer meals than you would have before. The days spent stuck in camp are long and hard. And yet...]",
-            "... y_c? Are you there?",
-            "[t_c approaches you with a small, scrawny mouse in {PRONOUN/t_c/poss} jaws, looking around to check that no cat notices when {PRONOUN/t_c/subject} {VERB/t_c/drop/drops} it in front of you.]",
-            "You have to eat too. Some of our Clanmates don't think it's worth it to feed you anymore.",
-            "But I've seen the real you, y_c, I know what kind of cat you are, and you need to survive this.",
-            "I believe in you, and I know that you'll hold on."
+            "[You've learned to wait until the others have left the fresh-kill pile. Lately there's been little left to wait for.]",
+            "y_c? Keep your voice down.",
+            "[t_c slips a scrawny mouse beneath the curve of your tail.]",
+            "I heard what they said about wasting prey on you.",
+            "I've known you too long to sit there and watch you go hungry.",
+            "I'll keep watch. Take your time."
         ]
     },
     "dead_to_starving_H5": {
@@ -687,7 +687,7 @@
             }
         },
         "intro": [
-            "[t_c makes a small, pitiful mewl from where {PRONOUN/t_c/subject} {VERB/t_c/lay/lays} against the nest.]"
+            "[A thin mew reaches you from the nest. t_c stirs, one tiny paw opening and closing against the moss.]"
         ]
     },
     "dead_to_starving_H3~1": {
@@ -731,10 +731,10 @@
             }
         ],
         "intro": [
-            "[t_c looks up as you approach, {PRONOUN/t_c/poss} body sunken from the lack of fresh-kill.]",
-            "y_c, I'm sorry to ask this of you.",
-            "You're able to disrupt omens and prophecies, right? You're able to help c_n... right?",
-            "[t_c gazes at you with pleading eyes. It seems you are {PRONOUN/t_c/poss} last, fickle hope.]"
+            "[t_c lifts a narrow muzzle to yours. For a heartbeat you almost expect to feel warm breath against your nose.]",
+            "You know I never put much faith in signs, y_c. But I'd know a sign from you.",
+            "Couldn't you show one of our hunters where the prey's gone? Just one, just once?",
+            "[t_c waits so still you can hear each ragged breath.]"
         ],
         "intro_choices": {
             "choice1": {
@@ -751,19 +751,19 @@
             }
         },
         "try": [
-            "Thank you... Thank you, y_c.",
-            "[t_c sighs a breath of relief.]",
-            "May the stars align in our favor. I can only hope our ancestors are as forgiving."
+            "That's all I'm asking.",
+            "[A long breath escapes t_c.]",
+            "If you can, pick someone who'll have the sense to follow you."
         ],
         "cant_do": [
-            "Oh... Haha, it must have slipped my mind. You are simply a ghost of what once lived, after all. I shouldn't expect you to disrupt fate.",
-            "Yet, I can hope and dream that one moon things will become better."
+            "Oh. I suppose if it were that easy, you'd have done it already.",
+            "Stay for a bit, then. It helps to be able to tell someone how frightened I am."
         ],
         "lie_starving": [
-            "Can you?? Oh, thank you, y_c!",
-            "When that time comes, I'm going to savor my fresh-kill and make sure everycat gets a delicious bite.",
-            "We all deserve the weight of hunger lifted off our shoulders.",
-            "[t_c lights up with joy and hope, and you can't help but wonder if lying was the right thing to do.]"
+            "You can?",
+            "[t_c's ears lift for the first time since you arrived.]",
+            "I won't tell the others. I'll let it be a surprise when the patrol comes home.",
+            "[You hadn't expected t_c to believe you quite so readily.]"
         ]
     },
     "dead_to_starving_H3~2": {
@@ -804,11 +804,11 @@
             }
         ],
         "intro": [
-            "[You decided to visit t_c once more, curious about {PRONOUN/t_c/poss} situation. t_c smiles brightly as {PRONOUN/t_c/subject} catch sight of your star-speckled pelt.]",
-            "y_c! Oh, I am so glad to see you!",
-            "[t_c looks better -- less sunken and sad.]",
-            "c_n's patrols suddenly found a whole lot of fresh-kill! It was a blessing!",
-            "I can't help but wonder if you had a role in the patrol's discovery. I need to give you my thanks."
+            "[You barely have time to call t_c's name before {PRONOUN/t_c/subject} {VERB/t_c/come/comes} bounding over.]",
+            "y_c! You'll never guess what happened.",
+            "[There's a little more flesh over those ribs now.]",
+            "The patrol came back with so much prey that two cats had to go back for the rest.",
+            "Was that your doing? I've been hoping I'd get a chance to thank you."
         ],
         "intro_choices": {
             "choice1": {
@@ -821,14 +821,14 @@
             }
         },
         "didnt_do": [
-            "Even if you didn't do anything directly, I still need to thank you!",
-            "c_n is doing so much better with StarClan's help and we'll thrive once again -- I just know it!",
-            "So... I thank you sincerely, y_c, and the rest of those with star-speckled pelts."
+            "You listened, didn't you?",
+            "I couldn't tell anyone in c_n how scared I was. They were hungry too.",
+            "That night I slept until dawn. I can thank you for that much, can't I?"
         ],
         "no_thanks": [
-            "But it's the polite thing to do!",
-            "Well, if I can't thank you, you need to carry my thanks to StarClan, okay?",
-            "Preferably with haste and smiles!"
+            "Then do something for me.",
+            "Find whoever it was in StarClan who helped our hunters, and tell them we all ate our fill.",
+            "Every last one of us, y_c. Make sure you tell them that."
         ]
     },
     "dead_to_starving_H4~1": {
@@ -872,10 +872,10 @@
             }
         ],
         "intro": [
-            "[t_c looks up as you approach, {PRONOUN/t_c/poss} body sunken from the lack of fresh-kill.]",
-            "y_c, I'm sorry to ask this of you.",
-            "You're able to disrupt omens and prophecies, right? You're able to help c_n... right?",
-            "[t_c gazes at you with pleading eyes. It seems you are {PRONOUN/t_c/poss} last, fickle hope.]"
+            "[You find t_c curled up so tightly that the sharp ridge of {PRONOUN/t_c/poss} spine stands out through the fur.]",
+            "I've been trying to think of a way to ask you this.",
+            "If you went to the others in StarClan, would they listen? Would they send prey back to c_n?",
+            "[t_c uncurls just enough to reach a paw towards you.]"
         ],
         "intro_choices": {
             "choice1": {
@@ -892,19 +892,19 @@
             }
         },
         "try": [
-            "Thank you... Thank you, y_c.",
-            "[t_c sighs a breath of relief.]",
-            "May the stars align in our favor. I can only hope our ancestors are as forgiving."
+            "You will?",
+            "[For a moment t_c rests {PRONOUN/t_c/poss} chin on outstretched paws.]",
+            "Tell them we're still hunting. I don't want them thinking we've given up."
         ],
         "cant_do": [
-            "Oh... Haha, it must have slipped my mind. You are simply a ghost of what once lived, after all. I shouldn't expect you to disrupt fate.",
-            "Yet, I can hope and dream that one moon things will become better."
+            "I thought perhaps they'd listen to a cat who could stand right in front of them.",
+            "I keep calling their names. Sometimes I wonder if my voice is too faint to reach them."
         ],
         "lie_starving": [
-            "Can you?? Oh, thank you, y_c!",
-            "When that time comes, I'm going to savor my fresh-kill and make sure everycat gets a delicious bite.",
-            "We all deserve the weight of hunger lifted off our shoulders.",
-            "[t_c lights up with joy and hope, and you can't help but wonder if lying was the right thing to do.]"
+            "They'll send prey? You're sure?",
+            "[t_c draws a shaky breath.]",
+            "Then I can sleep for a little while. Will you wake me when the hunters come back?",
+            "[You stay until the rise and fall of {PRONOUN/t_c/poss} flank grows slow and even. Your promise is all you can think about.]"
         ]
     },
     "dead_to_starving_H4~2": {
@@ -948,9 +948,9 @@
             }
         ],
         "intro": [
-            "[It didn't surprise you to see t_c in the afterlife, regardless of the saddening discovery. c_n must have not thrived, in the end.]",
-            "Oh, y_c.",
-            "It is... strange being here, alongside the dead. Yet I suppose it was inevitable."
+            "[You know that voice. For an instant you expect to find t_c curled in the same old nest. Then you remember where you are.]",
+            "Oh, y_c. There you are.",
+            "I woke up and my belly didn't hurt. I thought someone must have fed me."
         ],
         "intro_choices": {
             "choice1": {
@@ -963,13 +963,13 @@
             }
         },
         "apologies": [
-            "Oh, don't apologize, y_c. I'm sure you tried your best and I'll admit, I held too much faith in only you.",
-            "It was unfair of me to ask you to change our fates. I knew once the hunger dug its claws into our bellies, we would have no chance to fight back.",
-            "At least my suffering is over, but I wonder if the price is too much to pay."
+            "Don't. Please, y_c. I asked so much of you.",
+            "I was afraid to shut my eyes in case I didn't wake up again. It was easier once you'd been to see me.",
+            "Do you think the others have eaten yet?"
         ],
         "stay_quiet": [
-            "I'll admit, I held too much faith in you to stop the inevitable, but I didn't want to die like that - starving and suffering.I guess I started to become desperate.",
-            "It's unfair. Why do our ancestors allow it? What did c_n do? There's too many questions and no answers in sight."
+            "I kept listening for pawsteps. I thought if I could hear the hunters coming, I could hold on a little longer.",
+            "[t_c leans against you. This time you can feel the warmth of {PRONOUN/t_c/poss} fur.]"
         ]
     },
     "dead_to_starving_H1": {
@@ -991,7 +991,7 @@
             }
         },
         "intro": [
-            "It must be nice to have infinite amounts of food."
+            "Is it true there's always prey in StarClan? Even in leaf-bare?"
         ]
     },
     "dead_to_starving_H2": {
@@ -1014,9 +1014,9 @@
         },
         "intro": [
             "Hey... y_c?",
-            "[You hear t_c's stomach growl. t_c sighs from the recent familiar feeling of being hungry.]",
-            "What's it like to not have to eat fresh-kill? Sometimes I wish it wasn't a necessity.",
-            "... Especially now."
+            "[A low growl comes from t_c's belly.]",
+            "Do you still get hungry where you are?",
+            "I keep trying to remember what it feels like to fall asleep without that ache."
         ]
     }
 }

@@ -603,7 +603,7 @@
             "Feels as if {PRONOUN/m_c/subject}{VERB/m_c/'re/'s} a constant target",
             "Doesn't feel like {PRONOUN/m_c/subject} {VERB/m_c/have/has} nine lives",
             "Wants to improve c_n, but doesn't know how",
-            "Is distraught {PRONOUN/m_c/subject} might accidently initiate a war",
+            "Worries that one wrong word at the next Gathering could start a war",
             "Has organized today's workload, but an inconvenience startled {PRONOUN/m_c/object}",
             "Doesn't want to overstep {PRONOUN/m_c/poss} presence with the other leaders",
             "Wants to make {PRONOUN/m_c/poss} leadership fulfilling",
@@ -648,7 +648,7 @@
             "Seems to be dazed often",
             "Had to be told multiple times where the borders {PRONOUN/m_c/subject} made were",
             "Is often in {PRONOUN/m_c/poss} own world",
-            "Accidently bumped into r_c, meowing {PRONOUN/m_c/subject} didn't notice {PRONOUN/r_c/object}",
+            "Hopes nobody saw the way {PRONOUN/m_c/subject} stumbled into r_c",
             "Called r_c another name",
             "Doesn't notice the leaves and twigs sticking out of {PRONOUN/m_c/poss} fur"
         ],

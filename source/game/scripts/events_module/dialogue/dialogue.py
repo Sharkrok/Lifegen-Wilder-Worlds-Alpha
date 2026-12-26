@@ -147,7 +147,7 @@ class Dialogue:
             if self.debug:
                 print(f'Debugged Dialogue ID ({self.debug}) is not in possible dialogue options.' + ' Set debug_dialogue_override_filtering to true to override filtering.')
             # shuffle dialogue
-            possible_dialogue = dict(_ww_conversation_order(random.sample(list(possible_dialogue.items()), len(possible_dialogue)), game.clan.talks, self.cat, self.you))
+            possible_dialogue = dict(_ww_conversation_order(random.sample(list(possible_dialogue.items()), len(possible_dialogue)), game.clan.talks, self.cat, self.you, game=game))
             # check possible dialogue for valid cat constraints
             for key, dialogue_block in possible_dialogue.items():
                 chosen_cat_dict = choose_random_cats(cats_block=dialogue_block['cats'], rel_block=dialogue_block['relationships'] if 'relationships' in dialogue_block else [], your_cat=self.you, the_cat=self.cat, cat_dict=self.cat_dict)

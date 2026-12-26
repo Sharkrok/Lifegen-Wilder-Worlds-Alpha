@@ -2244,7 +2244,7 @@
         "intro": [
             "All of this r_c:0 drama is really ruffling my fur. It'll be a miracle if half my pelt isn't covered in gray hairs by the time I settle all of the arguments around camp.",
             "What do I think about r_c:0..?",
-            "Well... sure, {PRONOUN/r_c:0/subject}{VERB/t_c/'ve/'s} made some... rocky decisions in the past but {PRONOUN/r_c:0/subject}{VERB/t_c/'ve/'s} led the Clan this far, {VERB/r_c:0/haven't/hasn't} {PRONOUN/r_c:0/subject}? How can we expect {PRONOUN/r_c:0/object} to improve if we tear {PRONOUN/r_c:0/object} down whenever {PRONOUN/r_c:0/subject} {VERB/r_c:0/slip/slips} up?",
+            "Well... sure, {PRONOUN/r_c:0/subject}{VERB/r_c:0/'ve/'s} made some... rocky decisions in the past but {PRONOUN/r_c:0/subject}{VERB/r_c:0/'ve/'s} led the Clan this far, {VERB/r_c:0/haven't/hasn't} {PRONOUN/r_c:0/subject}? How can we expect {PRONOUN/r_c:0/object} to improve if we tear {PRONOUN/r_c:0/object} down whenever {PRONOUN/r_c:0/subject} {VERB/r_c:0/slip/slips} up?",
             "I think things are fine just the way they are. r_c:0 is learning, and that's just something the others will have to realize eventually."
         ]
     },

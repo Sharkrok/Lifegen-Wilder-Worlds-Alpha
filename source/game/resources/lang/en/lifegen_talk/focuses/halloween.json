@@ -36,8 +36,8 @@
         ],
         "intro": [
             "Boo!",
-            "[t_c pops out at you from behind a bush with the pelt of a rabbit laid over {PRONOUN/t_c/poss} own.]",
-            "Hehe, did I scare ya? Did you think I was a scary cat-rabbit hybrid?"
+            "[t_c springs out of the bushes with a rabbit pelt draped over {PRONOUN/t_c/poss} head. One long ear flops over a whisker.]",
+            "Well? Did you think the rabbits had finally come to hunt <i>us</i>?"
         ],
         "intro_choices": {
             "choice1": {
@@ -50,13 +50,13 @@
             }
         },
         "scare_yes": [
-            "Yes! I'm the best scarer in the Clan, y_c, don't you forget it.",
-            "Now... have you seen platonic_r_c:0? My reign of terror must continue!"
+            "Ha! Wait till the kits hear I made you jump.",
+            "Which way did r_c:0 go? I think I can get one more scare out of these ears."
         ],
         "scare_no": [
-            "Aw, really?",
-            "I'll get you one of these days, y_c... 'tis the season, after all...",
-            "[t_c backs away slowly. Maybe you should sleep with one eye open tonight.]"
+            "Not even a little?",
+            "[t_c backs slowly into the bush. The rabbit ears are still sticking out.]",
+            "[Just as you turn to leave, a paw darts out and taps your tail.]"
         ]
     },
     "halloween_J2": {
@@ -125,11 +125,11 @@
         ],
         "intro": [
             "y_c, y_c! Look, look, look!",
-            "[t_c runs towards you with a shiny, rectangular Twoleg object in {PRONOUN/t_c/poss} mouth.]",
-            "Look what r_c:0 brought back for me from a patrol! {PRONOUN/r_c:0/subject/CAP} said {PRONOUN/r_c:0/subject} {VERB/r_c:0/think/thinks} it's Twoleg food... wanna share?",
-            "[You remember hearing about these things. As t_c attempts to tear into the object, you stop {PRONOUN/t_c/object}, informing {PRONOUN/t_c/object} that it's poisonous.]",
-            "Whoa, really? But r_c:0 said the Twolegs were giving them to each other as gifts!",
-            "They're so cruel..."
+            "[t_c drops a shiny little Twoleg packet at your paws.]",
+            "Look what r_c:0 brought me! There's food inside. Want to share?",
+            "[You catch the packet under one paw before t_c can bite through it. You explain that some Twoleg treats can make cats very sick.]",
+            "But r_c:0 said the Twolegs were giving them to each other!",
+            "[t_c gives the packet a horrified sniff.]"
         ]
     },
     "halloween_J4": {
@@ -150,10 +150,10 @@
             }
         },
         "intro": [
-            "[t_c is licking clean the bones of some prey, long after most cats would have discarded of it.]",
-            "Hi, y_c!",
-            "Oh, I'm just cleaning up these bones so I can decorate the camp with them, since we're all in such a spooky mood lately.",
-            "I think this sparrow skull would look perfect on the top of the leader's den, don't you?"
+            "[t_c has arranged a row of tiny bones on the ground, from the longest to the shortest.]",
+            "Mind your paws, y_c!",
+            "I'm making a row of teeth for the entrance to the den. If I can find a few more like this one, it'll look just like a fox's mouth.",
+            "Do you think the leader would let me put this sparrow skull above it?"
         ]
     },
     "halloween_J5": {
@@ -292,7 +292,7 @@
             "[t_c runs up to your den and skids to a stop.]",
             "y_c! y_c!",
             "Prank or prey!",
-            "[Hm... Which will it be..?]"
+            "[t_c rocks from paw to paw, trying to peek around you into the den.]"
         ],
         "intro_choices": {
             "choice1": {
@@ -305,12 +305,12 @@
             }
         },
         "prey": [
-            "[You turn around and grab a small piece of honeycomb from behind your nest. You set it gently at t_c's paws.]",
-            "Eeee!! Thank you, y_c!",
-            "[{PRONOUN/t_c/subject/CAP} {VERB/t_c/run/runs} off to show r_c:0 {PRONOUN/t_c/poss} new treat!]"
+            "[You fish a scrap of honeycomb out from behind your nest and set it at t_c's paws.]",
+            "Honey! Wait till I show r_c:0!",
+            "[t_c gets as far as the den entrance before stopping for a lick.]"
         ],
         "prank": [
-            "[You turn around, pretending to grab something, but you quickly turn back and lunge in t_c's direction with your scariest face.]",
+            "[You reach behind your nest, then whirl around with your fur fluffed up and your teeth bared.]",
             "Eep!",
             "[t_c stumbles backwards and bolts away, squealing with laughter.]"
         ]
@@ -379,11 +379,11 @@
             }
         ],
         "intro": [
-            "[t_c walks into camp, holding some strange colorful things. Pelt decorations, maybe?]",
-            "I got costumes!!! The Twolegs would always dress me up in these around this time of year and then point metal boxes at me.",
-            "I don't have metal boxes, but I thought you guys would look adorable in these! r_c:0 gave me the idea.",
-            "Who wants a costume first?",
-            "y_c! Come here, you'll be first!"
+            "[t_c drags a bundle of brightly colored scraps into camp. A pair of floppy ears trails in the dust.]",
+            "Costumes! My Twolegs used to put these on me and point a little silver box at me. Then I'd get a treat.",
+            "r_c:0 thought we could dress up the whole nursery.",
+            "[t_c untangles a pair of antlers from the bundle.]",
+            "y_c! Want to try one?"
         ],
         "intro_choices": {
             "choice1": {
@@ -396,12 +396,12 @@
             }
         },
         "run": [
-            "Come on! It'll only be for a few minutes!",
-            "[Even r_c:1 is telling you to put on the 'costume'.]",
-            "Please?"
+            "Wait! You can take it straight off again.",
+            "[From behind you, r_c:1 nudges the floppy ears a little closer.]",
+            "Just long enough for me to see?"
         ],
         "accept": [
-            "Thank you! What costume do you want?"
+            "Hold still while I sort these out. Which one do you want?"
         ],
         "run_choices": {
             "choice1": {
@@ -414,8 +414,8 @@
             }
         },
         "refuse": [
-            "Ughhh fine, what about r_c:2? Are you going to be more cooperative than your {PRONOUN/y_c/sibling}?",
-            "[r_c:2 is in fact not any more cooperative, and you burst out laughing when you see {PRONOUN/r_c:2/object} in {PRONOUN/r_c:2/poss} costume.]"
+            "All right, off you go. What about you, r_c:2?",
+            "[r_c:2 grabs the antlers and bolts. You join the chase, squealing with laughter.]"
         ],
         "accept_choices": {
             "choice1": {
@@ -424,14 +424,20 @@
             },
             "choice2": {
                 "text": "Bunny.",
-                "next_scene": "costume"
+                "next_scene": "rabbit_costume"
             }
         },
         "costume": [
-            "Aww! You look so cute!",
-            "...There's no way to convince you to wear that for the rest of the day, is there?",
-            "It was worth a try. You can take it off now, if you want.",
-            "Who's next?"
+            "Careful with those antlers!",
+            "[You toss your head. One antler hooks a dangling sprig of moss and pulls it onto t_c's nose.]",
+            "[t_c sneezes so hard the whole nursery erupts in squeals.]",
+            "That's quite enough grazing on my roof, little deer!"
+        ],
+        "rabbit_costume": [
+            "Oh, look at those ears!",
+            "[You hop towards t_c. One ear flops over your nose and you tumble headfirst into the moss.]",
+            "[Before you can scramble up, a nose pokes under the floppy ear beside yours.]",
+            "Psst. If anyone asks, I haven't seen a rabbit anywhere."
         ]
     },
     "halloween_sam2": {

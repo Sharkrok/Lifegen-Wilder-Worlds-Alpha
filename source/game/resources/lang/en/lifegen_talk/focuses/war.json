@@ -2583,9 +2583,9 @@
             }
         ],
         "intro": [
-            "[t_c watches the camp entrance with a troubled expression.]",
-            "Mediators ... We're not supposed to play favorites with any one Clan. Everycat's needs must be taken into account, especially in times like this.",
-            "But c_n is my home. My friends, my family, my entire life is here. How am I supposed to make a decision that could hurt the ones I love? After all that w_cClan has done?"
+            "[t_c waits until the last cat on the patrol is out of earshot.]",
+            "Do you know what I do when a cat from w_cClan tells me about losing a littermate?",
+            "I start counting how many we've lost. I'm supposed to listen, y_c. And all the while I'm thinking of the cats who won't come home to c_n."
         ],
         "intro_choices": {
             "choice1": {
@@ -2603,24 +2603,24 @@
         },
         "duty": [
             "Don't you think I know that?",
-            "When I signed up to be a mediator, I knew what it would entail ...",
-            "I just never expected it to be this hard."
+            "I've given that same speech to myself every morning since the fighting started.",
+            "It was easier to say before I knew the names of the dead."
         ],
         "loyal": [
-            "Do you really think that's right? To throw away everything it means to be a mediator for my own personal benefit?",
-            "It might work for now ... But I'll have StarClan to answer to in the long run.",
-            "Still, at this point, I would do anything to stop this war."
+            "And the next time I ask w_cClan to hear us out, why would any of them listen?",
+            "[t_c paws at a tuft of grass until it comes loose.]",
+            "I wish I could. Just once, I'd like to stand up and say that our Clan's suffered enough."
         ],
         "sympathy": [
-            "Hard doesn't even begin to describe it ...",
-            "[t_c scoots closer to you, pressing {PRONOUN/t_c/poss} side into your fur.]",
-            "I just don't know what to do anymore, y_c.",
-            "All I want is to take away everycat's pain. All the suffering our Clanmates have endured at the paws of w_cClan ... How much more can this community take?",
-            "It's my job to maintain peace. To stop the war. But everything I ever learned in my training has failed. Logic has failed us. Reason has failed us.",
-            "StarClan ....",
-            "Well, I just don't know what to think about StarClan anymore.",
-            "I'm just tired. I want it to be over ...",
-            "[t_c sighs, burying {PRONOUN/t_c/poss} head into your pelt as if {PRONOUN/t_c/subject} can hide away there forever.]"
+            "I thought you'd tell me to put my feelings aside. That's what everyone else says.",
+            "[t_c shifts closer until your flanks touch.]",
+            "I can get two angry cats to sit down together. Sometimes I can even get them to listen.",
+            "Then one of them goes home and finds an empty nest beside theirs.",
+            "What could I possibly say that would make a difference then?",
+            "[For a while you sit together, listening to the sounds of camp.]",
+            "I used to ask StarClan for the right words. Lately I haven't known what to ask for.",
+            "Could we stay here a little longer? I don't want to talk to any more cats just yet.",
+            "[You tuck your tail around t_c's paws.]"
         ]
     },
     "war_focus_AJ25": {
@@ -2780,8 +2780,8 @@
             }
         ],
         "intro": [
-            "Everybody sure is eager to go marching to their deaths ...",
-            "You and me, though, we're too smart for that. Aren't we, y_c?"
+            "Listen to them. You'd think there was a fat rabbit waiting for the first cat across the border.",
+            "You and I have more sense than that. Haven't we, y_c?"
         ],
         "intro_choices": {
             "choice1": {
@@ -2794,14 +2794,14 @@
             }
         },
         "object": [
-            "[You puff your chest out and tell t_c that you'd gladly die for your Clan.]",
-            "Hey, more power to ya. I have no problem with cats who got a death wish.",
-            "Maybe I'll tell r_c:0 that you can take my spot on the next border patrol. Since you're so desperate to prove yourself to cats who couldn't care a wit either way."
+            "[You tell t_c you'd give your life for the Clan if you had to.]",
+            "Well, don't let me get in your way.",
+            "I'll tell r_c:0 you want my place on the next patrol. Think of all the praise you'll get. If you make it back to hear it."
         ],
         "agree": [
-            "Heh. I knew it. Another free thinker.",
-            "Or, maybe just another coward. Really, who's to say?",
-            "Hey, wanna cut the next border patrol with me? I've been faking sick since I was in the nursery ... Maybe you could use a few pointers."
+            "I thought so. Come a little closer, then.",
+            "[t_c lets out a dreadful, rattling cough. A heartbeat later, there's a purr in {PRONOUN/t_c/poss} throat.]",
+            "Convincing, isn't it? I can teach you. Start before they call the patrols, though, or no one will believe you."
         ]
     },
     "war_focus_AJ28": {
@@ -2950,12 +2950,12 @@
             }
         ],
         "intro": [
-            "[r_c:0 is swatting at t_c.]",
-            "|r_c:0|I know you're not really sick, t_c. We need all the warriors we can get for the next border patrol.",
-            "Y'know, have you tried yelling just a little louder? I feel like that'd <i>really</i> convince me.",
-            "[With a grunt of effort, t_c sluggishly rises to {PRONOUN/t_c/poss} paws and shakes scraps of moss out of {PRONOUN/t_c/poss} fur.]",
-            "c_n's bravest little warrior. Reporting for duty.",
-            "Let's just get this over with so I can go back to napping."
+            "[A rattling cough comes from t_c's nest. r_c:0 nudges the coughing cat with one paw.]",
+            "|r_c:0|Save your breath, t_c. You're on the next border patrol.",
+            "You might at least ask if I'm feeling better.",
+            "[t_c gets up and shakes the moss from {PRONOUN/t_c/poss} coat.]",
+            "A remarkable recovery, wouldn't you say?",
+            "Keep my nest warm, y_c. I'll be back before you miss me."
         ]
     },
     "war_focus_AJ27~3": {
@@ -2999,10 +2999,10 @@
             }
         ],
         "intro": [
-            "[The camp is alive with whisperings of a skirmish on the latest border patrol, the same one that r_c:0 forced t_c to participate in.]",
-            "[As the warriors file in through the camp entrance, battered and bruised, t_c rushes in with {PRONOUN/t_c/poss} tail tucked between {PRONOUN/t_c/poss} legs, seemingly unharmed.]",
-            "[You approach {PRONOUN/t_c/object}, expecting some pithy remark or witty comment about how pointless it was, but instead {PRONOUN/t_c/subject} simply {VERB/t_c/brush/brushes} past you and {VERB/t_c/dart/darts} straight into {PRONOUN/t_c/poss} den.]",
-            "[What was that all about?]"
+            "[Word of a fight at the border reaches camp just ahead of the patrol. You remember r_c:0 rousing t_c for the patrol.]",
+            "[You pick out t_c among the limping cats. No blood. No torn fur. Just a tail tucked tight between trembling legs.]",
+            "[You open your mouth to ask how the cough is. t_c brushes past you without a word.]",
+            "[By the time you turn around, the tip of {PRONOUN/t_c/poss} tail has vanished into the den.]"
         ]
     },
     "war_focus_AJ27~4": {
@@ -3046,10 +3046,10 @@
             }
         ],
         "intro": [
-            "[Ever since the incident with the border patrol, t_c's been acting differently than usual.]",
-            "[Instead of primping and preening and making snide comments about cats around camp, {PRONOUN/t_c/subject} {VERB/t_c/spend/spends} most of {PRONOUN/t_c/poss} time in {PRONOUN/t_c/poss} nest, despite the fact that {PRONOUN/t_c/subject} somehow didn't gain a single scratch in battle.]",
-            "[You're curious about what happened, but don't know how to broach the subject.]",
-            "[What should you do?]"
+            "[You haven't heard a single sharp remark from t_c since the border patrol came back.]",
+            "[Most of the time, all you see of {PRONOUN/t_c/object} is a patch of fur above the rim of a nest.]",
+            "[Today t_c has come out for a bite of fresh-kill. You might have time for one question.]",
+            "[How do you bring up the patrol?]"
         ],
         "intro_choices": {
             "choice1": {
@@ -3066,22 +3066,22 @@
             }
         },
         "confront": [
-            "[As t_c drags a piece of freshkill into {PRONOUN/t_c/poss} nest, you decide to ask {PRONOUN/t_c/object}, head-on, what happened on the border patrol.]",
-            "... I was forced to kill a nosy cat who was too stupid to mind {PRONOUN/t_c/poss} own business. Now leave me alone.",
-            "[{PRONOUN/t_c/subject/CAP} {VERB/t_c/pick/picks} up {PRONOUN/t_c/poss} piece of freshkill and {VERB/t_c/curl/curls} into a tight ball, closing {PRONOUN/t_c/self} off from the world. Clearly, whatever happened, {PRONOUN/t_c/subject} {VERB/t_c/don't/doesn't} want to talk about it.]"
+            "[You step into t_c's path and ask what happened at the border.]",
+            "A nosy cat asked me one question too many. Want to hear what happened next?",
+            "[You wait for the familiar flick of amusement in t_c's ears. It never comes.]"
         ],
         "subtle": [
-            "[As t_c drags a piece of freshkill into {PRONOUN/t_c/poss} nest, you casually attempt to bring up that you heard something strange happened on the border patrol.]",
-            "... Was that your attempt at subtlety? Or are you really just so mouse-brained that you think you can pull one over on a master manipulator?",
-            "Nothing happened on that patrol that's of any interest to <i>you</i> at all, y_c. Now leave me alone.",
-            "[{PRONOUN/t_c/subject/CAP} {VERB/t_c/pick/picks} up {PRONOUN/t_c/poss} piece of freshkill and {VERB/t_c/curl/curls} into a tight ball, closing {PRONOUN/t_c/self} off from the world. Clearly, whatever happened, {PRONOUN/t_c/subject} {VERB/t_c/don't/doesn't} want to talk about it.]"
+            "[You settle down beside t_c and wonder aloud why the patrol came back so late.]",
+            "Oh, that's clever. Now I'm supposed to tell you all about it without you having to ask.",
+            "Here, you can have the rest. I've lost my appetite.",
+            "[t_c pushes the fresh-kill your way and disappears back into the den.]"
         ],
         "gossip": [
-            "[You decide to ask r_c:0, another warrior on the patrol, what happened with t_c. {PRONOUN/r_c:0/subject/CAP} {VERB/r_c:0/tell/tells} you that {PRONOUN/r_c:0/subject}{VERB/r_c:0/'re/'s} busy, but will have a conversation with you at the prey pile before nightfall.]",
-            "[However, as the sky darkens overhead, it's not r_c:0 you find at the prey pile, but t_c!]",
-            "Never took you for such a gossip, y_c.",
-            "I have pull with practically everycat in this entire Clan. Did you seriously think something like this wouldn't get back to me?",
-            "You're never finding out what happened on that patrol. End. Of. Story."
+            "[You catch up with r_c:0, who was on the patrol too. A hurried whisper sends you to the fresh-kill pile at dusk.]",
+            "[When you get there, t_c is waiting for you.]",
+            "If you wanted to know what happened, you could've asked me.",
+            "I'd have told you to mind your own business, of course.",
+            "[t_c moves aside to let you pass. There's no sign of r_c:0.]"
         ]
     },
     "war_focus_AJ27~5": {
@@ -3125,10 +3125,10 @@
             }
         ],
         "intro": [
-            "[Shortly after t_c confronts you about the patrol, a Clan meeting is called to discuss the war.]",
-            "[r_c:0 updates everycat on territories, borders, and diplomacy, making scathing comments all the while about what a disappointing lack of loyalty <i>certain</i> warriors have shown to their Clan.]",
-            "[Even though you can't be sure, you're sure {PRONOUN/r_c:0/subject}{VERB/r_c:0/'re/'s} looking right at t_c while {PRONOUN/r_c:0/subject}{VERB/r_c:0/'re/'s} doing it.]",
-            "[After the meeting ends, t_c slinks out of camp with {PRONOUN/t_c/poss} head held low, shame rippling off {PRONOUN/t_c/poss} pelt like brutal waves of greenleaf heat.]"
+            "[Before you get another chance to speak to t_c, r_c:0 calls the Clan together.]",
+            "[The talk turns to the fighting at the border. You hear r_c:0 say that a Clanmate ought to be able to count on the cat fighting at their side.]",
+            "[For just a moment, you think r_c:0 is looking straight at t_c.]",
+            "[As the cats around you get to their paws, t_c slips out of camp.]"
         ]
     },
     "war_focus_AJ27~6": {
@@ -3172,19 +3172,19 @@
             }
         ],
         "intro": [
-            "[After the Clan meeting, you find t_c sulking in a tree near the w_cClan border.]",
-            "[Though {PRONOUN/t_c/subject} {VERB/t_c/acknowledge/acknowledges} you with a flick of {PRONOUN/t_c/poss} tail, {PRONOUN/t_c/subject} {VERB/t_c/seem/seems} unaffected by your presence.]",
-            "Sure are one persistent little mouse-brain, aren't you? Don't you have your own life to worry about?",
-            "[t_c looks down at the border bitterly.]",
-            "... Y'know, this is where it happened.",
-            "r_c:0 really should've listened to me when I told {PRONOUN/r_c:0/object} I wasn't good to patrol. At the first sign of fighting, I dashed right up this tree like an apprentice dodging tick duty.",
-            "Even as cats were dying ... Even as I heard my Clanmates' cries for help ... Right here is where I stayed.",
-            "I'm not an idiot. I know I'm no saint.",
-            "But, my whole life, I always thought the selfish, manipulative jerk was just a costume I was wearing to protect myself. I thought I'd be able to show up for others when it really mattered.",
-            "But ... I guess it isn't true. That selfish, manipulative jerk is just really who I am. There is no costume anymore.",
-            "Maybe there never was one.",
-            "Why am I like this?",
-            "[You're unsure who t_c is asking: you, or {PRONOUN/t_c/self}.]"
+            "[You find t_c on a low branch near the border with w_cClan.]",
+            "[The tip of {PRONOUN/t_c/poss} tail flicks as you stop beneath the tree.]",
+            "You can go home, you know. I'm quite capable of sitting in a tree on my own.",
+            "[You settle between the roots. Overhead, claws scrape against bark.]",
+            "See those marks beside your ear? I made those getting up here.",
+            "I was going to give r_c:0 an earful for making me come. Then the fighting started, and I was up here before I knew it.",
+            "I could hear them down there, y_c. I heard a cat calling for help.",
+            "I kept thinking, as soon as there's room to jump, I'll go.",
+            "[A little shower of bark lands on your paws.]",
+            "There was room the whole time.",
+            "I always thought, when it came down to it, I'd be the first one in. You'd all be so surprised.",
+            "How am I supposed to go back and sleep beside those cats now?",
+            "[You look up. t_c is staring at the claw marks in the bark.]"
         ]
     },
     "war_focus_AJ27~7": {
@@ -3228,15 +3228,15 @@
             }
         ],
         "intro": [
-            "[It's been a few days since your conversation with t_c at the tree. Since then, things have mostly seemed to go back to normal. t_c is guarded when it matters, witty when it doesn't.]",
-            "[But sometimes, in idle moments, you catch {PRONOUN/t_c/object} slinking out of the elder's den, face guarded beneath a paw, or repairing the warrior's den, pelt tangled with brambles.]",
-            "[Once, after delighting the kits with a wild fantasy about {PRONOUN/t_c/poss} past, r_c:0 purrs what a selfless cat {PRONOUN/t_c/subject} {VERB/t_c/are/is} to take the time out of {PRONOUN/t_c/poss} day to visit the nursery.]",
-            "Ah ... You really don't need to mention it. I just do what I can.",
-            "[In this moment, you swear you see {PRONOUN/t_c/poss} eyes flash with a fear so potent and powerful, it almost knocks you off your paws.]",
-            "[Something has changed in t_c ... or maybe something has just changed in how you see {PRONOUN/t_c/object}.]",
-            "[Underneath all the glitz and glamor and callous disinterest, something exists deep inside {PRONOUN/t_c/object}, something small and terrified as the prey you hunt in newleaf.]",
-            "[You only see it in glimpses, but when you do, all you can do is fear for it, just as t_c does.]",
-            "[Maybe, if you had to live with that, you would've clung to that tree branch, too.]"
+            "[A few days later, t_c is back to complaining that the whole Clan seems determined to spoil a perfectly good nap.]",
+            "[Twice now you've caught {PRONOUN/t_c/object} changing the elders' bedding while the rest of camp sleeps.]",
+            "[Today, after a story that has the kits tumbling over one another with laughter, r_c:0 thanks t_c for always being there when the nursery needs an extra pair of paws.]",
+            "Careful. If word gets out, they'll have me doing it every day.",
+            "[The kits laugh again. You notice t_c's claws digging into the earth.]",
+            "[You scrape a wisp of moss over to {PRONOUN/t_c/object}.]",
+            "[For a moment you think you've made a mistake. Then a paw shoots out and bats it back.]",
+            "[By the time the kits have finished chasing the moss, t_c's claws are sheathed.]",
+            "[On your way out, {PRONOUN/t_c/poss} tail brushes yours.]"
         ]
     },
     "war_focus_AJ30": {
@@ -4309,8 +4309,8 @@
             }
         ],
         "intro": [
-            "y_c, this is so hard! Can we please stay in camp today?",
-            "[t_c, still sore from a skirmish yesterday, sounds like {PRONOUN/t_c/subject}{VERB/t_c/'re/'s} about to cry. {PRONOUN/t_c/subject/CAP} really {VERB/t_c/look/looks} like {PRONOUN/t_c/subject} {VERB/t_c/want/wants} to ditch the border patrol.]"
+            "y_c, could we stay in camp today? Please?",
+            "[t_c tries to put weight on the paw that took a blow in yesterday's skirmish. The paw comes straight back up.]"
         ],
         "intro_choices": {
             "choice1": {
@@ -4323,13 +4323,13 @@
             }
         },
         "war_apprentice_skippatrol_yes": [
-            "[You tell t_c that you'll try to find another Clanmate to take {PRONOUN/t_c/poss} place in the patrol.]",
-            "Really? Oh, thank you, t_c! I've just been fighting so much lately...",
-            "[{PRONOUN/t_c/poss/CAP} {VERB/t_c/wobble/wobbles} back towards the apprentice's den and you see {PRONOUN/t_c/object} collapse into {PRONOUN/t_c/poss} nest. {PRONOUN/t_c/subject/CAP} {VERB/t_c/were/was} right-- {PRONOUN/t_c/subject} should get some sleep.]"
+            "[You promise to find someone to take t_c's place on the patrol.]",
+            "Thank you, y_c. I thought you'd say I was trying to get out of it.",
+            "[You watch t_c limp back to the apprentices' den. A sleepy murmur greets {PRONOUN/t_c/object} from the next nest.]"
         ],
         "war_apprentice_skippatrol_no": [
-            "[You feel bad doing it, but you tell {PRONOUN/t_c/object} that you have to go fight, as no cat else is able.]",
-            "I knew I should've become a queen..."
+            "[You explain that there's no one left to take {PRONOUN/t_c/poss} place. You'll have to go together.]",
+            "All right. Will you walk beside me? I don't want them to see me falling behind."
         ]
     },
     "war_focus_J4": {
