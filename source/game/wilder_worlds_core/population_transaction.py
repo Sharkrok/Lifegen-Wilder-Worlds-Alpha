@@ -3,6 +3,7 @@ from copy import copy, deepcopy
 import random
 
 from .object_graph import Graph
+from .record_copy import copy_records
 
 
 class Contacts:
@@ -60,7 +61,7 @@ def creating(owner, game, rng):
     for value in Inheritance.all_inheritances.values():
         if getattr(value, "cat", None) is not None:
             memo[id(value.cat)] = value.cat
-    histories_before = [(history, deepcopy(history.beginning)) for history in histories]
+    histories_before = [(history, copy_records(history.beginning)) for history in histories]
 
     links = [
         (
