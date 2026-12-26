@@ -1,52 +1,59 @@
-Lifegen Wilder Worlds | Alpha v0.1.11
-Build WW-ALPHA-0.1.11-2026.12.26 | LifeGen v0.7.7.5
+Lifegen Wilder Worlds | Public Alpha v0.1.2
+Build WW-ALPHA-0.1.2-2026.12.26 | LifeGen v0.7.7.5
 
 Wilder Worlds — Relationships & Daily Life
 
-- Friends can seek you out after a patrol, bring up a promise you made or ask why you haven’t spent much time together lately.
-- Cats remember how you handled a confidence. A cat you pressed for answers may be more guarded the next time you speak.
-- Apprentices can tell you which part of a lesson they’re struggling with and come back to tell you whether your advice helped.
-- Kits can have very different feelings about a parent taking on an apprentice, especially if they’ve already been turned away when asking for attention.
-- Added more dialogue for mates and cross-Clan relationships. Missed visits, boundaries and moments you’ve shared can come up again when you’re alone together.
-- Added more everyday conversations about nursery life, illness, sharing prey, gifts and the little things cats notice around camp.
+- Friends may ask why you haven’t spent much time together, bring up an old promise or seek you out after a difficult patrol.
+- Cats remember how you handled a secret. Press someone for answers and they may be a little more guarded next time.
+- Apprentices can tell you which part of a lesson they’re struggling with and come back to let you know if your advice helped.
+- Kits can have mixed feelings about a parent taking on an apprentice, especially if that parent has been too busy for them lately.
+- Added more conversations about sharing prey, nursery life, illness, gifts and the little things cats notice around camp.
+- Mates and cross-Clan love interests can bring up missed visits, boundaries and moments you’ve shared in private.
+- Adult cats can become mates without a fixed age gap. Apprentices can only court close peers, and very young adults can’t start a relationship with a senior or much older elder.
+- The Mate / Kits button now explains what’s stopping you from using it. With a mate in camp, you can try for kits next moon. With a cross-Clan partner, you can bring it up at your next private meeting.
 
-Gatherings & Clan Activities
+Gatherings
 
-- You’ll have time to mingle before the Gathering begins. Introduce yourself, catch up with cats from other Clans or listen in on a conversation before choosing where to sit.
-- Friends and family may save you a spot, or you might catch the eye of someone across the clearing. Check Requests to see who’s inviting you over. Turning someone down can occasionally lead to hurt feelings or jealousy.
-- You can see which side of a cat has room for you before you sit down. Who you sit with and who’s sitting nearby will affect the gossip you hear.
-- Cross-Clan mates and love interests can share little moments during the Gathering. A Clanmate who notices your tails touching might have a few questions for you later.
-- Leaders now take turns sharing their Clan’s news. Some are quick to boast about their new warriors, while others keep their problems to themselves or challenge another Clan.
-- Apprentices and warriors who stayed behind may be waiting to hear all about the Gathering when you return. A cat might also pull you aside to ask if you saw someone in particular. Whether they tell you why depends on how much they trust you.
-- Use Plan outing in Clan activities to see who’s free at dawn, during the day, at dusk or at night. Cats can make plans of their own and still be available later in the day.
-- Secret visits stay private. If you notice a cat’s unexplained absence, you may get a chance to ask where they went the following week.
-- Open Requests in Clan activities to answer invitations and follow up on conversations.
+- Gatherings now take place at Fourtrees. Leaders sit on the Great Rock, deputies gather on the lower ledge and medicine cats sit together at its base.
+- Mingle before the speeches, introduce yourself to someone new or listen in on a conversation. Turn on Hover Names to see each cat’s name and ID.
+- Friends and family may save you a spot, or you might catch someone’s eye across the clearing. Check Requests to see who’s inviting you over. Turning someone down can occasionally lead to hurt feelings or jealousy.
+- You can see which side of a cat has room for you. Who you sit beside and who’s nearby will affect the gossip you hear.
+- A cross-Clan mate might rest their tail on yours. If a Clanmate notices, they may have a few questions for you later.
+- Leaders take turns sharing their news. Some boast about new warriors, others keep their troubles quiet, and some are all too happy to start an argument.
+- Apprentices and warriors who stayed behind may be waiting to hear all about the Gathering. Someone might also pull you aside to ask if you saw a particular cat. Whether they tell you why depends on how much they trust you.
 
-Patrols & Expeditions
+Clan Activities, Patrols & Expeditions
 
-- Deputies give expeditions priority and consider the skills needed for the trip. An experienced deputy is more likely to pick a well-suited patrol.
-- Cats who dislike each other can miss one another’s signals on patrol. A successful outing can also earn a rival’s respect.
-- Deputies plan two watches per Clan border, with an earlier second patrol during shorter days. Medicine cats are more likely to search for herbs away from the borders.
-- Expedition reports now appear in the Events feed when the patrol returns.
+- Open Clan activities and choose Plan outing to see who’s free at dawn, during the day, at dusk or at night. Cats make plans of their own and can still be free later after finishing a duty.
+- Private visits stay private. If you notice a cat’s unexplained absence, you may get a chance to ask where they went the following week.
+- Check Requests to answer invitations and follow up on conversations.
+- Deputies give expeditions priority. An experienced deputy is more likely to pick cats with the skills the trip calls for. Look for the patrol’s report in Events when they return.
+- Cats who dislike each other can miss one another’s signals on patrol. A successful outing might earn a rival’s respect.
+- Deputies plan two watches per Clan border, with an earlier second patrol during the shorter days. Medicine cats are more likely to gather herbs away from the borders.
 
 Health, Loss & the Dark Forest
 
-- Restored more of the original Clan death scenes. Cats can react to a loss through memories of familiar routines, shared keepsakes and the vigil.
+- Restored more of the original Clan death scenes. Reports now give the known cause and name the Clan involved when your cat has that information.
+- A familiar routine, a keepsake or a vigil can bring back memories of a cat you’ve lost.
 - Medicine cats can trade surplus herbs once a moon.
 - Dark Forest commanders can rally their forces against the Clans and choose new leaders and deputies after a victory. Spirits lost in the fighting fade.
+- Cats with Ghost Sense may spot an unexpected visitor in camp or at Fourtrees. If you see one, try talking to them.
 
 Bug Fixes & Quality of Life
 
-- Fixed cases where the player missed the chance to name their kits and where a personal outing could fail to start.
-- Corrected cat name colours in medicine records and improved clickable cat names in event and activity reports.
-- Cats at Gatherings now sit in groups, with close companions tucked up beside one another. Cats well enough to attend use their usual poses.
-- Moved overlapping Events controls and made room for the cat preview on the murder screen.
-- Fixed a save import issue involving weekly Clan recaps.
+- Fixed cases where you couldn’t name your kits or start a personal outing.
 - Fixed a patrol outcome that could cost a leader the same life twice.
-- Fixed repeated lines, missing names and dialogue that referred to your cat as though you weren’t there.
-- Reduced repeated work when processing patrol records and journal entries.
+- Fixed kit plans carrying over to another player or save and a problem loading older weekly recaps.
+- Corrected cat name colours in medicine records and improved clickable cat names in event and activity reports.
+- Fixed repeated lines, missing names and dialogue that spoke about your cat as though you weren’t there.
+- Centred the page buttons under the event log, cleared up overlapping controls and updated the Player guide.
+- Reduced repeated checks of old patrols and Clan records during week and moon skips.
 
-Thank you so much for all the screenshots, suggestions, feedback and bug reports!! Your input continues to help shape Wilder Worlds.
+LifeGen Development Credits
+
+Wilder Worlds is based on LifeGen v0.7.7.5 and ClanGen. Thank you to the LifeGen development team and the original LifeGen and ClanGen artists for the feature ideas and artwork used in Wilder Worlds, including coat patterns, eyes and Clan symbols. Full credits are included with the game.
+
+Thank you so much for your screenshots, bug reports and feedback!
 
 Lifegen Wilder Worlds | Alpha v0.1.10 Hotfix 1
 Build WW-ALPHA-0.1.10-HF1-2026.12.22 | LifeGen v0.7.7.5

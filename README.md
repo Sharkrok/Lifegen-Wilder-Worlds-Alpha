@@ -1,16 +1,16 @@
-# Lifegen Wilder Worlds | Alpha v0.1.11
+# Lifegen Wilder Worlds | Public Alpha v0.1.2
 
 Created by Sharkrok dba Kelpclaw Studios · Based on LifeGen v0.7.7.5 and ClanGen
 
-[**Play on Windows**](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/releases/download/v0.1.11-alpha/WW-0.1.11-Windows.zip) · [**Play on Mac**](#playing-on-mac) · [**Download the source**](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/releases/download/v0.1.11-alpha/Lifegen-Wilder-Worlds-v0.1.11-Source.zip) · [What's new](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/releases/tag/v0.1.11-alpha) · [Wilder Worlds Discord](https://discord.gg/26ccZuJUK)
+[**Play on Windows**](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/releases/download/v0.1.2-alpha/WW-0.1.2-Windows.zip) · [**Play on Mac**](#playing-on-mac) · [**Download the source**](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/releases/download/v0.1.2-alpha/Lifegen-Wilder-Worlds-v0.1.2-Source.zip) · [What's new](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/releases/tag/v0.1.2-alpha) · [Wilder Worlds Discord](https://discord.gg/26ccZuJUK)
 
-**Updating from 09 or earlier?** Save and close the game, back up your Clans and extract the update into a new folder. [Read the full update](source/game/changelog.txt).
+**Updating from a previous Alpha?** Save and close the game, back up your Clans and extract the update into a new folder. [Read the full update](source/game/changelog.txt).
 
-**Looking for the code?** You can [read the game files](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/tree/v0.1.11-alpha/source/game), [check the Windows launcher](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/blob/v0.1.11-alpha/source/launcher/contributor_launcher.py) and [see which files changed since v0.1.09](source/docs/CHANGED_FILES.md) right here on GitHub.
+**Looking for the code?** You can [read the game files](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/tree/v0.1.2-alpha/source/game), [check the Windows launcher](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/blob/v0.1.2-alpha/source/launcher/contributor_launcher.py) and [see which files changed since v0.1.10](source/docs/CHANGED_FILES.md) right here on GitHub.
 
 ## I just want to play on Windows
 
-1. [Open the 0.1.11 release](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/releases/tag/v0.1.11-alpha). Under **Assets**, download [**WW-0.1.11-Windows.zip**](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/releases/download/v0.1.11-alpha/WW-0.1.11-Windows.zip). This is the whole game! You don't need Visual Studio, Python or a separate copy of LifeGen.
+1. [Open the 0.1.2 release](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/releases/tag/v0.1.2-alpha). Under **Assets**, download [**WW-0.1.2-Windows.zip**](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/releases/download/v0.1.2-alpha/WW-0.1.2-Windows.zip). This is the whole game! You don't need Visual Studio, Python or a separate copy of LifeGen.
 2. Press **Ctrl+J** in your browser and choose **Show in folder** next to the download. Right-click the ZIP, choose **Extract All**, then **Extract**. If Windows says a file name is too long, try extracting to a short folder like `C:\Games\WW`.
 3. Open the **extracted** folder, then **WW**. Double-click **Lifegen Wilder Worlds.exe**. If Windows hides the `.exe`, look for **Lifegen Wilder Worlds** with **Application** under Type.
 4. Click **New Clan** to get started. Once you've saved your Clan, you can use **Continue** the next time you play. I included a `QUICK_START.txt` if you need a little help with your first few weeks.
@@ -25,7 +25,7 @@ Keep `_internal` in the same folder as the game. If you want the game on your de
 
 ### Getting the files
 
-1. [Download the source ZIP](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/releases/download/v0.1.11-alpha/Lifegen-Wilder-Worlds-v0.1.11-Source.zip) and extract the whole thing. On Windows, right-click it and select **Extract All**. A short folder like `C:\Games\WWSource` helps if you get a file length error.
+1. [Download the source ZIP](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/releases/download/v0.1.2-alpha/Lifegen-Wilder-Worlds-v0.1.2-Source.zip) and extract the whole thing. On Windows, right-click it and select **Extract All**. A short folder like `C:\Games\WWSource` helps if you get a file length error.
 2. Open the folder containing **run.bat**, **requirements.txt** and **game**. If you used the green **Code** button on GitHub, open **source** first.
 3. If you're using VS Code, use **File → Open Folder** and select that folder. The file that starts the game is **game/main.py**. You can leave the `launcher` folder alone.
 
@@ -125,4 +125,4 @@ After setup, use `sh run.sh` to play.
 
 Please let me know in the [Wilder Worlds Discord](https://discord.gg/26ccZuJUK)! Include your version, whether you're playing from source or using the Windows download, and what you clicked right before it happened. If you get an error, a screenshot of the whole thing helps a ton!!
 
-[Where to find things in the code](source/CODE_MAP.md) · [Download checksums](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/releases/download/v0.1.11-alpha/SHA256SUMS.txt) · [Contributing](CONTRIBUTING.md) · [Credits](CREDITS.md) · [License](LICENSE.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+[Where to find things in the code](source/CODE_MAP.md) · [Download checksums](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/releases/download/v0.1.2-alpha/SHA256SUMS.txt) · [Contributing](CONTRIBUTING.md) · [Credits](CREDITS.md) · [License](LICENSE.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
