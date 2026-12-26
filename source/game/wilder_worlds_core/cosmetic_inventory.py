@@ -3,6 +3,38 @@ from copy import deepcopy
 
 KEY = 'ww_unavailable_cosmetics'
 CATALOGUE_KEY = 'ww_wardrobe_catalogue'
+NEST_KEY = 'ww_nest_keepsakes'
+
+
+def nest_capacity(cat):
+    from .services import rank
+
+    return 6 if rank(cat) == "leader" else 3
+
+
+def nest_items(cat):
+    """The display points at owned items. Gifts and worn pieces leave the nest."""
+    saved = getattr(cat, "_ww_nest", ())
+    if not saved:
+        return ()
+    pelt = getattr(cat, "pelt", None)
+    if pelt is None:
+        # Faded cats have no inventory to render, but keep their saved references.
+        return tuple(saved)
+    usable = set(pelt.inventory or ()).difference(pelt.accessory or ())
+    return tuple(item for item in saved if item in usable)[:nest_capacity(cat)]
+
+
+def toggle_keepsake(cat, item):
+    shown = nest_items(cat)
+    if item in shown:
+        cat._ww_nest = tuple(value for value in shown if value != item)
+    elif (item in cat.pelt.inventory and item not in cat.pelt.accessory
+          and len(shown) < nest_capacity(cat)):
+        cat._ww_nest = (*shown, item)
+    else:
+        return False
+    return True
 
 
 
@@ -94,6 +126,8 @@ def set_equipped(cat, worn):
     if any(item not in permitted for item in worn):
         raise ValueError("This accessory is unavailable for the cat.")
     pelt.accessory = tuple(worn)
+    if getattr(cat, "_ww_nest", ()):
+        cat._ww_nest = nest_items(cat)
     cat._ww_wardrobe_borrowed = tuple(item for item in worn if item not in pelt.inventory)
     pelt.rebuild_sprite = True
 
@@ -186,6 +220,11 @@ def restore(cat, row):
               else dict(schema=1, enabled=False, borrowed=[]))
     cat._ww_wardrobe_all = access["enabled"]
     cat._ww_wardrobe_borrowed = tuple(access["borrowed"])
+    display = row.get(NEST_KEY)
+    if isinstance(display, (tuple, list)):
+        cat._ww_nest = tuple(dict.fromkeys(i for i in display if isinstance(i, str) and i))[:6]
+    else:
+        cat._ww_nest = ()
 
 
 def save(cat, row):
@@ -199,6 +238,11 @@ def save(cat, row):
         worn = _items(row['accessory'])
         row['inventory'] = _items([*owned, *(item for item in worn if item not in temporary)])
         equipped = [item for item in worn if item in temporary and item not in owned]
+    shown = nest_items(cat)
+    if shown:
+        row[NEST_KEY] = list(shown)
+    else:
+        row.pop(NEST_KEY, None)
     if individual_access(cat) or equipped:
         row[CATALOGUE_KEY] = dict(schema=1, enabled=individual_access(cat), borrowed=equipped)
     retained = getattr(cat, '_ww_unavailable_cosmetics', None)

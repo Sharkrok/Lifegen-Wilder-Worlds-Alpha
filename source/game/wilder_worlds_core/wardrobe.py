@@ -106,6 +106,10 @@ class Wardrobe:
                                 tooltip="Filter accessories by category")
         self.filter_popup = None
         self.filter_options = {}
+        self.arranging = False
+        self.nest = ui.button(self.items_panel, (10, 470, 142, 32), "Nest",
+                              tooltip="Arrange owned accessories in this cat’s nest.")
+        self.nest_hint = ui.text(self.items_panel, (156, 468, 256, 38), "", small=True, centered=True)
         self.prev = ui.button(self.items_panel, (10, 510, 82, 32), "Previous")
         self.next = ui.button(self.items_panel, (330, 510, 82, 32), "Next")
         self.count = ui.text(self.items_panel, (94, 510, 228, 32), "", centered=True)
@@ -213,6 +217,15 @@ class Wardrobe:
         elif self.category != "All":
             source = next((key for key in self.categories if CATEGORIES.get(key, key.title()) == self.category), None)
             items = items.intersection(self.categories.get(source, ()))
+        if self.arranging:
+            from .cosmetic_inventory import nest_items
+
+            shown = nest_items(self.cat)
+            others = items.intersection(self.cat.pelt.inventory).difference(self.cat.pelt.accessory, shown)
+            # Keep the display visible even when searching for a replacement.
+            return list(shown) + sorted(
+                (item for item in others if self.query in self.label(item).casefold()
+                 or self.query in item.casefold()), key=lambda item: (self.label(item).casefold(), item))
         return sorted((item for item in items if self.query in self.label(item).casefold()
                        or self.query in str(item).casefold()), key=lambda item: (self.label(item).casefold(), item))
 
@@ -227,6 +240,17 @@ class Wardrobe:
             self.grid.kill()
         self.grid = ui.inset(self.items_panel, (5, 49, 412, 416))
         self.actions = {}
+        from .cosmetic_inventory import nest_capacity, nest_items
+
+        shown = nest_items(self.cat)
+        full = len(shown) >= nest_capacity(self.cat)
+        count = f"{len(shown)}/{nest_capacity(self.cat)}"
+        self.nest.set_text("Done" if self.arranging else "Nest " + count)
+        if self.arranging:
+            hint = "Put one away to make room." if full else "Choose a keepsake."
+            self.nest_hint.set_text(count + " · " + hint)
+        else:
+            self.nest_hint.set_text("Choose items for this cat’s nest.")
         items = self.sorted_items()
         pages = max(1, ceil(len(items) / self.page_size))
         self.page = max(0, min(self.page, pages - 1))
@@ -234,7 +258,8 @@ class Wardrobe:
         self.prev.enable() if self.page else self.prev.disable()
         self.next.enable() if self.page < pages - 1 else self.next.disable()
         if not items:
-            ui.text(self.grid, (12, 195, 388, 40), "No accessories match.", centered=True)
+            empty = "No unworn items match." if self.arranging else "No accessories match."
+            ui.text(self.grid, (12, 195, 388, 40), empty, centered=True)
         projected = self.projected()
         from scripts.ui.elements.surface_image_button import UISurfaceImageButton
         from scripts.ui.scale import ui_scale_value
@@ -244,26 +269,34 @@ class Wardrobe:
             x, y = 5 + (index % 4) * 102, 5 + (index // 4) * 102
             worn = item in self.cat.pelt.accessory
             after, hint = accessory_plan(self.cat.pelt.accessory, item, self.slots, self.cat.pelt.scars)
+            displayed = item in shown
+            if self.arranging:
+                hint = "Put away" if displayed else "Place in nest"
+                after = () if displayed or not full else None
+                if after is None:
+                    hint = "Put a keepsake away first."
+            elif displayed:
+                hint += " Wearing this removes it from the nest."
+            marked = worn or displayed
             bounds = ui_scale(pygame.Rect(x, y, 98, 98))
-            normal = "#a5ae72" if worn else "#b0a077"
-            hovered = "#bcc688" if worn else "#c5b58b"
+            normal = "#a5ae72" if marked else "#b0a077"
+            hovered = "#bcc688" if marked else "#c5b58b"
             images = {}
             for state, fill in (("normal", normal), ("hovered", hovered),
                                 ("selected", hovered), ("disabled", "#999075")):
                 surface = pygame.Surface(bounds.size, pygame.SRCALPHA)
                 surface.fill(fill)
-                border = "#38582c" if worn else "#493926"
-                border_width = max(1, round(bounds.width / 98 * (3 if worn else 1)))
+                border = "#38582c" if marked else "#493926"
+                border_width = max(1, round(bounds.width / 98 * (3 if marked else 1)))
                 pygame.draw.rect(surface, border, surface.get_rect(), border_width)
                 images[state] = surface
-            if worn:
-                # A contrasting worn strip and check identify equipped items at a glance.
+            if marked:
                 for surface in images.values():
                     width, height = surface.get_size()
                     px = max(1, round(width / 98))
                     band = pygame.Rect(3 * px, height - 19 * px, width - 6 * px, 16 * px)
                     pygame.draw.rect(surface, "#38582c", band)
-                    mark = worn_font.render("Worn", False, "#f0e5cc")
+                    mark = worn_font.render("Worn" if worn else "Nest", False, "#f0e5cc")
                     surface.blit(mark, mark.get_rect(center=band.center))
                     pygame.draw.lines(surface, "#344b27", False,
                                       [(width - 17 * px, 11 * px), (width - 12 * px, 16 * px),
@@ -291,7 +324,7 @@ class Wardrobe:
                 tile_image.blit(thumb, thumb.get_rect(center=tile_image.get_rect().center))
             picture = pygame_gui.elements.UIImage(icon_rect, tile_image, manager=MANAGER, container=self.grid)
             picture.disable()
-            label_bounds = (x + 3, y + 42, 92, 37) if worn else (x + 3, y + 46, 92, 51)
+            label_bounds = (x + 3, y + 42, 92, 37) if marked else (x + 3, y + 46, 92, 51)
             label = ui.text(self.grid, label_bounds, escape(self.label(item)), small=True, centered=True)
             # The image and text are part of the clickable tile, so neither intercepts input.
             for overlay in (picture, label):
@@ -306,6 +339,14 @@ class Wardrobe:
         from scripts.game_structure.game.switches import Switch, switch_set_value
 
         if item not in self.available:
+            return
+        if self.arranging:
+            from .cosmetic_inventory import toggle_keepsake
+
+            if toggle_keepsake(self.cat, item):
+                switch_set_value(Switch.saved_clan, False)
+                self.page = 0
+                self.draw()
             return
         pelt = self.cat.pelt
         newly_worn = item not in pelt.accessory
@@ -470,6 +511,13 @@ class Wardrobe:
                 self.draw()
             elif button in (self.prev, self.next):
                 self.page += 1 if button is self.next else -1
+                self.draw_items()
+            elif button is self.nest:
+                self.arranging = not self.arranging
+                self.page = 0
+                if self.arranging and self.category == "Worn":
+                    self.category = "All"
+                    self.filter.set_text(self.category)
                 self.draw_items()
             elif button is self.clear:
                 self.remove_all()
