@@ -143,13 +143,17 @@ def install(owner, game):
                 if weekly and not birthday
                 else None
             )
+            early = None
+            if weekly and not birthday and conversation is None and apprenticeship.rank(cat) == "kitten":
+                from wilder_worlds_core.early_training import offer
+                early = offer(cat, Cat.all_cats, game)
             if (
-                birthday or conversation is not None
+                birthday or conversation is not None or early
             ) and not apprenticeship.player_away(game):
                 from .apprenticeship_ui import ApprenticeshipWindow
 
                 window = ApprenticeshipWindow(
-                    conversation=None if birthday else conversation
+                    conversation=None if birthday else conversation, early=early
                 )
                 return attach(
                     screen,

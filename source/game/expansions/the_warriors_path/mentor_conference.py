@@ -81,7 +81,7 @@ def pair(speaker, player, owner, game):
     for pupil, teacher in ((player, speaker), (speaker, player)):
         if (
             rank(pupil) == "apprentice"
-            and pupil.moons >= 6
+            and not activities.outing_age_error(pupil)
             and str(pupil.mentor) == teacher.ID
             and qualified_mentor(teacher, pupil)
         ):

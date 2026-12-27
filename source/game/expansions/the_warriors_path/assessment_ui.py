@@ -23,6 +23,28 @@ def label(game):
     )
 
 
+def debrief(row, reason):
+    if row.get("cohort_summary"):
+        return "<b>Training check</b><br><br>" + escape(row["cohort_summary"])
+    result = row["result"]
+    text = result["text"]
+    if result.get("training_check"):
+        return "<b>Training check</b><br><br>" + escape(text)
+    if result.get("decision"):
+        heading = result["decision"]
+        text = text.removeprefix(heading).lstrip()
+    elif result["passed"]:
+        heading = "Assessment passed"
+    else:
+        heading = {
+            "withdrawn": "Assessment ended early",
+            "deferred": "Assessment postponed",
+            "recovery_review": "Recovery review needed",
+        }.get(result["outcome"], "More practice needed")
+    next_step = "<br>" + escape(reason) if reason and not result["passed"] else ""
+    return f"<b>{escape(heading)}</b>{next_step}<br><br>{escape(text)}"
+
+
 def identity(game):
     return (
         game.clan,
@@ -368,9 +390,7 @@ class AssessmentWindow:
         panel = ui.panel(self.window, (20, 192, 660, 216))
         self.widgets.append(panel)
         if row is not None and row["status"] in ("completed", "withdrawn"):
-            body = "<b>Assessment debrief</b><br><br>" + escape(
-                row.get("cohort_summary") or row["result"]["text"]
-            )
+            body = debrief(row, self.value.get("reason"))
             memory = row["result"].get("personal_lesson")
             if memory and plan["actor"] == self.game.clan.your_cat.ID:
                 body += "<br><br>" + escape(memory)

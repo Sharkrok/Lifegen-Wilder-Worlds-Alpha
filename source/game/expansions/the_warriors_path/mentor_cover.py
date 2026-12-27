@@ -344,17 +344,13 @@ def describe(row):
     lines = []
     for source in row.get(KEY, {}).values():
         names = source["names"]
+        supervisor = names[source["supervisor"]]
+        mentor = names[source["mentor"]]
+        assignment = (f"{supervisor} steps in to supervise" if source["issuer"] == source["supervisor"]
+                      else f"{names[source['issuer']]} arranged for {supervisor} to supervise")
         lines.append(
-            names[source["issuer"]]
-            + " arranged for "
-            + names[source["supervisor"]]
-            + " to supervise "
-            + names[source["pupil"]]
-            + " for this outing while "
-            + names[source["mentor"]]
-            + " recovers. "
-            + names[source["mentor"]]
-            + " remains the assigned mentor."
+            f"{assignment} {names[source['pupil']]} for this outing while {mentor} recovers. "
+            f"{mentor} remains the assigned mentor."
         )
         if row["kind"] == "med":
             lines.append(

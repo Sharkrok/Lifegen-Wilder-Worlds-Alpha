@@ -112,8 +112,17 @@ def draw(win, previous):
             for i, c in enumerate(pool[start:start+6]):
                 win.button((46 + i%3*206, 406 + i//3*49, 195, 36), ui.fitted(str(c.name), 179),
                            ("plan_mentor", c.ID), selected=c is teacher, tooltip=str(c.name))
-            win.button((149, 514, 190, 34), "Previous mentors", ("plan_page", -1), enabled=start>0)
-            win.button((356, 514, 190, 34), "More mentors", ("plan_page", 1), enabled=start+6<len(pool))
+            from .warrior_code import keeps
+            from .early_training import offer
+            win.button((46, 514, 195, 34), "Previous mentors", ("plan_page", -1), enabled=start>0)
+            win.button((458, 514, 195, 34), "More mentors", ("plan_page", 1), enabled=start+6<len(pool))
+            if not keeps(game.clan, "six") and cat.moons in (4, 5):
+                eligible = teacher in pool and offer(cat, owner.all_cats, game, nominated=teacher)
+                win.button((252, 514, 195, 34), "Early ceremony", ("plan_early",),
+                           selected=bool(row.get("early")), enabled=bool(eligible or row.get("early")),
+                           tooltip="Name this apprentice next week if still ready. Click again to wait."
+                           if eligible or row.get("early") else
+                           "Choose a healthy mentor without an apprentice. The kit needs practice, good health and time before six moons.")
         else:
             win.text(win, (48, 357, 264, 38), ui.safe(f"Warrior name · {cat.name.prefix}…"))
             win.suffix = pygame_gui.elements.UITextEntryLine(
@@ -151,6 +160,21 @@ def handle(win, action):
         if not cat:
             raise ValueError("Choose a cat again.")
         data = {}
+        if key == "plan_early":
+            from .early_training import offer
+            row = active(cat, win.owner, win.game)
+            teacher = win.owner.all_cats.get(row.get("mentor"))
+            if row.get("early"):
+                row.pop("early")
+                win.notice = f"{cat.name} will wait for the usual ceremony."
+            elif teacher and offer(cat, win.owner.all_cats, win.game, nominated=teacher):
+                row["early"] = True
+                win.notice = f"{cat.name} will start next week if you, the kit and {teacher.name} are ready."
+            else:
+                raise ValueError("This kit and mentor aren’t ready for an early ceremony.")
+            switch_set_value(Switch.saved_clan, False)
+            win.draw()
+            return
         if key == "plan_mentor":
             if args[0] not in win.owner.all_cats:
                 raise ValueError("Choose a mentor again.")

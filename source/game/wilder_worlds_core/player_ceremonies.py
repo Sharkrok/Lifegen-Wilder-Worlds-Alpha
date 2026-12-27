@@ -409,8 +409,11 @@ def milestone(
 
 def apprentice(owner, game, source, *, rng, pronoun, factory, clan_text):
     from .litter_apprentices import player_ceremony_context
+    from .early_training import appointed
 
     cat = game.clan.your_cat
+    if appointed(cat):
+        return None
     if (
         cat.dead
         or cat.status.is_outsider

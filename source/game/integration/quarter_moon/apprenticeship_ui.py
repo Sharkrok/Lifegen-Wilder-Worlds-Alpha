@@ -37,12 +37,13 @@ def tick():
 
 
 class ApprenticeshipWindow(GameWindow):
-    def __init__(self, conversation=None):
+    def __init__(self, conversation=None, *, early=None):
         from scripts.cat.cats import Cat
 
         self.actors = Cat
         self.player = game.clan.your_cat
         self.context = stamp(game)
+        self.early = early
         self.at_ceremony = conversation is None
         self.conversation = conversation
         self.notice = ""
@@ -100,7 +101,9 @@ class ApprenticeshipWindow(GameWindow):
             self.later_button
         ) = None
 
-        if self.conversation is not None:
+        if self.early:
+            self.draw_early()
+        elif self.conversation is not None:
             self.draw_conversation()
         elif self.at_ceremony:
             foliage = load_image("resources/images/season_newleaf.png")
@@ -113,6 +116,26 @@ class ApprenticeshipWindow(GameWindow):
             self.primary_button = self.button(
                 (180, 370, 280, 36), "Continue this week", ("continue",)
             )
+
+    def draw_early(self):
+        from wilder_worlds_core.early_training import words
+        choice = self.early
+        row = choice["early"]
+        leader = self.actors.all_cats[row["leader"]]
+        self.text((35, 22, 570, 52), "An early apprenticeship", centered=True, bold=True)
+        self.picture((37, 81, 127, 127), leader.sprite)
+        self.text((180, 84, 410, 118), f"{leader.name} draws you aside. {words(row)}")
+        self.text((36, 221, 568, 88),
+                  f"You’re only {self.player.moons} moons old. If you agree, you’ll become "
+                  f"{policy.preview_name(self.player)} and train as a warrior with {choice['mentor'].name}.")
+        parent = self.actors.all_cats.get(row["parent"])
+        reply = ("You can still choose your path at six moons." if not parent else
+                 f"{parent.name} sounds worried. “You don’t have to say yes just because you were asked.”"
+                 if row["view"] < 0 else
+                 f"{parent.name} purrs. “I knew they’d notice how hard you’ve been practicing.”")
+        self.text((36, 312, 568, 92), self.notice or reply)
+        self.primary_button = self.button((36, 430, 277, 36), "Become an apprentice", ("begin_early",))
+        self.later_button = self.button((326, 430, 277, 36), "Wait until six moons", ("wait_six",))
 
     def draw_ceremony(self):
         self.shown = choice = self.current_plan()
@@ -142,7 +165,7 @@ class ApprenticeshipWindow(GameWindow):
         guide = (
             f" {mentor.name} will guide your training."
             if mentor
-            else " The Clan will look for a warrior to guide your training."
+            else " No warrior is free to take you on today. Your first lesson will have to wait."
         )
         self.text(
             (36, 238, 568, 109),
@@ -152,7 +175,7 @@ class ApprenticeshipWindow(GameWindow):
             self.text((36, 346, 568, 58), self.notice or choice["reason"])
         if role == "warrior":
             self.primary_button = self.button(
-                (180, 415, 280, 36), "Begin my training", ("appoint",)
+                (180, 415, 280, 36), "Begin my training" if mentor else "Accept my new name", ("appoint",)
             )
         else:
             self.primary_button = self.button(
@@ -266,6 +289,16 @@ class ApprenticeshipWindow(GameWindow):
         return True
 
     def choose(self, action, *details):
+        if action in ("begin_early", "wait_six") and self.early:
+            if action == "wait_six":
+                saved = policy.state(self.player)
+                saved["wait_until_six"] = True
+                policy.write(self.player, saved)
+            else:
+                policy.appoint(self.player, self.early, self.actors.all_cats, tick(), game=game, early=True)
+            self.confirmed = True
+            self.kill()
+            return
         if action == "appoint":
             self.appoint()
             return

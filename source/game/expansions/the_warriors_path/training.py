@@ -121,7 +121,8 @@ def scheduled(game):
 
 def th_available(cat, game):
     group = current_group(game.clan.your_cat, game.clan)
-    if not member(cat, group) or cat.moons < 6 or cat.illnesses or cat.not_working():
+    from .activities import outing_age_error
+    if not member(cat, group) or outing_age_error(cat) or cat.illnesses or cat.not_working():
         return False
     status = cat.status
     if (

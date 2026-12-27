@@ -13,7 +13,7 @@ def competence(cat, path):
     return max(values, default=0)
 
 
-def prepare(learner, mentor, path, ground):
+def prepare(learner, mentor, path, ground, *, field=None):
 
     from math import isfinite
 
@@ -56,24 +56,37 @@ def prepare(learner, mentor, path, ground):
             cat=learner.ID,
         ),
     ]
+    if field:
+        from wilder_worlds_core.field_conditions import LEVELS, catch_adjustment
+
+        rows.append(dict(name="Prey availability: " + LEVELS[field["prey_level"]],
+                         change=catch_adjustment(field) / 120))
     if ground["snow"] or ground["frozen"]:
         rows.append(dict(name="Snow or frozen footing", change=-0.05))
     elif ground["wet"]:
         rows.append(dict(name="Wet footing", change=-0.025))
 
-    chance = max(0.20, min(0.95, 0.60 + sum(row["change"] for row in rows)))
-    threshold = round(120 * chance)
-    return dict(
+    return _chance(dict(
         schema=1,
         learner=learner.ID,
         learner_name=str(learner.name),
         mentor=mentor.ID,
         mentor_name=str(mentor.name),
         path=path.name,
-        threshold=threshold,
-        success_chance=threshold / 120,
         components=rows,
-    )
+    ))
+
+
+def _chance(preparation):
+    chance = max(0.20, min(0.95, 0.60 + sum(row["change"] for row in preparation["components"])))
+    threshold = round(120 * chance)
+    return dict(preparation, threshold=threshold, success_chance=threshold / 120)
+
+
+def childhood_practice(preparation):
+    # One relevant game counts like one tier of practice for this attempt.
+    bonus = dict(name="Practice in the nursery", change=0.025, cat=preparation["learner"])
+    return _chance(dict(preparation, components=[*preparation["components"], bonus]))
 
 
 def native_chance(patrol):

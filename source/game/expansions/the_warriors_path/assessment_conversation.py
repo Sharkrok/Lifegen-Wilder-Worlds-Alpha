@@ -606,7 +606,7 @@ def register(game, owner):
 
 
 def conference_act(speaker, player, owner, game, destination, block):
-    if block[META].get("lesson", {}).get("mode") == "practice":
+    if block[META].get("lesson", {}).get("mode") in ("practice", "playmate"):
         from .practice_requests import act as reply
 
         return reply(speaker, player, owner, game, destination, block)

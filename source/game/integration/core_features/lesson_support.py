@@ -80,6 +80,9 @@ def context(game, one, two):
 def willing(one, two, action, stamp, clan):
     relation = two.relationships[str(one.ID)]
     chance = max(.1, min(.95, .65 + (relation.like + relation.trust) / 500))
+    if action == "kit_play":
+        from dialogue.nursery_games import chance_to_play
+        chance = chance_to_play(two, relation, chance)
     seed = journal.digest([clan, str(one.ID), str(two.ID), action, stamp])
     return random.Random(seed).random() < chance
 

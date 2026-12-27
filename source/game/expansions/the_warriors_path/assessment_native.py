@@ -1038,29 +1038,20 @@ def complete(row, passed, outcome, game, owner, event_factory, *, defer_group=Fa
         else step["account"]
         for step in row["log"]
     ]
-    text = (
-        f"{cat.name} completes the "
-        + ("practice hunt. " if progress else "warrior assessment. ")
-        + " ".join(accounts)
-        + " "
-        + closing
-    )
     if outcome == "withdrawn":
-        text = (
-            f"{cat.name} ends the "
-            + ("training check" if progress else "warrior assessment")
-            + " early. "
-            + " ".join(accounts)
-            + " "
-            + closing
-        )
+        task = "training check" if progress else "warrior assessment"
+        decision = f"{cat.name} ends the {task} early."
     elif outcome == "recovery_review":
-        text = (
-            f"{cat.name} pauses the warrior assessment for a recovery review. "
-            + " ".join(accounts)
-            + " "
-            + closing
-        )
+        decision = f"{cat.name} pauses the warrior assessment for a recovery review."
+    elif progress:
+        decision = f"{cat.name} completes the practice hunt."
+    elif outcome == "deferred":
+        decision = f"{cat.name}’s warrior assessment has been postponed."
+    elif passed:
+        decision = f"{cat.name} passes the warrior assessment."
+    else:
+        decision = f"{cat.name} needs more practice before trying the warrior assessment again."
+    text = " ".join([decision, *accounts, closing] if progress else [decision, closing, *accounts])
     cap = getattr(cat, "experience_levels_range", {}).get("master", (0, 321))[1]
     before = cat.experience
     amount = (4 if progress else 6) if passed else 2 if row["log"] else 0
@@ -1330,6 +1321,7 @@ def complete(row, passed, outcome, game, owner, event_factory, *, defer_group=Fa
         case=row["case"],
         outcome=outcome,
         text=text,
+        decision=decision,
         manual=not row.get("npc_controlled", False),
         choices=deepcopy(row["log"]),
         experience_gain=gain,

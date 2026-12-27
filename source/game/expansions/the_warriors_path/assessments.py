@@ -1,3 +1,4 @@
+from wilder_worlds_core.early_training import training_age
 from wilder_worlds_core.services import history_beginning, rank
 from wilder_worlds_core.hearing_jurisdiction import shunned
 from .training import WARRIOR_MENTOR_RANKS, tick_duty_active
@@ -72,7 +73,7 @@ def assessment_member(cat):
         cat is None
         or cat.dead
         or getattr(cat, "faded", False)
-        or cat.moons < 6
+        or not training_age(cat)
         or getattr(cat.status, "is_outsider", False)
     ):
         return False
@@ -259,8 +260,10 @@ def readiness_reason(cat, game, owner, readiness=None):
     now = Calendar.load(
         int(game.clan.age), getattr(game.clan, "_ww_weekly_clock", None)
     ).tick
-    if state.get("retry_week_tick", state.get("retry_moon", 0) * 4) > now:
-        return "Your mentor wants more practice before another final assessment."
+    remaining = state.get("retry_week_tick", state.get("retry_moon", 0) * 4) - now
+    if remaining > 0:
+        when = "next week" if remaining == 1 else f"in {remaining} weeks"
+        return f"The earliest you can try again is {when}."
     attempts = state.get("attempts", [])
     if attempts and attempts[-1].get("week_tick", attempts[-1]["moon"] * 4) == now:
         return "You have already attempted a final assessment this week."

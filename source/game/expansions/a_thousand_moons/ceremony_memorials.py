@@ -6,6 +6,7 @@ import random
 from integration.quarter_moon.clock import Calendar
 from wilder_worlds_core.death_episodes import token
 from wilder_worlds_core.death_record_review import token_subject
+from wilder_worlds_core.early_training import pupil
 from wilder_worlds_core.object_graph import Graph
 
 KEY = "ww_training_memorials"
@@ -62,7 +63,8 @@ def decode(value, cat, now):
             and row["tick"] >= 0
             and (now is None or row["tick"] <= now)
             and type(row.get("apprentice_age")) is int
-            and row["apprentice_age"] >= 24
+            and (row["apprentice_age"] >= 24
+                 or 16 <= row["apprentice_age"] < 24 and row.get("early") is True)
             and row.get("tie") in ("family", "love interest", "best friend")
             and part(row.get("prefix"))
             and part(row.get("suffix"), empty=True)
@@ -195,6 +197,9 @@ def install_deaths(owner, game):
                     age = Calendar.load(
                         cat.moons, getattr(cat, "_ww_weekly_age", None)
                     ).tick
+                    # Keep the ceremony evidence even after graduation or a code change.
+                    if age < 24 and not pupil(cat):
+                        continue
                     book = read(cat, now)
                     prepared.append(
                         (
@@ -209,6 +214,7 @@ def install_deaths(owner, game):
                                 tick=now,
                                 apprentice_age=age,
                                 tie=tie,
+                                **({"early": True} if age < 24 else {}),
                             ),
                         )
                     )
@@ -315,7 +321,7 @@ def annotate(event, cat, game, owner):
             and getattr(cat, "mentor", None) == player.ID):
         from .passed_down import choices
 
-        hint = " You can pass on a lesson in Cat records under Clan stories."
+        hint = " To pass on a lesson, open your profile and choose History, Cat records, then Clan stories."
         if not event.text.endswith(hint) and next(choices(cat, owner, game, ceremony=True), None):
             event.text += hint
     if str(cat.status.rank) != "warrior":

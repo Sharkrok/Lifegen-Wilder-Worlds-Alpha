@@ -239,6 +239,8 @@ def nursery_scene(events, game):
 
 
 def advance_player_flavor(game, events, cycle, week):
+    from wilder_worlds_core.early_training import training_age
+
     clan = game.clan
     key = "_" + CLAN_KEY
     plan = getattr(clan, key, None)
@@ -256,7 +258,7 @@ def advance_player_flavor(game, events, cycle, week):
     if attempts and player.moons >= 1:
         if (
             not player.dead
-            and player.moons < 6
+            and not training_age(player)
             and not any(plan["slots"][: week - 1])
             and events.generate_kit_events()
         ):

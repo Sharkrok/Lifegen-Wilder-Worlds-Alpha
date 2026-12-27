@@ -125,11 +125,110 @@ def snapshot(speaker, player, owner, game):
     return request, revisit, OTHER[focus][0] in options, previous
 
 
+_GAMES = {"leaf": "the leaf game", "branch": "the low branch",
+          "stone": "our pebble", "moss": "our moss ball"}
+
+
+def _playmate(speaker, player, owner, game):
+    """Follow one remembered game back to its two players, even after a name change."""
+    history = getattr(getattr(player, "history", None), "beginning", None)
+    if not isinstance(history, dict):
+        return
+    lessons = history.get("ww_nursery_lessons", {})
+    hunts = history.get("ww_nursery_hunts", {})
+    told = history.get("ww_games_shared", {})
+    if not isinstance(lessons, dict) or not isinstance(told, dict):
+        return
+    if not isinstance(hunts, dict):
+        hunts = {}
+    if not lessons and not hunts:
+        return
+    from wilder_worlds_core import personal_friend_stories, recovery_moments, social_news
+    from dialogue.nursery_games import reunion
+    from dialogue.voices import disposition
+
+    saved = getattr(getattr(game.clan, "_ww_journal", None), "extra", {}).get("ww_kit_play")
+    games = saved.get("kit_memories") if isinstance(saved, dict) else None
+    if not isinstance(games, dict):
+        return
+    opportunities = [(kind, hunt.get("uid"), hunt) for kind, hunt in hunts.items()
+                     if isinstance(hunt, dict) and type(hunt.get("caught")) is bool
+                     and isinstance(hunt.get("quarry"), str)]
+    opportunities.extend((kind, uid, None) for kind, uid in lessons.items())
+    for kind, uid, hunt in opportunities:
+        if kind not in _GAMES or not isinstance(uid, str) or uid in told.values():
+            continue
+        # Avoid rebuilding every game receipt for unrelated Clanmates.
+        memory = games.get(uid)
+        if (not isinstance(memory, dict) or not isinstance(memory.get("ages"), dict)
+                or speaker.ID not in memory["ages"]):
+            continue
+        if (current_group(speaker, game.clan) != current_group(player, game.clan)
+                or not social_news.can_meet(speaker, player, owner, game)
+                or any(not recovery_moments.present(cat, owner, game) for cat in (speaker, player))):
+            return
+        from integration.core_features import kit_play
+        from wilder_worlds_core.knowledge_receipts import tick as event_tick
+
+        try:
+            archive = kit_play.data(game)
+            memory = archive["kit_memories"][uid]
+            event = archive["receipts"]["events"][uid]
+            if (memory["game"] != kind or memory["home"] != kit_play.home(game)
+                    or set(memory["ages"]) != {player.ID, speaker.ID}
+                    or event["outcome"] != "completed" or event_tick(event["clock"]) >= tick(game)):
+                continue
+        except (ValueError, KeyError, TypeError):
+            return
+        feelings = disposition(speaker, player)
+        # Either kit may have been the player when the two agreed to take a break.
+        story = (personal_friend_stories.read(player, speaker)
+                 or personal_friend_stories.read(speaker, player))
+        rivalry = story and story["kind"] == "rivalry"
+        if rivalry and story.get("intent") == "story_rival_space" and tick(game) < story["next_tick"]:
+            return
+        strained = (rivalry and not story.get("resolved")
+                    and personal_friend_stories.unfinished(story, tick(game)))
+        words, replies = reunion(speaker, memory, player_led=event["roles"]["actor"] == player.ID,
+                                 tense=strained or feelings in ("guarded", "hostile"),
+                                 close=feelings in ("close", "devoted"),
+                                 reconciled=rivalry and story.get("resolved"), hunt=hunt,
+                                 warriors=rank(player) == rank(speaker) == "warrior")
+        ticket = dict(mode="playmate", label=f"Remember {_GAMES[kind]}?",
+                      token=seal([speaker.ID, player.ID, uid, tick(game), words, replies]))
+        return ticket, kind, uid, words, replies, hunt
+
+
+def _share_game(speaker, player, owner, game, choice, block):
+    from random import Random
+    from wilder_worlds_core.leadership_journey import change, savepoint
+
+    meta = block[talk.META]
+    view = _playmate(speaker, player, owner, game)
+    if (not view or view[0] != meta["lesson"] or choice not in view[4]
+            or getattr(game, "_ww_weekly_turn_processing", False)):
+        raise ValueError("Let’s catch up another time.")
+    _, kind, uid, _, replies, hunt = view
+    _, reply, stat = replies[choice]
+    game_name = {"branch": "climbing a low branch", "moss": "playing moss ball",
+                 "leaf": "hiding a leaf", "stone": "rolling a pebble"}[kind]
+    text = f"{player.name} and {speaker.name} remembered {game_name} together as kits."
+    with savepoint(owner, game, Random(tick(game)), participants=(player, speaker),
+                   history_participants=(player,), journal_readonly=("records", "snapshot", "backup")):
+        key = f"hunt_{kind}" if hunt else kind
+        history_beginning(player).setdefault("ww_games_shared", {})[key] = uid
+        change(speaker, player, ((stat, 2),), text)
+    block[choice] = [reply]
+    meta["conference_finished"] = True
+
+
 def offer(speaker, player, owner, game):
     state = snapshot(speaker, player, owner, game)
     if state:
         return dict(mode="practice", label="Another try at training?",
                     token=seal([speaker.ID, player.ID, state]))
+    if view := _playmate(speaker, player, owner, game):
+        return view[0]
 
 
 def conversation(speaker, player, owner, game, ticket):
@@ -157,16 +256,25 @@ def conversation(speaker, player, owner, game, ticket):
 
 
 def open_topic(speaker, player, owner, game, ticket):
-    view = conversation(speaker, player, owner, game, ticket)
-    if not view:
-        return dict(block={talk.META: {}, "intro": ["Let's talk about this later."]}, actors=[])
-    request, words, buttons = view
+    if isinstance(ticket, dict) and ticket.get("mode") == "playmate":
+        view = _playmate(speaker, player, owner, game)
+        if not view or view[0] != ticket:
+            return dict(block={talk.META: {}, "intro": ["Let’s catch up another time."]}, actors=[])
+        words = view[3]
+        buttons = {key: talk.choice(value[0], key) for key, value in view[4].items()}
+        actors = [player.ID, speaker.ID]
+    else:
+        view = conversation(speaker, player, owner, game, ticket)
+        if not view:
+            return dict(block={talk.META: {}, "intro": ["Let's talk about this later."]}, actors=[])
+        request, words, buttons = view
+        actors = [request["pupil"], request["mentor"]]
     block = {
         talk.META: dict(lesson=ticket, conference=True, conference_finished=False),
         "intro": [words], "intro_choices": buttons,
         **{key: ["Let's talk about this later."] for key in buttons},
     }
-    return dict(block=block, actors=[request["pupil"], request["mentor"]])
+    return dict(block=block, actors=actors)
 
 
 def act(speaker, player, owner, game, choice, block):
@@ -177,6 +285,10 @@ def act(speaker, player, owner, game, choice, block):
     if meta.get("conference_finished"):
         return
     with world_lock(game):
+        if meta["lesson"].get("mode") == "playmate":
+            _share_game(speaker, player, owner, game, choice, block)
+            switch_set_value(Switch.saved_clan, False)
+            return
         view = conversation(speaker, player, owner, game, meta["lesson"])
         if not view or choice not in view[2] or getattr(game, "_ww_weekly_turn_processing", False):
             raise ValueError("Our plans have changed. Let's talk again.")
@@ -227,6 +339,8 @@ def finish(row, owner, game, text):
                 or type(index) is not int or index not in (0, 1) or record.get("demonstration")
                 or type(record.get("exercise_success")) is not bool):
             continue
+        from .mentor_outings import PUBLIC_EXERCISES
+
         skill = DRILLS[row["focus"]][index][0]
         skill = PUBLIC_EXERCISES.get(skill, skill)
         promise = planned(pupil, mentor, row, game)

@@ -257,6 +257,27 @@ def ceremony_bonds(cat, role, people, owner, game):
         apply(game, second, "respect", 2)
 
 
+def apprentice_announcement(event, cat, old_name, generic, owner, game):
+    """The Clan hears the appointment even if the teacher misses the meeting."""
+    from html import escape
+
+    name = escape(str(cat.name))
+    if generic and event.text == generic.replace("m_c", str(cat.name)):
+        event.text = (f"{escape(str(old_name))} is given the apprentice name {name}."
+                      if old_name and str(old_name) != str(cat.name)
+                      else f"{name} becomes a warrior apprentice.")
+    teacher = owner.all_cats.get(getattr(cat, "mentor", None))
+    if (teacher is None or teacher is cat or teacher.dead
+            or current_group(teacher, game.clan) != current_group(cat, game.clan)
+            or rank(teacher) not in ("warrior", "deputy", "leader")):
+        return
+    label = escape(str(teacher.name))
+    if not re.search(rf"(?<!\w){re.escape(label)}(?!\w)", event.text):
+        event.text += f" {label} will be {name}’s mentor."
+    if isinstance(getattr(event, "cats_involved", None), list) and teacher.ID not in event.cats_involved:
+        event.cats_involved.append(teacher.ID)
+
+
 def record(
     cat,
     previous,
@@ -301,6 +322,10 @@ def record(
         return False
     from . import ceremony_absences
 
+    if (role == "apprentice" and previous == "kitten"
+            and origin["ceremony"] != "early_apprentice" and isinstance(getattr(event, "text", None), str)):
+        generic = templates["app_0"][1] if origin["ceremony"] == "app_0" else None
+        apprentice_announcement(event, cat, old_name, generic, owner, game)
     absence = ceremony_absences.snapshot(cat, owner, game, event)
     row = dict(id=identifier, origin=origin, name=str(cat.name), old_name=old_name)
     if absence is not None:
@@ -310,7 +335,8 @@ def record(
         from .personal_feed import ATTENDANCE
         from .event_records import stamp
 
-        if isinstance(getattr(event, "text", None), str) and group == current_group(game.clan.your_cat, game.clan):
+        if (origin["ceremony"] != "early_apprentice" and isinstance(getattr(event, "text", None), str)
+                and group == current_group(game.clan.your_cat, game.clan)):
             detail = ceremony_detail(cat, role, people or (), owner, game, event.text)
             if detail:
                 event.text += " " + detail

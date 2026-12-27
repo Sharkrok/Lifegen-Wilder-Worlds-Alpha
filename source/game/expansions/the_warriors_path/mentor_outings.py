@@ -36,6 +36,35 @@ HUNTING = (
     ),
 )
 
+# The same four lessons seen by a patrolmate or a mentor. Keep the actions
+# consistent with the pupil's account and the recollection on the way home.
+HUNT_OBSERVATIONS = {
+    "read the wind": (
+        "The breeze shifts. {learner} freezes at the scent of {quarry}.",
+        "A whisker twitches as {learner} catches the scent of {quarry} on the breeze.",
+        "{learner} circles downwind. The {prey} never catches a whiff of cat until it’s between two paws.",
+        "The wind carries {learner}’s scent straight to the {prey}. It vanishes before the pounce.",
+    ),
+    "choose the pounce": (
+        "Just ahead, {quarry} pauses in the open. {learner} bunches up to spring.",
+        "{learner} measures the distance to {quarry} with a long, steady stare.",
+        "{learner} waits one more heartbeat. The {prey} edges closer. This time the pounce lands squarely on it.",
+        "{learner} springs too soon. A whisker’s breadth more and the {prey} would have been fresh-kill.",
+    ),
+    "move quietly": (
+        "Only a few dry twigs lie between {learner} and {quarry}. One lies right under a raised paw.",
+        "{learner} stops with one paw in the air. Beyond a tangle of brittle twigs sits {quarry}.",
+        "{learner} steps over the last twig without a sound and pins the {prey} in one leap.",
+        "Snap! A twig breaks under {learner}’s hind paw. The {prey} is gone.",
+    ),
+    "follow the trail": (
+        "{learner} darts forward after {quarry} and stops short. Where did it go?",
+        "A glimpse of {quarry}, then nothing. {learner} sniffs along the trail.",
+        "{learner} finds the turn in the trail. A flicker of movement, a quick spring, and the {prey} is caught.",
+        "The trail doubles back. By the time {learner} finds the turn, the {prey} is long gone.",
+    ),
+}
+
 HUNT_QUESTIONS = {
     "read the wind": (
         "Where would you stand so it won’t smell you coming?",
@@ -68,7 +97,76 @@ HUNT_QUESTIONS = {
 }
 
 
-def hunting_cue(mentor, learner, label):
+SHOREBIRDS = {
+    "small gull": "tugs at a strand of kelp, bracing both feet against it",
+    "tern": "runs its beak through the long feathers of one wing",
+    "sandpiper": "hurries after a retreating wave, stabbing at the sand",
+    "dunlin": "probes the wet sand with its curved bill",
+    "plover": "runs a few steps, stops, then stamps one foot against the sand",
+}
+
+
+def _shorebird_stalk(ctx, season, bird, cautious):
+    from dialogue.voices import disposition, temperament
+
+    mentor, pupil = ctx["mentor"], ctx["learner"]
+    role = ctx["role"]
+    habitat = ctx["habitat"]
+    beach = habitat.get("site") and habitat.get("water") in ("sea", "ocean")
+    winter = str(season).casefold() == "leaf-bare"
+    if beach:
+        lead = "A cold wave rattles the shells" if winter else "The surf dies to a hiss"
+        sight = f"{lead}. A {bird} {SHOREBIRDS[bird]}."
+        cue = "Step when the waves break. Can you hear your own paws?"
+        joke = "Think you can be quieter than the sea? I’ll give you a head start."
+        step, sound = "the next wave", "Two shells grind together"
+        lesson = "takes a step with each crash of the waves, then waits for the next one"
+        move = "Move with the surf"
+        practice = "time pawsteps with the surf"
+    else:
+        lead = "fluffs out its feathers against the cold" if winter else "shakes out its wings"
+        sight = f"A {bird} {lead} and tucks its beak under one wing. One bright eye still shows."
+        cue = "Watch that eye. Wait until the feathers cover it."
+        joke = "It’s got one eye on you. I’ve got two."
+        step, sound = "the bird to turn away", "A feather drifts aside"
+        lesson = "takes a step each time the bird buries its beak in its feathers"
+        move = "Wait for the eye to disappear"
+        practice = "approach a preening bird"
+    bond = disposition(mentor, pupil)
+    if bond == "hostile":
+        cue = "Let’s see if you can get close without warning it for once."
+    elif bond == "guarded":
+        cue = "Quiet paws. Show me."
+    elif temperament(mentor) == "wry":
+        cue = joke
+
+    if role == "learner":
+        intro = f"{sight} {mentor.name} whispers, “{cue}”"
+        hit = f"You wait for {step}, creep a tail-length closer and catch the {bird} before it can spread its wings."
+        miss = f"{sound}. The {bird} spots you and takes off. You feel the wind of its wings on your nose."
+        demo = f"“Show me?” You watch as {mentor.name} {lesson}. The {bird} flies off."
+    else:
+        if role == "mentor":
+            intro = f"{sight} You whisper to {pupil.name}, “{cue}”"
+            demo = f"You demonstrate the stalk for {pupil.name}, stopping well short of the {bird}."
+            move = "Let your pupil try"
+        else:
+            reaction = "holds one paw still in the air" if cautious else "inches closer, belly low"
+            intro = f"{sight} {pupil.name} {reaction}. {mentor.name} whispers, “{cue}”"
+            demo = f"{mentor.name} {lesson}. {pupil.name} copies the movement as the {bird} flies off."
+            move = "Practise together"
+        hit = f"{pupil.name} waits for {step}. A silent step, one leap, and the {bird} is caught."
+        miss = f"{sound}. The {bird} sweeps past {pupil.name} in a rush of wings."
+    return intro, hit, miss, demo, move, practice
+
+
+PECKING_BIRDS = {
+    "blackbird", "chukar", "dove", "grouse", "lark", "mountain quail", "quail",
+    "robin", "sparrow", "starling", "thrush", "wood pigeon", "young pigeon",
+}
+
+
+def hunting_cue(mentor, learner, label, *, animal=None):
     from dialogue.voices import disposition, temperament, upbringing
 
     bond = disposition(mentor, learner)
@@ -79,6 +177,9 @@ def hunting_cue(mentor, learner, label):
         tone = 2
     elif label == "move quietly" and upbringing(mentor) == "kittypet":
         return "Those twigs are worse than a bell on a collar. Can you sneak past?"
+    elif label == "move quietly" and animal in PECKING_BIRDS:
+        return ("Every time that beak comes up, you’re a stump. Think you can be a stump?"
+                if manner == "wry" else "Move while it’s pecking. Freeze when it looks up.")
     elif manner == "wry":
         tone = 3
     elif bond in ("friendly", "close", "devoted"):
@@ -103,6 +204,7 @@ def departure(ctx, row, owner, player):
             "Climbing": "to practise climbing",
         }.get(row["focus"], "to train"),
     }[row["kind"]]
+    site = "the training hollow" if ctx["site"].lower() == "training hollow" else ctx["site"]
     names = [str(owner.all_cats[i].name) for i in dict.fromkeys(row["participants"])
              if i != player.ID]
     site = ctx["site"]
@@ -120,6 +222,8 @@ def departure(ctx, row, owner, player):
     elif site in ("Well", "Bat cave", "Huge boulder"):
         site = "the " + site.lower()
     if player.ID in row["participants"]:
+        if row["kind"] == "training" and ctx["role"] == "learner" and len(names) == 1:
+            return f"You head to {site} {purpose}."
         company = " with " + joined_names(names) if names else ""
         return f"You head to {site} {purpose}{company}."
     return f"{joined_names(names)} head to {site} {purpose.replace('your footwork', 'their footwork')}."
@@ -152,64 +256,64 @@ DRILLS = {
     "Sparring": (
         (
             "block a strike",
-            "raises a sheathed paw and asks you to practise a block",
-            "block the practice strike and regain your stance",
-            "mistime the block; your mentor stops the exchange and helps you reset",
+            "Can you stop my paw before I touch your ear?",
+            "You catch the blow on your foreleg. “I saw your shoulder move,” you explain.",
+            "A soft paw brushes your ear before you can block it. This time {mentor} moves slowly enough for you to follow.",
             "slows the movement down so the group can practise the block step by step",
         ),
         (
             "time a counter",
-            "invites you to find an opening after a practice strike",
-            "wait for the opening and land a controlled, sheathed counter",
-            "rush the counter and leave your stance open; the exchange stops for advice",
+            "When do you think you could get a blow in?",
+            "You wait until {mentor} shifts weight onto one paw, then tap the other. “Now.”",
+            "You dart in too soon. {mentor} neatly catches your paw and shows you where you left yourself open.",
             "demonstrates the opening with sheathed paws before the group repeats it",
         ),
     ),
     "Footwork": (
         (
             "keep your balance",
-            "asks you to change direction while keeping a low, balanced stance",
-            "turn smoothly without tangling your paws",
-            "cross your paws on the turn and need to reset your stance",
+            "Follow my tail. I might turn.",
+            "You swing round on your hind paws and come nose to nose with {mentor}.",
+            "You turn so fast you trip over your own paws. {mentor} traces a wider curve in the dirt for you to follow.",
             "walks through the turn slowly, showing where each paw belongs",
         ),
         (
             "recover your stance",
-            "asks you to sidestep and settle before moving again",
-            "sidestep cleanly and return to a balanced stance",
-            "lean too far and have to take an extra step to recover",
+            "One step sideways. Now hold still.",
+            "You settle with all four paws under you. Even a nudge from {mentor} can’t tip you over.",
+            "You have to take a second step to keep from toppling. “Try a shorter stride.”",
             "shows the group how to recover balance before trying to move again",
         ),
     ),
     "Ambush": (
         (
             "choose your cover",
-            "asks you to choose cover for a practice approach against the group",
-            "stay concealed until your controlled practice pounce",
-            "disturb the cover before reaching the practice target",
+            "I’ll close my eyes till you’re hidden. Ready?",
+            "You slip behind a clump of grass. By the time {mentor} turns, you’re close enough to tap the tip of a tail.",
+            "You duck behind a bush. One branch springs back, scattering leaves over your ears. “Found you.”",
             "shows the group how the cover reveals a careless approach",
         ),
         (
             "watch your shadow",
-            "asks you to approach without letting your movement give you away",
-            "keep low and reach the practice target unseen",
-            "let your movement show too soon; your mentor calls a halt and explains",
+            "Try to get right up to me this time.",
+            "You keep to the shade until you’re close enough to whisper, “Boo.” Both ears shoot up.",
+            "“I can see you.” You look down. Your shadow has crept ahead of you.",
             "takes the group through the approach, pointing out exposed positions",
         ),
     ),
     "Brawling": (
         (
             "break a hold",
-            "sets up a gentle practice hold and asks you to work free",
-            "shift your weight and slip safely out of the hold",
-            "push in the wrong direction; your mentor releases you and shows the correction",
+            "Suppose I’ve pinned you. How do you get free?",
+            "You go limp for a heartbeat, twist and slip out of the hold.",
+            "The harder you shove, the tighter the hold feels. {mentor} lets go. “Try rolling towards me.”",
             "demonstrates how to change leverage without using unsheathed claws",
         ),
         (
             "stay on your paws",
-            "asks you to hold your balance through a controlled shoulder feint",
-            "adjust your footing and stay upright through the feint",
-            "lose your stance; your mentor stops before the movement becomes a tumble",
+            "Watch which way I lean.",
+            "You let the feint pass and stay on your paws. {mentor} has to turn to find you.",
+            "You lean into a shove that never comes. {mentor} steadies you before you fall.",
             "demonstrates the feint slowly so the group can practise its footing",
         ),
     ),
@@ -307,16 +411,16 @@ DRILL_CHOICES = {
 DRILLS["Climbing"] = (
     (
         "test a paw hold",
-        "checks a low tree fork and asks you to test the bark before moving off the ground",
-        "find a firm hold and settle your paws securely on the low fork",
-        "reach before finding a firm hold; your mentor has you reset at the base of the tree",
+        "How can you tell if that bark will hold you?",
+        "A flake comes away under your claws. You find a firmer patch and pull yourself onto the low fork.",
+        "You reach up too soon and the bark peels away. Back on the ground, {mentor} shows you how to test it.",
         "shows how to test a hold on the low trunk, while you practise paw placement at its base",
     ),
     (
         "choose a short landing",
-        "checks a short step between low forks and asks you to choose the landing before moving",
-        "choose the broad nearby landing and settle with your paws beneath you",
-        "shift your weight before choosing a landing; your mentor stops the attempt and resets the exercise",
+        "Show me where you’ll land before you jump.",
+        "You pick a broad spot on the next fork. Your paws land just where you meant them to.",
+        "You start to spring, then hesitate. {mentor} points out a nearer fork and waits for you to choose a landing.",
         "demonstrates a short step between the low forks while you watch from the ground",
     ),
 )
@@ -535,6 +639,20 @@ def completed_drill(mentor, pupil, focus, exercise, succeeded):
     return f"{opening} {pupil.name} tries it. They {result}. {feedback}"
 
 
+def _hunt_lessons(learner, owner, game, now):
+    from dialogue.nursery_games import hunting_lessons
+
+    if not getattr(getattr(game.clan, "_ww_journal", None), "extra", {}).get("ww_kit_play"):
+        return {}
+    from integration.core_features import kit_play
+
+    try:
+        return hunting_lessons(learner, owner, kit_play.data(game), kit_play.home(game), now)
+    except (ValueError, TypeError, KeyError):
+        # Leave an unreadable optional archive intact and run the ordinary lesson.
+        return {}
+
+
 def records(patrol, row, owner, game, season, biome, camp):
     from .climbing import problem
 
@@ -553,9 +671,16 @@ def records(patrol, row, owner, game, season, biome, camp):
         if kind == "med"
         else DRILLS.get(row["focus"], ())
     )
-    animals = ctx["habitat"]["prey"] if kind == "hunting" and ctx["habitat"] else [None]
+    field = None
+    animals = [None]
     if kind == "hunting":
-        animals = [animal for animal in animals if animal != "marmot"]
+        from wilder_worlds_core import field_conditions
+
+        habitat = ctx["habitat"] or {}
+        if habitat.get("site"):
+            field = field_conditions.wildlife(habitat["site"], habitat, str(season))
+        pool = field["land"] if field else habitat.get("prey", ())
+        animals = [animal for animal in pool if animal != "marmot"]
     if kind == "hunting" and not animals:
         raise activities.ActivityError(
             "There is no documented prey for this assigned hunting ground."
@@ -571,6 +696,10 @@ def records(patrol, row, owner, game, season, biome, camp):
             raise activities.ActivityError(
                 "This herb lesson needs its qualified medicine-cat supervisor."
             )
+    if kind == "hunting":
+        from dialogue.voices import temperament
+
+        cautious = temperament(learner) == "quiet"
     journey = departure(ctx, row, owner, game.clan.your_cat)
     signal = lesson_signal(mentor, learner)
     edge = learner.relationships.get(mentor.ID)
@@ -582,23 +711,24 @@ def records(patrol, row, owner, game, season, biome, camp):
         else ""
     )
     path = skill_path(row, game)
-    from .lesson_outcomes import prepare
+    from .lesson_outcomes import childhood_practice, prepare
 
     ground = snapshot(game, row["group"], learner)
     preparation = {
-        cat.ID: prepare(cat, owner.all_cats[row["mentors"][cat.ID]], path, ground)
+        cat.ID: prepare(cat, owner.all_cats[row["mentors"][cat.ID]], path, ground, field=field)
         for cat in ctx["students"]
     }
     from .practice_requests import planned, exercise
 
     promise = planned(learner, mentor, row, game)
-    chance = preparation[learner.ID]["threshold"]
+    memories = (_hunt_lessons(learner, owner, game, row["tick"])
+                if kind == "hunting" and ctx["role"] == "learner" else {})
     for animal in animals:
         for n, (label, opening, success, failure, demonstration) in enumerate(scenes):
             if promise and n != exercise(promise):
                 continue
             article = "an" if animal and animal[0].lower() in "aeiou" else "a"
-            values = dict(prey=animal, quarry=f"{article} {animal}")
+            values = dict(prey=animal, mentor=str(mentor.name), quarry=f"{article} {animal}")
             opening = opening.format(**values)
             success = success.format(**values)
             failure = failure.format(**values)
@@ -625,21 +755,37 @@ def records(patrol, row, owner, game, season, biome, camp):
                 decline = f"{mentor.name} shows the others how it’s done."
                 proceed = "Practise together"
                 avoid = "Watch the demonstration"
-            if kind == "hunting":
-                cue = hunting_cue(mentor, learner, label)
+            reported_exercise = PUBLIC_EXERCISES.get(label, label)
+            shorebird = kind == "hunting" and label == "move quietly" and animal in SHOREBIRDS
+            if shorebird:
+                intro, good, bad, decline, proceed, reported_exercise = _shorebird_stalk(ctx, season, animal, cautious)
+            elif kind == "hunting":
+                cue = hunting_cue(mentor, learner, label, animal=animal)
+                bird = label == "move quietly" and animal in PECKING_BIRDS
+                if bird:
+                    opening = f"Beyond a scatter of dry twigs, {values['quarry']} pecks at the ground."
+                    failure = f"A twig snaps under your paw. The {animal} escapes in a flurry of wings."
                 if role == "learner":
                     intro = f"{opening} {mentor.name} whispers, “{cue}”"
                     good, bad = success, failure
                     proceed = ("Circle downwind", "Wait for the pounce", "Step over the twigs", "Follow the trail")[n]
                 else:
+                    active, watchful, catch, miss = HUNT_OBSERVATIONS[label]
+                    good = catch.format(learner=learner.name, prey=animal)
+                    bad = miss.format(learner=learner.name, prey=animal)
+                    if bird:
+                        bad = f"A twig snaps under {learner.name}’s paw. The {animal} escapes in a flurry of wings."
                     if role == "mentor":
                         intro = f"{opening} You whisper to {learner.name}, “{cue}”"
                         decline = f"You show {learner.name} how to {label} and let the {animal} go."
                     else:
-                        intro = f"{mentor.name} spots {values['quarry']} and whispers to {learner.name}, “{cue}”"
+                        if bird:
+                            pause = "counts the pecks" if cautious else "edges closer"
+                            sight = f"{opening} {learner.name} {pause}."
+                        else:
+                            sight = (watchful if cautious else active).format(learner=learner.name, **values)
+                        intro = f"{sight} {mentor.name} whispers, “{cue}”"
                         decline = f"{mentor.name} shows {learner.name} how to {label}. The {animal} slips away."
-                    good = f"{learner.name} crouches, springs and catches the {animal}."
-                    bad = f"The {animal} slips away before {learner.name} can catch it."
             if kind == "training":
                 (
                     try_pupil,
@@ -659,6 +805,8 @@ def records(patrol, row, owner, game, season, biome, camp):
                     )
                     proceed, avoid = try_mentor, show_mentor
                 elif ctx["role"] == "learner":
+                    intro = f"{mentor.name} {_cue(mentor)}. “{opening}”"
+                    good, bad = success, failure
                     proceed, avoid = try_pupil, show_pupil
                     if row["focus"] == "Climbing":
                         decline = f"“Can I watch first?” You stay on the ground while {mentor.name} {demonstration}."
@@ -698,7 +846,9 @@ def records(patrol, row, owner, game, season, biome, camp):
                 parts.append(feeling)
             intro = " ".join(part.strip() for part in parts if part.strip())
             supplies = {}
-            if kind == "med":
+            if kind == "hunting":
+                supplies = {"prey": [field_conditions.size(animal, field) if field else "small"]}
+            elif kind == "med":
                 harvest = (" You check the plants before the others start picking." if role == "mentor"
                            else f" {mentor.name} checks the patch before anyone starts picking.")
                 good += harvest
@@ -740,6 +890,12 @@ def records(patrol, row, owner, game, season, biome, camp):
                     (decline, account_decline),
                 )
             ]
+            ready = preparation
+            memory = memories.get(label)
+            if memory:
+                ready = {**preparation, learner.ID: childhood_practice(preparation[learner.ID])}
+                if not shorebird:
+                    proceed = memory["move"]
             event = dict(
                 patrol_id="ww_mentor_"
                 + kind
@@ -759,18 +915,20 @@ def records(patrol, row, owner, game, season, biome, camp):
                 min_max_status={},
                 intro_text=intro,
                 decline_text=decline,
-                chance_of_success=chance,
+                chance_of_success=ready[learner.ID]["threshold"],
                 success_outcomes=[
                     dict(
                         text=good,
                         exp=0,
                         frequency=4,
-                        **({"prey": ["small"]} if kind == "hunting" else supplies),
+                        **supplies,
                     )
                 ],
                 fail_outcomes=[dict(text=bad, exp=0, frequency=4, **supplies)],
             )
-            event["lesson_preparations"] = preparation
+            if memory:
+                event["hunt_memory"] = dict(memory, quarry=values["quarry"])
+            event["lesson_preparations"] = ready
             event["lesson_learner"] = learner.ID
             event["lesson_exercise"] = n
             event["public_accounts"] = {
@@ -811,6 +969,7 @@ def events(patrol, row, owner, game, season, biome, camp):
         event._ww_lesson_preparations = record["lesson_preparations"]
         event._ww_lesson_learner = record["lesson_learner"]
         event._ww_lesson_exercise = record["lesson_exercise"]
+        event._ww_hunt_memory = record.get("hunt_memory")
         event._ww_public_accounts = deepcopy(record["public_accounts"])
         event._ww_approach_definition = dict(
             contract=contract(event),
@@ -834,6 +993,90 @@ def events(patrol, row, owner, game, season, biome, camp):
             ],
         )
     return generated, []
+
+
+def _cue(mentor):
+    from dialogue.voices import temperament
+
+    return {"quiet": "murmurs", "blunt": "gets straight to the point",
+            "wry": "twitches a whisker"}.get(temperament(mentor), "calls you over")
+
+
+def _practice_scene(row, lesson, owner, viewer, memory):
+    pupil = owner.all_cats[lesson["cat"]]
+    teacher = owner.all_cats[row["mentors"][pupil.ID]]
+    focus, index = row["focus"], lesson["exercise"]
+    passed = lesson["exercise_success"]
+    when = "At dawn, " if row["period"] == "dawn" else ""
+    if viewer is teacher:
+        _, _, _, _, cue, good, bad, _ = DRILL_CHOICES[focus][index]
+        name = escape(str(pupil.name))
+        start = "At dawn, you" if when else "You"
+        return (f"{start} take {name} to the training hollow. “{cue}” "
+                + (good if passed else bad).format(learner=name))
+    name = escape(str(teacher.name))
+    _, cue, good, bad, _ = DRILLS[focus][index]
+    parts = [f"{when}{name} {_cue(teacher)} in the training hollow. “{cue}”",
+             (good if passed else bad).format(mentor=name), memory]
+    return "<br>".join(part for part in parts if part)
+
+
+def lesson_account(row, owner, game, *, memory="", patrol_text=""):
+    """Keep what happened on file for the group. Only the player lived the scene."""
+    from .practice_requests import finish
+
+    player = game.clan.your_cat
+    leader = escape(str(owner.all_cats[row["leader"]].name))
+    names = ", ".join(escape(str(owner.all_cats[i].name)) for i in row["participants"]
+                      if i != row["leader"])
+    when = " at dawn" if row["period"] == "dawn" else ""
+    focus = escape(row["focus"].lower())
+    shared = f"{leader} takes {names} to the training hollow{when} for {focus} practice."
+    scores = ""
+    scene = patrol_text
+    for lesson in row["lessons"]:
+        cat = owner.all_cats[lesson["cat"]]
+        if (not scene and row["focus"] in DRILLS
+                and player.ID in (cat.ID, row["mentors"][cat.ID])):
+            scene = _practice_scene(row, lesson, owner, player, memory)
+        points = "point" if lesson["gain"] == 1 else "points"
+        scores += (f"<br>{escape(str(cat.name))}: +{lesson['experience_gain']} experience, "
+                   f"+{lesson['gain']} {focus} skill {points}.")
+        if lesson["assessment_goal"] is not None:
+            scores += f" Assessment experience goal: {cat.experience}/{lesson['assessment_goal']}."
+    follow_up = finish(row, owner, game, "")
+    if scene and player.ID in row["participants"]:
+        # A played patrol already includes each apprentice’s gains.
+        row["lesson_view"] = dict(viewer=player.ID, text=scene + ("" if patrol_text else scores) + follow_up)
+    return shared + scores + follow_up
+
+
+def lesson_report(row, viewer):
+    view = row.get("lesson_view")
+    if (isinstance(view, dict) and view.get("viewer") == viewer.ID
+            and viewer.ID in row["participants"] and isinstance(view.get("text"), str)):
+        return view["text"]
+    return row["summary"]
+
+
+def remember_game(learner, record, owner, game):
+    if learner is not game.clan.your_cat or record.get("demonstration"):
+        return ""
+    from dialogue.nursery_games import LESSON_GAMES, recollection
+
+    if record["focus"] not in LESSON_GAMES:
+        return ""
+    saved = getattr(getattr(game.clan, "_ww_journal", None), "extra", {})
+    if not saved.get("ww_kit_play"):
+        return ""
+    from integration.core_features import kit_play
+
+    try:
+        archive = kit_play.data(game)
+    except (ValueError, TypeError, KeyError):
+        # A damaged optional childhood record must not prevent training.
+        return ""
+    return recollection(record, learner, owner, archive, kit_play.home(game), record["week_tick"])
 
 
 def reward(patrol, row, owner, game, result, response, *, rng):
@@ -925,6 +1168,17 @@ def reward(patrol, row, owner, game, result, response, *, rng):
 
         if not helper:
             note_lesson(learner, mentor, game)
+        if row["kind"] == "training":
+            memory = remember_game(learner, record, owner, game)
+            if memory:
+                row["_lesson_memory"] = dict(viewer=learner.ID, text=memory)
+        memory = getattr(patrol.patrol_event, "_ww_hunt_memory", None)
+        if memory and response == "proceed" and learner is game.clan.your_cat:
+            learner.history.beginning.setdefault("ww_nursery_hunts", {})[memory["game"]] = dict(
+                uid=memory["uid"], caught=succeeded, quarry=memory["quarry"],
+            )
+            row["hunt_memory"] = dict(viewer=learner.ID, thought=memory["thought"],
+                                      text=memory["caught" if succeeded else "missed"])
         lessons.append(dict(cat=learner.ID, **record))
         outcome = (
             "completed the exercise"
@@ -934,8 +1188,10 @@ def reward(patrol, row, owner, game, result, response, *, rng):
             else "practised the correction"
         )
         practice = "herb-gathering practice" if helper else "skill practice"
-        text.append(
-            f"{escape(str(learner.name))} {outcome}: +{progress['experience_gain']} experience; +{progress['gain']} {practice}."
-        )
+        gains = f"+{progress['experience_gain']} experience, +{progress['gain']} {practice}."
+        if row["kind"] == "training" and learner is game.clan.your_cat:
+            text.append(gains)
+        else:
+            text.append(f"{escape(str(learner.name))} {outcome}. {gains}")
     row["lessons"] = lessons
     return (result[0] + "<br><br>" + "<br>".join(text), *result[1:])

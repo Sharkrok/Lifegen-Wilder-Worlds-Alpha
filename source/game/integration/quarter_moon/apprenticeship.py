@@ -160,13 +160,15 @@ def available(cat, mentor, role, actors, blocked=(), *, game=None):
         return False
     if mentor.not_working():
         return False
-    away = (
-        optional_callback(game, "native.camp.away_on_journey")
-        if game is not None
-        else None
-    )
-    if away and (away(cat) or away(mentor)):
-        return False
+    if game is not None:
+        absent = optional_callback(game, "weekly.activity.away-at-ceremony") if role == "warrior" else None
+        if absent:
+            if absent(cat, game) or absent(mentor, game):
+                return False
+        else:
+            away = optional_callback(game, "native.camp.away_on_journey")
+            if away and (away(cat) or away(mentor)):
+                return False
     if role != "warrior":
         if not has_skill(mentor, role, 1):
             return False
@@ -311,11 +313,18 @@ def preview_name(cat):
     return cat.name.prefix + cat.name.names_dict["special_suffixes"][CatRank.APPRENTICE]
 
 
-def appoint(cat, choice, actors, tick, blocked=(), *, weekly=True, game=None):
+def appoint(cat, choice, actors, tick, blocked=(), *, weekly=True, game=None, early=False):
     from scripts.cat.enums import CatRank, CatThought
 
     age = Calendar.load(cat.moons, getattr(cat, "_ww_weekly_age", None))
-    if age.moon < 5 or weekly and age.moon == 5 and age.week != 3:
+    if early:
+        from wilder_worlds_core.early_training import offer
+        reviewed = offer(cat, actors, game) if game and weekly and str(cat.ID) not in blocked else None
+        if (not reviewed or choice.get("early") != reviewed["early"]
+                or identity(choice) != identity(reviewed) or str(reviewed["mentor"].ID) in blocked):
+            raise ValueError("The leader or mentor is no longer ready for an early ceremony.")
+        choice = reviewed
+    elif age.moon < 5 or weekly and age.moon == 5 and age.week != 3:
         raise ValueError("This kit has not reached their apprenticeship advance.")
     if (
         actors.get(str(cat.ID)) is not cat
@@ -324,7 +333,7 @@ def appoint(cat, choice, actors, tick, blocked=(), *, weekly=True, game=None):
         or cat.status.is_shunned()
     ):
         raise ValueError("This cat is no longer awaiting an apprenticeship ceremony.")
-    if identity(choice) != identity(plan(cat, actors, blocked, game=game)):
+    if not early and identity(choice) != identity(plan(cat, actors, blocked, game=game)):
         raise ValueError(
             "The available training has changed. Review the updated ceremony before continuing."
         )
@@ -386,9 +395,11 @@ def appoint(cat, choice, actors, tick, blocked=(), *, weekly=True, game=None):
             role=role,
             mentor=str(mentor.ID) if mentor else None,
             requested_tick=tick,
-            target_age=max(6, cat.moons),
+            target_age=cat.moons if early else max(6, cat.moons),
             name=str(cat.name),
         )
+        if early:
+            saved['appointment']['early'] = choice['early']
         write(cat, saved)
     except BaseException:
         graph.restore()

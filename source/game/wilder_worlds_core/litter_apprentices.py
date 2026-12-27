@@ -148,9 +148,38 @@ def event_text(group, owner, game, clock):
     )
 
 
+def waiting_mentor(owner, game, clock, event_factory):
+    """Revisit a player ceremony that genuinely had no teacher, including older saves."""
+    from integration.quarter_moon.apprenticeship import teachers
+
+    player = game.clan.your_cat
+    if not player or rank(player) != "apprentice" or player.dead:
+        return
+    saved = beginning(player).get(APPRENTICESHIP_KEY)
+    row = saved.get("appointment") if isinstance(saved, dict) else None
+    if (not isinstance(row, dict) or row.get("role") != "warrior" or row.get("mentor")
+            or type(row.get("requested_tick")) is not int or row["requested_tick"] >= clock.tick):
+        return
+    teacher = owner.all_cats.get(player.mentor)
+    if not player.mentor:
+        pool = teachers(player, "warrior", owner.all_cats, game=game)
+        if not pool:
+            return
+        player.update_mentor(pool[0].ID)
+        teacher = owner.all_cats.get(player.mentor)
+    if (not teacher or teacher.dead or player.ID not in teacher.apprentice
+            or teacher.status.group_ID != player.status.group_ID):
+        return
+    row.update(mentor=teacher.ID, assigned_tick=clock.tick)
+    game.cur_events_list.append(event_factory(
+        f"Your wait is over. {escape(str(teacher.name))} has been chosen to mentor you.",
+        ["ceremony"], cats_involved=[player.ID, teacher.ID]))
+
+
 def after_turn(owner, game, before, clock, event_factory):
     from .event_records import clan_announcement
 
+    waiting_mentor(owner, game, clock, event_factory)
     by_clan = {}
     for identifier, clan in sorted(before.items()):
         cat = owner.all_cats.get(identifier)
