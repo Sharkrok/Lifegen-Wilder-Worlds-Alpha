@@ -270,7 +270,7 @@ def weekly_news(owner, game):
             if (group and visits.present(owner, actor, group) and not visits.contact_blocked(game)
                     and visits.due_kind(actor, clock) and visits.registered_guides(owner)):
                 reminder = Single_Event(
-                    "The moon is half full. You can meet the other healers tonight.<br><i>On your profile, open More and choose Moonplace.</i>",
+                    "The moon is half full. You can meet the other healers tonight.<br><i>Choose the moon icon on your profile to visit the Moonplace.</i>",
                     ["health"], [actor.ID])
                 reminder._ww_event_unknown_fields = {"ww_clinic_witnesses": [actor.ID]}
                 from .event_records import weekly_prompt

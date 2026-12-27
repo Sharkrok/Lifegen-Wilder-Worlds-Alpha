@@ -1119,7 +1119,7 @@ class ProfileScreen(Screens):
         if moonplace_kind == 'apprentice':
             work_button_dict.update({('half_moon', '#half_moon_button'): 'You may visit the Moonpool once during your apprenticeship.'})
         elif moonplace_kind == 'medicine':
-            work_button_dict.update({('half_moon', '#half_moon_button'): 'You may attend the half-moon gathering every six moons'})
+            work_button_dict.update({('half_moon', '#half_moon_button'): 'Visit the other healers at the half-moon. Major gatherings take place every six moons.'})
         if not self.the_cat.status.alive_in_player_clan and self.the_cat.status.is_exiled(CatGroup.PLAYER_CLAN_ID):
             work_button_dict.update({('exile_return', '#exile_return_button'): 'Attempt to return to the Clan'})
         residence = _ww_story_residence(game.clan.your_cat, game.clan)
@@ -1137,7 +1137,7 @@ class ProfileScreen(Screens):
                 self.profile_elements['queen'].disable()
             if IDs[0] == 'half_moon':
                 if not _ww_moonplace_available(Cat, game, self.the_cat):
-                    # medicine cats attend the half-moon gathering every six moons;
+                    # healers can visit once in a moon when the meeting is due.
                     # apprentices may visit the Moonplace once during their apprenticeship
                     self.profile_elements['half_moon'].disable()
             count += 1
