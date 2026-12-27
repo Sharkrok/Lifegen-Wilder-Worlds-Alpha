@@ -1,5 +1,6 @@
 from html import escape
 from . import childhood, feature_ui as ui
+from .services import optional_callback
 
 
 def memories(game, owner):
@@ -7,7 +8,16 @@ def memories(game, owner):
     from .name_mentions import recorded_text
 
     rows = childhood.read(game.clan.your_cat)["moments"]
+    from . import nest_play
+    data = game.clan.your_cat.history.beginning or {}
     entries = []
+    first = data.get(nest_play.KEY)
+    if first:
+        text = recorded_text(first["text"], owner.all_cats, first["cats"], first["names"])
+        entries.append((first["tick"], "<b>Your first keepsake</b><br>" + text))
+    for game_row in data.get(nest_play.PLAY, ()):
+        text = recorded_text(game_row["text"], owner.all_cats, game_row["cats"], game_row["names"])
+        entries.append((game_row["tick"], "<b>In your nest</b><br>" + text))
     for row in rows:
         title = escape(row["title"])
         entries.append((row["tick"], f"<b>{title} — {_memory_age(row['age'])}</b><br>"
@@ -20,7 +30,7 @@ def memories(game, owner):
         entries.append((-1, escape(str(error))))
     else:
         for row in glimpses:
-            when = date(row["tick"], row.get("precision", "week"))
+            when = date(row["tick"], row.get("precision", "week"), clan=game.clan)
             words = recorded_text(row["text"], owner.all_cats, row["cats"], row.get("names", {}))
             entries.append((row["tick"], f"<b>{escape(row['title'])} — {when}</b><br>" + words))
     entries.sort(key=lambda item: item[0], reverse=True)
@@ -107,7 +117,8 @@ DENS = {
 }
 
 
-def den_rows(owner, game, area):
+def den_rows(owner, game, area, *, beds=None):
+    from .medical_care import wards
     from .warrior_den_work import present
     from .hearing_jurisdiction import current_group, official
     from .services import optional_callback, rank
@@ -116,8 +127,14 @@ def den_rows(owner, game, area):
     group = current_group(player, game.clan)
     provider = optional_callback(game, "native.camp.physical-presence")
     check = provider() if provider is not None else None
+    if beds is None:
+        beds = wards(game, owner)
+    overflow = "overflow" in beds.values()
+    if overflow and area == "app_den_label":
+        patients = [owner.all_cats[i] for i, den in beds.items() if den == "overflow"]
+        return [patients[i:i + 4] for i in range(0, len(patients), 4)]
     here = {cat.ID: cat for cat in owner.all_cats.values()
-            if present(cat, owner, game, check=check)}
+            if cat.ID not in beds and present(cat, owner, game, check=check)}
     if area == "leader_den_label":
         leader = official(owner, game.clan, group, "leader")
         if leader is None or leader.ID not in here:
@@ -131,32 +148,89 @@ def den_rows(owner, game, area):
     if area != "nursery_label":
         role = {"warrior_den_label": "warrior", "elder_den_label": "elder"}.get(area)
         cats = [cat for cat in here.values() if
-                (rank(cat) == role if role else cat.status.rank.is_any_apprentice_rank())]
+                (rank(cat) == role if role else cat.status.rank.is_any_apprentice_rank())
+                or (overflow and role == "warrior" and cat.status.rank.is_any_apprentice_rank())]
         cats.sort(key=lambda cat: (cat is not player, str(cat.name)))
+        if area == "app_den_label":
+            from .nest_art import apprentice_rows
+            return apprentice_rows(cats)
         return [cats[i:i + 4] for i in range(0, len(cats), 4)]
 
-    # Don't guess a kit's mother from a mate link. A foster parent can be the
-    # one actually caring for the litter this week.
+    rows = nursery_groups(here, owner, childhood.tick(game))
+    return sorted(rows, key=lambda row: player not in row)
+
+
+def nursery_groups(here, owner, week):
+    """Group litters before choosing company, so a visitor never takes another nest's carer."""
+    from . import kit_care as care
+    from .services import rank
+
+    from functools import lru_cache
+
+    @lru_cache(None)
+    def relatives(identifier):
+        return frozenset(care._parent_ids(here[identifier]))
+
     nests = {}
     for kit in here.values():
         if not childhood.young(kit):
             continue
-        parents = [here[key] for key in kit.get_parents() if key in here]
-        mother = next((cat for cat in parents if "recovering from birth" in cat.injuries), None)
-        if mother is None and kit.moons < 3:
-            records = childhood.kit_care.read(kit)
-            if records and records[-1]["tick"] == childhood.tick(game):
-                mother = here.get(records[-1]["carer"])
-            elif not records:
-                mother = next((cat for cat in parents if cat.gender == "female"), None)
         litter = (kit.history.beginning or {}).get("ww_litter_news", {})
-        siblings = tuple(sorted(litter.get("members", ()))) or tuple(sorted(kit.get_parents()))
-        key = (mother.ID, ) if mother else (None, siblings)
+        members = litter.get("members") if isinstance(litter, dict) else None
+        parents = tuple(sorted(relatives(kit.ID)))
+        key = (tuple(sorted(members)) if isinstance(members, list) and kit.ID in members
+               else (kit.moons, parents) if parents else (kit.ID,))
         nests.setdefault(key, []).append(kit)
-    rows = []
-    for key, kits in sorted(nests.items(), key=lambda item: player not in item[1]):
-        family = ([here[key[0]]] if key[0] else []) + kits
-        rows.extend(family[i:i + 4] for i in range(0, len(family), 4))
+
+    rows = list(nests.values())
+    free = {c.ID: c for c in here.values() if c.moons >= 12 and not getattr(c, "example", False)
+            and not rank(c).endswith('apprentice') and not c.status.is_shunned(c.status.group_ID)
+            and care.capable(c)}
+    for row in rows:
+        carers = care.direct_carers(row[0], owner)
+        visits = care.read(row[0])
+        if visits and visits[-1]["tick"] == week:
+            current = free.get(visits[-1]["carer"])
+            if current is not None:
+                carers = [current, *carers]
+        adult = next((cat for cat in carers if cat.ID in free), None)
+        if adult is not None:
+            row.insert(0, free.pop(adult.ID))
+
+    def company(row, *, visitor):
+        def affinity(cat):
+            best = 0
+            for relative in row:
+                edge = cat.relationships.get(relative.ID)
+                if edge and min(edge.like, edge.trust) < -10:
+                    return -1
+                if edge and edge.like >= 22 and edge.trust >= 0:
+                    best = max(best, 15 + edge.like / 10)
+                if cat.ID in relatives(relative.ID):
+                    best = 100
+                elif cat.ID in getattr(relative, "mate", ()):
+                    best = max(best, 40)
+                elif relatives(relative.ID) & relatives(cat.ID):
+                    best = max(best, 30)
+            return best or (5 if not visitor and rank(cat) == "queen" else 0)
+
+        # Never use a secret blood link for either a visit or a label.
+        hidden = {key for c in row for key in (c.parent1, c.parent2)
+                  if key and key not in relatives(c.ID)}
+        scores = [(affinity(cat), cat.ID) for cat in free.values() if cat.ID not in hidden]
+        best = max((score for score, _ in scores), default=-1)
+        if best <= 0 and (visitor or best < 0):
+            return None
+        pool = sorted(key for score, key in scores if score == best)
+        return free.pop(pool[week % len(pool)])
+
+    # Offer watch to a relative, queen or available adult before adding visitors.
+    for row in rows:
+        if row[0].moons < 6 and (adult := company(row, visitor=False)):
+            row.insert(0, adult)
+    for row in rows:
+        if row[0].moons >= 12 and (len(row) <= 8 or len(row) > 11) and (guest := company(row, visitor=True)):
+            row.append(guest)
     return rows
 
 
@@ -176,6 +250,7 @@ class NurseryLife:
         )
         self.notice = ""
         self.past = False
+        self.toy_text = ""
         self.opportunity = "ordinary"
         controller = self
 
@@ -253,21 +328,43 @@ class NurseryLife:
             widget.kill()
         self.widgets, self.actions = [], {}
         player = self.game.clan.your_cat
-        rows = den_rows(self.owner, self.game, self.area)
-        pages = max(1, (len(rows) + 2) // 3)
+        from .medical_care import wards
+
+        beds = wards(self.game, self.owner)
+        overflow = "overflow" in beds.values()
+        rows = den_rows(self.owner, self.game, self.area, beds=beds)
+        is_nursery = self.area == "nursery_label"
+        if is_nursery:
+            from .nest_art import nursery_slots
+            rows = nursery_slots(rows)
+        per_page = 4 if is_nursery else 3
+        pages = max(1, (len(rows) + per_page - 1) // per_page)
         page = min(max(page, 0), pages - 1)
         heading = DENS[self.area]
+        if overflow and self.area == "app_den_label":
+            heading = "Apprentices’ den · Isolation"
+        elif overflow and self.area == "warrior_den_label":
+            heading = "Warriors and apprentices"
         self.widgets.append(ui.text(self.window, (22, 12, 640, 44), f"<b>{heading}</b>", heading=True))
         panel = ui.panel(self.window, (20, 70, 660, 456))
         self.widgets.append(panel)
-        visible = rows[page * 3:page * 3 + 3]
-        for y, row in enumerate(visible):
-            top = 16 + (3 - len(visible)) * 70 + y * 145
-            for i, cat in enumerate(row):
-                left = 42 + 80 * (4 - len(row)) + 160 * i
-                self.portrait(panel, cat, top, x=left, size=90)
-        if not rows:
+        visible = rows[page * per_page:(page + 1) * per_page]
+        if is_nursery:
+            from .nest_art import nursery
+            nursery(self, panel, visible)
+            if not rows:
+                self.widgets.append(ui.text(self.window, (20, 538, 660, 40), "The nursery is quiet.", centered=True))
+        elif not rows:
             self.widgets.append(ui.text(panel, (20, 190, 620, 60), "The den is quiet.", centered=True))
+        elif self.area == "app_den_label":
+            from .nest_art import apprentices
+            apprentices(self, panel, visible, isolation=overflow)
+        else:
+            for y, row in enumerate(visible):
+                top = 16 + (3 - len(visible)) * 70 + y * 145
+                for i, cat in enumerate(row):
+                    left = 42 + 80 * (4 - len(row)) + 160 * i
+                    self.portrait(panel, cat, top, x=left, size=90)
         if pages > 1:
             self.button((138, 538, 140, 32), "Previous", ("den", page - 1), enabled=page > 0)
             self.widgets.append(ui.text(self.window, (278, 535, 144, 40), f"{page + 1} / {pages}", centered=True))
@@ -275,10 +372,28 @@ class NurseryLife:
         self.button((20, 600, 150, 32), "To Camp", ("close",))
         if self.area in ("warrior_den_label", "leader_den_label"):
             leader = self.area == "leader_den_label"
-            self.button((249, 600, 202, 32), "Clan business" if leader else "Clan focus",
+            self.button((249, 600, 202, 32), "Clan business" if leader else "Your Clan’s work",
                         ("business", "LEADER_DEN" if leader else "WARRIOR_DEN"))
         if self.area == "nursery_label" and childhood.young(player):
             self.button((249, 600, 202, 32), "Nursery life", ("life",))
+
+    def toy_panel(self, panel):
+        import pygame
+        from pygame_gui.elements import UIImage
+        from scripts.game_structure.screen_settings import MANAGER
+        from scripts.ui.scale import ui_scale
+        from . import nest_play, wardrobe
+        from .name_mentions import recorded_text
+
+        kit = self.game.clan.your_cat
+        row = kit.history.beginning[nest_play.PLAY][-1]
+        self.portrait(panel, kit, 14, x=156)
+        rect = ui_scale(pygame.Rect(413, 14, 96, 96))
+        image = UIImage(rect, wardrobe.keepsake_icon(kit, row["item"], rect), manager=MANAGER, container=panel)
+        self.widgets.append(image)
+        self.widgets.append(ui.text(panel, (325, 112, 270, 42),
+                                    escape(nest_play.label(row["item"]).capitalize()), small=True, centered=True))
+        return recorded_text(row["text"], self.owner.all_cats, row["cats"], row["names"])
 
     def draw(self, focus=None):
         from scripts.ui.generate_button import ButtonStyles
@@ -310,7 +425,10 @@ class NurseryLife:
         self.proposal = None
         self.options = []
         try:
-            if self.past:
+            if self.toy_text:
+                body = self.toy_panel(panel)
+                body += "<br><br><i>You can play again next week. Playing leaves your nursery choice free.</i>"
+            elif self.past:
                 body = memories(self.game, self.owner)
             else:
                 self.options = childhood.opportunities(self.owner, self.game)
@@ -376,7 +494,7 @@ class NurseryLife:
                     self.portrait(
                         panel, cat, 163, x=492 + index * size, size=size, width=size
                     )
-        top = 10
+        top = 151 if self.toy_text else 10
         if self.proposal and not self.past and not self.proposal["completed"]:
             count = len(self.options)
             prompt = "Choose one moment this week"
@@ -436,6 +554,15 @@ class NurseryLife:
         callback = getattr(self.screen, "_ww_open_clan_activities", None)
         if callback:
             self.button((20, 538, 200, 32), "Clan plans", ("plans",))
+        elif not self.past and self.game.clan.your_cat.moons >= 2:
+            outing = optional_callback(self.game, "weekly.territory.secret")
+            if outing and outing(self.owner, self.game):
+                callback = optional_callback(self.game, "native.territory.open_map")
+                if callback:
+                    pending = optional_callback(self.game, "weekly.territory.invitation")
+                    invite = pending and pending(self.owner, self.game)
+                    self.button((20, 538, 200, 32), "Secret invitation!" if invite else "Sneak out", ("sneak",),
+                                tooltip="Read a friend’s invitation." if invite else "Explore or patrol alone or with friends.")
         if (
             self.proposal
             and not self.past
@@ -459,6 +586,11 @@ class NurseryLife:
                     small=True,
                 )
             )
+        from .cosmetic_inventory import nest_items
+        actor = self.game.clan.your_cat
+        if nest_items(actor) and childhood.young(actor) and childhood.present(actor, self.owner, self.game):
+            self.button((159, 606, 181, 32), "Back to choices" if self.toy_text else "Nest toy",
+                        ("toy",), tooltip="Play once a week. You can still choose a nursery moment.")
         self.button((20, 606, 130, 32), "Close", ("close",))
         if hasattr(self.screen, "_begin_time_advance"):
             self.button((350, 606, 155, 32), "Skip week", ("advance",))
@@ -506,6 +638,22 @@ class NurseryLife:
             )
             if event.type != trigger:
                 return True
+        if action[0] == "toy":
+            from . import nest_play
+            if self.toy_text:
+                self.toy_text = ""
+            else:
+                actor = self.game.clan.your_cat
+                self.toy_text = nest_play.play(actor, self.owner, self.game)
+                self.past = False
+                self.notice = ""
+                self.screen.save_button.reset_save()
+                if hasattr(self.screen, "update_events_display"):
+                    self.screen.update_display_events_lists()
+                    self.screen.update_events_display()
+            self.draw()
+            return True
+        self.toy_text = ""
         if action[0] == "business":
             from scripts.screens.enums import GameScreen
             self.close()
@@ -535,6 +683,13 @@ class NurseryLife:
             self.screen.handle_event(
                 pygame.event.Event(pygame_gui.UI_BUTTON_PRESSED, ui_element=button)
             )
+            return True
+        if action[0] == "sneak":
+            open_map = optional_callback(self.game, "native.territory.open_map")
+            if open_map:
+                self.close()
+                pending = optional_callback(self.game, "weekly.territory.invitation")
+                open_map(self.screen, invite=pending and pending(self.owner, self.game))
             return True
         if action[0] == "plans":
             self.close()

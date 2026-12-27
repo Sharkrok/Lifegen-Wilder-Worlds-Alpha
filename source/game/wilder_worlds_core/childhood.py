@@ -10,6 +10,7 @@ from .services import rank, optional_callback, history_beginning
 
 KEY = "ww_childhood_moments"
 INVITATION = " Open Nursery life to choose what happens next."
+SECRET_HINT = "<br><i>Open Nursery life and choose Secret invitation to answer.</i>"
 OUTSIDE_INVITATION = " Open Kit life to choose what happens next."
 _OLD_INVITATION = " Open Nursery life to choose one moment to spend this week."
 
@@ -637,6 +638,19 @@ def offered(event, actor, now):
 
 
 def past_event(event, actor, when):
+    from .camp_social_invites import REPLY_HINT
+    from .event_records import current_prompt
+
+    if prompt := current_prompt(event, actor, when):
+        story = copy(event)
+        story.text = escape(prompt["recap"])
+        story._ww_event_unknown_fields = dict(event._ww_event_unknown_fields)
+        del story._ww_event_unknown_fields["ww_weekly_prompt"]
+        return story
+    if isinstance(getattr(event, 'text', None), str) and event.text.endswith((REPLY_HINT, SECRET_HINT)):
+        story = copy(event)
+        story.text = event.text.removesuffix(REPLY_HINT).removesuffix(SECRET_HINT)
+        return story
     if not offered(event, actor, when) or not isinstance(event.text, str):
         return event
     # The moment has passed. Keep its story without offering an expired choice.

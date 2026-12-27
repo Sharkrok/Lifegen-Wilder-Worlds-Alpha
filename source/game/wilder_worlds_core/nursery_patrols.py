@@ -15,8 +15,27 @@ OLD_SUMMARY = re.compile(
 )
 
 
+def _view_age(cat, age, when):
+    """Six is the full report view. An early ceremony can unlock it sooner."""
+    if not 4 <= age < 6:
+        return age
+    from integration.quarter_moon.apprenticeship import KEY
+
+    history = getattr(getattr(cat, "history", None), "beginning", None)
+    state = history.get(KEY) if isinstance(history, dict) else None
+    row = state.get("appointment") if isinstance(state, dict) else None
+    if not isinstance(row, dict) or not row.get("early") or row.get("role") != "warrior":
+        return age
+    if when is None:
+        from .services import rank
+
+        return 6 if rank(cat) == "apprentice" else age
+    ceremony = row.get("requested_tick")
+    return 6 if type(ceremony) is int and 0 <= ceremony <= when else age
+
+
 def young(cat):
-    return getattr(cat, "moons", 6) < 6
+    return _view_age(cat, getattr(cat, "moons", 6), None) < 6
 
 
 def remember(metadata, audience, owner):
@@ -32,7 +51,9 @@ def listener_age(viewer, record):
     ages = audience.get(FIELD, {}) if isinstance(audience, dict) else {}
     age = ages.get(str(viewer.ID)) if isinstance(ages, dict) else None
     # A negative age marks a kit who had not been born when the patrol left.
-    return age if type(age) is int and age < 6 else getattr(viewer, "moons", 6)
+    if type(age) is int and age < 6:
+        return _view_age(viewer, age, report_week(record)) if age >= 4 else age
+    return _view_age(viewer, getattr(viewer, "moons", 6), None)
 
 
 def duplicate(types, metadata, words):
@@ -152,7 +173,7 @@ RETURN_PREFIX = "The delegates return from the full-moon Gathering."
 
 
 def age_at(viewer, clan, when):
-    """Use the kit's age when the news arrived, including across a moon skip."""
+    """Choose the nursery or full report view as of the news, even across a moon skip."""
     from integration.quarter_moon.clock import Calendar, WEEKS_PER_MOON
 
     moons = getattr(viewer, "moons", None)
@@ -161,10 +182,11 @@ def age_at(viewer, clan, when):
     if type(moons) is not int or getattr(viewer, "dead", False):
         return 6
     if type(when) is not int or when < 0 or type(getattr(clan, "age", None)) is not int:
-        return moons
+        return _view_age(viewer, moons, None)
     now = Calendar.load(clan.age, getattr(clan, "_ww_weekly_clock", None)).tick
     age = Calendar.load(moons, getattr(viewer, "_ww_weekly_age", None)).tick
-    return (age - max(0, now - when)) // WEEKS_PER_MOON
+    then = (age - max(0, now - when)) // WEEKS_PER_MOON
+    return _view_age(viewer, then, when)
 
 
 def event_tick(event):

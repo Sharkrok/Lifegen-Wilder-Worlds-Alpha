@@ -21,4 +21,5 @@ def caretaker_available(cat, group):
 
 
 def activity_kit(cat, group):
-    return member(cat, group) and 1 <= cat.moons < 6
+    from .early_training import training_age
+    return member(cat, group) and cat.moons >= 1 and not training_age(cat)

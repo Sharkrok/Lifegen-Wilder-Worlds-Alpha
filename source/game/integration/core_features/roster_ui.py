@@ -25,6 +25,10 @@ def view(screen):
         clan=game.clan, player=game.clan.your_cat, group=screen.current_group,
         query=screen.cat_list_bar_elements['search_bar_entry'].get_text(),
         page=screen.current_page, all_cats=screen._ww_search_all,
+        ancestors=getattr(screen, '_ww_show_ancestors', False),
+        # Snapshot the entire filtered order before the list widgets are torn down.
+        results=tuple((cat.ID, cat.status.group_ID, cat.dead) for cat in screen.current_listed_cats)
+                if not screen._ww_search_all else (),
     )
 
 
@@ -55,6 +59,9 @@ def attach(screen, state):
     fit_group_labels(screen)
     entry = screen.cat_list_bar_elements['search_bar_entry']
     screen._ww_search_all = getattr(screen, '_ww_search_all', False)
+    screen._ww_show_ancestors = bool(state and state.get('ancestors'))
+    screen._ww_ancestors = button((438, 100, 165, 30), 'Show ancestors', screen.list_screen_container)
+    screen._ww_ancestors.set_tooltip('Include family members who died before your story began.')
     if state is not None and state['group'] == screen.current_group:
         screen._ww_search_all = state['all_cats']
         screen.current_page = state['page']
@@ -102,7 +109,11 @@ def candidates(screen):
 
     from scripts.cat.cats import Cat
 
+    from wilder_worlds_core.starting_families import family_tree_only
+
     rows = recorded(Cat.all_cats_list)
+    if not screen._ww_show_ancestors:
+        rows = [c for c in rows if not family_tree_only(c, game.clan.your_cat)]
     Cat.sort_cats(rows)
     return rows
 
@@ -113,6 +124,12 @@ def refresh(screen):
         return
     all_cats = screen._ww_search_all
     scope.set_text('Search this group' if all_cats else 'Search all cats')
+    ancestors = screen._ww_ancestors
+    if all_cats or screen.current_group in ('unknown_residence', 'starclan', 'dark_forest'):
+        ancestors.set_text('Hide ancestors' if screen._ww_show_ancestors else 'Show ancestors')
+        ancestors.show()
+    else:
+        ancestors.hide()
     if all_cats:
         screen.choose_group_dropdown.close()
         screen.update_heading_text('All recorded cats')
@@ -159,6 +176,12 @@ def handle(screen, event):
     display = getattr(screen, 'cat_display', None)
     if event.type == pygame_gui.UI_BUTTON_PRESSED and display is not None and event.ui_element in display.cat_sprites.values():
         game._ww_roster_profile_view = view(screen)
+
+    if event.type == pygame_gui.UI_BUTTON_PRESSED and event.ui_element is screen._ww_ancestors:
+        screen._ww_show_ancestors = not screen._ww_show_ancestors
+        screen.current_page = 1
+        screen.update_cat_list(screen.cat_list_bar_elements['search_bar_entry'].get_text())
+        return True
 
     if event.type == pygame_gui.UI_BUTTON_PRESSED and event.ui_element is getattr(screen, '_ww_search_scope', None):
         screen._ww_search_all = not screen._ww_search_all
