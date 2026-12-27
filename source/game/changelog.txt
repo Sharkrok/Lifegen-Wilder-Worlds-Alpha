@@ -1,3 +1,42 @@
+Lifegen Wilder Worlds | Public Alpha v0.1.3
+Build WW-ALPHA-0.1.3-2026.12.27 | LifeGen v0.7.7.5
+
+Clan life and friendships
+
+- Friends can pick up an unfinished story, remember a quiet evening together or ask to meet again. Some groups turn a make-believe adventure into a regular tradition.
+- A quarrel can follow two cats onto their next patrol. How they work together can give them a reason to make up or keep their distance.
+- Look under Clan activities for Requests. Open the sender’s profile and use the marked Talk or Spend Time button. A patrol scheduled for later leaves time to answer while both cats are in camp.
+
+Kits, dens and training
+
+- Visit the nursery to see litters sharing moss nests with carers and visitors. Very large litters can take over a second nest.
+- Kits can keep a treasure in their nest, invite a close friend on a secret outing or remember a game during a later hunting lesson.
+- Apprentices get their own nests. Check Wardrobe to arrange keepsakes or save a pose for the selected age.
+- Apprenticeship announcements name the assigned mentor. If nobody is available at the ceremony, the Clan checks again.
+
+Outings and Gatherings
+
+- Filter Territory by habitat. Seasonal prey, herbs and predator activity help you choose where to go. Rival cats don’t count toward the predator rating.
+- Dates and private visits have more time for conversation. Try a date at Fourtrees and see what happens at the Great Rock.
+- Patrols show current expedition leads. You can filter companions when planning an outing.
+- Cross-Clan friends can arrange regular visits. Gathering leaders have different words for a kit lost before their first Gathering.
+
+Clan decisions and care
+
+- In Play settings during Clan creation, choose a Warrior Code preset or pick individual rules. The Player guide shows which rules apply in your game.
+- Food shortages, injuries in battle and the age a kit can begin training can play out differently under different rules.
+- Check Clan Alerts on Events for shortages and vacancies. Contagious cats recover apart from healthy denmates, with extra isolation space during outbreaks.
+- Medicine cats have new den decisions, herb information and quieter half-moon visits.
+- Eligible cats can ask different partners about kits in the same week, once per pair. A litter’s parentage can be uncertain until birth.
+
+Fixes and settings
+
+- Repeated stray kit rescues are less frequent. Generated ancestors have family histories and more appropriate afterlife placement.
+- Profile arrows respect the selected roster group. Hover Names works in camp and at Gatherings.
+- Autosave intervals include four weeks, eight weeks and five moons. Check your Clan settings after updating.
+
+Thank you for sending your screenshots, crash reports and stories about your Clans!
+
 Lifegen Wilder Worlds | Public Alpha v0.1.2
 Build WW-ALPHA-0.1.2-2026.12.26 | LifeGen v0.7.7.5
 
