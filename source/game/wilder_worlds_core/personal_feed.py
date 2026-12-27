@@ -99,7 +99,8 @@ def witnessed(event, viewer):
         if not isinstance(row, dict):
             return False
         people, audience = row.get("actors"), row.get("witnesses")
-        return (valid_attendance(people) and len(people) in (2, 3) and valid_attendance(audience)
+        sizes = (3, 4, 5) if row.get("story_game") is True else (2, 3)
+        return (valid_attendance(people) and len(people) in sizes and valid_attendance(audience)
                 and set(people) <= set(audience) <= set(event.cats_involved) and actor in audience)
     if actor not in (event.cats_involved or ()):
         return False

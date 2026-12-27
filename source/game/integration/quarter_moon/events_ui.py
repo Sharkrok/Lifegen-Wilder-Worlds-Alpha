@@ -65,7 +65,13 @@ class MoonRun:
         from wilder_worlds_core.hunting_log import key
 
         self.food_notes[len(self.weeks)] = (key(game), getattr(game, "freshkill_event_list", ()))
-        self.queued = len(self.weeks) < WEEKS_PER_MOON and not self.player.dead
+        from wilder_worlds_core.event_records import current_prompt
+
+        self.queued = (
+            len(self.weeks) < WEEKS_PER_MOON and not self.player.dead
+            and not any(current_prompt(event, self.player.ID, self.start + len(self.weeks))
+                        for event in game.cur_events_list)
+        )
         return True
 
 
@@ -298,6 +304,12 @@ def _install_skip(owner, game):
             return original_handle(screen, event)
 
         element = getattr(event, "ui_element", None)
+        if element is not None and element is getattr(screen, "_ww_alert_button", None):
+            if event.type == pygame_gui.UI_BUTTON_START_PRESS and not _blocked(screen):
+                from wilder_worlds_core import clan_alerts
+
+                clan_alerts.show(screen)
+            return
         if element is not None and element is getattr(screen, "_ww_moon_button", None):
             if event.type == pygame_gui.UI_BUTTON_PRESSED and not _blocked(screen):
                 run = _run(screen, game)
@@ -350,6 +362,9 @@ def _install_skip(owner, game):
 
     @wraps(original_exit)
     def leave(screen, *args, **kwargs):
+        alerts = getattr(screen, "_ww_alert_window", None)
+        if alerts is not None:
+            alerts.kill()
         _clear_progress(screen)
         run = getattr(screen, "_ww_moon_run", None)
         if run:

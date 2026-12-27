@@ -438,7 +438,9 @@ def local_feed(screen, game, owner, events):
             alert.show()
         else:
             alert.hide()
-    return local
+    from .clan_alerts import collect
+
+    return collect(screen, game, local, now)
 
 
 def injured_returns(game, start, now, feed=(), owner=None):

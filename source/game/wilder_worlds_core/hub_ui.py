@@ -28,13 +28,11 @@ def emblem(world, native, manager):
     from pygame_gui.elements import UIImage
     from scripts.ui.scale import ui_scale
 
-    frame = ui_scale(pygame.Rect(_FILTER_LEFT, 95, _FILTER_WIDTH, 139))
+    frame = ui_scale(pygame.Rect(64, 89, 148, 148))
     artwork = symbol(world, native, frame.size)
     visible = artwork.get_bounding_rect()
     if visible:
-        edge = frame.right
         frame = visible.fit(frame)
-        frame.right = edge
         artwork = pygame.transform.scale(artwork.subsurface(visible), frame.size)
     return UIImage(frame, artwork, object_id="clan_symbol", starting_height=0, manager=manager)
 
@@ -49,13 +47,17 @@ def portrait(cat, logo, manager):
     if bounds:
         # A kit has more empty space below its paws than a warrior. Trim that
         # space before aligning the two images, keeping each pose at its own scale.
+        # Leave the emblem's outline visible even behind a broad, long-haired
+        # pose. Use one scale for both axes and align the paws just above its base.
+        inset = min(1, ui_scale_value(139) / max(rect.size))
         scale = min(
-            ui_scale_value(150) / sprite.get_height(),
-            rect.width / bounds.width,
-            ui_scale_value(140) / bounds.height,
+            ui_scale_value(140) / sprite.get_height(),
+            rect.width * inset * 0.79 / bounds.width,
+            rect.height * inset * 0.76 / bounds.height,
         )
         rect.size = (max(1, round(bounds.width * scale)), max(1, round(bounds.height * scale)))
         rect.midbottom = logo.relative_rect.midbottom
+        rect.y -= round(logo.relative_rect.height * 0.06)
         sprite = sprite.subsurface(bounds).copy()
     control = UISpriteButton(rect, sprite, cat_id=cat.ID, manager=manager)
     # Keep the whole emblem clickable even when the MC is a newborn.
@@ -212,6 +214,9 @@ def refresh(screen, game):
         escape(str(game.clan.your_cat.status.rank).capitalize())
     )
     _center_header(screen)
+    from . import clan_alerts
+
+    clan_alerts.refresh(screen)
     if screen.menu_buttons["events"].visible:
         arrange_menu(screen.menu_buttons)
 
@@ -222,6 +227,13 @@ def attach(screen):
     from .camp_spacing import shortcut_rects
 
     detach(screen)
+    from .play_options import HOVER_NAMES, _enabled, sprite_tip
+
+    names = _enabled(HOVER_NAMES)
+    for sprite in screen.cat_buttons:
+        cat = game.cat_class.all_cats.get(sprite.return_cat_id())
+        if cat is not None:
+            sprite.button.set_tooltip(sprite_tip(cat, cat.thought, names=names))
     weather = shortcut_rects(game)["weather"]
     screen._ww_camp_weather = ui.inset(None, weather)
     text = ui.text(screen._ww_camp_weather, (8, 4, weather[2] - 16, weather[3] - 8), hub_reports.weather(game))

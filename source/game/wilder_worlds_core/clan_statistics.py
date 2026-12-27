@@ -79,14 +79,71 @@ def newcomer_chance(chance, roster, world):
     return max(chance, round(chance / recruitment))
 
 
+def _recent_rescue(roster, game, group):
+    from integration.quarter_moon.clock import WEEKS_PER_MOON
+    from .social_news import history, tick
+
+    now = tick(game)
+    for cat in roster:
+        if not str(getattr(cat, "backstory", "")).startswith(("abandoned", "orphaned")):
+            continue
+        beginning = history(cat) or {}
+        if "ww_birth_origin" in beginning or "ww_player_birth_source" in beginning:
+            continue
+        arrival = beginning.get("ww_litter_news") or {}
+        if not isinstance(arrival, dict) or arrival.get("kind") != "arrival":
+            continue
+        account = arrival.get("arrival_account")
+        source = account.get("source") if isinstance(account, dict) else None
+        if not isinstance(source, dict):
+            source = {}
+        if source.get("group", group) != group:
+            continue
+        # Older saves and arrivals with no witness may only have a family
+        # record or the moon. Never infer arrival time from the kit's age.
+        when = source.get("tick")
+        family = beginning.get("ww_found_parentage")
+        if when is None and isinstance(family, dict):
+            when = family.get("created_tick")
+        if type(when) is int:
+            if 0 <= now - when < WEEKS_PER_MOON:
+                return True
+        elif arrival.get("moon") == game.clan.age:
+            return True
+    return False
+
+
+def _offer_patrol(event, recruit):
+    from .border_foundlings import RESCUE
+
+    # The event flag only recognizes an explicit join tag. The outcome
+    # handler also settles living newcomers by default unless just meeting.
+    if not recruit and event.new_cat:
+        return False
+    for field in ("success_outcomes", "fail_outcomes", "antag_success_outcomes", "antag_fail_outcomes"):
+        for outcome in getattr(event, field, ()) or ():
+            for flags in outcome.new_cat:
+                if "meeting" in flags or "dead" in flags:
+                    continue
+                if not recruit:
+                    return False
+                if any(
+                    tag == RESCUE or tag.startswith(("backstory:abandoned", "backstory:orphaned"))
+                    for tag in flags
+                ):
+                    return False
+    return True
+
+
 def recruitment_patrols(patrol, events, owner, game):
     if getattr(patrol, 'debug_patrol', None):
         return events
     roster = resident_roster(owner, game.clan, patrol.patrol_leader)
     chance = newcomer_chance(100, roster, game.clan)
-    if chance == 100 or random.randrange(chance) < 100:
+    recruit = chance == 100 or random.randrange(chance) < 100
+    if recruit and not _recent_rescue(roster, game, current_group(patrol.patrol_leader, game.clan)):
         return events
-    return [event for event in events if not event.new_cat]
+    return [event for event in events if _offer_patrol(event, recruit)]
 
 
 def family_growth(roster, pregnancies):

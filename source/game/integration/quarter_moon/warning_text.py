@@ -60,8 +60,8 @@ def repair(game):
     from scripts.events_module.text_adjust import event_text_adjust, _replace_clan_name
 
     clan = current_clan(game)
-    replacements = {}
-    for key in KEYS:
+    replacements, codes = {}, {}
+    for key in (*KEYS, "defaults.warn_no_leader"):
         translated = i18n.t(key)
         if translated == key:
             continue
@@ -74,9 +74,15 @@ def repair(game):
             rendered = event_text_adjust(Cat, translated, clan=game.clan)
         replacements[key] = rendered
         replacements[translated] = rendered
+        codes[rendered] = key
     for event in game.cur_events_list:
-        if event.text in replacements:
-            event.text = replacements[event.text]
+        if not isinstance(event.text, str):
+            continue
+        event.text = replacements.get(event.text, event.text)
+        if event.text in codes and not getattr(event, "cats_involved", ()):
+            fields = dict(getattr(event, "_ww_event_unknown_fields", None) or {})
+            fields["ww_clan_warning"] = codes[event.text]
+            event._ww_event_unknown_fields = fields
     food = getattr(game, "freshkill_event_list", None)
     if food is not None:
         food[:] = [replacements.get(text, text) for text in food]

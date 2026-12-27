@@ -32,6 +32,31 @@ VISIBLE_INJURIES = {
 }
 
 
+def weekly_prompt(event, actor, tick, action, recap):
+    fields = dict(getattr(event, "_ww_event_unknown_fields", None) or {})
+    fields["ww_weekly_prompt"] = dict(actor=actor, tick=tick, action=action, recap=recap)
+    event._ww_event_unknown_fields = fields
+
+
+def current_prompt(event, actor, tick):
+    fields = getattr(event, "_ww_event_unknown_fields", None) or {}
+    prompt = fields.get("ww_weekly_prompt")
+    if (isinstance(prompt, dict) and prompt.get("actor") == actor
+            and prompt.get("tick") == tick and isinstance(prompt.get("recap"), str)):
+        return prompt
+    return None
+
+
+def finish_prompt(game, actor, tick, action, text=None):
+    from html import escape
+
+    for event in getattr(game, "cur_events_list", ()):
+        prompt = current_prompt(event, actor, tick)
+        if prompt and prompt.get("action") == action:
+            event.text = escape(prompt["recap"] if text is None else text)
+            event._ww_event_unknown_fields.pop("ww_weekly_prompt")
+
+
 def valid_public_injuries(rows, participants, groups):
     return (isinstance(rows, list) and bool(rows)
             and all(isinstance(row, dict) and set(row) == {"id", "group", "injuries"}
@@ -636,6 +661,12 @@ def review_for_game(game):
                 and isinstance(raw.get("text"), str) and raw["text"]):
             accepted.add("ww_forest_viewer")
         from .personal_feed import ATTENDANCE, BIRTH_ATTENDANCE, valid_attendance
+
+        if ("ww_clinic_witnesses" in raw and raw.get("types") == ["health"]
+                and _participants(raw) and len(raw["cats_involved"]) <= 2
+                and raw["ww_clinic_witnesses"] == raw["cats_involved"][:1]
+                and isinstance(raw.get("text"), str) and raw["text"].strip()):
+            accepted.add("ww_clinic_witnesses")
 
         birth = raw.get(BIRTH_ATTENDANCE)
         if (birth and valid_attendance(birth) and len(birth) <= 2
