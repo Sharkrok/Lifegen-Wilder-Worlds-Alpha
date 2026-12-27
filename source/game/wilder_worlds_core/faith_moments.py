@@ -13,34 +13,34 @@ def stargazing(speaker, listener):
     if stance == "hostile":
         return '{cat} glances down. “You can see the same stars from the other side of camp.”'
     if stance == "guarded":
-        return '“I was just looking.” {cat} keeps a careful tail-length between you.'
+        return 'You ask {cat} which star caught their eye. “I was just looking.” {cat} keeps a careful tail-length between you.'
     if speaker.moons < 6:
-        return '“That one moved!” {cat} stands on tiptoe. “Quick, before it gets away!”'
+        return '“That star moved!” {cat} stands on tiptoe. “Quick, before it gets away!”'
     if listener.moons < 6:
         return '{cat} crouches low. “See those little stars? Put your paw up. You can fit all three on one pad.”'
     background = upbringing(speaker)
     voice = temperament(speaker)
     if confiding(speaker, listener):
         if background == "kittypet":
-            return '“I could see that one from my window,” {cat} murmurs. “Sometimes I wonder if my humans still look for me there.”'
+            return '“I could see that star from my window,” {cat} murmurs. “Sometimes I wonder if my humans still look for me there.”'
         if background in ("loner", "rogue"):
-            return '“I used to sleep with one eye open, even on a night like this.” {cat} rests a chin on your back. “I can shut both with you here.”'
+            return '“I used to sleep under the stars with one eye open.” {cat} rests a chin on your back. “I can shut both with you here.”'
         if stance == "devoted":
-            return '“Pick one,” {cat} whispers, warm against your ear. “If I go first, you’ll know where to find me.”'
+            return '“Pick a star for me,” {cat} whispers, warm against your ear. “If I go first, you’ll know where to find me.”'
         if voice == "quiet":
-            return '“Some nights I come out here and talk to them.” {cat} edges closer. “Stay a little?”'
-        return '“I always look for the same one,” {cat} admits. “On cloudy nights I worry. Silly, isn’t it?”'
+            return '“Some nights I come out here and talk to the stars.” {cat} edges closer. “Stay a little?”'
+        return '“I always look for the same star,” {cat} admits. “On cloudy nights I worry. Silly, isn’t it?”'
     if background == "kittypet":
-        return '“You can see so many more out here.” {cat} squints. “The streetlights used to drown them out.”'
+        return '“You can see so many more stars out here.” {cat} squints. “The streetlights used to drown them out.”'
     if background in ("loner", "rogue"):
-        return '“See those two? Keep them on your left and you’ll find your way back.” {cat} flicks an ear. “On a clear night, anyway.”'
+        return '“See those two stars? Keep them on your left and you’ll find your way back.” {cat} flicks an ear. “On a clear night, anyway.”'
     if voice == "wry":
-        return '“That one looks like a mouse.” {cat} tilts their head. “Or I’m hungry again.”'
+        return '“That little bunch of stars looks like a mouse.” {cat} tilts their head. “Or I’m hungry again.”'
     if voice == "blunt":
-        return '“There. Past the fork in the branch.” {cat} nudges your shoulder. “Keep looking. You’ll see it.”'
+        return '“See the red star just past the fork in the branch?” {cat} nudges your shoulder. “Keep looking. You’ll see it.”'
     if voice == "quiet":
-        return '{cat} makes room beside the den. “Best view in camp.”'
-    return '“There it is.” {cat} points with one ear. “I thought the clouds would never shift.”'
+        return '{cat} makes room beside the den. “Best place in camp to watch the stars.”'
+    return '“There’s the first star!” {cat} points with one ear. “I thought the clouds would never shift.”'
 
 
 def words(key, main, other, player):
@@ -76,11 +76,14 @@ def words(key, main, other, player):
             elif stance == "hostile":
                 line = '“Keep your precious dead to yourself.” {cat} shoulders past you.'
         elif key in ("sc_sam5", "df_sam6") and player is main and confiding(speaker, player):
-            line = ('“When we’re both up there,” {cat} whispers, “come find me first.”'
+            line = ('“When we’re both in StarClan,” {cat} whispers, “come find me first.”'
                     if key == "sc_sam5" else
-                    '“If I ended up down there, would you still want to see me in your dreams?” {cat} waits for your answer.')
+                    '“If I went to the Dark Forest when I died, would you still want to see me in your dreams?” {cat} waits for your answer.')
         elif key in ("sc_sam7", "df_sam8") and stance in ("close", "devoted"):
-            line = 'You try to keep a straight face. One look at {cat} and you’re both shaking with muffled laughter.'
+            setup = ("You suggest that shooting stars are StarClan warriors chasing their tails."
+                     if key == "sc_sam7" else
+                     "You put on a fearsome Dark Forest growl, but it comes out as a squeak.")
+            line = setup + ' One look at {cat} and you’re both shaking with muffled laughter.'
         elif key == "neutral_faith_J1" and upbringing(speaker) == "kittypet":
             line = ('“I used to hear my humans say thanks over dinner,” {cat} says. “I suppose I do it too, now.”'
                     if player is main else

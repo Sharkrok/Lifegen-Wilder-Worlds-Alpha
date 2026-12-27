@@ -109,10 +109,39 @@ def _each_residence(game, rows, visit):
         refresh_food(game)
 
 
+def first_share(pile, residents, game):
+    """Serve Clan dependents once, leaving manual meals and outsider groups alone."""
+    from wilder_worlds_core.warrior_code import keeps
+
+    from .food_customs import competing_shares, dependent, relies_on_others
+
+    if pile.is_manual_feeding:
+        return
+    nursing = {kit.ID for kit in pile.fed_kits}
+    carers = {cat.ID for cat in pile.queens}
+    if not keeps(game.clan, "feed"):
+        competing_shares(pile, residents, game, nursing, carers)
+        return
+    priority = [cat for cat in residents
+                if not cat.status.is_outsider and cat.ID not in nursing and dependent(cat, carers)]
+    if priority:
+        # The ordinary feeder records each recipient in already_fed. Its later
+        # tactics still decide how the remainder of this pile is shared.
+        # When hunger itself makes every hunter ill, the nursery and elders
+        # still need a head start. A critically ill adult can catch up.
+        priority.sort(key=lambda cat: pile.nutrition_info[cat.ID].percentage
+                      - (32 if relies_on_others(cat, carers) else 0))
+        pile._feed_group(priority)
+
+
 def feed(native, game, rows):
+    from .food_customs import before_meal, after_meal
+
     def serve(residents, visible):
         with policy(not visible), feeding_roster(residents):
+            before = before_meal(game, residents, visible)
             native(game, {cat.ID: cat for cat in residents}, age_prey=False)
+            after_meal(game, residents, before, visible)
 
     membership = getattr(game, "_ww_journey_membership_scope", nullcontext)
     from wilder_worlds_core.read_queries import scope

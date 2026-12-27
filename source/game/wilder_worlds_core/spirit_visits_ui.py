@@ -6,13 +6,14 @@ from . import spirit_visits
 
 
 class Visitor:
-    def __init__(self, game, encounter, rect, *, container=None, names=True):
+    def __init__(self, game, encounter, rect, *, container=None, names=None):
         import pygame
         from scripts.game_structure.screen_settings import MANAGER
         from scripts.ui.elements.sprite_button import UISpriteButton
         from scripts.ui.scale import ui_scale
         from scripts.cat.sprites.display_sprites import generate_sprite
         from expansions.echoes_of_the_clans.native_ui import seated_cat
+        from .play_options import sprite_tip
 
         self.player = game.clan.your_cat
         self.spirit, self.memory = encounter
@@ -25,7 +26,7 @@ class Visitor:
         self.sprite = UISpriteButton(
             area, image, mask=pygame.transform.scale(image, area.size), mask_padding=0,
             manager=MANAGER, container=container, starting_height=8, cat_id=self.spirit.ID,
-            tool_tip_text=(f"{escape(str(self.spirit.name))} (ID {self.spirit.ID})" if names else None),
+            tool_tip_text=sprite_tip(self.spirit, "Seems to be waiting for you to notice.", names=names),
         )
 
     def show(self):

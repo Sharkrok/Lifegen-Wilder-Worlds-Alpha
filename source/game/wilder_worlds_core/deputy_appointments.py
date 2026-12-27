@@ -38,6 +38,9 @@ def candidates(owner, game, group):
         and qualified(cat, group, game)
         and (permission is None or permission(cat, group=group))
     ]
+    from .warrior_code import keeps
+    if not keeps(game.clan, 'mentor'):
+        return warriors, False
     experienced = [cat for cat in warriors if cat.apprentice or cat.former_apprentices]
     return experienced or warriors, bool(experienced)
 
@@ -48,6 +51,28 @@ def automatic(game, group):
     from scripts.clan_package.settings import get_clan_setting
 
     return bool(get_clan_setting("deputy"))
+
+
+def consulting(owner, game, group):
+    from .warrior_code import keeps
+    from .services import history_beginning
+    if keeps(game.clan, "moonhigh"):
+        return False
+    leader = official(owner, game.clan, group, "leader")
+    if not leader or not automatic(game, group):
+        return False
+    now = tick(game)
+    notes = history_beginning(leader)
+    if "ww_deputy_consultation" in notes:
+        return notes["ww_deputy_consultation"] == now
+    notes["ww_deputy_consultation"] = now
+    if current_group(game.clan.your_cat, game.clan) == group:
+        from scripts.event_class import Single_Event
+        text = ("Your Clanmates want a say in the choice of deputy. They have a week to speak to you."
+                if leader is game.clan.your_cat else
+                f"“I’ll hear every cat who wants a say,” {leader.name} promises. The deputy’s place will stay empty for a week.")
+        game.cur_events_list.append(Single_Event(text, ["ceremony"], [leader.ID]))
+    return True
 
 
 def appoint(owner, game, group, *, rng=random):
@@ -62,6 +87,7 @@ def appoint(owner, game, group, *, rng=random):
         group not in groups(game.clan)
         or not vacancy(owner, game, group)
         or not automatic(game, group)
+        or consulting(owner, game, group)
     ):
         return False
     pool, mentored = candidates(owner, game, group)
@@ -107,7 +133,10 @@ def appoint(owner, game, group, *, rng=random):
                 if leader is not None
                 else f"With no leader to make the announcement, {label} agrees that {chosen.name} will serve as deputy."
             )
-            if not mentored:
+            from .warrior_code import keeps
+            if not keeps(game.clan, "mentor"):
+                mentored = bool(chosen.apprentice or chosen.former_apprentices)
+            elif not mentored:
                 text += " No available warrior has mentored an apprentice; the Clan must make an exception."
             involved = [chosen, *([leader] if leader is not None else []), *incumbents]
             announcement = Single_Event(
@@ -171,6 +200,12 @@ def after_turn(game, events, owner):
             events.check_and_promote_deputy()
         else:
             appoint(owner, game, group)
+    from .warrior_code import keeps
+    if not keeps(game.clan, "moonhigh"):
+        for group in groups(game.clan):
+            leader = official(owner, game.clan, group, "leader")
+            if leader and not vacancy(owner, game, group):
+                (leader.history.beginning or {}).pop("ww_deputy_consultation", None)
     from .leadership_discussion import advance
 
     advance(owner, game)

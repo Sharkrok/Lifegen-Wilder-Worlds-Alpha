@@ -264,7 +264,8 @@ def execute(actor, owner, game, *, event=None):
     def commit():
         if not eligibility.accept(event, actor, game):
             return False
-        pool = witnesses(actor, owner, game)
+        from .warrior_code import keeps
+        pool = witnesses(actor, owner, game) if keeps(game.clan, 'twoleg') else []
         witness = random.choice(pool) if pool else None
         row = dict(
             id=receipt(actor, game),

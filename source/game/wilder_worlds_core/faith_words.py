@@ -148,7 +148,7 @@ SCENES = {
     ),
     "ur_twocat_ant1": (
         "{cat} looks up at the stars. “Funny. Everyone knows what the Dark Forest is like, but ask who told them and nobody remembers.”",
-        "{cat} wrinkles their nose. “I never thought about who told the first story about that place.”",
+        "You ask {cat} who first told the Clans about the Dark Forest. {cat} wrinkles their nose. “I don’t know. If no cat ever comes back, how did we find out about it?”",
     ),
     "leader_df_ant1": (
         "On a clear night like this you can see half of StarClan. You'd settle for one ancestor willing to tell you what to do.",
@@ -164,8 +164,8 @@ SCENES = {
         "As you finish describing your dream, {cat} bows their head. You just catch a murmured thanks to StarClan.",
     ),
     "app_df_twocat_ant1": (
-        "{cat} scratches a rough map in the dust. “They say there's a clearing where you can train all night. Even in your sleep.”",
-        "{cat} studies the marks in the dirt. “All night? How would you stay awake for training the next day?”",
+        "{cat} scratches a rough map in the dust. “They say there’s a clearing in the Dark Forest where you can train all night. Even in your sleep.”",
+        "You sketch the clearing where cats are said to train in the Dark Forest. {cat} studies the marks in the dirt. “If you train in your dreams all night, how do you stay awake the next day?”",
     ),
     "adult_general_ur_ant1": (
         "You catch yourself listening for the names in an elder's story. Which stars did those cats become?",
@@ -209,7 +209,7 @@ SCENES = {
     ),
     "neutral_faithquarrel_rad1": (
         "{cat} frowns. “Why would a cat want to listen to anyone in the Dark Forest?”",
-        "{cat} turns your question back on you. “Why do you listen to the stars?”",
+        "You ask {cat} why anyone would take advice from the Dark Forest. “Why do you listen to StarClan?” {cat} asks. For a moment you can’t think of an answer.",
     ),
     "sc_medcat_kit_rad1": (
         "“I can't bring a cat back,” {cat} says gently. “But if you're missing someone, you can tell me about them.”",
@@ -234,7 +234,7 @@ SCENES = {
         "A cat caked in black mud crouches at the edge of camp. You blink. Just a stump, with two wet leaves for eyes.",
     ),
     "sc_sam1": (
-        "{cat} squints. “Which one winked? Wait! I saw it too!”",
+        "You point out the star that just winked at you. {cat} squints. “Which one? Wait! I saw it too!”",
         "“Look!” {cat} nearly bowls you over. “That star winked at me. Watch, it'll do it again!”",
     ),
     "ur_sam1": (
@@ -244,12 +244,12 @@ SCENES = {
         "A pale shape slips past you. You follow it with your eyes until the shadows swallow it up.",
     ),
     "df_sam2": (
-        "{cat} inches closer as you tell the story. “How did the cat find the way out of the dark woods?”",
-        "“Know how the story ends?” {cat} asks. “That cat ran all the way home, and never complained about a prickly nest again.”",
+        "{cat} inches closer as you tell the story. “How did the cat find the way out of the Dark Forest?”",
+        "You huddle close as {cat} tells you how a kit wandered into the Dark Forest in a dream. “When she woke up with a thistle in her nest, she was so glad to be home she purred!”",
     ),
     "df_sam3-J1": (
-        "{cat} lifts a sleepy head. “Even in the Dark Forest? Even there?”",
-        "{cat} folds a tail around you. “Some of the stories about those woods get bigger every time they're told.”",
+        "You tell {cat} that every cat dreams. {cat} lifts a sleepy head. “Even the ones in the Dark Forest? What do they dream about?”",
+        "You ask if the trees in the Dark Forest really have claws. {cat} folds a tail around you. “Only in the version the elders tell kits who won’t go to sleep.”",
     ),
     "sc_sam2": (
         "A silver flash in the shallows catches your eye. You crouch, waiting. If StarClan wants you to try fishing, you'd be glad of a second hint.",
@@ -269,7 +269,7 @@ SCENES = {
     ),
     "df_sam6": (
         "“What if some of them miss us?” {cat} asks. “Even the ones in the dark woods?” The question follows you home.",
-        "{cat} shuffles closer. “You really think a cat down there could miss someone up here?”",
+        "You wonder aloud whether cats in the Dark Forest remember their kin. {cat} shuffles closer. “Do you think they miss us?”",
     ),
     "df_sam7": (
         "{cat} pounces on your tail before you can finish playing the cat from the dark woods. “Caught you!”",
@@ -290,11 +290,11 @@ SCENES = {
     ),
     "sc_sam7": (
         "“Bet StarClan spends all night chasing its own tails,” {cat} says. When you don't laugh, the joke dies away.",
-        "{cat} blinks at your joke. “I hope they have time for a little fun up there.”",
+        "You suggest that shooting stars are StarClan warriors chasing their tails. {cat} blinks. “I hope they do have time for a little fun up there.”",
     ),
     "df_sam8": (
         "{cat} does a dreadful imitation of a cat from the Dark Forest. The voice is silly. The echo it leaves in your ears isn't.",
-        "{cat} waits for you to finish your imitation. “You'd better hope nothing heard that.”",
+        "You put on your best Dark Forest growl and order {cat} to sharpen their claws. “You’d better hope the real ones didn’t hear you.”",
     ),
     "singlecat_sc_increase_E1": (
         "You wake with the warmth of a starry pelt still pressed along your side. For a little while, you let yourself lie there.",
@@ -321,7 +321,7 @@ SCENES = {
     ),
     "multicat_sc_decrease_E1": (
         "“How can they see us from all the way up there?” {cat} asks. You peer up through the branches, suddenly unsure.",
-        "{cat} tips their head back too. “They do look awfully far away from down here.”",
+        "You ask how StarClan can see you from so far away. {cat} peers up through the branches. “I suppose we must look like ants.”",
     ),
     "multicat_sc_decrease_E2": (
         "You compare dreams with {cat}. The sky that shone so brightly in the other telling was pitch black in yours.",
@@ -338,11 +338,11 @@ SCENES = {
     ),
     "multicat_df_increase_E2": (
         "{cat} draws the same crooked shape in the earth for the third time. “It was clearer in the dream.” Would a cat from the dark woods speak in riddles too?",
-        "{cat} watches you trace the shape from your dream. “Would it hurt them to say what they mean for once?”",
+        "You trace the crooked mark a StarClan cat showed you in a dream. {cat} peers at it. “Would it hurt them to say what they mean for once?”",
     ),
     "multicat_df_decrease_E3": (
-        "“Ever notice how the voices stop as soon as you start asking questions?” {cat} says. You have.",
-        "{cat} sits for a long time after you finish talking. “I think I'd like to sleep without dreaming tonight.”",
+        "“Ever notice how the cats in the Dark Forest go quiet as soon as you start asking questions?” {cat} says. You have.",
+        "You tell {cat} what the cats in the Dark Forest whispered in your dream. After a long silence, {cat} murmurs, “I think I’d like to sleep without dreaming tonight.”",
     ),
     "gen_war_J1": (
         "You pick out one bright star. “Please. Let this be the last night we have to stand guard like this.”",

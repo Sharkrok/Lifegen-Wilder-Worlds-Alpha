@@ -1,6 +1,6 @@
 from copy import deepcopy
 from functools import wraps
-from . import starting_preferences as policy, feature_ui as ui, name_generation
+from . import starting_preferences as policy, feature_ui as ui, name_generation, warrior_code
 
 STAGES = frozenset(
     ("name clan", "choose leader", "choose name", "choose camp", "choose symbol")
@@ -197,9 +197,11 @@ class StartingPreferences:
             self.actions[control] = ("extra", index)
             self.extra_controls[control] = spec
         self.back = static(
-            ui.button(self.window, (205, height - 50, 190, 32), "Back to setup")
+            ui.button(self.window, (310, height - 50, 190, 32), "Back to setup")
         )
         self.actions[self.back] = ("close",)
+        code = static(ui.button(self.window, (100, height - 50, 190, 32), "Warrior Code"))
+        self.actions[code] = ("code",)
 
     def close(self):
         if self.window.alive():
@@ -214,6 +216,10 @@ class StartingPreferences:
     def choose(self, action):
         if action == ("close",):
             self.close()
+            return
+        if action == ("code",):
+            self.close()
+            self.screen._ww_play_window = CodePicker(self.screen, self.game)
             return
         if action == ("easier",):
             values = self.screen._ww_play_preferences
@@ -329,6 +335,97 @@ class MarkingChoice:
             screen.update_disabled_buttons()
 
 
+class CodePicker:
+    """Edit only the creation draft. A fresh setup always starts with all rules."""
+
+    def __init__(self, screen, game):
+        import pygame
+        from scripts.ui.scale import ui_scale
+        from scripts.ui.windows.window_base_class import GameWindow
+
+        self.screen, self.game = screen, game
+        self.window = GameWindow(ui_scale(pygame.Rect(40, 30, 720, 640)))
+        self.page = 0
+        self.actions = {}
+        self.rows = []
+        static(ui.text(self.window, (25, 10, 650, 40), "<b>Warrior Code</b>",
+                       heading=True, centered=True))
+        static(ui.text(self.window, (28, 55, 660, 34),
+                       "Choose the rules all Clans will follow in this game."))
+        for x, label, action in ((28, "Classic", "classic"), (150, "Revised", "revised"),
+                                 (272, "All rules", "all"), (394, "Clear", "clear"),
+                                 (516, "Play settings", "back")):
+            control = static(ui.button(self.window, (x, 575, 162 if action == "back" else 116, 34), label))
+            self.actions[control] = action
+        self.draw()
+
+    def draw(self):
+        from scripts.game_structure.screen_settings import MANAGER
+        from scripts.ui.elements.checkbox import UICheckbox
+
+        for item in self.rows:
+            self.actions.pop(item, None)
+            item.kill()
+        self.rows.clear()
+        chosen = self.screen.ww_warrior_code
+        start = self.page * 6
+        for index, key in enumerate(tuple(warrior_code.RULES)[start:start + 6]):
+            title, words, _ = warrior_code.RULES[key]
+            y = 94 + index * 70
+            check = UICheckbox((30, y + 4), container=self.window, manager=MANAGER, check=key in chosen)
+            self.actions[check] = key
+            self.rows.extend((check, static(ui.text(self.window, (76, y, 608, 68),
+                                                    f"<b>{ui.safe(title)}</b>   {ui.safe(words)}"))))
+        for x, label, action in ((28, "Previous", -1), (526, "Next", 1)):
+            control = static(ui.button(self.window, (x, 518, 152, 32), label))
+            if not 0 <= (self.page + action) * 6 < len(warrior_code.RULES):
+                control.disable()
+            self.rows.append(control)
+            self.actions[control] = action
+        total = len(warrior_code.RULES)
+        label = f"{self.page + 1} / {(total + 5) // 6}     {len(chosen)} rules selected"
+        self.rows.append(static(ui.text(self.window, (182, 518, 342, 34), label, centered=True)))
+
+    def close(self):
+        if self.window.alive():
+            self.window.kill()
+        if self.screen._ww_play_window is self:
+            self.screen._ww_play_window = None
+
+    def choose(self, action):
+        if action == "back":
+            self.close()
+            self.screen._ww_play_window = StartingPreferences(self.screen, self.game)
+            return
+        chosen = self.screen.ww_warrior_code
+        if isinstance(action, int):
+            if not 0 <= (self.page + action) * 6 < len(warrior_code.RULES):
+                return
+            self.page += action
+        elif action in warrior_code.PRESETS:
+            chosen[:] = warrior_code.PRESETS[action]
+        elif action in warrior_code.RULES:
+            chosen.remove(action) if action in chosen else chosen.append(action)
+        self.draw()
+
+    def handle(self, event):
+        import pygame, pygame_gui
+
+        if event.type == pygame_gui.UI_BUTTON_START_PRESS:
+            if event.ui_element is self.window.back_button:
+                self.close()
+            elif event.ui_element in self.actions:
+                self.choose(self.actions[event.ui_element])
+        elif event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_ESCAPE:
+                self.choose("back")
+            else:
+                action = ui.keyboard(event, self.actions)
+                if action is not None:
+                    self.choose(action)
+        return True
+
+
 def _keep_custom_cat(cls):
     customize = cls.handle_customize_cat_event
     name_cat = cls.handle_choose_name_event
@@ -440,6 +537,7 @@ def install(cls, game):
             draft = dict(draft, fields=dict(draft["fields"], social=CatSocial.CLANCAT, selected_camp_tab=1))
             kwargs["draft"] = draft
 
+        screen.ww_warrior_code = list(draft["fields"].get("ww_warrior_code", warrior_code.RULES) if draft else warrior_code.RULES)
         screen._ww_background = starting_choice(draft["fields"].get("_ww_background")) if draft else "random"
         screen._ww_littermates = draft["fields"].get("_ww_littermates") if draft else None
         screen._ww_names = deepcopy(draft["fields"].get("_ww_names", {})) if draft else {}
@@ -575,6 +673,7 @@ def install(cls, game):
         close(screen)
         result = prepare(screen, state)
         if "clan_draft" in state:
+            state["clan_draft"]["fields"]["ww_warrior_code"] = list(screen.ww_warrior_code)
             state["clan_draft"]["fields"]["_ww_background"] = screen._ww_background
             state["clan_draft"]["fields"]["_ww_littermates"] = screen._ww_littermates
             state["clan_draft"]["fields"]["_ww_names"] = deepcopy(screen._ww_names)

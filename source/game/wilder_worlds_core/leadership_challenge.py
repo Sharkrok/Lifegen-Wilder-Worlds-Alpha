@@ -132,6 +132,9 @@ def _active(data, group):
 
 
 def unavailable(actor, owner, game, data=None):
+    from .warrior_code import keeps
+    if not keeps(game.clan, 'challenge'):
+        return 'This Warrior Code has no formal way to challenge a leader.'
     reason = votes.qualification(actor, owner, game)
     if reason:
         return reason

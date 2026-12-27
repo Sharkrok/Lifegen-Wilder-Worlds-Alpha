@@ -2,6 +2,7 @@
 from copy import deepcopy
 
 from .clan_relations import groups
+from . import warrior_code
 from .hearing_jurisdiction import current_group
 from .patrol_authority import command
 from .services import history_beginning
@@ -18,6 +19,7 @@ RULES = {
 
 
 def restore(clan, data):
+    warrior_code.restore(clan, data)
     saved = data.get(KEY, {})
     if not isinstance(saved, dict) or any(
         group not in groups(clan) or not isinstance(rules, list)
@@ -29,6 +31,7 @@ def restore(clan, data):
 
 
 def save(clan, data):
+    data[warrior_code.KEY] = warrior_code.selection(clan)
     rows = getattr(clan, KEY, {})
     if rows:
         data[KEY] = deepcopy(rows)

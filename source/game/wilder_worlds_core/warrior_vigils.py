@@ -74,9 +74,15 @@ def store(cat, game, row):
 
 
 def promoted(cat, previous, promoted_to, game):
+    from .warrior_code import keeps
     if str(previous) != "apprentice" or str(promoted_to) != "warrior":
         return
     group = current_group(cat, game.clan)
+    if not keeps(game.clan, "vigil"):
+        if group and cat is not game.clan.your_cat:
+            from .services import history_beginning
+            history_beginning(cat)["ww_first_watch_due"] = tick(game) + 1
+        return
     if group is None or read(cat, game) is not None:
         return
     beginning = cat.history.beginning or {}
@@ -154,6 +160,8 @@ def complete(cat, game, row):
         ),
         key=f"warrior-vigil|{cat.ID}|{row['appointed_tick']}",
     )
+    if cat is not game.clan.your_cat:
+        cat.history.beginning["ww_first_watch_due"] = tick(game) + 1
     row.update(state="completed", completed_tick=tick(game), text=text)
     store(cat, game, row)
     return text
@@ -181,6 +189,8 @@ def published(event, cat, game):
 
 
 def after_turn(owner, game, factory):
+    from .warrior_code import camp_life
+    camp_life(owner, game, factory)
 
     for identifier in pending(game):
         cat = owner.all_cats.get(identifier)

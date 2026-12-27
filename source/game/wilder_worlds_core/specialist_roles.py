@@ -440,6 +440,9 @@ def graduation(cat, owner, game):
 def install_cat(cls, game):
     if getattr(cls, "_ww_specialist_training", False):
         return
+    from .ceremony_mentors import install_assignments
+
+    install_assignments(cls, game)
     native = cls.rank_change
     native_mentor = getattr(cls, "is_valid_mentor", None)
     if native_mentor is not None:

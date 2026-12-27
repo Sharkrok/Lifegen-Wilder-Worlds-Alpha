@@ -7,6 +7,7 @@ from .hearing_jurisdiction import current_group, member, official, shunned, case
 from .services import optional_callback, rank
 from .life_events import brook_record_life
 from .object_graph import Graph
+from .warrior_code import keeps
 
 KEY = "brook_leadership_journey"
 PLAN = "_ww_leadership_journeys"
@@ -57,6 +58,30 @@ def permitted(game, cat):
     return not hasattr(game, PLAN) or getattr(game, PROMOTING, None) is cat
 
 
+def council_choice(owner, group, game):
+    """Each adult backs the candidate they most trust to speak for the Clan."""
+    adults = [c for c in owner.all_cats.values() if member(c, group) and c.in_camp
+              and c.moons >= 12 and not shunned(c, group)]
+    choices = [c for c in adults if rank(c) in ("warrior", "deputy")
+               and eligible(c, group, game) and available(c, group, game)
+               and ordinary_successor(c, group, game)]
+    if not choices:
+        return None
+    votes = {c.ID: 0 for c in choices}
+    for voter in adults:
+        best = None
+        for cat in choices:
+            if cat is voter:
+                continue
+            bond = voter.relationships.get(cat.ID)
+            confidence = bond.trust * 2 + bond.respect + bond.like if bond else 0
+            if confidence > 0:
+                best = max(best or (), (confidence, cat.experience, cat.ID))
+        if best:
+            votes[best[-1]] += 1
+    return max(choices, key=lambda c: (votes[c.ID], rank(c) == "deputy", c.experience, c.ID))
+
+
 def begin(game, owner):
 
     plans = []
@@ -73,6 +98,8 @@ def begin(game, owner):
             and current_group(actor, game.clan) == group
         )
         candidate = actor if manual else official(owner, game.clan, group, "deputy")
+        if not manual and not keeps(game.clan, "successor"):
+            candidate = council_choice(owner, group, game)
         if eligible(candidate, group, game) and ordinary_successor(
             candidate, group, game
         ):
@@ -431,6 +458,9 @@ def finish(game, events, owner):
         if manual:
             if cat is not game.clan.your_cat or current_group(cat, game.clan) != group:
                 continue
+        elif not keeps(game.clan, "successor"):
+            if rank(cat) not in ("deputy", "warrior"):
+                continue
         elif (
             official(owner, game.clan, group, "deputy") is not cat
             or rank(cat) != "deputy"
@@ -438,10 +468,14 @@ def finish(game, events, owner):
             continue
         commit = (
             (lambda: events.perform_ceremonies(cat))
-            if group == FOUNDING_GROUP and not manual
+            if group == FOUNDING_GROUP and not manual and rank(cat) == "deputy"
             else (lambda: _promote_leader(cat, group, owner, game))
         )
-        attempt(cat, group, owner, game, commit)
+        if attempt(cat, group, owner, game, commit) and not manual and not keeps(game.clan, "successor"):
+            text = ("The Clan chose you to lead. Even the cats who spoke against you are waiting to hear your first words."
+                    if cat is game.clan.your_cat else
+                    f"One voice after another spoke up for {cat.name}. The Clan has its chosen leader.")
+            notice(cat, game, text, [cat], details=dict(outcome="council_choice"))
     leader = official(owner, game.clan, FOUNDING_GROUP, "leader")
     if leader is not None and rank(leader) == "leader":
         import i18n

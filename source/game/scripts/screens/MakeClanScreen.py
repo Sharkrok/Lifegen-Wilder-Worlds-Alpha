@@ -935,6 +935,8 @@ class MakeClanScreen(Screens):
             tab_rect = ui_scale(pygame.Rect((0, 0), (camp_info['button_width'], 30)))
             tab_rect.topright = ui_scale_offset((5, 180)) if int(camp_num) == 1 else ui_scale_offset((5, 5))
             self.tabs[f'tab{camp_num}'] = UISurfaceImageButton(tab_rect, f"screens.make_clan.{camp_info['camp_name']}", get_button_dict(ButtonStyles.VERTICAL_TAB, (camp_info['button_width'], 30)), object_id='@buttonstyles_vertical_tab', manager=MANAGER, anchors={'right': 'right', 'right_target': self.elements['art_frame'], 'top_target': self.tabs[f'tab{int(camp_num) - 1}']} if int(camp_num) > 1 else {'right': 'right', 'right_target': self.elements['art_frame']})
+            if camp_info['camp_name'] == 'camp_city':
+                self.tabs[f'tab{camp_num}'].set_tooltip('City is a Plains camp with urban wildlife. Twolegplace is a separate outsider region.')
         tab_num = 10
         # how many camp tabs u need
         for num in range(tab_num + 1):
@@ -1860,6 +1862,7 @@ class MakeClanScreen(Screens):
                         else:
                             next_acc = [accs[next_index]]
                         self.custom_cat.pelt.accessory = next_acc
+                        self.custom_cat.pelt.inventory = list(next_acc)
                 elif self.page == 3:
                     if self.current_selection == 'condition':
                         permanent_conditions = ['None', 'born without a leg', 'weak leg', 'twisted leg', 'born without a tail', 'paralyzed', 'raspy lungs', 'wasting disease', 'blind', 'one bad eye', 'failing eyesight', 'partial hearing loss', 'deaf', 'constant joint pain', 'seizure prone', 'allergies', 'persistent headaches']
@@ -2487,7 +2490,7 @@ class MakeClanScreen(Screens):
                     self.elements['acc_name'].kill()
                     del self.elements['acc_name']
                 if self.custom_cat.pelt.accessory:
-                    self.elements['acc_name'] = pygame_gui.elements.UITextBox(str(i18n.t(self.get_acc_name(self.custom_cat.pelt.accessory[0]), count=1)), ui_scale(pygame.Rect((269, 470), (262, 75))), object_id=get_text_box_theme('#text_box_30_horizcenter'), manager=MANAGER)
+                    self.elements['acc_name'] = pygame_gui.elements.UITextBox(str(i18n.t(self.get_acc_name(self.custom_cat.pelt.accessory[0]), count=1)) + '<br><i>Your first nest keepsake</i>', ui_scale(pygame.Rect((269, 470), (262, 75))), object_id=get_text_box_theme('#text_box_30_horizcenter'), manager=MANAGER)
         elif self.page == 3:
             if self.current_selection == 'condition':
                 if 'condition_name' in self.elements:
@@ -2798,6 +2801,7 @@ class MakeClanScreen(Screens):
         # TODO: prefix-only names are fucked
         game.clan = Clan(name=clan_name, displayname=displayname, leader=self.leader, deputy=self.deputy, medicine_cat=self.med_cat, biome=self.biome_selected, camp_bg=convert_camp if self.social == CatSocial.CLANCAT else 'camp1', rogue_group_bg=convert_camp if self.social == CatSocial.ROGUE else 'camp1', loner_group_bg=convert_camp if self.social == CatSocial.LONER else 'camp1', household_bg=convert_camp if self.social == CatSocial.KITTYPET else 'camp1', no_group_bg=convert_camp if self.social is None else 'camp1', symbol=self.symbol_selected, game_mode='expanded', starting_members=self.members, starting_season=self.selected_season, your_cat=self.your_cat, clan_age=self.clan_age)
         _ww_starting_preferences.bind(game.clan, getattr(self, '_ww_play_preferences', _ww_starting_preferences.defaults()))
+        game.clan.ww_warrior_code = getattr(self, 'ww_warrior_code', None)
         game.clan.your_cat._ww_littermates = getattr(self, '_ww_littermates', None)
         game.clan.your_cat._ww_background = getattr(self, '_ww_background', 'random')
         game.clan.your_cat.moons = -1

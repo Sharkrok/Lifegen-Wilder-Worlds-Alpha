@@ -577,10 +577,15 @@ def deputy_check(game, owner, rng, native):
     if current_group(game.clan.your_cat, game.clan) != "1":
         return None
     from .leadership_journey import savepoint
-    from .deputy_appointments import vacancy
+    from .deputy_appointments import appoint, consulting, vacancy
+    from .warrior_code import keeps
 
     if not vacancy(owner, game, "1"):
         return native()
+    if not keeps(game.clan, "mentor"):
+        return appoint(owner, game, "1", rng=rng)
+    if consulting(owner, game, "1"):
+        return None
     with savepoint(owner, game, rng):
         before, world = game.clan.deputy, game.clan
         feed_start = len(game.cur_events_list)

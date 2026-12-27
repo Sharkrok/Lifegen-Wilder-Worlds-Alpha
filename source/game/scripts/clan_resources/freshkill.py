@@ -216,6 +216,8 @@ class FreshkillPile:
         self.update_nutrition(cats_to_feed)
         self.is_manual_feeding = is_manual_feeding
         self.fed_kits, self.queens = self._find_kitten_and_queen(cats_to_feed)
+        from expansions.beyond_the_borders.residence_feeding import first_share
+        first_share(self, cats_to_feed, game)
         # PRIORITIES
         if get_clan_setting('sick_injured_first'):
             self._feed_sick_injured(cats_to_feed)
