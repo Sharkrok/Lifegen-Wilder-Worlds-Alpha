@@ -502,19 +502,7 @@ def active(
     )
 
 
-def seated_cat(cat, face_left):
-    """Project a sitting pose without changing the cat or its cached sprite."""
-    from copy import copy
-
-    guest = copy(cat)
-    guest.pelt = copy(cat.pelt)
-    # The long-haired sitting pose looks left. The short-haired one looks right.
-    long_fur = cat.pelt.length == "long"
-    pose = "adult_long0" if long_fur else "adult_short1"
-    guest.pelt.cat_sprites = dict(cat.pelt.cat_sprites, adult=pose, newborn=pose)
-    guest.pelt.reverse = face_left != long_fur
-    guest.pelt.paralyzed = False
-    return guest
+from wilder_worlds_core.nest_art import seated_cat
 
 
 def sprite(scene, container, cat, x, y, size=45, *, seated_left=None):
@@ -549,7 +537,9 @@ def sprite(scene, container, cat, x, y, size=45, *, seated_left=None):
         mask = pygame.transform.scale(image, rect.size)
     tooltip = escape(str(cat.name))
     if seated_left is not None:
-        tooltip = f"{tooltip} (ID {escape(str(cat.ID))})" if scene["hover_names"] else None
+        from wilder_worlds_core.play_options import sprite_tip
+
+        tooltip = sprite_tip(cat, escape(scene["thoughts"].get(cat.ID, "")), names=scene["hover_names"])
     button = UISpriteButton(
         rect,
         image,
@@ -625,7 +615,11 @@ def island_view(game, scene):
     from .gathering_evening import evening, places
 
     player = game.clan.your_cat
-    placements = places(report, player, evening(player, report), Cat)
+    from .gathering_thoughts import thoughts
+
+    seat = evening(player, report)
+    placements = places(report, player, seat, Cat)
+    scene["thoughts"] = thoughts(report, placements, seat, Cat)
     image = fourtrees_background(
         load_image(f"resources/images/ww_locations/{VENUE}.png"), placements
     )

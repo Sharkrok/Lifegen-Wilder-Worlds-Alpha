@@ -422,7 +422,7 @@ class JoiningWindow(QPRWindow):
                     task["passed"] for task in trial["tasks"][:2]
                 ):
                     lines += [
-                        "Two trials passed. Passing the third guarantees a place, but there’s a risk of injury. Asking now costs a little respect, and the leader might say no."
+                        "You’ve passed twice. The code asks for three tasks. Asking for an exception costs respect and risks refusal."
                     ]
                     self.button(
                         (300, 400, 260, 30), "Ask the leader now", "skip_third"
@@ -505,6 +505,10 @@ class JoiningWindow(QPRWindow):
     def request_buttons(self, game, actor, pair, lines):
         from .joining_requests import destinations
 
+        from wilder_worlds_core.warrior_code import keeps
+        if not keeps(game.clan, "transfer"):
+            lines.append("Your Warrior Code has no joining trials. You can stay together across the border.")
+            return
         choices = destinations(pair, actor, self.subject, game.clan.age)
         if not pair["revealed"] and (pair.get("ww_weekly_meeting") or {}).get("keep_private") == actor.ID:
             lines.append(f"You promised {self.subject.name} to keep this quiet. Revealing your bond or asking to move will break that promise.")

@@ -47,6 +47,26 @@ def open_profile(game, screen, scene, identifier):
     screen.change_screen(GameScreen.PROFILE)
 
 
+def family_waiting(screen, game):
+    if "interwoven-fates" not in getattr(getattr(game, "_wilder_worlds_runtime", None), "selected", ()):
+        return False
+    from scripts.cat.cats import Cat
+    from expansions.interwoven_fates.family_plans import gathering_aside
+
+    return gathering_aside(game.clan.your_cat, screen.the_cat, Cat, game) is not None
+
+
+def open_family(screen, game, resume=None):
+    if not family_waiting(screen, game) and not (resume and resume.get("reply_to")):
+        return
+    from expansions.interwoven_fates.parentage_ui import ParentageWindow
+
+    close(screen)
+    screen._echoes_family = ParentageWindow(
+        game.clan.your_cat, gathering_partner=screen.the_cat, resume=resume
+    )
+
+
 def buttons(screen, game):
     report = context(game)
     if report is None:
@@ -81,7 +101,9 @@ def buttons(screen, game):
         if button:
             button.enable() if available(
                 report, game.clan.your_cat, cat, action
-            ) or (action == "talk" and available(report, game.clan.your_cat, cat, "moment")) else button.disable()
+            ) or (action == "talk" and (
+                available(report, game.clan.your_cat, cat, "moment") or family_waiting(screen, game)
+            )) else button.disable()
     from pygame_gui.elements import UIButton
 
     allowed = [getattr(screen, key, None) for key in READ_BUTTONS]
@@ -97,6 +119,10 @@ def buttons(screen, game):
 
 
 def close(screen):
+    family = getattr(screen, "_echoes_family", None)
+    if family is not None:
+        family.close()
+    screen._echoes_family = None
     window = getattr(screen, "_echoes_conversation", None)
     if window and window.alive():
         window.kill()
@@ -133,6 +159,8 @@ def show_topics(screen, report, game, page=0, incident=None):
     else:
         message = f"Talk to {target.name}"
         choices = [("look|" + key, story[0]) for key, story in scenes.items()]
+        if family_waiting(screen, game):
+            choices.insert(0, ("family", "Family secrets"))
         options = topics(report, player, target, owner=Cat, game=game)
         if not options and available(report, player, target, "talk"):
             options = {"": "Ask how they’re doing"}
@@ -161,23 +189,33 @@ def show_topics(screen, report, game, page=0, incident=None):
 
 def show_conversation(screen, row):
     from html import escape
+    from scripts.game_structure import game
     from .native_ui import gv_button, gv_text, gv_window
 
     close(screen)
-    window = gv_window((170, 210, 460, 260), "At the Gathering", dismissible=True)
+    waiting = family_waiting(screen, game)
+    height = 324 if waiting else 260
+    window = gv_window((170, (680 - height) // 2, 460, height), "At the Gathering", dismissible=True)
     screen._echoes_conversation = window
     screen._echoes_conversation_row = row
     message = escape(row["text"] + row.get("aside", ""))
     if row.get("friend_visit"):
-        from scripts.game_structure import game
+        from expansions.interwoven_fates.weekly_meetings import visit_menu
 
-        menu = ("Clan activities" if "the-warriors-path" in game._wilder_worlds_runtime.selected
-                else "Private visits")
-        message += f"<br><br>Choose dusk or night in {menu} when you're both free."
+        message += f"<br><br>Back in camp, open {visit_menu(game)}. Choose dusk or night when you’re both free."
     screen._echoes_conversation_body = gv_text(
         window, (15, 45, 430, 135), message
     )
-    screen._echoes_conversation_ok = gv_button(window, (155, 188, 150, 30), "Continue")
+    if waiting:
+        gv_text(window, (15, 182, 430, 64),
+                "You have a moment alone. You can also return through Talk before the Gathering ends.", True)
+        screen._echoes_topic_target = screen.the_cat
+        screen._echoes_topic_buttons = {
+            gv_button(window, (38, 252, 184, 30), "Family secrets"): "family"
+        }
+        screen._echoes_conversation_ok = gv_button(window, (238, 252, 184, 30), "Continue")
+    else:
+        screen._echoes_conversation_ok = gv_button(window, (155, 188, 150, 30), "Continue")
 
 
 def capture_display(screen, game):
@@ -194,8 +232,11 @@ def capture_display(screen, game):
     if window is not None and window.alive():
         scrollbar = screen._echoes_conversation_body.scroll_bar
         state["conversation"] = screen._echoes_conversation_row
-        state["topics"] = bool(getattr(screen, "_echoes_topic_buttons", None))
+        state["topics"] = screen._echoes_conversation_row is None
         state["scroll"] = scrollbar.start_percentage if scrollbar is not None else 0
+    family = getattr(screen, "_echoes_family", None)
+    if family is not None and family.admit_frame():
+        state["family"] = family.capture_display()
     return state
 
 
@@ -213,6 +254,9 @@ def restore_display(screen, game, state):
         screen.toggle_history_tab(sub_tab_switch=True)
     elif tab in ("relations",) and screen.open_tab != tab:
         getattr(screen, f"toggle_{tab}_tab")()
+    if "family" in state:
+        open_family(screen, game, state["family"])
+        return
     if state.get("topics"):
         show_topics(screen, report, game)
         return
@@ -240,8 +284,8 @@ def _after_conversation(screen, game, row):
     from wilder_worlds_core.services import optional_callback
 
     contact = optional_callback(game, "native.social.family.contact")
-    if contact and contact(game.clan.your_cat, screen.the_cat, game, Cat, "Gathering"):
-        row = dict(row, text=row["text"] + "\n\nYou have a moment alone. Open Family secrets on your profile this week to talk.")
+    if contact:
+        contact(game.clan.your_cat, screen.the_cat, game, Cat, "Gathering")
     show_conversation(screen, row)
 
 
@@ -258,6 +302,16 @@ def handle(screen, event, game):
         and event.key == pygame.K_ESCAPE
         and game_setting_get("keybinds")
     )
+    family = getattr(screen, "_echoes_family", None)
+    if family is not None:
+        if escape:
+            family.close()
+        else:
+            family.handle(event)
+        if not family.window.alive():
+            screen._echoes_family = None
+            buttons(screen, game)
+        return True
     window = getattr(screen, "_echoes_conversation", None)
     if window is not None and window.alive():
         if escape:
@@ -271,6 +325,9 @@ def handle(screen, event, game):
                 close(screen)
             elif action:
                 target = screen._echoes_topic_target
+                if target is screen.the_cat and action == "family":
+                    open_family(screen, game)
+                    return True
                 if target is screen.the_cat and action.startswith(("page|", "look|")):
                     kind, key = action.split("|")
                     return show_topics(screen, report, game, int(key) if kind == "page" else 0,

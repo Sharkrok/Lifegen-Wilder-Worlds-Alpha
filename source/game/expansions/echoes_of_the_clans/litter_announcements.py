@@ -120,6 +120,9 @@ def collect(owner, game, current, old, moon, announced):
             continue
         cat = owner.fetch_cat(identifier)
         entry = history(cat)
+        origin = entry.get("brook_stolen_origin") or {}
+        if origin.get("cover") and not origin.get("recovered"):
+            continue
         transfer = border_arrival(entry.get(ARRIVAL), now["group"], identifier, moon)
         if transfer is not None:
             litter = f"border|{transfer['origin']}|{transfer['members'][0]}|{transfer['moon']}"

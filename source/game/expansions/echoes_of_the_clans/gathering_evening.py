@@ -3,7 +3,8 @@ from html import escape
 from random import Random
 
 from dialogue.voices import temperament
-from wilder_worlds_core.services import history_beginning
+from wilder_worlds_core.death_knowledge import subject
+from wilder_worlds_core.services import history_beginning, rank
 from . import clearing
 from .roster_groups import living
 from .island import clustered, layout, open_seat
@@ -214,7 +215,20 @@ CLOSE = {
 }
 
 
-def speak_news(facts, voice, rng):
+def kit_vigils(report, owner, group):
+    # Announcements merge identical text. Keep namesakes neutral unless
+    # every death with that name in the speaking Clan was a kit.
+    kits = {}
+    for fact in report.get("facts", ()):
+        if fact.get("group") != group or not (identifier := subject(fact)):
+            continue
+        cat = owner.all_cats.get(identifier)
+        text = fact["text"]
+        kits[text] = kits.get(text, True) and cat is not None and rank(cat) in ("newborn", "kitten")
+    return {text for text, young in kits.items() if young}
+
+
+def speak_news(facts, voice, rng, kit_losses=()):
     """Only put an announcement in a leader's mouth when we know what it means."""
     import re
 
@@ -222,8 +236,16 @@ def speak_news(facts, voice, rng):
     for text in facts:
         if text.endswith(" has died."):
             cat = text.removesuffix(" has died.")
+            if text in kit_losses:
+                lines.append(rng.choice((
+                    f"“We sat vigil for {cat} this moon. I wish I could have brought that little one here someday.”",
+                    f"“We lost a kit this moon.” A long pause follows. “I’d like you all to hear the name. {cat}.”",
+                    f"“{cat} died before ever seeing a Gathering. Will you sit in silence with us for a moment?” "
+                    "One by one, the cats around you bow their heads.",
+                )))
+                continue
             lines.append(rng.choice((
-                f"“We sat vigil for {cat} this moon. I know some of you will miss that familiar face here, too.”",
+                f"“We sat vigil for {cat} this moon. Our camp feels quieter without them.”",
                 f"“I’m sorry to tell you that {cat} has died.” For a moment, even the apprentices fall quiet.",
                 f"“We’ve lost {cat}.” The name travels in low voices from one end of the clearing to the other.",
             )))
@@ -273,9 +295,15 @@ def speech(report, owner, lineup, index, facts):
         facts = sorted(facts, key=lambda s: not any(k in s.lower() for k in ("border", "patrol", "war")))
     prior = sum(style(owner.all_cats.get(s["id"])) == voice for _, s in lineup[:index])
     body = [intro]
-    if prior < len(OPEN[voice]) and (facts or voice not in ("plain", "blunt")):
+    appeals = {row["text"] for row in report.get("facts", ())
+               if row.get("group") == group and row.get("key", "").startswith("missing|")}
+    mourning = any(text.endswith(" has died.") for text in facts)
+    if appeals.intersection(facts):
+        body.append(f"{name} draws a breath. “Before I say anything else, I need your help.”")
+        facts = sorted(facts, key=lambda text: text not in appeals)
+    elif not mourning and prior < len(OPEN[voice]) and (facts or voice not in ("plain", "blunt")):
         body.append(OPEN[voice][(report["moon"] + prior) % len(OPEN[voice])])
-    words = speak_news(facts, voice, rng)
+    words = speak_news(facts, voice, rng, kit_vigils(report, owner, group))
     body.extend(words)
     if words and any("medicine cats are out" in s for s in words):
         body.append(("Two medicine cats exchange a glance. One tilts an ear towards the edge of the clearing."
@@ -294,17 +322,21 @@ def speech(report, owner, lineup, index, facts):
             )[(report["moon"] + prior) % 4],
         }[voice])
     if index + 1 == len(lineup):
-        body.extend([f"{name} looks from one leader to the next. No one steps forward.", CLOSE[voice],
+        farewell = CLOSE["quiet"] if mourning and voice in ("wry", "hostile") else CLOSE[voice]
+        body.extend([f"{name} looks from one leader to the next. No one steps forward.", farewell,
                      "Cats rise around you, stretching stiff legs. Above the scrape of paws you hear patrolmates calling to one another."])
     else:
         nxt = lineup[index + 1][1]["name"]
-        body.append((
-            f"“{nxt}, what news do you bring?”",
-            f"{name} steps aside with a nod to {nxt}.",
-            f"The tip of {nxt}’s tail flicks impatiently. At last, {name} makes room.",
-            f"“I believe {nxt} wanted to speak.”",
-            f"Before the murmurs have died away, {nxt} is on the move.",
-        )[turn % 5])
+        if mourning:
+            body.append(f"{nxt} waits for a nod from {name} before speaking.")
+        else:
+            body.append((
+                f"“{nxt}, what news do you bring?”",
+                f"{name} steps aside with a nod to {nxt}.",
+                f"The tip of {nxt}’s tail flicks impatiently. At last, {name} makes room.",
+                f"“I believe {nxt} wanted to speak.”",
+                f"Before the murmurs have died away, {nxt} is on the move.",
+            )[turn % 5])
     return "<br><br>".join(map(escape, body))
 
 

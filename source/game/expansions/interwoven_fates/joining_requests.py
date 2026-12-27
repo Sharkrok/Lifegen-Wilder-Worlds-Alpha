@@ -153,6 +153,9 @@ def _request(
         player_pair=player_pair,
         allow_new_bond=True,
     )
+    from wilder_worlds_core.warrior_code import keeps
+    if not keeps(game.clan, 'transfer'):
+        return dict(status='request_unavailable')
     if not isinstance(destination, str) or destination not in destinations(
         pair, first, second, game.clan.age
     ):

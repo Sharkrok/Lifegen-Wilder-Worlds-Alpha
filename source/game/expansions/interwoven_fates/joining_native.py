@@ -221,6 +221,12 @@ def _verdict(leader, incoming, trial):
     return f'{leader.name} turns to {incoming.name}. “{words}”'
 
 
+def _requires_three(game, leader):
+    from wilder_worlds_core.warrior_code import keeps
+    return (keeps(game.clan, "transfer")
+            and getattr(getattr(leader, "personality", None), "lawfulness", 8) >= 8)
+
+
 def _judge(game, pair, first, second, incoming, leader, rng, *, skip_third):
     opinion = _relation(leader, incoming)
     result = transitions.judge(
@@ -230,6 +236,7 @@ def _judge(game, pair, first, second, incoming, leader, rng, *, skip_third):
         trust=opinion.trust,
         rng=rng,
         skip_third=skip_third,
+        enforce_three=_requires_three(game, leader),
     )
     if result["status"] != "judged":
         return result
@@ -262,6 +269,12 @@ def _judge(game, pair, first, second, incoming, leader, rng, *, skip_third):
         )
     approved, passes = trial["approved"], trial["passes"]
     text = _verdict(leader, incoming, trial)
+    if approved and passes < 3:
+        from wilder_worlds_core.warrior_code import incident
+        reason = f"{leader.name} waived a joining trial for {incoming.name}."
+        incident(leader, trial["destination"], "transfer", reason, game,
+                 [first, second], public=True)
+        text += " “I’ll answer to the Clan for making an exception.”"
     applicant_changes, leader_changes = (
         ({"trust": 4, "comfort": 4}, {"like": 3, "respect": 3})
         if approved

@@ -55,7 +55,7 @@ def _record_pause(game, cats, incoming, status, rng):
         )
 
 
-def action(pair, beginning, moon, *, player_pair, trait, rng, opportunity_current=None):
+def action(pair, beginning, moon, *, player_pair, trait, rng, opportunity_current=None, allow_early=True):
 
     if pair.get("stage") == "ended":
         return "none"
@@ -82,7 +82,7 @@ def action(pair, beginning, moon, *, player_pair, trait, rng, opportunity_curren
     if not player_pair and joining_trials._draw(rng) < 0.55:
         if trial["next"] == 3:
             return "judge"
-        if trial["next"] == 2 and all(task["passed"] for task in trial["tasks"][:2]):
+        if allow_early and trial["next"] == 2 and all(task["passed"] for task in trial["tasks"][:2]):
             cautious = str(trait).lower() in ("cowardly", "careful", "meek", "nervous")
             if joining_trials._draw(rng) < (0.60 if cautious else 0.20):
                 return "skip_third"
@@ -93,6 +93,7 @@ def _advance(game, *, rng):
     from scripts.cat.cats import Cat
     from scripts.clan_package.settings import get_clan_setting
     from .native import tick
+    from wilder_worlds_core.warrior_code import keeps
 
     if get_clan_setting("auto trial", default=True) is not True:
         return []
@@ -154,6 +155,7 @@ def _advance(game, *, rng):
                     incoming.history.beginning,
                     game.clan.age,
                     player_pair=player_pair,
+                    allow_early=not keeps(game.clan, 'transfer'),
                     trait=incoming.personality.trait,
                     rng=rng,
                     opportunity_current=opportunities.current(game, pair) is not None

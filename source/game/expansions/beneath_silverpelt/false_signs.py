@@ -279,9 +279,14 @@ def remember(row, actor, relative, game, now, kind, text, touch, *, public=False
     ):
         from scripts.event_class import Single_Event
 
-        game.cur_events_list.append(
-            Single_Event(text, ["relation", "misc"], [actor.ID, relative.ID])
-        )
+        event = Single_Event(text, ["relation", "misc"], [actor.ID, relative.ID])
+        if kind == "Private family invitation":
+            from wilder_worlds_core.event_records import weekly_prompt
+
+            event.text += ("<br><i>On your profile, open History, Cat records, then What you know. "
+                           "Choose Private family plans before the next moon.</i>")
+            weekly_prompt(event, player.ID, now.tick, f"family:{row['id']}", text)
+        game.cur_events_list.append(event)
 
 
 def cultivate(row, actor, relative, game, now, touch):
@@ -383,7 +388,7 @@ def invite(row, who, kind, actor, relative, game, now, touch):
         game,
         now,
         "Private family invitation",
-        f"{other.name} wants a private word. You can answer in What you know on your profile.",
+        f"{other.name} asks to speak with you in private.",
         touch,
     )
 
@@ -572,6 +577,10 @@ def respond(owner, game, expected, uid, accept, rng, *, get_saved, set_saved):
             else:
                 raise ValueError("The invitation is no longer available.")
             state.extra = dict(state.extra, **{KEY: value})
+    from wilder_worlds_core.event_records import finish_prompt
+
+    finish_prompt(game, game.clan.your_cat.ID, now.tick, f"family:{uid}",
+                  "You answered the invitation to talk in private.")
     return True
 
 

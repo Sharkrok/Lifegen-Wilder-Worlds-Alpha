@@ -89,4 +89,6 @@ def finish(owner, game, identifier, *, expected_clan, expected_tick):
         from .optional_stories import meeting
 
         meeting(owner, game, report)
+        from wilder_worlds_core.warrior_code import at_gathering
+        at_gathering(owner, game, report)
     return report

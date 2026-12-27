@@ -113,7 +113,7 @@ def attempt(
     )
 
 
-def judge(pair, moon, *, like, trust, rng, skip_third=False):
+def judge(pair, moon, *, like, trust, rng, skip_third=False, enforce_three=False):
 
     trial = _trial(pair, moon)
     if pair.get("stage") == "ended":
@@ -136,6 +136,8 @@ def judge(pair, moon, *, like, trust, rng, skip_third=False):
     verdict = rules.judgment(
         sum(task["passed"] for task in trial["tasks"]), like, trust, rng
     )
+    if enforce_three and verdict["passes"] < 3:
+        verdict.update(approved=False, judgement_chance=0.0)
     updated = deepcopy(pair)
     trial = updated["trials"]
     if skip_third:
