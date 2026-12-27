@@ -715,6 +715,8 @@ class ProfileScreen(Screens):
         self.profile_elements['cat_thought'] = UITextBoxTweaked(_ww_spirit_presence.MESSAGE if _ww_spirit_presence.unavailable(self.the_cat) else _ww_current_thought_names(_ww_leader_privacy.thought(self.the_cat, game), Cat.all_cats), ui_scale(pygame.Rect((0, 96), (518, 49))), wrap_to_height=False, object_id=get_text_box_theme('#text_box_26_horizcenter'), manager=MANAGER, anchors={'centerx': 'centerx'})
         from wilder_worlds_core.profile_panels import build as _ww_panels
         _ww_panels(self, game, Cat, get_text_box_theme)
+        from wilder_worlds_core.nest_art import profile as nest_profile
+        nest_profile(self, game)
         if get_clan_setting('backgrounds'):
             # Set the cat backgrounds.
             self.profile_elements['backgrounds'] = pygame_gui.elements.UIImage(ui_scale(pygame.Rect((6, 190), (240, 210))), pygame.transform.scale(sprites.get_platform(biome=game.clan.override_biome if game.clan.override_biome else game.clan.biome, season=game.clan.current_season, show_nest=self.the_cat.age == 'newborn' or self.the_cat.not_working(), group=self.the_cat.status.group), ui_scale_dimensions((240, 210))), manager=MANAGER)
@@ -1259,7 +1261,8 @@ class ProfileScreen(Screens):
         output = ''
         if self.open_sub_tab == 'life events':
             # start our history with the backstory, since all cats get one
-            life_history = [str(self.get_backstory_text())]
+            from wilder_worlds_core.ancestor_lives import life as ancestor_life
+            life_history = [ancestor_life(self.the_cat) or str(self.get_backstory_text())]
             # now get apprenticeship history and add that if any exists
             app_history = self.get_apprenticeship_text()
             if app_history:
@@ -2457,7 +2460,7 @@ class ProfileScreen(Screens):
         """
         from expansions.echoes_and_embers.stolen_kits import background
         from html import escape
-        text = background(self.the_cat)
+        text = background(self.the_cat, game.clan.your_cat)
         return escape(text) if text is not None else self._ww_before_stolen_background()
 from integration.core_features.abilities_ui import install as _ww_core_abilities_ui
 _ww_core_abilities_ui(ProfileScreen)

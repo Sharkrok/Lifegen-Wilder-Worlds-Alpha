@@ -1,4 +1,4 @@
-"""Browse, preview and equip the accessories available to a cat."""
+"""Preview poses, wear accessories and arrange nest keepsakes."""
 
 from functools import wraps
 from html import escape
@@ -30,9 +30,13 @@ def accessory_slots(sprites, collars):
     return slots
 
 
-def accessory_plan(worn, item, slots, scars):
+def accessory_plan(worn, item, slots, scars, cat=None):
+    from .cosmetic_inventory import can_wear, nursery_age
+
     if item in worn:
         return tuple(value for value in worn if value != item), "Take off and keep in your inventory."
+    if not can_wear(nursery_age(cat), item):
+        return None, "Too big to wear yet. Choose Nest to keep it by your paws."
     position = slots.get(item)
     if position == "tail" and {"NOTAIL", "HALFTAIL"}.intersection(scars):
         return None, "This cat can’t wear a tail accessory."
@@ -42,6 +46,40 @@ def accessory_plan(worn, item, slots, scars):
     if keep != tuple(worn):
         return keep + (item,), f"Swap the {position} accessory. You’ll keep both items."
     return keep + (item,), "Wear this accessory."
+
+
+def keepsake_icon(projected, item, icon_rect, stage="adult"):
+    import pygame
+    from scripts.cat.sprites.display_sprites import generate_sprite
+
+    icon = generate_sprite(projected, life_state=stage, disable_sick_sprite=True,
+                           only_accessory=True, accessory_to_render=item)
+    visible = icon.get_bounding_rect()
+    tile_image = pygame.Surface(icon_rect.size, pygame.SRCALPHA)
+    if visible.width and visible.height:
+        crop = icon.subsurface(visible)
+        factor = min((icon_rect.width * 0.75) / visible.width,
+                     (icon_rect.height * 0.75) / visible.height)
+        size = (max(1, round(visible.width * factor)), max(1, round(visible.height * factor)))
+        thumb = pygame.transform.scale(crop, size)
+        tile_image.blit(thumb, thumb.get_rect(center=tile_image.get_rect().center))
+    return tile_image
+
+
+def tile_caption(font, text, width):
+    """Wrap to two lines, leaving the full name on the tooltip."""
+    first, rest = "", text.split()
+    while rest and font.size((first + " " + rest[0]).strip())[0] <= width:
+        first = (first + " " + rest.pop(0)).strip()
+    second = " ".join(rest)
+    if font.size(second)[0] > width:
+        while second and font.size(second + "...")[0] > width:
+            second = second[:-1]
+        second = second.rstrip() + "..."
+    return [font.render(line, False, "#231c12") for line in (first, second) if line]
+
+
+ADULT_STAGES = ("young adult", "adult", "senior adult")
 
 
 class Wardrobe:
@@ -118,8 +156,9 @@ class Wardrobe:
         self.reaction = None
         self.reaction_started = 0
         self.reaction_position = (136, 5)
-        self.note = ui.text(self.preview_panel, (10, 407, 274, 45), "Pose and life stage are previews only.",
-                            small=True, centered=True)
+        self.note = ui.text(self.preview_panel, (10, 279, 274, 40), "", small=True, centered=True)
+        self.reset_pose = ui.button(self.preview_panel, (24, 407, 246, 34), "Reset pose",
+                                    tooltip="Return to this cat’s saved pose for the displayed age.")
         self.refresh_access()
         self.draw()
 
@@ -167,10 +206,33 @@ class Wardrobe:
         original = cat.pelt.cat_sprites.get(self.stage)
         if self.pose not in poses:
             self.pose = original if original in poses else poses[0]
-        # Pose selection is only a rendering override on the copied pelt.
+        # Browsing stays on a copy until the player explicitly applies a pose.
         cat.pelt.cat_sprites[self.stage] = self.pose
         cat.pelt.paralyzed = False
         return cat
+
+    def save(self):
+        from scripts.game_structure.game.switches import Switch, switch_get_value, switch_set_value
+
+        pelt = self.cat.pelt
+        if self.stage not in self.stages or self.pose not in self.poses():
+            return
+        if pelt.cat_sprites.get(self.stage) == self.pose:
+            self.save_button.save_game(self.screen)
+            return
+        # The save stores a single sprite for all three adult ages.
+        stages = ADULT_STAGES if self.stage in ADULT_STAGES else (self.stage,)
+        original = pelt.cat_sprites
+        pelt.cat_sprites = {**original, **dict.fromkeys(stages, self.pose)}
+        pelt.rebuild_sprite = True
+        switch_set_value(Switch.saved_clan, False)
+        try:
+            self.save_button.save_game(self.screen)
+        finally:
+            if not switch_get_value(Switch.saved_clan):
+                pelt.cat_sprites = original
+                pelt.rebuild_sprite = True
+        self.draw_preview()
 
     def draw_preview(self):
         import pygame
@@ -197,16 +259,29 @@ class Wardrobe:
         self.stage_label.set_text(escape(self.stage.title()))
         poses = self.poses()
         self.pose_label.set_text(f"Pose {poses.index(self.pose) + 1} / {len(poses)}")
+        current = self.cat.pelt.cat_sprites.get(self.stage) == self.pose
+        scope = "all adult ages" if self.stage in ADULT_STAGES else self.stage
+        self.note.set_text(("Saved pose" if current else "Save to keep this pose") + " · " + scope)
+        if current:
+            self.reset_pose.disable()
+        else:
+            self.reset_pose.enable()
         self.stage_down.enable() if self.stage != self.stages[0] else self.stage_down.disable()
         self.stage_up.enable() if self.stage != self.stages[-1] else self.stage_up.disable()
         for button in (self.pose_down, self.pose_up):
             button.enable() if len(poses) > 1 else button.disable()
         self.clear.enable() if self.cat.pelt.accessory else self.clear.disable()
         self.save_button.update_state()
+        if not current:
+            # A preview is local to Wardrobe, even when the Clan is already saved.
+            self.save_button.saved_state.hide()
+            self.save_button.unsaved_state.enable()
 
     def label(self, item):
         import i18n
 
+        if item == "ROAD RUNNER FEATHER":
+            return "Roadrunner feather"
         translated = str(i18n.t(f"cat.accessories.{item}", count=0))
         return (item.replace("_", " ").title() if translated.startswith("cat.accessories.") else translated.capitalize())
 
@@ -232,7 +307,6 @@ class Wardrobe:
     def draw_items(self):
         import pygame
         import pygame_gui
-        from scripts.cat.sprites.display_sprites import generate_sprite
         from scripts.game_structure.screen_settings import MANAGER
         from scripts.ui.scale import ui_scale
 
@@ -240,17 +314,21 @@ class Wardrobe:
             self.grid.kill()
         self.grid = ui.inset(self.items_panel, (5, 49, 412, 416))
         self.actions = {}
-        from .cosmetic_inventory import nest_capacity, nest_items
+        from .cosmetic_inventory import nest_capacity, nest_items, nursery_age
 
         shown = nest_items(self.cat)
-        full = len(shown) >= nest_capacity(self.cat)
-        count = f"{len(shown)}/{nest_capacity(self.cat)}"
+        capacity = nest_capacity(self.cat)
+        full = len(shown) >= capacity
+        count = f"{len(shown)}/{capacity}"
         self.nest.set_text("Done" if self.arranging else "Nest " + count)
         if self.arranging:
             hint = "Put one away to make room." if full else "Choose a keepsake."
             self.nest_hint.set_text(count + " · " + hint)
         else:
-            self.nest_hint.set_text("Choose items for this cat’s nest.")
+            hint = "Choose items for this cat’s nest."
+            if capacity == 1:
+                hint = "Your toy is in the nest." if full else "Choose Nest to set a toy aside."
+            self.nest_hint.set_text(hint)
         items = self.sorted_items()
         pages = max(1, ceil(len(items) / self.page_size))
         self.page = max(0, min(self.page, pages - 1))
@@ -265,22 +343,24 @@ class Wardrobe:
         from scripts.ui.scale import ui_scale_value
 
         worn_font = pygame.font.Font("resources/fonts/clangen.ttf", max(10, ui_scale_value(13)))
+        font_height = worn_font.get_linesize()
         for index, item in enumerate(items[self.page * self.page_size:(self.page + 1) * self.page_size]):
             x, y = 5 + (index % 4) * 102, 5 + (index // 4) * 102
             worn = item in self.cat.pelt.accessory
-            after, hint = accessory_plan(self.cat.pelt.accessory, item, self.slots, self.cat.pelt.scars)
+            after, hint = accessory_plan(self.cat.pelt.accessory, item, self.slots, self.cat.pelt.scars, self.cat)
             displayed = item in shown
             if self.arranging:
                 hint = "Put away" if displayed else "Place in nest"
                 after = () if displayed or not full else None
                 if after is None:
                     hint = "Put a keepsake away first."
-            elif displayed:
+            elif displayed and after is not None:
                 hint += " Wearing this removes it from the nest."
             marked = worn or displayed
             bounds = ui_scale(pygame.Rect(x, y, 98, 98))
             normal = "#a5ae72" if marked else "#b0a077"
             hovered = "#bcc688" if marked else "#c5b58b"
+            caption = tile_caption(worn_font, self.label(item), bounds.width - ui_scale_value(10))
             images = {}
             for state, fill in (("normal", normal), ("hovered", hovered),
                                 ("selected", hovered), ("disabled", "#999075")):
@@ -289,6 +369,11 @@ class Wardrobe:
                 border = "#38582c" if marked else "#493926"
                 border_width = max(1, round(bounds.width / 98 * (3 if marked else 1)))
                 pygame.draw.rect(surface, border, surface.get_rect(), border_width)
+                center = ui_scale_value(60 if marked else 68)
+                y_text = center - font_height * len(caption) // 2
+                for line in caption:
+                    surface.blit(line, ((bounds.width - line.get_width()) // 2, y_text))
+                    y_text += font_height
                 images[state] = surface
             if marked:
                 for surface in images.values():
@@ -311,25 +396,12 @@ class Wardrobe:
                 action.disable()
             self.actions[action] = item
             icon_rect = ui_scale(pygame.Rect(x + 19, y + 3, 60, 42))
-            icon = generate_sprite(projected, life_state=self.stage, disable_sick_sprite=True,
-                                   only_accessory=True, accessory_to_render=item)
-            visible = icon.get_bounding_rect()
-            tile_image = pygame.Surface(icon_rect.size, pygame.SRCALPHA)
-            if visible.width and visible.height:
-                crop = icon.subsurface(visible)
-                factor = min((icon_rect.width * 0.75) / visible.width,
-                             (icon_rect.height * 0.75) / visible.height)
-                size = (max(1, round(visible.width * factor)), max(1, round(visible.height * factor)))
-                thumb = pygame.transform.scale(crop, size)
-                tile_image.blit(thumb, thumb.get_rect(center=tile_image.get_rect().center))
+            stage = "adult" if nursery_age(self.cat) else self.stage
+            tile_image = keepsake_icon(projected, item, icon_rect, stage)
             picture = pygame_gui.elements.UIImage(icon_rect, tile_image, manager=MANAGER, container=self.grid)
             picture.disable()
-            label_bounds = (x + 3, y + 42, 92, 37) if marked else (x + 3, y + 46, 92, 51)
-            label = ui.text(self.grid, label_bounds, escape(self.label(item)), small=True, centered=True)
-            # The image and text are part of the clickable tile, so neither intercepts input.
-            for overlay in (picture, label):
-                overlay.check_hover = lambda *args, **kwargs: False
-                overlay.process_event = lambda *args, **kwargs: False
+            picture.check_hover = lambda *args, **kwargs: False
+            picture.process_event = lambda *args, **kwargs: False
 
     def draw(self):
         self.draw_preview()
@@ -350,7 +422,7 @@ class Wardrobe:
             return
         pelt = self.cat.pelt
         newly_worn = item not in pelt.accessory
-        after, _ = accessory_plan(pelt.accessory, item, self.slots, pelt.scars)
+        after, _ = accessory_plan(pelt.accessory, item, self.slots, pelt.scars, self.cat)
         if after is None:
             return
         from .cosmetic_inventory import set_equipped
@@ -497,9 +569,12 @@ class Wardrobe:
             if button is self.back:
                 self.screen.change_screen(GameScreen.PROFILE)
             elif button is self.save_button.unsaved_state and button.is_enabled:
-                self.save_button.save_game(self.screen)
+                self.save()
             elif button is self.access:
                 self.toggle_access()
+            elif button is self.reset_pose:
+                self.pose = None
+                self.draw()
             elif button in (self.stage_down, self.stage_up):
                 self.stage = self.stages[max(0, min(len(self.stages) - 1,
                     self.stages.index(self.stage) + (1 if button is self.stage_up else -1)))]

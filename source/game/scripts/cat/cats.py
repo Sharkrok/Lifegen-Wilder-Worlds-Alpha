@@ -273,6 +273,9 @@ class Cat:
             from wilder_worlds_core.kittypet_collars import pet as _ww_is_pet, prepare as _ww_collar_prepare
             if _ww_is_pet(self):
                 _ww_collar_prepare(self)
+            if self.moons < 6:
+                from wilder_worlds_core.cosmetic_inventory import put_aside
+                put_aside(self)
 
     def init_faded(self, ID, status, prefix, suffix, moons, **kwargs):
         """Perform faded-specific initialization
@@ -921,7 +924,7 @@ class Cat:
         :param history_dir: Directory to save cat's history to
         :type history_dir: str
         """
-        if not os.path.exists(history_dir):
+        if save_file is None and not os.path.exists(history_dir):
             os.makedirs(history_dir)
         history_dict = self.history.make_dict()
         (save_file or safe_save)(f'{history_dir}/{self.ID}_history.json', history_dict)

@@ -6,10 +6,52 @@ CATALOGUE_KEY = 'ww_wardrobe_catalogue'
 NEST_KEY = 'ww_nest_keepsakes'
 
 
+KIT_LEAVES = frozenset(("MINTLEAF", "SINGULARCLOVER"))
+
+
+def nursery_age(cat):
+    moons = getattr(cat, "moons", None)
+    if moons is not None and moons < 6:
+        return "newborn" if moons <= 0 else "kitten"
+    role = str(getattr(getattr(cat, "status", None), "rank", ""))
+    return role if role in ("kitten", "newborn") else None
+
+
+def can_wear(stage, item):
+    return stage not in ("newborn", "kitten") or (stage == "kitten" and item in KIT_LEAVES)
+
+
+def put_aside(cat, *, starting=False):
+    """Keep ownership even when an outfit is too big for its wearer."""
+    pelt = getattr(cat, "pelt", None)
+    stage = nursery_age(cat)
+    if not stage or not pelt or not getattr(pelt, "accessory", ()):
+        return
+    owned = ensure_owned(cat)
+    saved = [item for item in pelt.accessory if starting or not can_wear(stage, item)]
+    if not saved:
+        return
+    pelt.accessory = tuple(item for item in pelt.accessory if item not in saved)
+    cat._ww_wardrobe_borrowed = tuple(i for i in borrowed_items(cat) if i in pelt.accessory)
+    pelt.rebuild_sprite = True
+    if not nest_items(cat):
+        first = next((i for i in saved if i in owned), None)
+        if first is not None:
+            cat._ww_nest = (first,)
+
+
 def nest_capacity(cat):
     from .services import rank
 
-    return 6 if rank(cat) == "leader" else 3
+    # An early apprentice has moved dens but still wears a kit-sized outfit.
+    role = rank(cat) if getattr(cat, "status", None) else ""
+    if role.endswith("apprentice"):
+        return 2
+    if nursery_age(cat):
+        return 1
+    if role in ("loner", "rogue", "kittypet") and getattr(cat, "moons", 12) < 12:
+        return 2
+    return 6 if role == "leader" else 3
 
 
 def nest_items(cat):
@@ -97,6 +139,7 @@ def reconcile(cat, global_enabled=None):
     pelt = getattr(cat, "pelt", None)
     if pelt is None or not hasattr(pelt, "inventory"):
         return
+    put_aside(cat)
     temporary = set(borrowed_items(cat)) - set(pelt.inventory)
     if not temporary:
         cat._ww_wardrobe_borrowed = ()
@@ -123,6 +166,8 @@ def set_equipped(cat, worn):
     permitted = set(pelt.inventory)
     if full_access(cat):
         permitted.update(catalogue())
+    if any(not can_wear(nursery_age(cat), item) for item in worn):
+        raise ValueError("Keep this in the nest until apprenticeship.")
     if any(item not in permitted for item in worn):
         raise ValueError("This accessory is unavailable for the cat.")
     pelt.accessory = tuple(worn)
@@ -225,6 +270,7 @@ def restore(cat, row):
         cat._ww_nest = tuple(dict.fromkeys(i for i in display if isinstance(i, str) and i))[:6]
     else:
         cat._ww_nest = ()
+    put_aside(cat)
 
 
 def save(cat, row):

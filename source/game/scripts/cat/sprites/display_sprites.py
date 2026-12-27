@@ -192,7 +192,8 @@ def generate_sprite(cat, life_state=None, scars_hidden=False, acc_hidden=False, 
                 new_sprite = pygame.Surface((sprites.size, sprites.size), pygame.HWSURFACE | pygame.SRCALPHA)
                 cat_accessories = [accessory_to_render]
             else:
-                cat_accessories = cat.pelt.accessory
+                from wilder_worlds_core.cosmetic_inventory import can_wear
+                cat_accessories = [item for item in cat.pelt.accessory if can_wear(str(age), item)]
             # LG
             categories = ['collar_accessories', 'tail_accessories', 'body_accessories', 'head_accessories', 'paw_accessories']
             for category in categories:
@@ -220,7 +221,7 @@ def generate_sprite(cat, life_state=None, scars_hidden=False, acc_hidden=False, 
                                 sprites.sprites['colours_singleWHITE' + cat_sprite],
                             )
                         elif accessory in cat.pelt.collar_accessories:
-                            sprite_name = f"{sprites.COLLAR_DATA['spritesheet']}{accessory}{cat_sprite}"
+                            sprite_name = f"{sprites.COLLAR_DATA['spritesheet']}{accessory}:{cat_sprite}"
                             _ww_accessory_layer(
                                 new_sprite,
                                 _recolor_lineart(sprites.sprites[sprite_name], lineart_color, gradient_surface),

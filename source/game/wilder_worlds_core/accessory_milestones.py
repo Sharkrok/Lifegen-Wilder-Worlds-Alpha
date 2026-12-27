@@ -365,6 +365,22 @@ def personal_choice(cat, game, pool, start_age):
     return random.choice(sorted(pool)), "the end of their training together"
 
 
+def gift_phrase(item):
+    """Describe a natural accessory without changing its inventory key."""
+    if item == "SINGULARCLOVER":
+        return "a clover"
+    name = item.lower()
+    if name.endswith("s") and item != "DIANTHUS":
+        return name
+    if item in {
+        "BAMBOO", "BLACK WHEAT", "CATMINT", "CLOVER", "DESERT WILLOW", "DRY CATMINT",
+        "GOLDEN CREEPING JENNY", "GORSE", "HEATHER", "HOLLY", "IVY", "JUNIPER",
+        "LAUREL", "LAVENDER", "PICKLEWEED", "SEAWEED", "WHEAT", "WISTERIA",
+    }:
+        return "some " + name
+    return ("an " if name[0] in "aeiou" else "a ") + name
+
+
 def mentor_gift(cat, mentor, old_rank, game, *, dark=False, start_age=None):
     from .close_gifts import close_ties
 
@@ -407,7 +423,7 @@ def mentor_gift(cat, mentor, old_rank, game, *, dark=False, start_age=None):
         )
         cat.pelt.inventory.append(item)
         occasion = "Dark Forest graduation" if dark else "warrior naming ceremony"
-        text = f"At {cat.name}'s {occasion}, {mentor.name} gives their former apprentice {item.lower()}, chosen to honor {reason}. The gift is placed in their inventory."
+        text = f"At {cat.name}'s {occasion}, {mentor.name} gives their former apprentice {gift_phrase(item)}, chosen to honor {reason}. The gift is placed in their inventory."
         changes = appreciation(
             cat, mentor, (("like", 10), ("trust", 8), ("respect", 5)), text
         )
@@ -486,7 +502,7 @@ def flower_gift(donor, event, game, owner):
         )
         recipient.pelt.inventory.append(item)
         data["recipients"].append(str(recipient.ID))
-        text = f"{donor.name} gives {recipient.name} {item.lower()} to brighten their stay in the medicine den. The flower is placed in their inventory."
+        text = f"{donor.name} gives {recipient.name} {gift_phrase(item)} to brighten their stay in the medicine den. The flower is placed in their inventory."
         changes = appreciation(recipient, donor, (("like", 5), ("trust", 3)), text)
         publish(
             game,

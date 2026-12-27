@@ -19,6 +19,10 @@ def collars(cat):
 def prepare(cat):
     if cat.dead or cat.faded or not getattr(cat, "pelt", None):
         return
+    from .cosmetic_inventory import nursery_age, put_aside
+    if nursery_age(cat):
+        put_aside(cat)
+        return
     history = book(cat)
     pool = collars(cat)
     worn = pool & set(cat.pelt.accessory)
