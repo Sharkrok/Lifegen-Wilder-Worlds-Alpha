@@ -103,7 +103,8 @@ def after_weather(value, game, *, reason=None):
                 or LABELS[row["period"]]
                 + " is already committed after the weather changed the schedule."
             )
-            if row["leader"] in clashes:
+            # A one-to-one visit cannot go ahead without the invited cat.
+            if row["leader"] in clashes or row.get("companions") or row["kind"] == "meeting":
                 row.update(status="cancelled", reason=explanation)
             else:
                 row["participants"] = [

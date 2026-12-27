@@ -1,3 +1,6 @@
+import marshal
+
+from wilder_worlds_core.read_queries import patrol_batch
 from wilder_worlds_core.record_copy import copy_json_record as deepcopy
 
 from integration.quarter_moon.clock import Calendar
@@ -92,6 +95,8 @@ def validate(state, current_tick=None):
         > 1
     ):
         raise ValueError("Multiple unfinished patrols need review")
+    batch = patrol_batch()
+    reviewed = batch.setdefault("ordinary_receipts", {}) if batch is not None else None
     sequences = set()
     expeditions = set()
     meetings = set()
@@ -108,6 +113,26 @@ def validate(state, current_tick=None):
         ):
             raise ValueError("Territory patrol receipt identity needs review")
         sequences.add(sequence)
+        # A new patrol changes the ledger, but the same old hunts appear in
+        # every revision. Compare the full outcome and all corresponding visits.
+        # Expeditions and commissions still need their cross-record checks.
+        signature = None
+        if (
+            reviewed is not None
+            and row.get("status") == "completed"
+            and row.get("kind") not in ("gathering", "expedition")
+            and isinstance(row.get("site"), str)
+            and row["site"] in state["sites"]
+        ):
+            try:
+                signature = marshal.dumps((row, indexed_visits.get(key)), 2)
+            except (ValueError, TypeError):
+                pass
+            previous = reviewed.get(key)
+            if previous and previous[0] == signature:
+                if current_tick is not None and previous[1] > current_tick:
+                    raise ValueError("Territory patrol is ahead of the saved world")
+                continue
         if (
             type(row.get("moon")) is not int
             or row["moon"] < 0
@@ -282,6 +307,8 @@ def validate(state, current_tick=None):
                 or any(counts.get(actor) != 1 for actor in actors)
             ):
                 raise ValueError("Territory patrol visits disagree with their outcome")
+            if signature is not None:
+                reviewed[key] = signature, tick
 
 
 def commission(

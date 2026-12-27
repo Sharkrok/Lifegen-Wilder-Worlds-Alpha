@@ -25,7 +25,8 @@ TASKS = {
 
 
 def suggestion(cat, kind, team, player):
-    if cat.dead or cat.moons < 6 or (kind != "general" and kind not in TASKS):
+    from .early_training import training_age
+    if cat.dead or not training_age(cat) or (kind != "general" and kind not in TASKS):
         return ""
     rank = str(cat.status.rank)
     if rank == "elder":

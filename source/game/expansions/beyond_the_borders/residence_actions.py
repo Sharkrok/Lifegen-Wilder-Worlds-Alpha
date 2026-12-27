@@ -43,10 +43,12 @@ class ResidenceActions:
         self.game, self.owner = home.game, home.owner
         self.running = False
 
-    def available(self, actor):
+    def available(self, actor, *, supervised=False):
+        from wilder_worlds_core.early_training import pupil
+
         current = residence(self.owner, self.game)
         if current["kind"] == "home":
-            return self.home.available(actor)
+            return self.home.available(actor, supervised=supervised)
         return bool(
             current["kind"] in ("foreign", "outside")
             and actor is not None
@@ -54,7 +56,7 @@ class ResidenceActions:
             and not actor.dead
             and not getattr(actor, "faded", False)
             and actor.in_camp
-            and actor.moons >= 6
+            and (actor.moons >= 6 or supervised and current["kind"] == "foreign" and pupil(actor))
             and not actor.not_working()
             and not self.home.away(actor)
             and str(actor.status.group) == current["group_type"]

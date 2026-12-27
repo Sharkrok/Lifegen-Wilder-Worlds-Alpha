@@ -124,6 +124,9 @@ def expire():
 
 def guard_patrol(cats, patrol_type):
     game, allowed = _capability("duty-patrol-allowed")
+    from wilder_worlds_core.medical_care import contagious
+    if any(contagious(cat) for cat in cats):
+        raise RuntimeError("Cats in isolation cannot go on patrol.")
     if allowed is None:
         return
     from scripts.game_structure.game.switches import Switch, switch_get_value
@@ -158,7 +161,11 @@ def patrol_selection(screen):
 
         patrol_type, _ = patrol_choices(game, screen.current_patrol, patrol_type)
 
+    from wilder_worlds_core.medical_care import contagious
+
     def selectable(cat):
+        if contagious(cat):
+            return False
         starts_herb_patrol = (
             category == "clangen" and cat.status.rank.is_any_medicine_rank()
         )
@@ -170,7 +177,7 @@ def patrol_selection(screen):
     screen.current_patrol = [
         cat
         for cat in screen.current_patrol
-        if allowed(cat, patrol_type, category, game)
+        if not contagious(cat) and allowed(cat, patrol_type, category, game)
     ]
     if screen.selected_cat is not None and not selectable(screen.selected_cat):
         screen.selected_cat = None
@@ -197,6 +204,19 @@ def profile(cat, text):
 
 def camp_positions(screen):
     game, active = _capability("duty-active")
+    from wilder_worlds_core.medical_care import wards
+    beds = wards(game)
+    # Patients stay inside. Healthy apprentices use the warriors’ side during overflow.
+    for identifier in beds:
+        screen.taken_spaces.pop(identifier, None)
+    screen.cats_in_camp = [cat for cat in screen.cats_in_camp if cat.ID not in beds]
+    if "overflow" in beds.values() and screen.layout.get("warrior place"):
+        from copy import deepcopy
+        spaces = deepcopy(screen.layout)
+        for cat in screen.cats_in_camp:
+            if cat.status.rank.is_any_apprentice_rank():
+                cat.placement, base = screen.choose_nonoverlapping_positions(spaces, ["warrior place"], [1])
+                screen.taken_spaces[cat.ID] = base
     if active is None or not screen.layout.get("medicine place"):
         return
     from copy import deepcopy

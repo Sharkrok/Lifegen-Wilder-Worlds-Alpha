@@ -327,9 +327,16 @@ def _away(cat, game):
     )
 
 
+def away_at_ceremony(cat, game):
+    """A later duty reserves a time slot, but the cat can still be named as a mentor."""
+    return _away(cat, game) or presence_assignment(cat, game)[0]
+
+
 def outing_age_error(cat):
-    if cat.moons < 6:
-        return "You must be at least six moons old to join an outing."
+    from wilder_worlds_core.early_training import training_age
+
+    if not training_age(cat):
+        return "You must be at least six moons old or have begun an early apprenticeship to join an outing."
     if rank(cat) in ("newborn", "kitten"):
         return "Kits remain in camp until their apprentice ceremony."
     return ""
@@ -649,6 +656,12 @@ def _reassign_plans(value, owner, game, drills, group):
             )
             else None
         )
+        if ready and mentor is game.clan.your_cat and not occupied and not completed_training:
+            # A transfer doesn't give us permission to choose the player's next lesson.
+            continue
+        if ready and mentor is game.clan.your_cat:
+            target = None
+            ready = False
         if ready and occupied is None:
             old = next(
                 (
@@ -773,9 +786,12 @@ def ensure(owner, game, drills):
     ):
         from .patrol_planning import schedule
 
+        from .mentor_activities import release_automatic
+
+        current, released = release_automatic(current, game)
         current, switched = schedule(current, owner, game, group)
         value, changed = _reassign_plans(current, owner, game, drills, group)
-        changed = changed or switched
+        changed = changed or switched or released
         from .mentor_cover import suggest as suggest_cover
 
         value, cover_changed = suggest_cover(value, owner, game, drills)
@@ -853,6 +869,9 @@ def ensure(owner, game, drills):
                 used.add(app.ID)
         for identifier, apps in pairs.items():
             mentor = owner.all_cats[identifier]
+            if mentor is game.clan.your_cat:
+                used.add(identifier)
+                continue
             kind, focus = _decide(mentor, apps, drills, rng, game=game)
             from .training_checks import scheduled, FOCUS
 
@@ -1342,7 +1361,7 @@ def training_pairs(owner, game):
             continue
         mentor = owner.all_cats[row["leader"]]
         result.extend(
-            (mentor, owner.all_cats[i])
+            (owner.all_cats.get(row["mentors"].get(i), mentor), owner.all_cats[i])
             for i in row["participants"]
             if i != mentor.ID and apprentice(owner.all_cats[i])
         )
@@ -1463,6 +1482,10 @@ def request(owner, game, identifier, revision, *, rng=None):
         ] = answer
         _write(game, value)
         read(game)
+        from wilder_worlds_core.event_records import finish_prompt
+
+        finish_prompt(game, player.ID, row["tick"], f"visit:{row['partner']}",
+                      f"You set aside time to see {owner.all_cats[row['partner']].name} at {row['period']}.")
         return answer, True
     existing = assigned(player, game, row["period"])
     mentor = owner.all_cats.get(player.mentor) if apprentice(player) else None

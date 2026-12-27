@@ -1,5 +1,6 @@
 import re
 
+from wilder_worlds_core.early_training import training_age
 from wilder_worlds_core.services import history_beginning
 
 KEY = "brook_tick_duty"
@@ -234,7 +235,7 @@ class DutyRules:
         if (
             cat is None
             or cat.dead
-            or cat.moons < 6
+            or not training_age(cat)
             or not self._resident(cat, game)
             or getattr(game, "clan", None) is None
         ):
@@ -249,6 +250,8 @@ class DutyRules:
             reason, severity = "falling asleep on guard duty", 3
         elif ident == "gen_misc_guardsneakout":
             reason, severity = "trying to slip past the camp guard", 2
+        elif ident == "ww_witnessed_code":
+            reason, severity = "breaking the rule on " + event.code_reason, event.code_level
         elif ident == "witnessed_twoleg_food":
             reason, severity = "accepting food from a Twoleg", 2
         elif apprentice and ident == "gen_misc_any_apprentice4":

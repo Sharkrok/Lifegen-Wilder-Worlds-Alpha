@@ -493,7 +493,9 @@ def meeting_action(
             "Finish your assigned work before leaving for the private visit."
         )
     provider = activities.meeting_provider(game, "start" if choice is None else "step")
-    with savepoint(owner, game, random):
+    from expansions.interwoven_fates.visit_evening import topic_participants
+    scope = topic_participants(owner, row, choice)
+    with savepoint(owner, game, random, participants=scope, history_participants=scope):
         result = (
             provider(owner, game, row)
             if choice is None
@@ -694,6 +696,15 @@ def dispatch_note(row, game, schedule=None):
     return f"{party} left camp {when} {task}."
 
 
+def hunt_recollection(row, viewer, *, recap=False):
+    memory = row.get("hunt_memory")
+    if (isinstance(memory, dict) and memory.get("viewer") == viewer.ID
+            and viewer.ID in row["participants"] and isinstance(memory.get("text"), str)):
+        thought = memory.get("thought") if recap else None
+        return "<br><br>" + (thought + " " if isinstance(thought, str) else "") + memory["text"]
+    return ""
+
+
 def _publish(row, owner, game, text, *, effects=None, source=None, conditions=None):
     from scripts.event_class import Single_Event
 
@@ -701,10 +712,10 @@ def _publish(row, owner, game, text, *, effects=None, source=None, conditions=No
     conditions = (
         departure_conditions(row, owner, game) if conditions is None else conditions
     )
-    if source is not None and row["kind"] == "training":
-        from .practice_requests import finish
+    if source is not None and row["kind"] == "training" and row.get("lessons"):
+        from .mentor_outings import lesson_account
 
-        text = finish(row, owner, game, text)
+        text = lesson_account(row, owner, game, patrol_text=text)
     row.update(status="completed", summary=text, effects=deepcopy(effects or {}))
     row.update(deepcopy(conditions))
     from wilder_worlds_core.recovery_care import record_activity
@@ -734,6 +745,12 @@ def _publish(row, owner, game, text, *, effects=None, source=None, conditions=No
         recipients=row["participants"],
         observers=row["participants"],
     )
+    if row.get("lesson_view"):
+        from .mentor_outings import lesson_report
+
+        text = lesson_report(row, game.clan.your_cat)
+    if row.get("hunt_memory"):
+        text += hunt_recollection(row, game.clan.your_cat, recap=True)
     if row.get("week_end_crew") and game.clan.your_cat.ID not in row["participants"]:
         from wilder_worlds_core.nursery_patrols import remember_departure
 
@@ -832,7 +849,6 @@ def train(
         skill_factory = Skill
     factory = skill_factory
     people = [owner.all_cats[i] for i in row["participants"]]
-    mentor = owner.all_cats[row["leader"]]
     if game.clan.your_cat in people:
         answer = row["requests"].get(game.clan.your_cat.ID)
         if answer is None or answer["status"] != "approved":
@@ -857,7 +873,8 @@ def train(
         from wilder_worlds_core.ground_conditions import snapshot
         from wilder_worlds_core.litter_news import joined_names
 
-        ground = snapshot(game, row["group"], mentor)
+        ground = snapshot(game, row["group"], game.clan.your_cat)
+        memory = ""
         for cat in learners(row, owner):
             pupil_mentor = owner.all_cats[row["mentors"][cat.ID]]
             from .practice_requests import planned, exercise
@@ -929,39 +946,22 @@ def train(
             if cat.history.beginning is None:
                 cat.history.beginning = {}
             cat.history.beginning["training_hollow"] = record
+            if cat is game.clan.your_cat:
+                from .mentor_outings import remember_game
+
+                memory = remember_game(cat, record, owner, game)
             from .training_checks import note_lesson
 
             note_lesson(cat, pupil_mentor, game)
             lessons.append(
-                dict(cat=cat.ID, **progress, assessment_goal=record["assessment_goal"])
+                dict(cat=cat.ID, exercise=drill, **progress, assessment_goal=record["assessment_goal"])
             )
-        names = joined_names([escape(str(cat.name)) for cat in people if cat is not mentor])
-        when = {"dawn": "At dawn", "daytime": "During the day", "dusk": "At dusk", "night": "After dark"}[row["period"]]
-        text = (
-            f"{when}, {escape(str(mentor.name))} leads {names} to the training hollow."
-        )
-        if ground["snow"]:
-            text += " Snow crunches beneath their paws."
-        elif ground["frozen"]:
-            text += " The ground is hard with frost."
-        elif ground["wet"]:
-            text += " The earth is damp and slippery."
-        text += "<br><br>" + "<br><br>".join(accounts)
-        skill_name = DRILL_SKILLS[row["focus"]].lower()
-        for lesson in lessons:
-            cat = owner.all_cats[lesson["cat"]]
-            text += (
-                f"<br>{escape(str(cat.name))}: +{lesson['experience_gain']} experience, "
-                f"+{lesson['gain']} {escape(skill_name)} skill points."
-            )
-            if lesson["assessment_goal"] is not None:
-                text += f" Assessment experience goal: {cat.experience}/{lesson['assessment_goal']}."
         row["lessons"] = lessons
-        from .practice_requests import finish
+        from .mentor_outings import lesson_account
 
-        text = finish(row, owner, game, text)
-        _publish(row, owner, game, text, effects=_changes(before, people))
-        return True, text
+        text = lesson_account(row, owner, game, memory=memory)
+        event = _publish(row, owner, game, text, effects=_changes(before, people))
+        return True, event.text
 
 
 def camp_work(game, owner, identifier, revision):
@@ -1241,11 +1241,14 @@ def _outing_outcome(patrol, row, owner, game, *, personal=False):
             owner, game, random, graph=graph,
             journal_readonly=("records", "snapshot", "backup"),
         ):
+            patrol._ww_outcome_graph = graph
             try:
                 yield
             except Exception as error:
                 failure = error
                 raise
+            finally:
+                del patrol._ww_outcome_graph
     except Exception as error:
         if error is not failure:
             raise
@@ -1548,7 +1551,7 @@ def install_patrol(cls, owner, game):
             if getattr(patrol, "_ww_crew_check", False):
                 from .patrol_teamwork import challenge
 
-                return challenge(patrol, *result)
+                return challenge(patrol, *result, owner=owner, game=game)
             return result
 
         cls._companion_chance = chance
@@ -1700,9 +1703,17 @@ def install_patrol(cls, owner, game):
                     Counter(markers) - earlier
                     for markers, earlier in zip(_departure_markers(game), departure)
                 ]
+                if memory := getattr(patrol.patrol_event, "_ww_hunt_memory", None):
+                    return text + "<br><br>" + memory["thought"]
                 return text
             finally:
                 EXECUTING.reset(token)
+
+    def resolve_patrol(patrol, response):
+        from wilder_worlds_core.border_conflict import patrol_stakes
+
+        with patrol_stakes(game.clan, getattr(patrol, "patrol_event", None)):
+            return original_proceed(patrol, response)
 
     def resolve_crew(patrol, response, row):
         from .patrol_teamwork import account
@@ -1710,20 +1721,24 @@ def install_patrol(cls, owner, game):
         kind = row.get("kind")
         patrol._ww_crew_check = kind in ("border", "hunting") and response == "proceed"
         patrol._ww_pair_hunt = kind == "hunting" and (row.get("tick", 0) + sum(map(ord, str(row.get("id", ""))))) % 3 == 0
-        patrol._ww_disagree = patrol._ww_team_success = None
+        patrol._ww_team_context = (game.clan.your_cat, row.get('tick', 0), kind)
+        patrol._ww_truces = []
+        patrol._ww_disagree = patrol._ww_team_success = patrol._ww_rift = None
         try:
-            result = original_proceed(patrol, response)
+            result = resolve_patrol(patrol, response)
             return account(patrol, result, change)
         finally:
             patrol._ww_crew_check = False
-            patrol._ww_disagree = None
+            patrol._ww_team_context = (None, 0, None)
+            patrol._ww_truces = []
+            patrol._ww_disagree = patrol._ww_rift = None
 
     @wraps(original_proceed)
     def proceed(patrol, response):
         row = _bound(patrol, owner, game)
         if row is None:
             if getattr(patrol, "_ww_personal_time_slot", None) is None:
-                return original_proceed(patrol, response)
+                return resolve_patrol(patrol, response)
             row = time_slots.personal_row(patrol, game)
             binding = patrol._ww_personal_departure
             if any(owner.all_cats.get(cat.ID) is not cat for cat in binding["people"]):
@@ -1839,6 +1854,10 @@ def install_patrol(cls, owner, game):
                 if len(result) > 2
                 else {},
             )
+            # Add the pupil’s recollection only after recording the patrol outcome.
+            memory = row.pop("_lesson_memory", None)
+            if memory and memory["viewer"] == game.clan.your_cat.ID:
+                result = (result[0] + "<br>" + memory["text"], *result[1:])
             if receipt.get("border_context") is not None:
                 row["border_context"] = deepcopy(receipt["border_context"])
             people = getattr(patrol, BOUND)["people"]
@@ -1850,6 +1869,8 @@ def install_patrol(cls, owner, game):
                     part for part in result[:3] if isinstance(part, str) and part
                 )
             )
+            if row["kind"] == "training" and row.get("lessons"):
+                text = "<br>".join(part for part in result[:3] if isinstance(part, str) and part)
             if row.get("expedition"):
                 issuer = escape(str(owner.all_cats[row["decided_by"]].name))
                 crew = ", ".join(escape(str(cat.name)) for cat in people)
@@ -1866,6 +1887,8 @@ def install_patrol(cls, owner, game):
                 conditions=getattr(patrol, BOUND)["conditions"],
             )
             game._ww_active_activity_patrols.pop(row["id"], None)
+            if row.get("hunt_memory"):
+                result = (result[0] + hunt_recollection(row, game.clan.your_cat), *result[1:])
             patrol._ww_activity_result = result
         from wilder_worlds_core.mission_heat import complete_planned_patrol
 
@@ -1910,7 +1933,7 @@ def finish_week():
         row["kind"] == "meeting" and row["status"] == "active" for row in value["plans"]
     ):
         raise activities.ActivityError(
-            "Finish or end your private visit before advancing the week. Open Private meetings to continue."
+            "Finish or end your private visit before advancing the week. Open Clan activities, then Private visits to continue."
         )
     if any(row["status"] == "active" for row in time_slots.personal(game)):
         if any(
@@ -2159,17 +2182,26 @@ def new_week():
             from scripts.event_class import Single_Event
             from wilder_worlds_core.services import optional_callback
             from .day_plans import recap
+            from .secret_company import follow_up
 
             actor = game.clan.your_cat
             away = optional_callback(game, "native.camp.away_on_journey")
             if actor and actor.in_camp and not actor.dead and actor.moons >= 2 and not (away and away(actor)):
-                report = recap(value, actor, current_group(actor, game.clan))
-                if report:
-                    text, ids = report
-                    event = Single_Event(text, ["misc"], ids)
+                follow_up(owner, game, value)
+                from wilder_worlds_core.warrior_code import keeps
+                for text, categories, ids in recap(value, actor, current_group(actor, game.clan),
+                                                   twice=keeps(game.clan, "border")):
+                    event = Single_Event(text, categories, ids)
                     event._ww_alert_viewer = actor.ID
                     game.cur_events_list.append(event)
     ensure(game, owner)
+    from .secret_company import offer
+
+    offer(owner, game)
+    if activities.meeting_provider(game, "options"):
+        from .friend_circles import remind
+
+        remind(owner, game)
 
 
 def returned_report_recipients(row, owner, game, *, audiences=None):
@@ -2279,6 +2311,8 @@ def initialize(game=None):
     ):
         from wilder_worlds_core.services import register_optional_callbacks
         from .den_work import read as den_work
+        from .secret_outings import outing as secret_outing
+        from . import secret_company
         from .report_orders import register as register_report_orders
 
         register_report_orders(game, owner)
@@ -2289,6 +2323,7 @@ def initialize(game=None):
             game,
             {
                 activities.OWN_ABSENCE: native_away,
+                "weekly.activity.away-at-ceremony": activities.away_at_ceremony,
                 "weekly.activity.on-patrol": out_on_patrol,
                 "native.territory.work": den_work,
                 "weekly.meeting.guard": meeting_guard,
@@ -2298,6 +2333,10 @@ def initialize(game=None):
                 "weekly.activity.field-spent": field_spent,
                 "weekly.territory.error": territory_error,
                 "weekly.territory.record": record_territory,
+                "weekly.territory.secret": secret_outing,
+                "weekly.territory.friends": secret_company.friends,
+                "weekly.territory.invitation": secret_company.pending,
+                "weekly.territory.reply": secret_company.reply,
                 "native.patrol.training-context": training_context,
                 "native.patrol.hunting-context": hunting_context,
                 "native.patrol.outing-context": outing_context,

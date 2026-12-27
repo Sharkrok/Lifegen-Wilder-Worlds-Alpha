@@ -3,6 +3,7 @@ from threading import Lock
 from contextlib import contextmanager
 
 from integration.quarter_moon.clock import Calendar
+from wilder_worlds_core.read_queries import patrol_batch
 from .patrol_receipts import begin, complete, expedition_decision
 
 logger = logging.getLogger(__name__)
@@ -152,6 +153,11 @@ class PatrolExecution:
                     period=context.get("activity_period"),
                 )
             host.commit(state, proposed)
+            # The territory ledger lives in cat histories. Include its in-memory
+            # intent in the same rollback, after any earlier patrol was flushed.
+            graph = getattr(patrol, "_ww_outcome_graph", None)
+            if graph is not None:
+                graph.object(self)
             execution = dict(key=key, path=path, frame=host.frame(), host=host)
             patrol._ww_territory_execution = execution
             self.pending = execution
@@ -162,6 +168,13 @@ class PatrolExecution:
                 execution["outcome"] = self.summarize(patrol, path, result)
                 self._flush()
             except Exception:
+                # The last automatic crew has no next departure to retry this
+                # write before the week changes. Never repeat native effects.
+                if graph is not None or patrol_batch() is not None:
+                    if "outcome" not in execution or self.pending is not execution:
+                        raise
+                    self._flush()
+                    return result
                 logger.exception(
                     "Native patrol completed; location result publication remains pending"
                 )

@@ -34,7 +34,7 @@ def offer(owner, game):
     from .activity_native import free_outing_error
 
     actor = game.clan.your_cat
-    if actor is None or rank(actor) != "apprentice" or actor.moons < 6:
+    if actor is None or rank(actor) != "apprentice":
         return
     cats = owner.all_cats
     group = current_group(actor, game.clan)
@@ -47,7 +47,7 @@ def offer(owner, game):
     for cat in cats.values():
         if cat is actor or cat is mentor or current_group(cat, game.clan) != group:
             continue
-        if cat.moons < 6 or rank(cat) not in ("warrior", "apprentice"):
+        if rank(cat) not in ("warrior", "apprentice"):
             continue
         bond = cat.relationships.get(actor.ID)
         trusted = getattr(bond, "trust", 0) >= 20 and getattr(bond, "like", 0) >= 20

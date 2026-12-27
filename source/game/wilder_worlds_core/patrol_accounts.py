@@ -147,6 +147,8 @@ def rescue(account):
 _PRACTICE = {
     "read the wind": ("circled downwind and caught the {prey}", "let the wind carry cat scent straight to the {prey}", "circle downwind"),
     "choose the pounce": ("waited one more heartbeat and caught the {prey}", "sprang a whisker short of the {prey}", "judge the length of a leap"),
+    "time pawsteps with the surf": ("moved with the surf and caught the {prey}", "disturbed the shells and startled the {prey}", "step as the waves break"),
+    "approach a preening bird": ("waited for the {prey} to look away and caught it", "let the {prey} spot the last step", "watch for one bright eye among the feathers"),
     "move quietly": ("picked a way past the dry twigs and caught the {prey}", "snapped a twig and scared off the {prey}", "set each hind paw where a forepaw landed"),
     "follow the trail": ("followed the trail right to the {prey}", "lost the trail where the {prey} doubled back", "pick up a trail after a sharp turn"),
     "read the markers": ("found the faintest scent mark on the trail", "walked right past a faded scent mark", "tell an old scent mark from a fresh one"),
@@ -262,13 +264,18 @@ def flank_attack(account):
     return _FLANK.fullmatch(account.partition("\n\n")[0])
 
 
+def _border(place):
+    side, _, neighbor = place.partition(" - ")
+    return "the " + side.lower() + (" with " + neighbor if neighbor.endswith("Clan") else "")
+
+
 def short_account(fact, direct):
     summary = _SUMMARY.fullmatch(fact["account"])
     if not summary:
         return None
     place = summary["site"]
     if " border - " in place:
-        place = "the " + place.replace(" - ", ", ").lower()
+        place = _border(place)
     solo = len(fact.get("witnesses", ())) == 1
     group = ("I" if solo else "We") if direct else "They"
     purpose = {"hunting": "to hunt", "training": "to practice", "herb-gathering": "to look for herbs",
@@ -338,6 +345,8 @@ _LESSON = re.compile(
 _MISSES = {
     "choose the pounce": ("sprang too soon", "wait till it comes a whisker closer"),
     "read the wind": ("let the wind carry the scent straight to the prey", "circle round into the wind"),
+    "time pawsteps with the surf": ("made the shells grind together", "step as the waves break"),
+    "approach a preening bird": ("moved while the bird was watching", "wait until its eye disappears under its wing"),
     "move quietly": ("stepped on a twig", "put each hind paw where the front paw went"),
     "follow the trail": ("lost the trail where it doubled back", "go back to the last clear scent"),
 }
@@ -379,6 +388,66 @@ def hunting_lesson(fact, speaker, owner, direct, guarded, close):
     return f"{start} {guide} showed {target} how to {advice}."
 
 
+# Only retell the witnessed outcome, never a different branch of the same patrol.
+_RETURN_STORIES = {
+    "b0a896a9c28c9a22a74e6a5a7be9b4998675b2d5940aaa939b619398a953f795": "squirrels",
+    "bcdac7a4da51e85d3c7dd1e0607359e1ad3b59dc142a140ea9f49e30343014b3": "awkward",
+    "f0aacfae63daa5126b81f7fbf0334b922a7fda1766893ee5316b8ed26a1ace4f": "contest",
+    "bfb816bee4a6d6f25db85ec9ef89943d59787416371f341d54408c7f0690cc1c": "ragwort",
+    "68c92e191d90b6f41c6d7209ab083d04801d6127cacde2bd4d2001147d635bcc": "scent",
+}
+
+
+def return_story(fact, speaker, owner, direct, close, guarded, voice):
+    origin = fact.get("origin")
+    if not isinstance(origin, dict) or not isinstance(origin.get("source_contract"), str):
+        return None
+    story = _RETURN_STORIES.get(origin["source_contract"])
+    if not story:
+        return None
+    account = fact["account"]
+    witnesses = fact.get("witnesses", ())
+    cats = getattr(owner, "all_cats", {})
+    direct = direct and speaker.ID in witnesses
+    name = str(speaker.name)
+    personal = direct and sum(str(cats[i].name) == name for i in witnesses if i in cats) == 1
+    party = "We" if direct else "They"
+    if story == "squirrels":
+        hunter, found, _ = account.partition(" waits until the ground squirrels ")
+        if not found:
+            return None
+        if guarded:
+            return f"{party} caught a few ground squirrels. The rest got away."
+        if personal and hunter == name:
+            if close:
+                return "You’d have been proud of me. I waited until those ground squirrels were well clear of their holes before I gave the signal. We caught several!"
+            return "I waited until the ground squirrels were a good leap from their burrows. One flick of my tail and we all sprang together. We caught several that way."
+        return f"{hunter} gave the signal just as the ground squirrels moved away from their holes. {party} caught several before the rest dived underground."
+    if story == "awkward" and "hastily dismisses the idea" in account:
+        if personal and f", {name} hastily dismisses" in account:
+            return ("Next time I suggest a hunting contest, stuff a mouse in my mouth, will you? No one said a word."
+                    if close or voice == "wry" else
+                    "I asked who could catch the most prey. You should’ve seen their faces. I dropped it.")
+        proposer = account.split("hastily dismisses the idea", 1)[0].rpartition(", ")[2].strip()
+        if proposer:
+            return (f"{proposer} suggested a hunting contest. No one took them up on it."
+                    if not direct else f"{proposer} suggested a hunting contest. After that, none of us knew what to say.")
+    if story == "contest" and "agrees to the competition" in account:
+        if direct and not guarded:
+            return "We split up to see who could catch the most. I’d have liked to win, but you should’ve seen what we all brought back!"
+        return f"{party} made a contest of it. Every cat came back loaded with prey."
+    if story == "ragwort" and "Ragwort" in account:
+        if personal and f"{name} has it safely stored" in account:
+            if guarded:
+                return "I got the ragwort under cover before the storm."
+            return "Ragwort’s easy to find, even this late in the season. Follow your nose. I got it put away before the thunder started, and I can still taste it."
+        return "The ragwort was safely tucked away by the time the thunder started."
+    if story == "scent" and "disperses the scent" in account:
+        if personal and f"before {name} can investigate" in account:
+            return "I caught a scent on the border. Then the wind shifted and it was gone. I couldn’t tell you what it was."
+        return "A gust blew the scent away before anyone could tell what had left it."
+
+
 def spoken(fact, speaker, listener, owner=None):
     """Give the story and a separate answer to a question about its source."""
     from dialogue.voices import disposition, temperament, upbringing
@@ -418,6 +487,12 @@ def spoken(fact, speaker, listener, owner=None):
         question = "Where did you go?"
         prefix = "I was on that patrol in "
         answer = source.removeprefix(prefix)
+        if source.startswith(prefix) and " border - " in answer:
+            answer = "Along " + _border(answer.removesuffix(".")) + "."
+        elif answer in ("Huge boulder.", "Bat cave.", "Well."):
+            answer = "Out by the " + answer.lower()
+        elif answer == "Training hollow.":
+            answer = "To the training hollow."
         if not source.startswith(prefix):
             question, answer = "Did anyone see it happen?", source
     else:
@@ -474,6 +549,9 @@ def spoken(fact, speaker, listener, owner=None):
     lesson = hunting_lesson(fact, speaker, owner, direct, guarded, close)
     if lesson:
         return (lesson if direct else f"{lead} {lesson}"), question, answer
+    memory = return_story(fact, speaker, owner, direct, close, guarded, voice)
+    if memory:
+        return (memory if direct else f"{lead} {memory}"), question, answer
     story = trail_story(account, speaker, direct, close, guarded, voice)
     if direct and story != account and not guarded:
         return story, question, answer

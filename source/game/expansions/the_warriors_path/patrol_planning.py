@@ -7,6 +7,7 @@ from wilder_worlds_core.hearing_jurisdiction import current_group, member, offic
 from wilder_worlds_core.patrol_authority import command
 from wilder_worlds_core.services import optional_callback, rank
 from wilder_worlds_core.play_options import manual_patrols
+from wilder_worlds_core.warrior_code import keeps
 from . import activities, time_slots
 
 KEY = "patrol_planning"
@@ -86,7 +87,8 @@ def needs(owner, game, value=None):
         borders = [site for site in runtime.get("beyond-the-borders.patrol-sites")("border")
                    if site.get("kind") == "clan" and site.get("neighbor")]
     jobs = []
-    for period in ("dawn", later):
+    watches = ("dawn", later) if keeps(game.clan, "border") else ("dawn",)
+    for period in watches:
         for site in borders or [None]:
             name = site["name"] if site else "border"
             job = dict(key=period + "-border", kind="border", period=period,
@@ -342,6 +344,13 @@ def _skill(cat, kind):
     return float(getattr(skills, "hunter" if kind == "hunting" else "fighter", 0) or 0)
 
 
+def volunteers(cat, issuer, game):
+    if issuer is None or cat is issuer or keeps(game.clan, "orders"):
+        return True
+    bond = cat.relationships.get(issuer.ID)
+    return not bond or min(bond.trust, bond.respect, bond.like) > -25
+
+
 def suggest(value, owner, game, *, issuer=None):
 
     value = deepcopy(value)
@@ -366,6 +375,7 @@ def suggest(value, owner, game, *, issuer=None):
             if cat is not game.clan.your_cat
             and cat.ID not in mentors
             and rank(cat) in activities.WARRIORS
+            and volunteers(cat, issuer, game)
             and activities.fit(cat, group, game)
         ]
 
@@ -490,15 +500,17 @@ def fill_remaining(value, owner, game):
     if group is None:
         return value
 
+    officer = official(owner, game.clan, group, "deputy") or official(owner, game.clan, group, "leader")
     # Cover unfilled watches before allocating any spare hunters.
     if command(owner, game) != "deputy":
         for job in coverage(value, owner, game):
             if not job.get("destination") or job["row"]:
                 continue
-            free = [cat for cat in candidates(value, owner, game, job["period"]) if cat is not actor]
+            free = [cat for cat in candidates(value, owner, game, job["period"])
+                    if cat is not actor and volunteers(cat, officer, game)]
             if len(free) >= 2:
                 free.sort(key=lambda cat: (-_skill(cat, "border"), -cat.experience, cat.ID))
-                issuer = official(owner, game.clan, group, "deputy") or free[0]
+                issuer = officer or free[0]
                 _put(value, job, free[:2], free[0], issuer, rank(issuer), game)["automatic_crew"] = True
                 activities._write(game, value)
     # Extra hunts go to cats who have had no outing yet.
@@ -509,9 +521,7 @@ def fill_remaining(value, owner, game):
         for identifier in row["participants"]
     )
     jobs = [job for job in coverage(value, owner, game) if not job["ready"] and not job.get("destination")]
-    issuer = official(owner, game.clan, group, "deputy") or official(
-        owner, game.clan, group, "leader"
-    )
+    issuer = officer
     count = len(value["plans"])
     free = set()
     if actor.in_camp and member(actor, group) and not activities._away(actor, game):
@@ -524,7 +534,8 @@ def fill_remaining(value, owner, game):
     periods = [(job["period"], job["kind"]) for job in jobs]
     periods.extend((period, None) for period in ("daytime", "dawn", "dusk"))
     for period, scheduled_kind in periods:
-        pool = [cat for cat in candidates(value, owner, game, period) if cat.ID not in used]
+        pool = [cat for cat in candidates(value, owner, game, period)
+                if cat.ID not in used and volunteers(cat, issuer, game)]
         while pool:
             kind = scheduled_kind or "hunting"
             pool.sort(key=lambda cat: (-_skill(cat, kind), -cat.experience, cat.ID))

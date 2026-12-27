@@ -381,17 +381,17 @@ SCENES = {
         withdrawal="Get started without asking for help.",
     ),
     "morning_stroll": Scene(
-        intro="p_l looks for a way to get closer to r_c. An early stroll outside camp might offer a quiet chance to talk.",
-        decline="p_l is still trying to think of a way to ask when the sun reaches its highest point.",
+        intro="The shortest path to camp is only a few pawsteps away. p_l wonders whether r_c would like a longer walk together.",
+        decline="p_l takes the short path and saves the question for another time.",
         success=(
-            "“Now? Let’s go!” r_c is already at the camp entrance. p_l hurries to catch up, grinning at the way the sunrise turns the tips of r_c’s fur to gold.",
+            "“The long way?” r_c is already on the winding trail. It takes the two of them twice as long as usual to get home, and they spend most of it laughing.",
         ),
         failure=(
-            "“I’d rather walk alone this morning.” r_c scuffs a paw in the dust. p_l nods. The words were gentle, but they still sting.",
+            "“I’d rather walk alone.” r_c scuffs a paw in the dust. p_l nods and takes the other trail.",
         ),
-        action="Suggest a morning walk",
-        avoid="Let the morning pass",
-        description="Ask them out for a walk before camp gets busy.",
+        action="Suggest a longer walk",
+        avoid="Take the short path",
+        description="Ask for a little more time together before heading home.",
         withdrawal="Let the chance slip by.",
     ),
     "express_feelings_patrol": Scene(

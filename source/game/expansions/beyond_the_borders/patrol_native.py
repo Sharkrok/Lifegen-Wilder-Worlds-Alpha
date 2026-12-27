@@ -353,6 +353,11 @@ def install(owner, game):
 
     def fits(patrol, event, site, context):
         residence = context.get("residence")
+        if context.get("category") == "date" and not getattr(patrol, "_ww_dream_date", None):
+            from .date_scene import fits_time
+
+            if not fits_time(event.patrol_id, getattr(patrol, "_ww_activity_period", None), site):
+                return False
         from wilder_worlds_core import coastal_patrols
 
         coastal = (
@@ -895,7 +900,9 @@ def install(owner, game):
                 if (
                     routes.current() != context.get("residence")
                     or game.clan.your_cat is not context.get("player_ref")
-                    or any(not routes.available(cat) for cat in patrol.patrol_cats)
+                    or any(not routes.available_on_patrol(
+                        cat, patrol.patrol_cats, context["kind"], context.get("activity_period")
+                    ) for cat in patrol.patrol_cats)
                 ):
                     raise ValueError(
                         "The Clan or its patrol participants changed before the outcome."
@@ -955,8 +962,15 @@ def install(owner, game):
                         event.patrol_id
                     )
 
+        def execute():
+            result = original_proceed(patrol, *args, **kwargs)
+            if (getattr(patrol, "_ww_date_scene", None) or {}).get("moment"):
+                from .date_scene import conclude
+                return conclude(patrol, game.clan.your_cat, result)
+            return result
+
         return game._wilder_worlds_runtime.get("beyond-the-borders.patrol-execute")(
-            patrol, path, lambda: original_proceed(patrol, *args, **kwargs), check
+            patrol, path, execute, check
         )
 
     owner.add_patrol_cats, owner.generate_patrol_events = add, generate
@@ -975,8 +989,15 @@ def install(owner, game):
             chance, updates, details, context = native_chance(patrol, *args, **kwargs)
             selected = getattr(patrol, "_ww_territory_route", None)
             if selected is not None:
-                from .territory_surveys import bonus, chance_adjustment
+                from .territory_surveys import bonus, chance_adjustment, resource_adjustment
 
+                outcome = args[0] if args else kwargs.get("success_outcome")
+                local = resource_adjustment(selected, outcome, patrol.patrol_event, game)
+                if local and 0 < chance < 120:
+                    local = max(-chance, min(local, 119 - chance))
+                    chance += local
+                    updates += f"\nSeasonal conditions: {local:+g} chance."
+                    context = dict(context, seasonal_conditions=local)
                 adjustment = chance_adjustment(
                     chance, bonus(patrol, game, preparer(selected))
                 )

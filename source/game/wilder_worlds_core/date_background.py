@@ -15,17 +15,21 @@ EVENTS = frozenset(
 )
 PLAYER = {
     "date_star": {
-        "labels": {
-            "proceed": "Invite them along",
-            "not_proceed": "Watch alone"
+        "descriptions": {
+            "proceed": "Stay together to watch the next star fall.",
+            "not_proceed": "Head back while the stars are still out."
         },
-        "intro_text": "Everyone in the den is talking about tonight’s shooting stars. You know a spot with a clear view and room for two. Maybe r_c would like to come?",
-        "decline_text": "What if r_c thinks it’s strange to watch your ancestors fall out of the sky? You decide to go alone.",
+        "labels": {
+            "proceed": "Watch for shooting stars",
+            "not_proceed": "Start for home"
+        },
+        "intro_text": "A streak of silver cuts across the sky. You turn to see if r_c caught it too, but {PRONOUN/r_c/subject} {VERB/r_c/are/is} looking at you.",
+        "decline_text": "You trace the path of the falling star with your tail before turning for home.",
         "success_outcomes": [
-            "“Bring that with you,” you tell r_c at the fresh-kill pile. “I know where we can see the stars.” By the time the first bright streak crosses the sky, you’re sitting whisker to whisker."
+            "“Here comes another!” This time, when you turn to look at r_c, your noses touch. Neither of you sees the next star fall."
         ],
         "fail_outcomes": [
-            "“I’d rather stay and talk to r_c:0,” r_c says. “Oh. Right.” You head off alone. The spot you picked feels a little too big now."
+            "A familiar voice calls out. “I promised r_c:0 I’d help with the bedding,” r_c says. You watch the last star fall on your way home."
         ]
     },
     "butterfly_date_J1": {
@@ -128,17 +132,21 @@ OUTINGS = {
         ]
     },
     "date_ask": {
+        "descriptions": {
+            "proceed": "Find out if they want to call this a date and meet again.",
+            "not_proceed": "Enjoy the walk home without asking for another date."
+        },
         "labels": {
-            "proceed": "Ask if this is a date",
+            "proceed": "Ask about another date",
             "not_proceed": "Leave it unspoken"
         },
-        "intro_text": "You and r_c finished your patrol a while ago. Neither of you has suggested going home. Does r_c think this is a date too?",
+        "intro_text": "You and r_c are nearly back at camp. You’d like to do this again, and this time you want to call it a date.",
         "decline_text": "You open your mouth, lose your nerve and close it again.",
         "success_outcomes": [
-            "“Is this a date?” you blurt out. r_c studies the ground, then nods with a shy smile. “I was hoping it was.”"
+            "“What if I asked you on another date?” you venture. r_c ducks {PRONOUN/r_c/poss} head. “Then I’d get to say yes twice.”"
         ],
         "fail_outcomes": [
-            "“A date?” r_c stops short. “I thought we were on patrol!” For the rest of the walk you stick to talking about scent marks."
+            "“I like going out with you,” r_c says slowly. “I’m not so sure about calling it a date.” You nod and let the matter rest."
         ]
     },
     "date_storm": {
@@ -194,21 +202,25 @@ OUTINGS = {
             "“For me?” r_c noses through the little bunch you’ve dug out of the snow. A few moments later, every bloom is tucked into {PRONOUN/r_c/poss} fur. You hardly feel the cold on the walk back."
         ],
         "fail_outcomes": [
-            "“Wait a moment.” You paw at the frozen stems. “We haven’t got a moment,” r_c calls back. You hurry after the patrol, stealing one last look at the flowers."
+            "“Wait a moment.” You paw at the frozen stems. “We haven’t got a moment,” r_c calls back. You hurry after your companion, stealing one last look at the flowers."
         ]
     },
     "date_evening_patrol": {
-        "labels": {
-            "proceed": "Ask for an evening walk",
-            "not_proceed": "Don’t ask"
+        "descriptions": {
+            "proceed": "Challenge them to a race before the sun slips away.",
+            "not_proceed": "Keep walking side by side."
         },
-        "intro_text": "A warm breeze stirs your whiskers. There’s time for one more patrol before dark. Maybe r_c would come along, just the two of you.",
-        "decline_text": "You rehearse the invitation all the way across camp, then walk straight past r_c.",
+        "labels": {
+            "proceed": "Race the last light",
+            "not_proceed": "Take your time"
+        },
+        "intro_text": "The sun is slipping behind the trees. A patch of gold lies across the trail ahead. Could you and r_c reach it before it disappears?",
+        "decline_text": "You walk side by side. By the time you reach the spot, the light has gone.",
         "success_outcomes": [
-            "“Just us? I’d like that.” Halfway across the territory, you’re still stealing glances at r_c. Every time {PRONOUN/r_c/subject} {VERB/r_c/catch/catches} you looking, you both smile."
+            "Your paws land together on the last scrap of sunlight. “I won,” you both say at once."
         ],
         "fail_outcomes": [
-            "“Why just us?” r_c frowns. “What about the rest of the patrol?” Ears burning, you mumble an apology and retreat to your nest. Come morning, neither of you knows quite what to say."
+            "You dash off, only to find r_c still picking burrs out of {PRONOUN/r_c/poss} fur. “Did I miss something?”"
         ]
     },
     "moon_high_patrol": {
@@ -216,7 +228,7 @@ OUTINGS = {
             "proceed": "Offer to share warmth",
             "not_proceed": "Leave a little room"
         },
-        "intro_text": "It’s moonhigh, and the wind cuts right through your fur. Walking closer to r_c would make this patrol a good deal warmer.",
+        "intro_text": "It’s moonhigh, and the wind cuts right through your fur. Walking closer to r_c would make the trip home a good deal warmer.",
         "decline_text": "You tuck your chin against the wind and keep a little space between you.",
         "success_outcomes": [
             "“Cold?” you ask. r_c presses close until your shoulders touch. “Not anymore.”"
@@ -230,8 +242,8 @@ OUTINGS = {
             "proceed": "Sit beside them",
             "not_proceed": "Keep walking"
         },
-        "intro_text": "You spot r_c by a still pool, gazing up at the sky. There’s room for you on the bank, if {PRONOUN/r_c/subject} {VERB/r_c/want/wants} company.",
-        "decline_text": "You leave r_c to the quiet and carry on with your patrol.",
+        "intro_text": "A still pool reflects the sky at your paws. r_c stops on the bank. There’s just enough room beside {PRONOUN/r_c/object} for you.",
+        "decline_text": "You leave r_c to the quiet and stroll along the bank.",
         "success_outcomes": [
             "“Mind if I sit here?” r_c smiles and shifts over. You sit watching the clouds drift across the water. Somehow, by the time you look down, your tails are tangled together."
         ],
@@ -241,16 +253,16 @@ OUTINGS = {
     },
     "hawk_nest": {
         "labels": {
-            "proceed": "Wake them for the chicks",
-            "not_proceed": "Let them sleep"
+            "proceed": "Show them the nest",
+            "not_proceed": "Give it a wide berth"
         },
-        "intro_text": "A thin call carries through the dawn fog. The hawk’s chicks have hatched! r_c would love to see them. If you can get {PRONOUN/r_c/object} out of the nest, that is.",
-        "decline_text": "One look at r_c curled up fast asleep and you can’t bring yourself to do it.",
+        "intro_text": "A thin call carries through the dawn fog. The hawk’s chicks have hatched! Beside you, r_c’s ears swivel in search of the sound.",
+        "decline_text": "You steer well clear. There’s bound to be a very watchful hawk nearby.",
         "success_outcomes": [
-            "“Up already?” r_c yawns, but follows you to a lookout well away from the nest. As the fog turns gold, a tiny head bobs over the rim. “There! Did you see?”"
+            "You lead r_c to a lookout well away from the nest. As the fog turns gold, a tiny head bobs over the rim. “There! Did you see?”"
         ],
         "fail_outcomes": [
-            "You barely get through the first whisper before a sleepy paw bats you away. r_c curls up even tighter."
+            "“And what if their mother sees us?” r_c is already backing away. You follow."
         ]
     },
     "fishing_encounter": {
@@ -306,7 +318,7 @@ OUTINGS = {
             "At your nod, r_c springs out of the grass. The Twoleg kit jumps nearly as high! All the way home, one look at each other sets you both off again."
         ],
         "fail_outcomes": [
-            "A second Twoleg kit scoops r_c right out of the grass. You leap at the Twolegs with a yowl, and they let go. “Please,” r_c says, pulling away from your touch. “Let’s just finish the patrol.”"
+            "A second Twoleg kit scoops r_c right out of the grass. You leap at the Twolegs with a yowl, and they let go. “Please,” r_c says, pulling away from your touch. “Let’s just go home.”"
         ]
     },
     "plains_flower_field_date": {
@@ -326,7 +338,7 @@ OUTINGS = {
     "forest_fireflies": {
         "labels": {
             "proceed": "Run through the grass",
-            "not_proceed": "Keep patrolling"
+            "not_proceed": "Keep walking"
         },
         "intro_text": "Frogs croak in time with your pawsteps. As you and r_c pass a stretch of long grass, you spot a tiny flash of light and remember a trick you learned as a kit.",
         "decline_text": "You lose your nerve and keep walking, stealing one last look at the grass.",
@@ -383,23 +395,27 @@ OUTINGS = {
         ]
     },
     "blue_supermoon": {
-        "labels": {
-            "proceed": "Invite them to moonrise",
-            "not_proceed": "Watch alone"
+        "descriptions": {
+            "proceed": "Share a branch with a view of the moon.",
+            "not_proceed": "Watch through the leaves as you walk."
         },
-        "intro_text": "Tonight’s blue moon should look close enough to touch. You’ve picked the perfect branch, but as r_c comes closer, the invitation sticks in your throat.",
-        "decline_text": "You turn away before you can trip over the words. You’ll watch on your own.",
+        "labels": {
+            "proceed": "Climb up together",
+            "not_proceed": "Stay on the trail"
+        },
+        "intro_text": "The moon looks close enough to touch. You spot a branch with room for two and catch r_c following your gaze.",
+        "decline_text": "You keep to the trail, watching the moon slip between the leaves.",
         "success_outcomes": [
-            "“Want to watch the moon with me?” You get it out in one breath. “I’d love to.” That night, high in the branches, r_c’s soft purr fills the quiet between you."
+            "“Think we could reach it?” High in the branches, you stretch up on your hind paws. r_c steadies you with a shoulder, purring."
         ],
         "fail_outcomes": [
-            "“I’d like to, but I’m on patrol tonight.” r_c glances up. “I’ll look for it out there.” At least you’ll be watching the same moon."
+            "“I’d like to get home with all my whiskers.” r_c eyes the branch. A moment later it cracks under its own weight."
         ]
     },
     "new_leaf_crush": {
         "labels": {
             "proceed": "Meet their gaze",
-            "not_proceed": "Focus on the patrol"
+            "not_proceed": "Follow the trail"
         },
         "intro_text": "The air smells of newleaf. Every time r_c steps over a root, sunlight ripples along {PRONOUN/r_c/poss} fur. You’ve lost count of how often you’ve looked over.",
         "decline_text": "You give yourself a shake and put your nose back to the trail.",
@@ -411,31 +427,39 @@ OUTINGS = {
         ]
     },
     "ask_crush_help": {
-        "labels": {
-            "proceed": "Ask for help",
-            "not_proceed": "Work alone"
+        "descriptions": {
+            "proceed": "Ask for help getting a thorn out of your fur.",
+            "not_proceed": "Work the thorn loose yourself."
         },
-        "intro_text": "You’ve been given the dullest chore in camp. An extra pair of paws would make it go faster. If those paws belonged to r_c, you might even enjoy it.",
-        "decline_text": "No sense making two cats miserable. You get to work alone.",
+        "labels": {
+            "proceed": "Ask for a paw",
+            "not_proceed": "Untangle it yourself"
+        },
+        "intro_text": "A twist of bramble has caught in the fur at the back of your neck. Every time you reach for it, it slips away again. r_c is trying very hard to look elsewhere.",
+        "decline_text": "It takes a great deal of wriggling, but at last the thorn comes free.",
         "success_outcomes": [
-            "“I’ll help,” r_c says. “But only if you tell me how you got stuck with this.” Your story gets taller with every telling. Long after the work is done, you’re still trying to make each other laugh."
+            "“Hold still.” A gentle tug, and it’s gone. r_c smooths the ruffled fur with a lick. “There. You can stop turning in circles now.”"
         ],
         "fail_outcomes": [
-            "“I’d only get under your paws,” r_c says apologetically. “Right. Of course.” You dive back into your chore, ears burning."
+            "“I’ll only pull your fur,” r_c says. You scrape the thorn off against a root and hope your ears aren’t quite as hot as they feel."
         ]
     },
     "morning_stroll": {
-        "labels": {
-            "proceed": "Suggest a morning walk",
-            "not_proceed": "Walk on your own"
+        "descriptions": {
+            "proceed": "Ask if they’d like a little more time with you on the way home.",
+            "not_proceed": "Take the shortest path back to camp."
         },
-        "intro_text": "Camp is only just stirring. You’ve been hoping for a chance to talk to r_c without half the den listening in. A walk at dawn might do it.",
-        "decline_text": "You set out alone, rehearsing the invitation all the way down the trail.",
+        "labels": {
+            "proceed": "Take the long way home",
+            "not_proceed": "Head straight back"
+        },
+        "intro_text": "The trail forks under your paws. One path leads straight back to camp. The other would give you a little longer with r_c.",
+        "decline_text": "You follow the familiar path. This time you’re the first to catch the scent of home.",
         "success_outcomes": [
-            "“Now? Let’s go!” r_c is already at the camp entrance. You hurry to catch up, smiling at the way the sunrise turns the tips of {PRONOUN/r_c/poss} fur to gold."
+            "“Do you know a longer way back?” you ask. “I know three.” r_c brushes your flank. “I was hoping we could get a little lost.”"
         ],
         "fail_outcomes": [
-            "“I’d rather walk alone this morning.” r_c scuffs a paw in the dust. You nod. The words were gentle, but they still sting."
+            "“I’m ready to go home,” r_c says. You take the shorter path together, matching your stride to {PRONOUN/r_c/poss} tired steps."
         ]
     },
     "express_feelings_patrol": {
@@ -443,7 +467,7 @@ OUTINGS = {
             "proceed": "Tell them how you feel",
             "not_proceed": "Keep gathering moss"
         },
-        "intro_text": "You and r_c have been sent to gather moss together. You’ve practiced saying the words a hundred times in your nest. Can you say them now?",
+        "intro_text": "You pick at a tuft of moss, passing little scraps to r_c. You’ve practiced saying the words a hundred times in your nest. Can you say them now?",
         "decline_text": "You pull another tuft of moss free. Today it’s enough just to be here together.",
         "success_outcomes": [
             "“I think I’m in love with you,” you whisper over the pile of moss. “I know,” r_c says, laughing softly. “You’ve given me the same clump three times.” All the way home, you keep catching each other’s eye."
@@ -471,8 +495,8 @@ OUTINGS = {
             "proceed": "Ask to join them",
             "not_proceed": "Nap on your own"
         },
-        "intro_text": "o_c1 and r_c are settling down for an afternoon nap. There’s a warm little gap between them, just about your size.",
-        "decline_text": "You find a sunny patch of your own and leave the two of them to sleep.",
+        "intro_text": "o_c1 and r_c are settling down for a nap. There’s a warm little gap between them, just about your size.",
+        "decline_text": "You find a soft patch of your own and leave the two of them to sleep.",
         "success_outcomes": [
             "“Room for one more?” you ask. r_c yawns. “Depends. Do you snore?” o_c1 chuckles and scoots over. A tail curls around your back as you drift off."
         ],
@@ -499,7 +523,7 @@ OUTINGS = {
             "proceed": "Ask them to make room",
             "not_proceed": "Go to your nest"
         },
-        "intro_text": "o_c1 and r_c have found a warm spot for an afternoon nap. You miss curling up with them. Since the shunning, you’ve had to sleep at the edge of camp.",
+        "intro_text": "o_c1 and r_c have found a warm spot for a nap. You miss curling up with them. Since the shunning, you’ve had to sleep at the edge of camp.",
         "decline_text": "You turn back to your nest. You don’t want either of them getting into trouble over you.",
         "success_outcomes": [
             "“Just for a little while?” you ask. r_c lifts a tail in welcome, and o_c1 shifts over to make room. For once, you fall asleep warm on both sides."
@@ -652,7 +676,7 @@ def revise(row, *, npc=False):
         for relation in value["fail_outcomes"][0].get("relationships", ()):
             if relation.get("log", {}).get("cats_from"):
                 relation["log"]["cats_from"] = (
-                    "cat_from asked cat_to to watch the stars together, but cat_to wanted to stay and talk."
+                    "cat_from asked cat_to to watch the stars together, but cat_to had other plans."
                 )
     if not npc:
         apply_scene(value, PLAYER[row["patrol_id"]])
@@ -661,12 +685,12 @@ def revise(row, *, npc=False):
 
 TENTATIVE = {
     "morning_stroll": (
-        "r_c is on the way out of camp. After the way things have been between you, it might be easier to talk while you walk.",
-        "“Could I come too?” you ask. r_c slows down. “All right. I don’t much feel like talking, though.”",
-        "“I’d rather walk alone.” r_c slips out of camp before you can reply.",
+        "The trail forks. After the way things have been between you, you’re surprised to find yourself wishing for a longer walk home with r_c.",
+        "“The long way?” you ask. r_c slows down. “All right. I don’t much feel like talking, though.”",
+        "“I’d rather walk alone.” You take the longer path to give r_c some space.",
     ),
     "edge_leafbrush": (
-        "Neither of you has said a word since you left camp. A leaf clings to r_c’s shoulder.",
+        "A lull falls over you. A leaf clings to r_c’s shoulder.",
         "You point with your tail. “There’s a… can I?” r_c nods. You brush the leaf away. “Thanks,” r_c murmurs. It’s a start.",
         "“Don’t.” You draw your tail back. The leaf stays where it is.",
     ),
@@ -681,7 +705,7 @@ TENTATIVE = {
         "“Look at this.” Neither r_c nor o_c1 turns around. You let the stone slip back into the water.",
     ),
     "shunned_poly_date_J2": (
-        "r_c and o_c1 are dozing in the sun. You’ve slept alone since the shunning began. You’re almost afraid to ask.",
+        "r_c and o_c1 are dozing side by side. You’ve slept alone since the shunning began. You’re almost afraid to ask.",
         "“Would you mind?” For a moment nobody moves. Then o_c1 draws in a tail. You settle on the edge of the warm patch.",
         "“There’s no room,” r_c says. o_c1 won’t meet your eyes. You turn back to your nest.",
     ),
@@ -822,6 +846,8 @@ def choose(patrol, event, game, owner):
     if not candidates:
         return None
     witness = random.choice(candidates)
+    # This date picks its own witness outside the usual location casting step.
+    event._ww_location_actors = {"r_c:0": witness}
     event._ww_date_background = dict(
         world=game.clan,
         player=game.clan.your_cat,

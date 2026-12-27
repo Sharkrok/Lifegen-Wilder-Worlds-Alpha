@@ -716,6 +716,28 @@ class PatrolRoutes:
             and not flood_routes.restriction(self.host.game, state, site)
         ]
 
+    def available_on_patrol(self, cat, cats, kind, period):
+        if getattr(cat, "moons", 6) >= 6:
+            return self.available(cat)
+        from wilder_worlds_core.early_training import pupil
+
+        return (pupil(cat) and self._supervised(cat, cats, kind, period)
+                and self.available(cat, supervised=True))
+
+    def _supervised(self, pupil, cats, kind, period):
+        if any(cat.ID == pupil.mentor and rank(cat) in ("warrior", "deputy", "leader") for cat in cats):
+            return True
+        # The weekly plan can assign temporary cover while a mentor recovers.
+        runtime = getattr(self.host.game, "_wilder_worlds_runtime", None)
+        if "the-warriors-path" not in getattr(runtime, "selected", ()):
+            return False
+        from expansions.the_warriors_path import activity_native, mentor_cover
+
+        row = activity_native.EXECUTING.get()
+        return (row is not None and row["kind"] == kind and row["period"] == period
+                and set(row["participants"]) == {cat.ID for cat in cats}
+                and mentor_cover.live_for(row, pupil, self.host.owner, self.host.game))
+
     def prepare(
         self,
         expected,
@@ -785,7 +807,7 @@ class PatrolRoutes:
         for cat in cats:
             if (
                 self.host.owner.all_cats.get(cat.ID) is not cat
-                or not self.available(cat)
+                or not self.available_on_patrol(cat, cats, kind, period)
                 or residence is not None
                 and not member(cat, residence["group"])
                 or (

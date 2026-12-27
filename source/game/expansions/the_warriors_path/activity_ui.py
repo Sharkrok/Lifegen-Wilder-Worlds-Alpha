@@ -8,7 +8,7 @@ from wilder_worlds_core import feature_ui as ui
 from wilder_worlds_core.services import rank
 
 
-def plan_choices(row, game):
+def plan_choices(row, game, *, owner=None):
 
     role = rank(game.clan.your_cat)
     choices = {}
@@ -32,7 +32,7 @@ def plan_choices(row, game):
                     "Border patrol": ("border", "border patrol"),
                 }
             )
-        owner = getattr(game, "cat_class", None)
+        owner = owner or getattr(game, "cat_class", None)
         if owner is not None and row["leader"] == game.clan.your_cat.ID:
             from .training_checks import scheduled, FOCUS
 
@@ -49,8 +49,69 @@ def plan_choices(row, game):
                 ] = ("hunting", FOCUS, "daytime")
     elif role == "medicine cat" and len(row["participants"]) <= 6:
         choices["Herb gathering"] = ("med", "herb gathering and practical medicine")
+    if role == "medicine cat":
+        choices["Patient rounds"] = ("camp", "patient rounds in the medicine den")
     choices["Camp duties"] = ("camp", "supervised Clan duties")
     return choices
+
+
+def activity_report(row, game):
+    """Read a completed patrol from the player's side of the camp entrance."""
+    from wilder_worlds_core import hub_reports, patrol_accounts, patrol_evidence
+
+    summary = row.get("summary", "")
+    if summary and row.get("kind") == "training" and row.get("status") == "completed":
+        from .mentor_outings import lesson_report
+
+        return lesson_report(row, game.clan.your_cat), True
+    if (not summary or row.get("status") != "completed" or not row.get("native_patrol")
+            or row.get("kind") not in ("hunting", "med", "border")):
+        return summary, True
+
+    viewer = game.clan.your_cat
+    intro = row.get("intro")
+    if viewer.ID not in row["participants"]:
+        unseen = "You haven’t heard how this patrol went.", False
+        book = getattr(game.clan, "_ww_journal", None)
+        record = getattr(book, "records", {}).get(row.get("journal_patrol_uid"), {})
+        public = record.get("patrol", {}).get("public_report")
+        if (row.get("private") or not isinstance(public, dict)
+                or public.get("group") != current_group(viewer, game.clan)
+                or public.get("patrol_id") != row["native_patrol"]
+                or not patrol_evidence.can_share(public)
+                or not (viewer.ID in row.get("report_recipients", ()) or hub_reports.known(record, viewer))):
+            return unseen
+        try:
+            patrol_evidence.review(public)
+            account = patrol_accounts.text(public)
+        except ValueError:
+            return unseen
+        # A stand-in account can omit a secret, a private conversation or an
+        # eyewitness's perspective. Don't put any of those details back.
+        if (account != public["outcome"] or public.get("public_outcome")
+                or public.get(patrol_accounts.FIELD) or account not in summary):
+            return escape(account), False
+        if isinstance(intro, str) and patrol_accounts.SECOND_PERSON.search(intro):
+            intro = None
+
+    outcome = row.get("outcome")
+    if isinstance(outcome, list) and len(outcome) > 1 and isinstance(outcome[1], str) and outcome[1]:
+        results = outcome[1]
+        if row.get("native_relationships"):
+            results = results.removeprefix("Relationships changed.").lstrip()
+        if summary.endswith(" " + outcome[1]):
+            summary = summary[:-(len(outcome[1]) + 1)] + ("<br><br>" + results if results else "")
+    if isinstance(intro, str) and intro.strip() and intro.strip() not in summary:
+        # Keep the original lead-in and any collection or injury results.
+        start = outcome[0] if isinstance(outcome, list) and outcome else None
+        at = summary.find(start) if isinstance(start, str) and start else -1
+        if at > 0:
+            summary = summary[:at] + intro.strip() + "<br><br>" + summary[at:]
+        else:
+            summary = intro.strip() + "<br><br>" + summary
+    if row.get("hunt_memory"):
+        summary += activity_native.hunt_recollection(row, viewer, recap=True)
+    return summary, True
 
 
 def schedule_rows(value, game, *, past=False):
@@ -185,6 +246,14 @@ def visit_prompt(row, owner, *, past=False):
     return "Would you like to meet " + name + " " + when + "?"
 
 
+def report_destination(row):
+    destination = row.get("destination")
+    if (row["status"] == "completed" and row["kind"] in ("hunting", "med", "border")
+            and not row.get("refuge_task") and isinstance(destination, dict)
+            and isinstance(destination.get("name"), str)):
+        return destination["name"]
+
+
 def description(row, owner, *, past=False):
     leader = owner.all_cats.get(row["leader"])
     name = (
@@ -200,7 +269,8 @@ def description(row, owner, *, past=False):
     if missed_visit(row):
         return "You didn’t get to meet " + visit_name(row, owner) + "."
     if row["status"] == "completed":
-        return name + " — " + row["focus"] + " (finished)"
+        place = report_destination(row) if past else None
+        return name + " — " + row["focus"] + (" • " + place if place else " (finished)")
     if past and not_chosen(row):
         return name + " — " + row["focus"] + " (not booked at week end)"
     if row["status"] == "cancelled":
@@ -251,6 +321,8 @@ def description(row, owner, *, past=False):
         )
     if row["kind"] == "rest":
         return name + " is resting or attending to existing duties."
+    if row.get("companions"):
+        return f"{name} and {names} · {row['focus']}"
     if row["kind"] == "camp":
         return name + (
             " is supervising " + names + " in camp."
@@ -495,9 +567,13 @@ class WeeklyActivities:
         if getattr(event, "_ww_activity_dismissed", False):
             return
         event._ww_activity_dismissed = True
-        if self.change_dropdown is not None and self.change_dropdown.is_open:
-            self.change_dropdown.close()
-            ui.focus(self.actions, ("plan_menu", None))
+        if getattr(self, "circle_menu", None) is not None:
+            self.circle_menu = None
+            self.draw(focus=("circle", "open"))
+        elif getattr(self, "mentoring", False):
+            self.mentoring = False
+            self.notice = ""
+            self.draw(focus=("mentor", "open"))
         else:
             self.close()
 
@@ -613,27 +689,52 @@ class WeeklyActivities:
         ui.focus(self.actions, ("search_back",))
 
     def draw_requests(self, requests):
+        from wilder_worlds_core.camp_social_invites import choices, response_button
+
         self.row_buttons = {}
-        self.text((24, 58, 655, 65), "<b>Requests this week</b><br>Open a profile and choose Spend Time to answer. Looking costs no time.")
+        if getattr(self, "visit_reply", ""):
+            self.text((24, 58, 655, 80), escape(self.visit_reply))
+        elif self.secret_invite:
+            sender = self.owner.all_cats[self.secret_invite["sender"]]
+            when = time_slots.LABELS[self.secret_invite["period"]]
+            self.text((24, 58, 458, 78), f"<b>A secret invitation • {when}</b><br>{escape(str(sender.name))} wants to sneak out with you.")
+            self.button((500, 79, 175, 34), "Read invitation", ("whisper",))
+        elif any(row.get("bedside") for _, row in requests):
+            self.text((24, 58, 655, 75), "<b>Medicine den visits</b><br>Talk or sit quietly together. Asking to rest won’t hurt anyone’s feelings.")
+        else:
+            self.text((24, 58, 655, 65), "<b>Requests this week</b><br>Open a profile and look for the ! above Talk or Spend Time. Looking costs no time.")
         self.details = None
         for index, (cat, row) in enumerate(requests):
-            y = 140 + index * 140
-            self.text((26, y, 458, 126), f"<b>{escape(str(cat.name))}</b><br>{escape(row['words'])}")
-            self.button((500, y + 28, 175, 34), "View profile", ("sender", cat.ID))
+            y = 140 + index * 154
+            top = y + (18 if row.get("bedside") else 0)
+            self.text((26, top, 458, 126), f"<b>{escape(str(cat.name))}</b><br>{escape(row['words'])}")
+            if row.get("bedside"):
+                for n, (action, label) in enumerate(choices(row).items()):
+                    self.button((500, y + 34 * n, 175, 30), label, ("bedside", cat.ID, action, row["tick"]))
+                self.button((500, y + 102, 175, 30), "View profile", ("sender", cat.ID))
+            else:
+                self.text((500, y, 175, 28), "<b>" + response_button(row) + "</b>", small=True)
+                self.button((500, y + 28, 175, 34), "View profile", ("sender", cat.ID))
         self.button((20, 606, 170, 32), "Back to plans", ("plans",))
         ui.focus(self.actions, None, fallback=("plans",))
 
     def draw(self, *, focus=None):
-        import pygame
-        from scripts.game_structure.screen_settings import MANAGER
-        from scripts.ui.elements.dropdown import UIDropDown
         from scripts.ui.generate_button import ButtonStyles
 
         previous_focus = focus or ui.focused(self.actions)
         for widget in self.widgets:
             widget.kill()
         self.widgets, self.actions = [], {}
-        self.dropdown = self.change_dropdown = None
+        if getattr(self, "circle_menu", None) is not None:
+            from .friend_circles_ui import draw
+
+            draw(self, previous_focus)
+            return
+        if getattr(self, "mentoring", False):
+            from .mentor_planner import draw
+
+            draw(self, previous_focus)
+            return
         if getattr(self, "planning", False):
             from .outing_planner import draw
 
@@ -647,14 +748,26 @@ class WeeklyActivities:
             return
         from wilder_worlds_core import camp_social_invites
 
+        from . import secret_company
+
         requests = camp_social_invites.requests(self.owner, self.game)
-        if requests and getattr(self, "show_requests", False):
+        self.secret_invite = secret_company.pending(self.owner, self.game)
+        count = len(requests) + bool(self.secret_invite)
+        if (count or getattr(self, "visit_reply", "")) and getattr(self, "show_requests", False):
             self.draw_requests(requests)
             return
         self.show_requests = False
-        if not self.advancing:
-            self.button((312, 9, 182, 32), "Plan outing", ("planner", "open"),
-                        tooltip="See who’s free, who’s out together and who’s asleep.")
+        from .mentor_activities import pupils
+
+        can_teach = bool(pupils(self.owner, self.game))
+        self.button((20, 49, 214, 32), "Mentor Activities", ("mentor", "open"), can_teach,
+                    tooltip="Plan a lesson for this week." if can_teach else "You don’t have an apprentice to teach.")
+        self.button((243, 49, 214, 32), "Plan outing", ("planner", "open"), not self.advancing,
+                    tooltip="Choose a time, see who’s free and invite Clanmates.")
+        self.button((466, 49, 214, 32), f"Requests ({count})", ("requests",), bool(count),
+                    tooltip="Answer invitations from other cats." if count else "No unanswered requests this week.")
+        for i, hint in enumerate(("Teach your apprentice", "Invite Clanmates", "Answer invitations")):
+            self.text((30 + i * 223, 82, 200, 24), hint, small=True)
         if command(self.owner, self.game):
             self.button(
                 (515, 9, 165, 32),
@@ -673,26 +786,25 @@ class WeeklyActivities:
                 "past" if self.past else "meetings" if self.meetings else "current"
             ) == mode
             self.button(
-                (20 + index * 150, 51, 150, 32),
+                (20 + index * 220, 109, 220, 32),
                 label,
                 ("tab", mode),
                 not selected,
                 style=style,
             )
-        self.button(
-            (515, 51, 165, 32), f"Requests ({len(requests)})", ("requests",), bool(requests),
-            tooltip="View invitations from other cats." if requests else "No unanswered requests this week.",
-        )
         schedule_ok = True
         try:
             value = activities.current(self.game)
             group = current_group(self.game.clan.your_cat, self.game.clan)
             all_rows = schedule_rows(value, self.game, past=self.past)
+            if self.meetings and not self.advancing and activities.meeting_provider(self.game, "options"):
+                self.button((314, 9, 170, 32), "Group visits", ("circle", "open"),
+                            tooltip="Meet friends from several Clans at Fourtrees.")
             if not self.past and not self.meetings and not self.advancing:
                 ticket = apprentice_search.offer(self.owner, self.game)
                 if ticket:
                     self.button(
-                        (187, 9, 122, 32), "Friend calls", ("search_open", ticket),
+                        (314, 9, 170, 32), "Friend calls", ("search_open", ticket),
                         tooltip="Hear what your friend has to say before you decide.",
                     )
             from .day_plans import visible
@@ -707,7 +819,7 @@ class WeeklyActivities:
                     and row["status"] == "completed"
                 )
                 and row["period"] == self.period
-                and (not self.meetings or row["kind"] == "meeting")
+                and (not self.meetings or row["kind"] in ("meeting", "friends"))
                 and row.get("review_booking") not in bookings
                 and visible(row, self.game.clan.your_cat, group)
             ]
@@ -728,6 +840,8 @@ class WeeklyActivities:
             subtitle = (
                 "Reports from the week you just completed."
                 if self.past
+                else "Meet a friend at dusk or night. Choose Group visits to bring others to Fourtrees."
+                if self.meetings and not self.advancing and activities.meeting_provider(self.game, "options")
                 else "Choose dusk or night to meet a mate or a trusted friend across the border."
                 if self.meetings
                 else agenda_text(self.owner, self.game, value)
@@ -749,7 +863,7 @@ class WeeklyActivities:
             )
             label = time_slots.LABELS[period] + ("" if self.past else ": " + state)
             self.button(
-                (20 + index * 165, 91, 165, 30),
+                (20 + index * 165, 146, 165, 30),
                 label,
                 ("period", period),
                 enabled=schedule_ok,
@@ -758,9 +872,11 @@ class WeeklyActivities:
                 if booked
                 else "Choose an activity, or leave this time free.",
             )
-        self.overview = self.text((22, 128, 655, 36), escape(subtitle), small=True)
-        left = ui.panel(self.window, (20, 170, 246, 393))
-        right = ui.inset(self.window, (278, 170, 402, 393))
+        self.overview = self.text((282, 186, 396, 46), escape(subtitle), small=True)
+        left = ui.panel(self.window, (20, 188, 246, 367))
+        # The report tab has no departure or scheduling controls below it.
+        detail_height = 318 if self.past else 226
+        right = ui.inset(self.window, (278, 237, 402, detail_height))
         self.widgets.extend((left, right))
         self.text(
             (12, 8, 220, 30),
@@ -787,7 +903,7 @@ class WeeklyActivities:
             size = 92 + 16 * (len(names) - 1)
             entries.append((row, names, height, size))
             height += size + 6
-        listing = ui.scroll(left, (8, 43, 230, 340), max(340, height))
+        listing = ui.scroll(left, (8, 43, 230, 314), max(314, height))
         self.widgets.append(listing)
         self.list_panel = listing
         if self.selected not in {row["id"] for row in self.rows}:
@@ -812,14 +928,14 @@ class WeeklyActivities:
                 tooltip=description(row, self.owner, past=self.past),
             )
             self.row_buttons[row["id"]] = control
+            place = report_destination(row) if self.past else None
             self.text(
                 (8, 39, 189, size - 43),
                 "<br>".join(map(escape, names))
                 + "<br>"
                 + escape(
-                    row["period"].title()
-                    + " • "
-                    + status_label(row, self.owner, self.game, past=self.past)
+                    ui.fitted(place, 172) if place else
+                    row["period"].title() + " • " + status_label(row, self.owner, self.game, past=self.past)
                 ),
                 container=frame, small=True,
             )
@@ -864,7 +980,11 @@ class WeeklyActivities:
                 "participants"
             ] and time_slots.reserved(row)
             self.text((14, 42, 374, 32), escape(status), container=right)
-            if row.get("refuge_contact"):
+            if row["kind"] == "sneaking":
+                detail = "<b>Secret outing</b><br>" + escape(row["destination"]["name"])
+                if len(people) > 1:
+                    detail += "<br>With " + " and ".join(escape(str(c.name)) for c in people if c.ID != row["leader"])
+            elif row.get("refuge_contact"):
                 recipient = self.owner.all_cats.get(row["recipient"])
                 recipient_name = (
                     str(recipient.name) if recipient else row["names"][row["recipient"]]
@@ -883,6 +1003,8 @@ class WeeklyActivities:
                 )
             elif row["kind"] == "meeting":
                 detail = escape(visit_prompt(row, self.owner, past=self.past))
+            elif row.get("companions"):
+                detail = "<b>Spending time together</b><br>" + escape(", ".join(str(c.name) for c in people))
             else:
                 detail = (
                     "<b>"
@@ -894,9 +1016,10 @@ class WeeklyActivities:
                     + "</b><br>"
                     + escape(name)
                 )
-                detail += "<br><br><b>Participants</b><br>" + escape(
-                    ", ".join(str(cat.name) for cat in people)
-                )
+                if len(people) != 1 or people[0] is not leader:
+                    detail += "<br><br><b>Participants</b><br>" + escape(
+                        ", ".join(str(cat.name) for cat in people)
+                    )
             destination = row.get("destination")
             if (isinstance(destination, dict) and destination.get("name") and not row.get("refuge_task")
                     and row["kind"] in ("med", "hunting", "border")):
@@ -909,6 +1032,9 @@ class WeeklyActivities:
             )
             if self.notice and self.notice != row.get("summary"):
                 detail += "<br><br><b>" + escape(self.notice) + "</b>"
+            elif answer and row.get("companions"):
+                if row["status"] == "planned":
+                    detail += "<br><br>" + escape(answer["text"])
             elif answer and row["kind"] != "meeting" and leader is not self.game.clan.your_cat:
                 detail += "<br><br><b>Invitation</b><br>" + escape(answer["text"])
             if row.get("reason") and not (self.past and not_chosen(row)):
@@ -920,18 +1046,22 @@ class WeeklyActivities:
                     briefing := callback(row)
                 ):
                     detail += "<br><br><b>Patrol briefing</b><br>" + escape(briefing)
-            if row.get("summary"):
-                if row["kind"] == "meeting":
+            report, show_changes = activity_report(row, self.game)
+            if report:
+                if row["kind"] in ("meeting", "sneaking"):
                     detail += ("<br><br>" if detail else "") + row["summary"].replace("\n", "<br>")
                 else:
-                    detail += "<br><br><b>Activity report</b><br>" + row["summary"]
+                    if self.past:
+                        detail = report + "<br><br>" + detail
+                    else:
+                        detail += "<br><br><b>Activity report</b><br>" + report
             if note := apprentice_search.lesson_note(row, self.game):
                 detail += "<br><br><b>On the way home</b><br>" + ui.safe(note)
             changes = []
-            for identifier, text in row.get("native_relationships", {}).items():
+            for identifier, text in (row.get("native_relationships", {}) if show_changes else {}).items():
                 cat = self.owner.all_cats.get(identifier)
                 changes.append((escape(str(cat.name)) + ": " if cat else "") + text)
-            for identifier, effect in row.get("effects", {}).items():
+            for identifier, effect in (row.get("effects", {}) if show_changes else {}).items():
                 cat = self.owner.all_cats.get(identifier)
                 if cat and effect.get("experience"):
                     changes.append(
@@ -1007,7 +1137,7 @@ class WeeklyActivities:
                 progress_orders.describe(row)
             )
             detail += "<br>Withdraw this request before changing temporary supervision."
-        self.details = self.text((14, 78, 374, 240), detail, container=right)
+        self.details = self.text((14, 74, 374, detail_height - 82), detail, container=right)
         if row:
             from wilder_worlds_core.name_cards import set_context
 
@@ -1017,11 +1147,11 @@ class WeeklyActivities:
         )
         if oversight:
             self.button(
-                (12, 346, 378, 34),
+                (290, 478, 378, 34),
                 "Withdraw review request"
                 if row.get(progress_orders.KEY)
                 else "Request training progress review",
-                ("progress_order",), container=right,
+                ("progress_order",),
                 tooltip="Keep the group and time as planned. Their lesson leader will watch each apprentice and report back before graduation.",
             )
         elif can_go:
@@ -1040,7 +1170,7 @@ class WeeklyActivities:
                 if assigned
                 else "Go with the group"
             )
-            self.button((12, 346, 378, 34), label, ("go",), container=right)
+            self.button((290, 478, 378, 34), label, ("go",))
         elif active:
             answered = bool(row["requests"].get(self.game.clan.your_cat.ID))
             label = (
@@ -1051,16 +1181,8 @@ class WeeklyActivities:
                 else "Ask to join this group"
             )
             self.button(
-                (12, 346, 378, 34), label, ("ask",), not answered and not error, container=right
+                (290, 478, 378, 34), label, ("ask",), not answered and not error
             )
-        can_change = bool(
-            row
-            and not self.past
-            and row["status"] == "planned"
-            and row["leader"] == self.game.clan.your_cat.ID
-            and row["mentors"]
-            and "mentor_lesson" not in row
-        )
         if row and not self.past and "mentor_lesson" not in row:
             from . import mentor_cover
 
@@ -1075,36 +1197,7 @@ class WeeklyActivities:
                     else "Arrange mentor cover",
                     ("mentor_cover",),
                 )
-        if can_change:
-            self.changes = plan_choices(row, self.game)
-            self.activity_heading.hide()
-            self.change_dropdown = UIDropDown(
-                pygame.Rect(7, 8, 374, 32),
-                "Apprentice plans",
-                tuple(self.changes),
-                MANAGER,
-                container=right,
-                starting_height=90,
-                parent_reflect_selection=True,
-                starting_selection=[
-                    next(
-                        (
-                            label
-                            for label, pair in self.changes.items()
-                            if pair[:2] == (row["kind"], row["focus"])
-                            and (pair[2] if len(pair) > 2 else "daytime")
-                            == row["period"]
-                        ),
-                        next(iter(self.changes)),
-                    )
-                ],
-            )
-            self.widgets.append(self.change_dropdown)
-            self.actions[self.change_dropdown.parent_button] = ("plan_menu", None)
-            for label, widget in self.change_dropdown.child_button_dicts.items():
-                self.actions[widget] = ("plan_menu", label)
-            self.button((20, 565, 246, 32), "Update apprentice plan", ("change",))
-        elif (
+        if (
             row
             and not self.past
             and ("mentor_lesson" in row or row.get("arranged"))
@@ -1181,20 +1274,14 @@ class WeeklyActivities:
             event,
             self.actions,
             reveal=lambda widget: (
-                ui.reveal(self.list_panel, widget)
+                ui.reveal(self.mentor_lists[widget], widget)
+                if getattr(self, "mentoring", False) and widget in self.mentor_lists
+                else ui.reveal(self.list_panel, widget)
                 if widget in self.row_buttons.values()
                 else None
             ),
         )
         element = getattr(event, "ui_element", None)
-        if (
-            event.type == pygame_gui.UI_DROP_DOWN_MENU_CHANGED
-            and element is self.dropdown
-        ):
-            self.selected = self.options[event.text]
-            self.notice = ""
-            self.draw()
-            return True
         if keyboard_action is None and (
             event.type != pygame_gui.UI_BUTTON_START_PRESS
             or element not in self.actions
@@ -1204,13 +1291,45 @@ class WeeklyActivities:
         if keyboard_action is None and not element.is_enabled:
             return True
         try:
+            if action[0] == "circle":
+                from .friend_circles_ui import handle
+
+                handle(self, action[1:])
+                return True
             if action[0] == "planner":
                 from .outing_planner import handle
 
                 handle(self, action)
                 return True
+            if action[0] == "whisper":
+                from .outing_planner import secret_map
+
+                open_map = secret_map(self)
+                if open_map and self.secret_invite:
+                    self.close(focus=False)
+                    open_map(self.screen, invite=self.secret_invite)
+                return True
             if action[0] in ("requests", "plans"):
+                self.visit_reply = ""
                 self.show_requests = action[0] == "requests"
+                self.draw()
+                return True
+            if action[0] == "bedside":
+                from integration.core_features import spend_time
+                from wilder_worlds_core import camp_social_invites
+
+                target = next((cat for cat, row in camp_social_invites.requests(self.owner, self.game)
+                               if cat.ID == action[1] and row.get("bedside") and row["tick"] == action[3]), None)
+                if target is None:
+                    self.visit_reply = "That visit has ended."
+                else:
+                    clan = self.game.clan
+                    try:
+                        invitation = spend_time.Invitation(clan, clan.your_cat, target, spend_time.calendar(self.game))
+                        self.visit_reply = spend_time.commit(self.game, invitation, action[2])
+                        self.screen.save_button.reset_save()
+                    except (ValueError, RuntimeError) as error:
+                        self.visit_reply = str(error)
                 self.draw()
                 return True
             if action[0] == "sender":
@@ -1275,15 +1394,10 @@ class WeeklyActivities:
                 activity_native.dirty()
                 self.draw(focus=("select", self.selected))
                 return True
-            if action[0] == "plan_menu":
-                if keyboard_action is not None:
-                    if action[1] is None:
-                        self.change_dropdown.close() if self.change_dropdown.is_open else self.change_dropdown.open()
-                    else:
-                        self.change_dropdown.disable_child(action[1])
-                        self.change_dropdown.parent_button.set_text(action[1])
-                        self.change_dropdown.close()
-                        ui.focus(self.actions, ("plan_menu", None))
+            if action[0] == "mentor":
+                from .mentor_planner import handle
+
+                handle(self, action)
                 return True
             if action[0] == "close":
                 self.close()
@@ -1320,22 +1434,6 @@ class WeeklyActivities:
             if action[0] == "ask":
                 answer = activity_native.request(self.selected, self.revision)
                 self.notice = "" if activities.plan(self.game, self.selected)["kind"] == "meeting" else answer["text"]
-            elif action[0] == "change":
-                chosen = self.changes[self.change_dropdown.selected_list[0]]
-                kind, focus = chosen[:2]
-                period = chosen[2] if len(chosen) > 2 else "daytime"
-                activities.change_own_plan(
-                    self.owner,
-                    self.game,
-                    self.selected,
-                    self.revision,
-                    kind,
-                    focus,
-                    period,
-                )
-                self.period = period
-                activity_native.dirty()
-                self.notice = "Your apprentices’ plans have been updated."
             elif action[0] == "withdraw":
                 activities.withdraw(self.owner, self.game, self.selected, self.revision)
                 activity_native.dirty()

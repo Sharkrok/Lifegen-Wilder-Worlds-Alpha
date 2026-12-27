@@ -165,7 +165,7 @@ def patrol_notes(screen, category, player):
         action = "remove" if key.startswith("patrol_cat") else "add"
         tip = ("Click for the cat card. Double-click to add to the patrol."
                if action == "add" else "Click for the cat card. Double-click to remove from the patrol.")
-        if kind and not cat.dead and cat.moons >= 6:
+        if kind and not cat.dead and not rules.too_young(cat):
             title = escape(cat.experience_level_string)
             reason = suggestion(cat, kind, team, player)
             tip = "<br>".join(filter(None, ("Experience: " + title, reason, tip)))
@@ -220,7 +220,7 @@ def dispatch_hint(screen, owner, game, category):
         return ""
     if rules.dispatch(owner, game, screen.current_patrol):
         if rules.too_young(actor):
-            return "You can send a team. Join in at six moons."
+            return "You can send a team. Join after your apprentice ceremony."
         return "You can send a patrol. " + limit
     return limit
 

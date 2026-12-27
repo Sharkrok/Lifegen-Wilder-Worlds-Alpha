@@ -50,6 +50,28 @@ def current_border_reports(game, snapshot):
     return weekly_border_reports(snapshot, clock)
 
 
+def open_expeditions(owner, clan, snapshot, clock, *, medic=False, mediator=False):
+    """Share the same current leads between the entry, report and destination screens."""
+    if medic or not can_plan_expedition(clan):
+        return {}
+    leads = {}
+    for key, site in expedition_reports(snapshot, clock).items():
+        if site["expedition_kind"] in DIPLOMACY_FAMILIES:
+            if not available_delegates(owner, clan, site["neighbor"]):
+                continue
+        elif mediator:
+            continue
+        leads[key] = site
+    return leads
+
+
+def current_expedition_pages(snapshot, clock, leads):
+    return [
+        row for row in reversed(expedition_history(snapshot, clock))
+        if (row["attempt"] or row["source"]) in leads
+    ]
+
+
 def mediator_outing_available(game):
     if not can_plan_expedition(game.clan):
         return False
@@ -60,10 +82,9 @@ def mediator_outing_available(game):
     clock = Calendar.load(clan.age, getattr(clan, "_ww_weekly_clock", None))
     try:
         state = runtime.get("beyond-the-borders.team-read")()
-        return any(
-            site["expedition_kind"] in DIPLOMACY_FAMILIES
-            for site in expedition_reports(state, clock).values()
-        )
+        from scripts.cat.cats import Cat
+
+        return bool(open_expeditions(Cat, clan, state, clock, mediator=True))
     except ValueError:
         return False
 
@@ -132,14 +153,10 @@ class PatrolDestinationWindow(TerritoryWindow):
                 clock = Calendar.load(
                     self.clan.age, getattr(self.clan, "_ww_weekly_clock", None)
                 )
-                if not self.has_medic and can_plan_expedition(self.clan):
-                    self.expeditions = expedition_reports(self.snapshot, clock)
-                    if self.has_mediator:
-                        self.expeditions = {
-                            key: site
-                            for key, site in self.expeditions.items()
-                            if site["expedition_kind"] in DIPLOMACY_FAMILIES
-                        }
+                self.expeditions = open_expeditions(
+                    self.owner, self.clan, self.snapshot, clock,
+                    medic=self.has_medic, mediator=self.has_mediator,
+                )
                 if self.kind == "expedition":
                     sites = [
                         dict(site, id=source)
@@ -547,8 +564,7 @@ def expedition_page(clan, clock, row, records, available, names):
         family = site["expedition_kind"]
         minimum = FAMILIES[family]["event"]["min_cats"]
         lines.append(f"Next step this moon\n{task}. Bring at least {minimum} cats. "
-                     f"Look for {needs(family)[1]}. Choose your team in Patrols, then open "
-                     "Expeditions and select Plan follow-up.")
+                     f"Look for {needs(family)[1]}.")
     elif row["attempt"] is None and clock.moon > due:
         lines.append("The time to send a patrol has passed.")
     elif clock.moon < due:
@@ -619,23 +635,19 @@ class ExpeditionReportsWindow(PatrolDestinationWindow):
             clock = Calendar.load(
                 self.clan.age, getattr(self.clan, "_ww_weekly_clock", None)
             )
-            self.reports = list(reversed(expedition_history(self.snapshot, clock)))
-            self.expeditions = expedition_reports(self.snapshot, clock)
-            self.reports.sort(key=lambda row: (row["attempt"] or row["source"]) not in self.expeditions)
-            if self.has_mediator:
-                self.expeditions = {
-                    key: site
-                    for key, site in self.expeditions.items()
-                    if site["expedition_kind"] in DIPLOMACY_FAMILIES
-                }
+            self.expeditions = open_expeditions(
+                self.owner, self.clan, self.snapshot, clock,
+                medic=self.has_medic, mediator=self.has_mediator,
+            )
+            self.reports = current_expedition_pages(self.snapshot, clock, self.expeditions)
         except ValueError as error:
             self.notice = str(error)
-        self.text((40, 12, 708, 38), "Expedition reports", centered=True, bold=True)
+        self.text((40, 12, 708, 38), "Open expeditions", centered=True, bold=True)
         pages = max(1, len(self.reports))
         self.page = max(0, min(self.page, pages - 1))
         row = self.reports[self.page] if self.reports else None
         if row is None:
-            content = self.notice or "No expedition reports have been recorded."
+            content = self.notice or "There are no open expeditions for this patrol."
         else:
             records = self.snapshot["patrols"]["records"]
             source = records[row["source"]]
@@ -651,21 +663,15 @@ class ExpeditionReportsWindow(PatrolDestinationWindow):
         self.expedition_report_body = self.text((20, 65, 710, 385), content)
         self.pagination(470, pages)
         can_plan = False
-        hint = "No follow-up is available for this report."
-        if row and lead and can_plan_expedition(self.clan):
+        hint = ""
+        if row and lead:
             family = self.expeditions[lead]["expedition_kind"]
             minimum = FAMILIES[family]["event"]["min_cats"]
-            if self.has_medic:
-                hint = "Choose a patrol without medicine cats for this trip."
-            elif len(self.team) < minimum or not eligible_leaders(self.team, family):
+            if len(self.team) < minimum or not eligible_leaders(self.team, family):
                 roles = "a warrior, deputy or leader"
                 if family in DIPLOMACY_FAMILIES:
                     roles = "a warrior, mediator, deputy or leader"
                 hint = f"Go back and choose at least {minimum} cats, including {roles}."
-            elif family in DIPLOMACY_FAMILIES and not available_delegates(
-                self.owner, self.clan, self.expeditions[lead]["neighbor"]
-            ):
-                hint = "Neither the leader nor the deputy can meet you right now."
             else:
                 can_plan = True
                 hint = "Choose who leads the patrol next. You'll set out once you confirm."
@@ -758,7 +764,14 @@ def install_screen(screen_class):
                 snapshot = game._wilder_worlds_runtime.get("beyond-the-borders.team-read")()
                 reports = current_border_reports(game, snapshot)
                 clock = Calendar.load(game.clan.age, getattr(game.clan, "_ww_weekly_clock", None))
-                has_expeditions = can_plan_expedition(game.clan) and bool(expedition_history(snapshot, clock))
+                from scripts.cat.cats import Cat
+
+                roles = {rank(cat) for cat in screen.current_patrol}
+                has_expeditions = bool(open_expeditions(
+                    Cat, game.clan, snapshot, clock,
+                    medic=bool(roles & {"medicine cat", "medicine cat apprentice"}),
+                    mediator="mediator" in roles,
+                ))
             except ValueError:
                 pass
         if has_expeditions:
@@ -770,7 +783,7 @@ def install_screen(screen_class):
                     get_button_dict(ButtonStyles.SQUOVAL, size),
                     manager=MANAGER,
                     object_id="@buttonstyles_squoval",
-                    tool_tip_text="Review expedition reports and organize follow-up patrols.",
+                    tool_tip_text="See which expeditions you can still send this moon.",
                 )
             else:
                 entry.show()
@@ -834,6 +847,9 @@ def install_screen(screen_class):
         import pygame
         from scripts.game_structure.game.settings import game_setting_get
 
+        date = getattr(screen, "_ww_date_view", None)
+        if date is not None:
+            return date.handle(event)
         window = getattr(screen, "_ww_destination_window", None)
         if window is not None:
             if window.window.alive():
@@ -1011,7 +1027,9 @@ def install_screen(screen_class):
             info.show()
             return
         result = original_finish(screen)
-        show_interruption(screen)
+        if not show_interruption(screen) and not getattr(screen.patrol_obj, "_ww_territory_execution", None):
+            from .date_scene_ui import open_date
+            open_date(screen, game)
         return result
 
     original_proceed = screen_class.run_patrol_proceed
@@ -1069,8 +1087,10 @@ def install_screen(screen_class):
                 game.clan.age, getattr(game.clan, "_ww_weekly_clock", None)
             )
             try:
-                reports = expedition_reports(
-                    game._wilder_worlds_runtime.get("beyond-the-borders.team-read")(),
+                from scripts.cat.cats import Cat
+
+                reports = open_expeditions(
+                    Cat, game.clan, game._wilder_worlds_runtime.get("beyond-the-borders.team-read")(),
                     clock,
                 )
             except ValueError:
@@ -1089,7 +1109,10 @@ def install_screen(screen_class):
             from scripts.cat.cats import Cat
 
             patrol = screen.patrol_obj
-            if not getattr(patrol, "_ww_parent_encounter_checked", False):
+            if getattr(patrol, "_ww_date_scene", None):
+                from .date_scene_ui import open_date
+                open_date(screen, game, completed=True)
+            elif not getattr(patrol, "_ww_parent_encounter_checked", False):
                 patrol._ww_parent_encounter_checked = True
                 row = parent_encounters.patrol_encounter(game, Cat, patrol)
                 if row:
@@ -1105,6 +1128,8 @@ def install_screen(screen_class):
 
     @wraps(original_exit)
     def exit_screen(screen, *args, **kwargs):
+        if getattr(screen, "_ww_date_view", None):
+            screen._ww_date_view.close()
         close(screen)
         return original_exit(screen, *args, **kwargs)
 

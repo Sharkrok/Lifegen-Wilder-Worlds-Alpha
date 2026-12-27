@@ -4,6 +4,8 @@ from . import activities, time_slots
 
 
 def allowed(category, *, dream=False):
+    if category == "date" and not dream:
+        return time_slots.PERIODS
     return ("night",) if category == "df" or dream else ("dawn", "daytime", "dusk")
 
 
@@ -86,9 +88,9 @@ def period(screen, game):
         from .activity_native import environment
 
         owner, _ = environment()
-        preference = (
-            ("night",) if category == "df" or dream else ("daytime", "dawn", "dusk")
-        )
+        preference = choices
+        if "daytime" in choices:
+            preference = ("daytime", *(value for value in choices if value != "daytime"))
         selected = next(
             (
                 value

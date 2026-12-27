@@ -236,7 +236,8 @@ def practice(game, people, kind, *, personal=False):
 
 
 def too_young(actor):
-    return actor.moons < 6 or rank(actor) in ("newborn", "kitten")
+    from .early_training import training_age
+    return not training_age(actor) or rank(actor) in ("newborn", "kitten")
 
 
 def work_limit(actor, plans, period):
@@ -298,12 +299,12 @@ def error(owner, game, people, kind, period, *, consent=True, personal=False):
     if kind == "training" and not independent:
         if not own_apprentices(actor, people):
             return "Only a mentor can arrange training for their own apprentices. " + (
-                "Join your mentor’s assigned session in This week."
+                "Look for your mentor’s session in Clan activities under This week."
                 if provider(game, "weekly-activities") is not None
                 else "Your mentor must lead your training."
             )
         if provider(game, "weekly-activities") is not None:
-            return "Choose the lesson for your apprentice group in This week, then begin its training session."
+            return "Choose the lesson in Clan activities under Mentor Activities, then start the session from This week."
         return ""
     if dispatch(owner, game, people, personal=personal):
         if independent or actor in people:
@@ -358,24 +359,11 @@ def invite(owner, game, people, kind, period, *, personal=False):
         feeling = (
             sum(getattr(relation, name, 0) for name in ("like", "trust", "comfort")) / 3
         )
-        chance = 0.65 + feeling / 250
-        trait = str(cat.personality.trait)
-        if trait in ("cold", "grumpy", "insecure", "strict", "reserved"):
-            chance -= 0.15
-        if trait in ("friendly", "playful", "loyal", "adventurous"):
-            chance += 0.1
-        mood = str(getattr(cat, "mood", "")).casefold()
-        if mood in ("tired", "angry", "upset", "grumpy"):
-            chance -= 0.2
+        from dialogue.camp_company import invite as reply
         seed = f"{game.clan.name}|{tick(game)}|{state['group']}|{actor.ID}|{_key(cat, kind, period)}"
-        accepted = random.Random(
-            int.from_bytes(sha256(seed.encode()).digest(), "big")
-        ).random() < max(0.1, min(0.95, chance))
-        text = (
-            f"{cat.name} agrees to come with you."
-            if accepted
-            else f"{cat.name} declines your invitation and chooses to stay in camp."
-        )
+        roll = random.Random(int.from_bytes(sha256(seed.encode()).digest(), "big")).random()
+        accepted, text = reply(cat, actor, kind.removeprefix("personal:"), period,
+                               0.65 + feeling / 250, roll, state["tick"])
         state["answers"][_key(cat, kind, period)] = dict(
             cat=cat.ID,
             kind=kind,
