@@ -114,6 +114,97 @@ def visitor_clan_label(game):
     return clan_label(clan)
 
 
+def familiar_greeting(actor, guests, moon, war):
+    """A private aside only changes the bond with the healer who spoke."""
+    from .healer_exchange import RECEIPT
+
+    last = (actor.history.beginning or {}).get(RECEIPT)
+    if isinstance(last, dict) and type(last.get("moon")) is int and 0 <= moon - last["moon"] <= 6:
+        friend = next((cat for cat in guests if cat.ID == last.get("contact")), None)
+        if friend:
+            herb = str(last.get("given", "herbs")).replace("_", " ")
+            if war:
+                return friend, "stoic", f"{friend.name} lowers their voice. “Whatever our warriors say, I haven’t forgotten the {herb}.”"
+            if last.get("choice") == "swap" and isinstance(last.get("received"), str):
+                return friend, "friendly", f"“Did the {last['received'].replace('_', ' ')} reach your den safely?” {friend.name} asks. “I worried about that bundle coming loose.”"
+            return friend, "gracious", f"{friend.name} touches noses with you. “Thank you for the {herb}. It was a relief to carry that bundle home.”"
+    for guest in guests:
+        relation = guest.relationships.get(actor.ID)
+        if not relation:
+            continue
+        if relation.like < -15 or relation.trust < -20:
+            lines = (
+                f"“Don’t ask how many nests are full,” {guest.name} warns. “You’ll get no news for your leader here.”",
+                f"{guest.name} draws a tail across the space beside them. You find somewhere else to sit.",
+            )
+            return guest, "wary", lines[(moon // 6) % len(lines)]
+        if min(relation.like, relation.trust) > 20:
+            if war:
+                return guest, "stoic", f"You meet {guest.name}’s gaze. A small nod is all either of you dares offer tonight."
+            lines = (
+                f"{guest.name} leaves a space beside them. “Tonight you’re going to tell me how you are, before you tell me about your patients.”",
+                f"“You’ve got moss in your whiskers.” {guest.name} brushes it free. “Did they let you get any sleep?”",
+                f"You and {guest.name} trade stories about impossible patients. Neither of you needs to mention a name.",
+            )
+            return guest, "friendly", lines[(moon // 6) % len(lines)]
+
+
+def quiet_meeting(clock, greeting):
+    """Between major visits, share practical news without rolling a disaster."""
+    season = clock.moon // 6
+    opening = (
+        "You shake the grit from your paws. The half-moon has only just cleared the trees.",
+        "For once you can hear your own pawsteps. You slow down, savouring the last stretch of the walk.",
+        "The path feels shorter than it did as a kit. You still catch your breath at the first sight of the Moonplace.",
+        "You’ve spent the walk here rehearsing a question. Now that you’ve arrived it feels too small to ask.",
+        "By the time you reach the Moonplace, your paws ache. The familiar scents make the long walk worthwhile.",
+    )[clock.moon % 6 - 1]
+    lines = [opening]
+    if greeting:
+        lines.append(greeting.text)
+        if greeting.tone not in ("war", "wary", "unfriendly", "bloodthirsty"):
+            guest = greeting.guests[0]
+            lines.append((
+                f"“How do you keep moss dry?” {guest.name} asks. By the time you’ve explained, you have two new ideas to try at home.",
+                f"{guest.name} shows you a stubborn knot of dried stems. The two of you tease it apart without losing a single leaf.",
+                f"“When I was learning, I kept getting the scents mixed up,” {guest.name} admits. You trade stories in low voices.",
+                f"“What do you do when a patient won’t rest?” {guest.name} asks. You answer with a question of your own. “Is the patient your leader?”",
+                f"You compare the first signs of a cough with {guest.name}. You’re both careful to leave names out of it.",
+            )[(clock.moon + season) % 5])
+    lines.append((
+        "You close your eyes. For a while the only sound is your own breath. You let it slow before you get to your paws again.",
+        "You ask StarClan to watch over the cats you’ve left at home. When you open your eyes, the moon has travelled halfway across the sky.",
+        "For once, you let yourself rest without searching every shadow for a sign. You wake with your thoughts a little clearer.",
+        "You wake with the smell of rain in your nose. For a moment you lie still, trying to hold on to the last scraps of sleep.",
+    )[(clock.moon + season) % 4])
+    return [line if line.startswith("[") else f"[{line}]" for line in lines]
+
+
+def reflection(actor, clock):
+    """Keep thoughts in narration, so the guide does not appear to say them."""
+    return f"[{_thought(actor, clock)}]"
+
+
+def _thought(actor, clock):
+    from .den_life import KEY as DEN
+
+    recent = (actor.history.beginning or {}).get(DEN)
+    if isinstance(recent, list) and recent and isinstance(recent[-1], dict):
+        note = recent[-1]
+        if type(note.get("tick")) is int and 0 <= clock.tick - note["tick"] <= 3:
+            if note.get("kind") == "patient":
+                return "On the way home you keep thinking of the last patient who wanted a quiet word. You’ll check their nest first."
+            if note.get("kind") == "code":
+                return "You think of the promise you made to care for every cat. It sounds simple here, so far from the border."
+    if rank(actor) == "medicine cat apprentice":
+        return "You try to remember every detail of the night. Do the older medicine cats ever worry that they’ve missed something?"
+    return (
+        "You pick your way home, turning the night over in your mind. What will you say when your leader asks?",
+        "By the time you reach camp, you’re listening for familiar coughs again. You know each one as well as a voice.",
+        "You linger for a moment. It’s a long walk home, and longer still before you can talk to the other healers again.",
+    )[(clock.moon // 6) % 3]
+
+
 def medicine_greeting(owner, game, guest_ids, templates, rng):
     world = game.clan
     resident = current_group(world.your_cat, world)
@@ -143,8 +234,13 @@ def medicine_greeting(owner, game, guest_ids, templates, rng):
     if isinstance(temperament, str):
         temperament = (temperament,)
     tones = ["general", *temperament]
-    if at_war_with(world, resident, group):
+    war = at_war_with(world, resident, group)
+    if war:
         tones.append("war")
+    personal = familiar_greeting(world.your_cat, guests, world.age, war)
+    if personal:
+        speaker, tone, line = personal
+        return MedicineGreeting(f"[{line}]", tone, group, (speaker,))
     relation = score(world, resident, group)
     if relation > 16:
         tones.append("friendly")
@@ -307,7 +403,7 @@ def contact_blocked(game):
 
 def due_kind(actor, clock):
     kind = visit_kind(actor)
-    if kind is None or (kind == "medicine" and clock.moon % 6 != 0):
+    if kind is None or (kind == "medicine" and clock.moon % 6 != 0 and clock.week != 2):
         return None
     for row in attendance(actor, through=clock):
         if row["moon"] == clock.moon and row["week"] == clock.week:
@@ -403,6 +499,10 @@ def record(owner, game, prepared, guide, greeting=None):
                 raise ValueError("The visiting Clan is no longer available.")
             apply_medicine_greeting(owner, actor, greeting)
         actor.history.beginning = updated
+        from .event_records import finish_prompt
+
+        finish_prompt(game, actor.ID, current.clock.tick, "moonplace",
+                      "You visited the Moonplace under the half-moon.")
         switch_set_value(Switch.saved_clan, False)
 
 

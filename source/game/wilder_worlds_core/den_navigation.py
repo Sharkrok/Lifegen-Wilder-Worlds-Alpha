@@ -17,6 +17,11 @@ def back_screen(screen, game):
 def profile_den(cat, game):
     if not member(cat, current_group(game.clan.your_cat, game.clan)):
         return None
+    from .medical_care import patient_tab
+    from .services import physically_in_camp
+
+    if patient_tab(cat) == "in_den" and physically_in_camp(game, cat):
+        return "med_den"
     if cat.status.rank.is_any_medicine_rank():
         return "med_den"
     if cat.status.is_leader:

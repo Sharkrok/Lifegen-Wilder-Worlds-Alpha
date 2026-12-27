@@ -4,6 +4,7 @@ from html import escape
 import random
 
 from integration.quarter_moon.clock import Calendar
+from .medical_care import contagious
 from .services import history_beginning, optional_callback, rank
 from .hearing_jurisdiction import current_group, member
 
@@ -112,16 +113,6 @@ def read(actor):
                 "Your chosen rest time lost its recovery record. Its original history has been preserved.",
             )
     return deepcopy(value)
-
-
-def contagious(actor):
-
-    from scripts.cat.constants import ILLNESSES
-
-    return any(
-        row.get("infectiousness", ILLNESSES.get(name, {}).get("infectiousness", 0)) > 0
-        for name, row in actor.illnesses.items()
-    )
 
 
 def friend(actor, other):

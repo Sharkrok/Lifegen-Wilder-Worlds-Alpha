@@ -31,9 +31,11 @@ def present(cat, owner, game, *, check=None):
 
 
 def visiting_warrior(cat, owner, game, *, check=None):
+    from .medical_care import patient_tab
     return (
         cat is not None and cat is not game.clan.your_cat
         and rank(cat) == "warrior" and present(cat, owner, game, check=check)
+        and patient_tab(cat) != "in_den"
     )
 
 
@@ -103,6 +105,17 @@ def read(owner, game):
     )
 
 
+def open_focus(screen, owner, game):
+    """Open the existing priority editor as a child of the leader's den."""
+    from scripts.screens import all_screens
+    from scripts.screens.enums import GameScreen
+    from .clan_focus_ui import frame
+
+    editor = all_screens.get_screen(GameScreen.WARRIOR_DEN)
+    editor._ww_focus_entry = frame(owner, game)
+    screen.change_screen(GameScreen.WARRIOR_DEN)
+
+
 def install(cls):
     if cls.__dict__.get("_ww_den_work_installed", False):
         return
@@ -151,16 +164,11 @@ def install(cls):
         for widget in focus_widgets(screen):
             (widget.show if page == "focus" else widget.hide)()
         screen._ww_den_actions = {screen.back_button: ("back",)}
-        for index, (key, label) in enumerate(
-            (("work", "Clan work"), ("focus", "Clan focus"))
-        ):
-            control = ui.button(
-                None, (190 + index * 190, 25, 180, 30), label, selected=key == page
-            )
-            screen._ww_den_widgets.append(control)
-            screen._ww_den_actions[control] = ("tab", key)
         if page == "focus":
-            ui.focus(screen._ww_den_actions, previous, fallback=("tab", "focus"))
+            screen._ww_den_widgets.append(ui.text(
+                None, (200, 22, 400, 37), "<b>Clan focus</b>", heading=True, centered=True
+            ))
+            ui.focus(screen._ww_den_actions, previous, fallback=("back",))
             return
         model = read(owner, game)
         screen._ww_den_model = model
@@ -275,7 +283,7 @@ def install(cls):
             )
         if getattr(screen, "_ww_den_notice", ""):
             screen._ww_den_details.set_text(escape(screen._ww_den_notice))
-        ui.focus(screen._ww_den_actions, previous, fallback=("tab", "work"))
+        ui.focus(screen._ww_den_actions, previous, fallback=("back",))
 
     @wraps(enter)
     def entered(screen, *args, **kwargs):
@@ -290,7 +298,9 @@ def install(cls):
         returned = take_return(screen, game)
         screen._ww_den_people_page = returned[1] if returned else 0
         screen._ww_den_notice = ""
-        draw(screen, returned[0] if returned else "work")
+        focus = getattr(screen, "_ww_focus_entry", None) == screen._ww_den_identity
+        screen._ww_focus_entry = None
+        draw(screen, "focus" if focus else "work")
         return result
 
     @wraps(leave)
@@ -320,13 +330,12 @@ def install(cls):
         if action is None:
             return handle(screen, event)
         try:
-            if action[0] == "tab":
-                draw(screen, action[1])
-            elif action[0] == "people":
+            if action[0] == "people":
                 screen._ww_den_people_page += action[1]
                 draw(screen, "work")
             elif action[0] == "back":
-                screen.change_screen(back_screen(screen, game))
+                destination = GameScreen.LEADER_DEN if screen._ww_den_page == "focus" else back_screen(screen, game)
+                screen.change_screen(destination)
             elif action[0] == "native":
                 return handle(
                     screen,

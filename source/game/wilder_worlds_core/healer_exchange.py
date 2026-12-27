@@ -145,7 +145,8 @@ def commit(owner, game, row, choice):
     if not isinstance(history, dict):
         raise ValueError("The medicine cat’s history needs review.")
     aid.transfer(supply, pair, before, [ours, theirs])
-    history[RECEIPT] = dict(moon=row["moon"], contact=row["contact"], report=report)
+    history[RECEIPT] = dict(moon=row["moon"], contact=row["contact"], report=report, choice=choice,
+                            given=herb, received=row["receive"][0] if choice == "swap" else None)
     return report
 
 
@@ -170,8 +171,20 @@ def draw(view, focus):
         if row["receive"]:
             item, _, _, offered = row["receive"]
             info += f"<br>Offered in return · {offered} {item.replace('_', ' ')}"
+        player = view.game.clan.your_cat
+        contact = view.owner.all_cats[row["contact"]]
+        last = (player.history.beginning or {}).get(RECEIPT, {})
         if row["war"]:
-            info += "<br>“Our Clans may be fighting, but our patients still need us.”"
+            request = "“Our Clans may be fighting, but our patients still need us.”"
+        elif last.get("contact") == contact.ID:
+            request = "“I hoped it would be you. You helped me once before.”"
+        elif getattr(contact.relationships.get(player.ID), "trust", 0) < 0:
+            request = "“I’d rather keep the state of my den between us. Can you spare any?”"
+        else:
+            request = ("“I’ve counted twice. We’re going to run short.”",
+                       "“I wouldn’t ask if we could manage until the next patrol.”",
+                       "“We’ve already searched our usual places. How are your stores?”")[row["moon"] % 3]
+        info += "<br>" + request
         view.control((20, 484, 180, 34), "Next healer", ("next_healer",), len(rows) > 1)
         for n, (key, label, allowed) in enumerate((
             ("swap", "Swap", bool(row["receive"])), ("gift", "Give", not row["war"]),

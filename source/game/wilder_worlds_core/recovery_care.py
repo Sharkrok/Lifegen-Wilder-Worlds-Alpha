@@ -94,8 +94,12 @@ def _record_patrol(game, patrol):
     if type(success) is not bool:
         return
     tick = Calendar.load(clan.age, clan._ww_weekly_clock).tick
+    record_supplies(clan, group, tick, 3 if success else 1)
+
+
+def record_supplies(clan, group, tick, units):
+    """Envoys and herb patrols stock the same den. Only the best delivery counts."""
     receipts = _receipts(clan, getattr(clan, PATROL_KEY, None), tick)
-    units = 3 if success else 1
     if group not in receipts or units > receipts[group][1]:
         receipts[group] = [tick, units]
         setattr(clan, PATROL_KEY, receipts)

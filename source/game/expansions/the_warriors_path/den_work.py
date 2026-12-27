@@ -63,17 +63,17 @@ def read(*, owner=None, game=None):
             )
         else:
             lines.append(
-                "Choose Plan Clan patrols to check coverage. The leader can change the deputy’s orders until a patrol sets out."
+                "Choose Plan Clan patrols to check coverage. The leader can revise the deputy’s orders until the patrol leaves."
             )
     elif too_young:
         lines.append("You can join outings once you’re old enough to train.")
     elif value is None:
         lines.append(
-            "This week’s duties have not yet been posted. Open the activity board to prepare them."
+            "This week’s duties have not yet been posted. Choose Review my activities to prepare them."
         )
     else:
         lines.append(
-            "You have no outstanding assigned group. Open the activity board to see available plans and free time slots."
+            "You have no outstanding assigned group. Choose Review my activities to see outings and free times."
         )
     actions = []
     if not too_young:

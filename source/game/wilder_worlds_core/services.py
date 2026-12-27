@@ -59,6 +59,15 @@ def optional_callback(game, name):
     return callback
 
 
+def physically_in_camp(game, cat):
+    """A duty on the schedule does not mean the patrol has left camp."""
+    presence = optional_callback(game, "native.camp.physical-presence")
+    if presence is not None:
+        return presence()(cat)
+    away = optional_callback(game, "native.camp.away_on_journey")
+    return bool(cat.in_camp) and not (away and away(cat))
+
+
 def register_optional_callbacks(game, callbacks):
 
     current = getattr(game, "_ww_optional_callbacks", {})

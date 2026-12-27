@@ -22,20 +22,65 @@ PATROL_HERB_LOSSES = {"life_med_og1": "marigold", "life_med_og6": "poppy"}
 MARIGOLD_SEARCH = "life_med_og3"
 
 
+MEDICINE_BEDS = 6
+OVERFLOW_NOTICE = ("There aren’t enough nests in the medicine den. The apprentices have moved "
+                   "into the warriors’ den so the sick can rest in isolation in the apprentices’ den.")
+
+
+def contagious(cat):
+    for name, row in getattr(cat, "illnesses", {}).items():
+        rate = row.get("infectiousness")
+        if rate is None:
+            from sys import modules
+            definitions = getattr(modules.get("scripts.cat.constants"), "ILLNESSES", {})
+            rate = definitions.get(name, {}).get("infectiousness", 0)
+        if rate and rate > 0:
+            return True
+    return False
+
+
+def wards(game, owner=None):
+    """Assign beds from the current camp roster. Never change a cat’s rank or home."""
+    owner = owner or getattr(game, "cat_class", None)
+    if owner is None or not getattr(game.clan, "your_cat", None):
+        return {}
+    from .warrior_den_work import present
+    from .services import optional_callback
+    provider = optional_callback(game, "native.camp.physical-presence")
+    check = provider() if provider else None
+    beds, infectious = {}, []
+    for cat in owner.all_cats.values():
+        if not (getattr(cat, "injuries", None) or getattr(cat, "illnesses", None)):
+            continue
+        if not present(cat, owner, game, check=check) or getattr(cat, "moons", 0) < 0:
+            continue
+        if contagious(cat):
+            infectious.append(cat)
+        elif patient_tab(cat) == "in_den":
+            beds[cat.ID] = "medicine"
+    # Leave injured cats in the main den and keep the sickest close to the healers.
+    for cat in sorted(infectious, key=lambda c: (
+            not any(v.get("severity") == "severe" for v in c.illnesses.values()), c.ID)):
+        beds[cat.ID] = "medicine" if len(beds) < MEDICINE_BEDS else "overflow"
+    return beds
+
+
 def patient_tab(cat):
+    if contagious(cat):
+        return "in_den"
     needs_den = any(
         row["severity"] != "minor" and name not in _OUT_OF_DEN_INJURIES
-        for name, row in cat.injuries.items()
+        for name, row in getattr(cat, "injuries", {}).items()
     )
     needs_den = needs_den or any(
         row["severity"] != "minor" and name != "grief stricken"
-        for name, row in cat.illnesses.items()
+        for name, row in getattr(cat, "illnesses", {}).items()
     )
     if needs_den:
         return "in_den"
     if (
-        _OUT_OF_DEN_INJURIES.intersection(cat.injuries)
-        or "grief stricken" in cat.illnesses
+        _OUT_OF_DEN_INJURIES.intersection(getattr(cat, "injuries", {}))
+        or "grief stricken" in getattr(cat, "illnesses", {})
     ):
         return "out_den"
     return "minor"

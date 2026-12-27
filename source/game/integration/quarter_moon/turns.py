@@ -230,8 +230,6 @@ def one_week(game, events, monthly):
         _ww_outsider_reputation(Cat, game)
         from wilder_worlds_core.childhood import offer as _ww_nursery_offer
         _ww_nursery_offer(Cat, game)
-        from wilder_worlds_core.camp_social_invites import offer as _ww_social_offer
-        _ww_social_offer(Cat, game)
         new_life.prompt_for_new_litter(game.clan.your_cat, Cat.all_cats.values(), old)
         warning_text.repair(game)
         _ww_neighbor_life.after_week(game, Cat)
@@ -265,9 +263,14 @@ def one_week(game, events, monthly):
         _ww_group_grief(Cat, game, list(game.cur_events_list))
         _ww_flush_death_vigils(Cat, game, Single_Event, _ww_vigil_random)
         _ww_week_activity_native.new_week()
+        from wilder_worlds_core.camp_social_invites import offer as _ww_social_offer
+        _ww_social_offer(Cat, game)
         _ww_kit_care(Cat, game, factory=Single_Event, change=change_relationship_values)
         _ww_food.finish(game, following.tick)
-        if following.week == 0 and game.clan.age % 5 == 0:
+        from wilder_worlds_core.den_life import weekly_news
+
+        weekly_news(Cat, game)
+        if following.week == 0 and _ww_autosave_due(following.moon):
             from scripts.clan_package.settings import get_clan_setting
             if get_clan_setting('autosave'):
                 from scripts.cat.save_load import save_cats
@@ -301,3 +304,5 @@ from wilder_worlds_core.wildlife_sightings import after_turn as _ww_wildlife_aft
 from expansions.echoes_and_embers.possession import after_turn as _ww_possession_after_turn
 from wilder_worlds_core.kit_care import advance as _ww_kit_care
 from wilder_worlds_core.warrior_vigils import after_turn as _ww_warrior_vigil_turn
+
+from wilder_worlds_core.play_options import autosave_due as _ww_autosave_due

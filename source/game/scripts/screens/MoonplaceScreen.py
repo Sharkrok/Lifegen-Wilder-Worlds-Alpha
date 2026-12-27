@@ -84,7 +84,13 @@ class MoonplaceScreen(Screens):
         self.the_cat = choice(self.starclan_cats)
         self.text_type = ''
         self._ww_medicine_greeting = None
-        self.texts = self.load_texts(self.the_cat)
+        if _ww_appointment.kind == 'medicine' and _ww_appointment.clock.moon % 6:
+            self.get_other_med_greeting(load_lang_resource('events/lifegen_events/moonplace/moonplace.json'))
+            self.texts = _ww_moonplace.quiet_meeting(_ww_appointment.clock, self._ww_medicine_greeting)
+        else:
+            self.texts = self.load_texts(self.the_cat)
+        if _ww_appointment.kind == 'medicine' and isinstance(self.texts, list) and self.texts:
+            self.texts = [*self.texts, _ww_moonplace.reflection(_ww_appointment.actor, _ww_appointment.clock)]
         self.text_frames = [[text[:i + 1] for i in range(len(text))] for text in self.texts]
         self._ww_draw_visit()
         greeting = self._ww_medicine_greeting

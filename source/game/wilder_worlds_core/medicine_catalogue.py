@@ -4,7 +4,7 @@ import json
 
 from . import medicine_knowledge as medicine
 from . import medicine_den_work as work
-from .herb_habitats import rarities
+from . import herb_guide
 from . import feature_ui as ui
 
 
@@ -44,7 +44,6 @@ def data():
 
 def rows(tab, known_only, owner, game, selected=None):
     from .services import optional_callback
-    from .herb_acquisition import instructions
 
     illnesses, herbs = data()
     player = game.clan.your_cat
@@ -59,75 +58,12 @@ def rows(tab, known_only, owner, game, selected=None):
             if known_only and not familiar:
                 continue
             try:
-                acquisition = instructions(herb)
+                detail = herb_guide.describe(game, herb, info)
             except (ValueError, KeyError) as error:
-                raise medicine.MedicineError(
-                    "The named herb-gathering instructions need review."
-                ) from error
-            habitats = {}
-            for biome, seasons in rarities(info).items():
-                seasons = [
-                    season
-                    for season, rarity in seasons.items()
-                    if isinstance(rarity, (int, float)) and 0 < rarity < 7
-                ]
-                if seasons:
-                    habitats.setdefault(tuple(seasons), []).append(str(biome))
-            paths = [
-                ", ".join(biomes) + ": " + ", ".join(seasons)
-                for seasons, biomes in habitats.items()
-            ]
-            local = ""
-            route_provider = optional_callback(game, "medicine.herb.routes")
-            if route_provider is not None:
-                try:
-                    locations = route_provider(herb, info)
-                except ValueError as error:
-                    raise medicine.MedicineError(
-                        "The recorded herb-gathering routes need review."
-                    ) from error
-                if locations:
-                    local = (
-                        "<br>Known routine gathering sites in your current territory: "
-                        + escape(
-                            "; ".join(
-                                row["name"] + " (" + ", ".join(row["seasons"]) + ")"
-                                for row in locations
-                            )
-                        )
-                        + "."
-                    )
-                    local += " Choose Herb gathering at a listed site with an available medical patrol."
-                else:
-                    local = (
-                        "<br>No routine gathering route is available now. A discovered suitable "
-                        "destination and an available, unspent medicine cat or apprentice are required."
-                    )
-                local += (
-                    " Other suitable sites must be discovered before they can be selected. "
-                    "Patrol encounters can also award named herbs."
-                )
-            result.append(
-                "<b>"
-                + escape(herb.replace("_", " "))
-                + "</b> ("
-                + ("known" if familiar else "unknown")
-                + ")<br>"
-                + (
-                    (
-                        "Gather during routine medical duties in "
-                        + escape("; ".join(paths))
-                        + "."
-                    )
-                    if paths and route_provider is None
-                    else ""
-                )
-                + local
-                + " Returning with the herb during routine medical gathering or a medicine patrol "
-                + "records personal knowledge for the cats who took part.<br>"
-                + "<b>Named gathering encounters</b>: "
-                + escape(acquisition)
-            )
+                raise medicine.MedicineError("The gathering records for this herb need review.") from error
+            if selected is None:
+                detail = "<b>" + escape(herb.replace("_", " ").title()) + "</b><br>" + detail
+            result.append(detail)
     else:
         teachers_here = medicine.staff(owner, game, player, working=True)
         clans = {"1": game.clan}
@@ -349,7 +285,7 @@ class Catalogue:
             ("Care", "Care & study"),
             ("Illnesses", "Illnesses"),
             ("Treatments", "Remedies"),
-            ("Herbs", "Herbs"),
+            ("Herbs", "Herb guide"),
             ("Healers", "Healers"),
         )
         for n, (key, label) in enumerate(tabs):
@@ -367,6 +303,9 @@ class Catalogue:
                 key != self.tab,
                 style=style,
             )
+        if self.tab == "Herbs" and getattr(self, "last_tab", self.tab) != self.tab:
+            self.known_only = False
+        self.last_tab = self.tab
         if self.tab == "Healers":
             from . import healer_exchange
 
@@ -377,18 +316,24 @@ class Catalogue:
         if self.tab == "Care":
             for n, (key, label) in enumerate(
                 (
-                    ("rounds", "Patient rounds"),
+                    ("rounds", "Rounds"),
+                    ("den", "Den life"),
                     ("treat", "Treatments"),
-                    ("learn", "Remedy study"),
+                    ("learn", "Study"),
                     ("recovery", "Your recovery"),
                 )
             ):
                 self.control(
-                    (20 + n * 165, 91, 165, 32),
+                    (20 + n * 132, 91, 132, 32),
                     label,
                     ("care", key),
                     self.care_kind != key,
                 )
+            if self.care_kind == "den":
+                from .den_life_ui import draw
+
+                draw(self, reading, previous_focus)
+                return
             if self.care_kind == "recovery":
                 from .recovery_moments_ui import draw
 
@@ -407,7 +352,8 @@ class Catalogue:
             )
             self.text(
                 (265, 91, 410, 34),
-                "Search by name or select an entry to read more.",
+                "Search by herb, condition or remedy." if self.tab == "Herbs"
+                else "Search by name or select an entry to read more.",
             )
         self.text((20, 132, 66, 34), "Search")
         if not retained:
@@ -473,7 +419,10 @@ class Catalogue:
                         if self.tab != "Treatments"
                         else medicine.RECIPES[key]["name"]
                     )
-                    if self.query.casefold() in (key + " " + title).casefold():
+                    search = key + " " + title
+                    if self.tab == "Herbs" and self.query:
+                        search += " " + " ".join(herb_guide.uses().get(key, {}).values())
+                    if self.query.casefold() in search.casefold():
                         entries.append(
                             (
                                 key,
@@ -588,8 +537,16 @@ class Catalogue:
         except medicine.MedicineError as error:
             title = "Medicine record unavailable"
             detail = escape(str(error))
-        self.text((14, 9, 380, 58), "<b>" + escape(title) + "</b>", container=right)
-        self.body = self.text((14, 75, 380, 318), detail, container=right)
+        if self.tab == "Herbs" and self.topic and title != "Medicine record unavailable":
+            picture = ui.inset(right, (12, 10, 66, 66))
+            self.widgets.append(picture)
+            self.text((5, 17, 56, 27), "Sketch", container=picture, small=True)
+            self.text((91, 10, 292, 64), f"<b>{escape(title)}</b><br>{herb_guide.stock(self.game, self.topic)}"
+                      f"  •  Keeps for {herbs[self.topic]['expiration']} moons", container=right)
+            self.body = self.text((14, 83, 380, 310), detail, container=right)
+        else:
+            self.text((14, 9, 380, 58), "<b>" + escape(title) + "</b>", container=right)
+            self.body = self.text((14, 75, 380, 318), detail, container=right)
         if reading is not None:
             from integration.core_features.journal_ui import restore_reading_position
 
@@ -598,7 +555,8 @@ class Catalogue:
         from scripts.game_structure.game.settings import game_setting_get
 
         keys = game_setting_get("keybinds")
-        notice = "Treatments use this clinic’s actual supplies."
+        notice = ("Locations reflect your available patrols." if self.tab == "Herbs"
+                  else "Treatments use this clinic’s actual supplies.")
         if keys:
             notice += " PgUp/PgDn to read details."
         self.text((206, 594, 470, 34), notice, small=keys)
@@ -680,6 +638,20 @@ class Catalogue:
             else:
                 self.topic = action[1]
             self.feedback = ""
+        elif action[0] == "den_select":
+            self.den_topic, self.feedback = action[1], ""
+        elif action[0] == "den_patient":
+            self.den_topic, self.den_patient, self.feedback = "patient", action[1], ""
+        elif action[0] == "den_answer":
+            from . import den_life
+
+            try:
+                den_life.commit(self.owner, self.game, self.den_case, action[1])
+                self.feedback = ""
+            except ValueError as error:
+                self.feedback = str(error)
+        elif action[0] == "den_herb":
+            self.tab, self.topic, self.query, self.feedback = "Herbs", action[1], "", ""
         elif action[0] == "next_healer":
             self.exchange_index += 1
             self.feedback = ""
@@ -731,7 +703,7 @@ def install_den(cls, owner, game):
             (505, 25, 200, 30), "Care & knowledge"
         )
         screen._ww_medicine_catalogue_entry.set_tooltip(
-            "Make rounds, request care or study remedies. Open Healers for apprenticeship requirements and monthly exchanges."
+            "Make rounds, visit Den life or search the herb guide. Open Healers for training and exchanges."
         )
         pending = game.__dict__.pop("_ww_open_medicine_rounds", None)
         if pending == (game.clan, game.clan.your_cat, medicine.stamp(game).tick):
