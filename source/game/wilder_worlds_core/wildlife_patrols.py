@@ -59,26 +59,8 @@ def environment(patrol, game, biome, camp):
             camp = str(
                 getattr(territory, "camp_bg", "") if group != "1" else ""
             ).casefold()
-        water = None
-        if site.get("category") == "water":
-            body = site.get("water_body")
-            if isinstance(body, str) and site.get("significant_water") is True:
-                water = body.casefold()
-            elif site.get("id") == "river_edge":
-                name = str(site.get("name", "")).casefold()
-                water = (
-                    "river"
-                    if "river" in name
-                    else "stream"
-                    if "stream" in name
-                    else None
-                )
-            elif not any(
-                word in str(site.get("name", "")).casefold()
-                for word in ("well", "spring", "drinking")
-            ):
-                view = habitats.profile(biome, camp)
-                water = view["water"] if view else None
+        view = habitats.profile(biome, camp)
+        water = habitats.site_water(site, view)
     else:
         if group != "1":
             biome = str(
@@ -103,7 +85,6 @@ def environment(patrol, game, biome, camp):
                 ):
                     water = body["kind"]
                     break
-    view = habitats.profile(biome, camp)
     return dict(view, biome=biome, camp=camp, water=water, site=(route or {}).get("site")) if view else None
 
 
@@ -144,7 +125,7 @@ def trail_intro(view, season):
     return setting[int(season in ("leaf-bare", "leaf-fall"))] + " "
 
 
-def rows(view, season):
+def rows(view, season, *, seasonal=True):
 
     if view is None:
         return []
@@ -176,6 +157,12 @@ def rows(view, season):
             else "small"
         )
         story = stories.PREY[animal] if habitat == "land" else stories.AQUATIC[animal]
+        site = view.get("site") or {}
+        if seasonal and habitat != "land":
+            story = stories.FISHING.get((season, animal), story)
+        elif (seasonal and site.get("category") != "cave"
+                and site.get("id") not in ("well", "hugeboulder")):
+            story = stories.SEASONAL.get((theme, season, animal), story)
         result.append(
             dict(
                 patrol_id="brook_wild_" + theme + "_" + identifier(animal),
@@ -237,7 +224,7 @@ def rows(view, season):
     return result
 
 
-def location_encounters(view, season, kind):
+def location_encounters(view, season, kind, *, week=0):
     """A patrol's chosen mapped destination can offer a story of its own."""
     if not view or not view.get("site"):
         return []
@@ -245,6 +232,22 @@ def location_encounters(view, season, kind):
     category = site.get("category")
     biome = view["biome"]
     season = str(season).casefold()
+    if kind == "border":
+        if category != "border":
+            return []
+        # Rotate one routine alternative without making it more likely as we
+        # add stories. The other two share the draw that can produce a rescue.
+        routine = stories.ROUNDS[week % len(stories.ROUNDS)]
+        return [
+            dict(patrol_id="ww_watch_" + key, biome=["any"], season=["any"],
+                 types=["border"], tags=[], frequency=4 if key == routine else 2,
+                 patrol_art="bord_general_intro",
+                 min_cats=2, max_cats=6, min_max_status={}, chance_of_success=55,
+                 intro_text=story.intro, decline_text=story.decline,
+                 success_outcomes=[dict(text=story.success, exp=6, frequency=1)],
+                 fail_outcomes=[dict(text=story.failure, exp=2, frequency=1)])
+            for key, story in stories.BORDER_WATCH.items() if key in (routine, "signal", season)
+        ]
     if kind == "training":
         practice = {
             "forest": ("a root crossing", "p_l works out how to use the thick roots to make a sudden turn without losing balance.",
@@ -337,13 +340,53 @@ def location_encounters(view, season, kind):
     return []
 
 
+def apply_conditions(view, season, encounters):
+    """Adjust only newly generated local stories, leaving shared scripts and choice text intact."""
+    from . import field_conditions as conditions
+
+    if not view or not view.get("site"):
+        return encounters
+    field = conditions.wildlife(view["site"], view, season)
+    allowed = {}
+    for prefix, pool in (("brook_wild_", [*field["land"], *field["fish"]]),
+                         ("brook_pred_", [*field["predators"], *field["hazards"]])):
+        for animal in pool:
+            allowed[prefix + view["theme"] + "_" + identifier(animal)] = animal
+    result = []
+    for row in encounters:
+        key = row["patrol_id"]
+        if key not in allowed:
+            continue
+        animal = allowed[key]
+        predator = key.startswith("brook_pred_")
+        if predator:
+            if animal in field["hazards"]:
+                # Non-hunting hazards keep their own original encounter odds.
+                result.append(row)
+                continue
+            build, motion, adjustment = conditions.predator_traits(field, animal)
+            note = f"The {animal} looks {build}. You spot it {motion}."
+        else:
+            adjustment = conditions.catch_adjustment(field)
+            row["success_outcomes"][0]["prey"] = [conditions.size(animal, field)]
+            note = conditions.behaviour(field, False)
+        row["chance_of_success"] += adjustment
+        row["field_notes"] = note
+        row["field_weight"] = conditions.encounter_weight(field, animal, predator)
+        result.append(row)
+    return result
+
+
 def augment(patrol, possible, game, biome, camp, season, kind):
     from scripts.game_structure.game.switches import Switch, switch_get_value
 
-    if kind in ("hunting", "training") and switch_get_value(Switch.patrol_category) == "clangen":
+    route = getattr(patrol, "_ww_territory_route", None) or {}
+    watch = kind == "border" and (route.get("site") or {}).get("category") == "border"
+    if (kind in ("hunting", "training") or watch) and switch_get_value(Switch.patrol_category) == "clangen":
         view = environment(patrol, game, biome, camp)
-        additions = rows(view, season) if kind == "hunting" else []
-        additions.extend(location_encounters(view, season, kind))
+        additions = apply_conditions(view, season, rows(view, season)) if kind == "hunting" else []
+        calendar = getattr(game.clan, "_ww_weekly_clock", None) or {}
+        additions.extend(location_encounters(view, season, kind, week=calendar.get("week", 0)))
         leader = getattr(patrol, "patrol_leader", None)
         skills = getattr(leader, "skills", None)
         if any(getattr(getattr(skill, "path", None), "name", None) == "STEALTH"
@@ -353,12 +396,20 @@ def augment(patrol, possible, game, biome, camp, season, kind):
                 if any(outcome.get("prey") for outcome in encounter["success_outcomes"]):
                     encounter["chance_of_success"] += 5
         existing = {event.patrol_id for event in possible}
-        possible = [
-            *possible,
-            *patrol.generate_patrol_events(
-                [row for row in additions if row["patrol_id"] not in existing]
-            ),
-        ]
+        fresh = [row for row in additions if row["patrol_id"] not in existing]
+        by_id = {row["patrol_id"]: row for row in fresh}
+        events = patrol.generate_patrol_events(fresh)
+        for event in events:
+            row = by_id.get(event.patrol_id, {})
+            if kind == "border" and row:
+                from integration.core_features.patrol_choices import contract
+                from .wildlife_choices import watch_definition
+
+                event._ww_approach_definition = watch_definition(row, contract)
+            if "field_weight" in row:
+                event.weight *= row["field_weight"]
+                event._ww_field_notes = row["field_notes"]
+        possible = [*possible, *events]
     from scripts.cat.cats import Cat
 
     # Several stories can draw on the same warning. Check it once per

@@ -117,10 +117,10 @@ def install_outcomes(owner, game=None):
             if context is None or not getattr(outcome, field, None):
                 return original(outcome, patrol, *args, **kwargs)
             sampling = nullcontext()
-            if field == 'herbs' and 'random_herbs' in outcome.herbs and (context.get('category') == 'clangen') and (context.get('residence', {}).get('kind') == 'foreign'):
+            if field == 'herbs' and 'random_herbs' in outcome.herbs and (context.get('category') == 'clangen') and (context.get('residence', {}).get('kind') == 'foreign' or context.get('kind') == 'med' and context.get('site', {}).get('biome')):
                 from .herbs import habitat_herbs
                 from .residence_harvest import habitat
-                biome = context.get('biome')
+                biome = context.get('biome') or context['site'].get('biome')
                 if not biome:
                     raise ValueError('Herb gathering needs this route’s recorded habitat.')
                 site = dict(context['site'], biome=biome)

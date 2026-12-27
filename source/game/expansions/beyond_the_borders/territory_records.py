@@ -60,7 +60,9 @@ def validate(state, *, current_tick=None):
     if batch is None or not isinstance(state, dict):
         return _validate(state, current_tick=current_tick)
     try:
-        signature = marshal.dumps(state)
+        # Compare values across independently copied ledgers. Later marshal
+        # formats also encode which objects happen to share references.
+        signature = marshal.dumps(state, 2)
     except (ValueError, TypeError):
         return _validate(state, current_tick=current_tick)
     checked = batch.setdefault("checked_territories", {})
@@ -69,8 +71,8 @@ def validate(state, *, current_tick=None):
         if current_tick is None or (prior is not None and prior <= current_tick):
             return state
     result = _validate(state, current_tick=current_tick)
-    if len(checked) >= 4:
-        checked.clear()
+    if len(checked) >= 8 and signature not in checked:
+        del checked[next(iter(checked))]
     checked[signature] = current_tick
     return result
 

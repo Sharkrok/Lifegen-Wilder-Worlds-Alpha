@@ -1,5 +1,6 @@
 from copy import deepcopy
 from . import flood_routes
+from wilder_worlds_core import field_conditions as conditions
 import random
 
 from integration.quarter_moon.clock import Calendar
@@ -35,13 +36,15 @@ class TerritoryActions:
         clan = self.game.clan
         return Calendar.load(clan.age, getattr(clan, "_ww_weekly_clock", None))
 
-    def available(self, actor):
+    def available(self, actor, *, supervised=False):
+        from wilder_worlds_core.early_training import pupil
+
         return bool(
             actor is not None
             and self.owner.all_cats.get(actor.ID) is actor
             and actor.status.alive_in_player_clan
             and actor.in_camp
-            and actor.moons >= 6
+            and (actor.moons >= 6 or supervised and pupil(actor))
             and actor.available_to_work()
             and not self.away(actor)
         )
@@ -165,10 +168,9 @@ class TerritoryActions:
         prey = []
         if action == "hunt":
             from wilder_worlds_core.wildlife_habitats import profile
-            from .territory_details import hunting_prey
-
-            prey = hunting_prey(site, profile(site["biome"], site.get("habitat_camp", "")),
-                                self.game.clan.current_season)
+            field = conditions.wildlife(site, profile(site["biome"], site.get("habitat_camp", "")),
+                                        self.game.clan.current_season)
+            prey = sorted(set(field["land"] + list(field["fish"])))
             if pile is None or not prey:
                 return False, "There is no suitable prey to hunt here."
 
@@ -280,15 +282,15 @@ class TerritoryActions:
                 chance = 0.42 + min(0.30, experience / 500)
                 if "HUNTER" in skill_paths(actor):
                     chance += 0.12
-                if self.game.clan.current_season.casefold() == "leaf-bare":
-                    chance -= 0.12
+                chance += conditions.catch_adjustment(field) / 100
                 if actor.moons < 12:
                     chance -= 0.10
                 if self.rng.random() < chance:
-                    amount = 2 if animal in {"brown rat", "rabbit", "young pigeon", "cottontail"} else 1
+                    size = conditions.size(animal, field)
+                    amount = 1 if size in ("very_small", "small") else 3 if size == "huge" else 2
                     pile.add_freshkill(amount, apply_outsider_yield=False)
                     caught = dict(prey=animal, amount=amount)
-                    text = f"{actor.name} catches a {animal} at {site['name']} and carries the fresh prey home."
+                    text = f"{actor.name} catches a {conditions.describe_prey(animal, field)} at {site['name']} and carries it home."
                 else:
                     caught = dict(prey=None, amount=0)
                     text = f"{actor.name} picks up the trail of a {animal} at {site['name']}, but it slips away. The hunt yields no prey."
@@ -299,8 +301,10 @@ class TerritoryActions:
                     if self.resource_key is not None
                     else supply.PLAYER_CLAN_KEY
                 )
+                level = conditions.herb_level(len(herbs), getattr(self.game.clan, "current_season", ""))
+                extra = level >= 3 and self.rng.random() < (level - 2) * 0.20
                 count = rewards.carry(
-                    self.game.clan, "territory-herb:" + resource_key + ":" + herb, 1
+                    self.game.clan, "territory-herb:" + resource_key + ":" + herb, 1 + int(extra)
                 )
                 collect(supply, herb, count, key=resource_key)
                 collected = dict(herb=herb, amount=count)

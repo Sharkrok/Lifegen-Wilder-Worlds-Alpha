@@ -7736,5 +7736,119 @@
                 "frequency": 3
             }
         ]
+    },
+    {
+        "patrol_id": "ww_hunt_returning_flock",
+        "types": [
+            "hunting"
+        ],
+        "tags": [],
+        "biome": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "min_cats": 3,
+        "max_cats": 6,
+        "min_max_status": {
+            "normal adult": [
+                2,
+                6
+            ]
+        },
+        "frequency": 3,
+        "chance_of_success": 50,
+        "patrol_art": "hunt_general_intro",
+        "intro_text": "The birds scatter at the sound of paws. One lands again almost at once. “They want those seeds,” r_c whispers. “What if we let them think we’ve gone?”",
+        "decline_text": "One bird is still calling a warning. The patrol leaves the feeding ground undisturbed and heads back to camp.",
+        "success_outcomes": [
+            {
+                "text": "Two cats walk away in plain sight. The others flatten themselves against the ground. One by one the birds flutter down to feed. When the decoys return, feathers are still drifting over a fine catch.",
+                "frequency": 3,
+                "exp": 10,
+                "prey": [
+                    "large"
+                ]
+            },
+            {
+                "text": "s_c lets the boldest bird hop past. Only when the whole flock has settled does a tail tip twitch. Several cats spring at once. Feathers float down long after the hunters have gathered their catches.",
+                "frequency": 4,
+                "exp": 10,
+                "prey": [
+                    "large"
+                ],
+                "stat_skill": [
+                    "HUNTER,2"
+                ]
+            }
+        ],
+        "fail_outcomes": [
+            {
+                "text": "The first bird back is a little finch. A paw shoots out too soon, and the flock is away again. The patrol carries home a single small catch.",
+                "frequency": 3,
+                "exp": 5,
+                "prey": [
+                    "small"
+                ]
+            }
+        ]
+    },
+    {
+        "patrol_id": "ww_hunt_two_runs",
+        "types": [
+            "hunting"
+        ],
+        "tags": [],
+        "biome": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "min_cats": 3,
+        "max_cats": 6,
+        "min_max_status": {
+            "normal adult": [
+                2,
+                6
+            ]
+        },
+        "frequency": 3,
+        "chance_of_success": 50,
+        "patrol_art": "hunt_general_intro",
+        "intro_text": "Two narrow runs meet in a patch of bare earth. r_c points to the fresh pawprints. “If some of us wait here, the rest could drive the prey back this way. Shall we try it?”",
+        "decline_text": "The ground offers too little cover for an ambush. The patrol gives up the chase and heads home.",
+        "success_outcomes": [
+            {
+                "text": "A rustle ahead sends prey doubling back along both runs. Waiting claws close on warm fur. By the time the two halves of the patrol meet, there’s enough fresh-kill to feed a den.",
+                "frequency": 3,
+                "exp": 10,
+                "prey": [
+                    "large"
+                ]
+            },
+            {
+                "text": "Halfway down the run, s_c spots a gap under a tangle of stems and slips into place beside it. The prey that escapes the first rush bolts straight into the ambush. It takes the whole patrol to carry the catch home.",
+                "frequency": 4,
+                "exp": 10,
+                "prey": [
+                    "large"
+                ],
+                "stat_skill": [
+                    "HUNTER,2"
+                ]
+            }
+        ],
+        "fail_outcomes": [
+            {
+                "text": "Both groups hear the same rustling and spring for the same run. A single mouse dangles from one hunter’s jaws. On the other path, a trail of fresh prints leads away.",
+                "frequency": 3,
+                "exp": 5,
+                "prey": [
+                    "small"
+                ]
+            }
+        ]
     }
 ]

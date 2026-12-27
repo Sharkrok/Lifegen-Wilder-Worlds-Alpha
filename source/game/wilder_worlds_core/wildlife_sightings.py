@@ -380,6 +380,48 @@ def habitat(actor, game):
     return profile(biome, camp)
 
 
+def local_sighting(game, player, actor, view, rng):
+    """Prefer known, open trails. Never reveal an undiscovered site in the feed."""
+    from . import field_conditions as conditions
+
+    runtime = getattr(game, "_wilder_worlds_runtime", None)
+    key = "beyond-the-borders.residence-map-read"
+    sites = []
+    if key in getattr(runtime, "capabilities", ()):
+        state = runtime.get(key)(player)
+        sites = [site for site in state["sites"].values()
+                 if site.get("discovered") and site.get("available")
+                 and site.get("category") in ("water", "scenic", "cave", "landmark", "refuge", "border")]
+    site = rng.choice(sites) if sites else {}
+    if site.get("category") == "border":
+        where = "near the " + site["name"].split(" - ")[0].lower()
+    elif site:
+        name = site["name"]
+        where = "near " + (name if name == "Fourtrees" else "the " + name[0].lower() + name[1:])
+    else:
+        where = "in the Clan’s territory"
+    season = getattr(game.clan, "current_season", "newleaf")
+    field = conditions.wildlife(site, view, season)
+    prey = field["land"] + list(field["fish"])
+    if not prey and not field["predators"]:
+        return None
+    threat = bool(field["predators"]) and (not prey or rng.random() < (0.05 + 0.1 * field["risk"]))
+    if threat:
+        animal = rng.choice(field["predators"])
+        build, movement, _ = conditions.predator_traits(field, animal)
+        words = f"{actor.name} spots a {build} {animal} {movement} {where}."
+    else:
+        animal = rng.choice(prey)
+        behaviour = ("keeping to the shallows" if animal in field["fish"] else
+                     "darting between the stones" if field["cover"] == "rock" else
+                     "making for cover" if field["cover"] == "open" else
+                     "moving along a narrow trail")
+        prey_name = conditions.describe_prey(animal, field)
+        article = "an" if prey_name[0] in "aeiou" else "a"
+        words = f"{actor.name} spots {article} {prey_name} {behaviour} {where}."
+    return animal, threat, words
+
+
 def advance(owner, game, rng=random):
     from scripts.event_class import Single_Event
     from scripts.game_structure.game.switches import (
@@ -431,15 +473,11 @@ def advance(owner, game, rng=random):
         history_beginning(anchor).setdefault(KEY, {})[group] = world.age
         if rng.random() < 0.12 and eligible:
             actor = rng.choice(eligible)
-            predator = rng.random() < 0.25
-            animal = rng.choice(view["predators"] if predator else view["prey"])
-            article = "an" if animal[0] in "aeiou" else "a"
-            text = f"{actor.name} spots {article} {animal} "
-            text += (
-                "in the Clan's territory."
-                if predator
-                else f"while scouting the {view['theme']} hunting grounds."
-            )
+            sighting = local_sighting(game, player, actor, view, rng)
+            if not sighting:
+                switch_set_value(Switch.saved_clan, False)
+                return True
+            animal, predator, text = sighting
             if predator:
                 canonical = animals(animal)
                 recipient = (

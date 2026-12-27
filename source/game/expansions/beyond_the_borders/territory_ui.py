@@ -3,7 +3,7 @@ from html import escape
 from math import ceil
 
 from integration.quarter_moon.clock import Calendar
-from wilder_worlds_core.services import rank
+from wilder_worlds_core.services import rank, optional_callback
 from .patrol_locations import REALM_SITES, site_fits
 from . import territory_surveys as surveys
 from . import flood_routes
@@ -12,8 +12,27 @@ from . import flood_routes
 SURVEYS_ENABLED = True
 
 
+def visit_label(site, clock, restriction=None, place=None):
+    if not site["available"]:
+        return "Closed"
+    if restriction:
+        return restriction
+    if place and site.get("region") and site["region"] != place[0]:
+        return "Travel required"
+    if not site["visits"]:
+        return "No visits yet"
+    last = site["visits"][-1]
+    moons = clock.moon - last["moon"]
+    if "week" in last:
+        weeks = clock.tick - Calendar(last["moon"], last["week"]).tick
+        if weeks < 8:
+            return ("This week", "Last week")[weeks] if weeks < 2 else f"{weeks} weeks ago"
+        moons = weeks // 4
+    return ("This moon", "Last moon")[moons] if moons < 2 else f"{moons} moons ago"
+
+
 class TerritoryWindow:
-    def __init__(self, game, on_change=lambda: None):
+    def __init__(self, game, on_change=lambda: None, *, period="daytime", companions=(), invite=None):
         from scripts.cat.cats import Cat
 
         self.game, self.clan, self.owner = game, game.clan, Cat
@@ -22,9 +41,14 @@ class TerritoryWindow:
         self.on_change = on_change
         self.mode, self.page, self.site_id, self.actor_id = "map", 0, None, None
         self.detail_tab = "location"
-        self.period = "daytime"
+        self.period = period
+        self.companions = list(companions)
+        self.invite = invite
+        if invite:
+            self.mode = "whisper"
         self.actor_id = self.player.ID if self.player is not None else None
         self.map_page = 0
+        self.habitat = None
         self.query, self.notice = "", ""
         self.keyboard_choice = None
         self.open_window()
@@ -187,6 +211,71 @@ class TerritoryWindow:
         self.pagination(440, pages)
         self.actor_widgets = self.widgets[first:]
 
+    def secret_option(self):
+        outing = optional_callback(self.game, "weekly.territory.secret")
+        return outing if outing and outing(self.owner, self.game) else None
+
+    def draw_secret(self, site, outing):
+        reason = outing(self.owner, self.game, site, self.period)
+        self.button((20, 382, 215, 34), "Invite friends", ("friends",), not reason)
+        self.text((245, 382, 490, 38), self.party_label(), bold=True)
+        for i, (period, label) in enumerate(zip(surveys.PERIODS, ("Dawn", "Day", "Dusk", "Night"))):
+            self.button((20 + 179 * i, 423, 168, 34), label, ("period", period), period != self.period)
+        for i, (action, label) in enumerate((("explore", "Explore quietly"), ("patrol", "Patrol together" if self.companions else "Patrol alone"))):
+            self.button((20 + 360 * i, 468, 345, 35), label, ("sneak", action), not reason,
+                        tooltip="Leave now. A patrol earns more experience but is easier to spot.")
+        self.notice = reason or self.notice or (
+            "You’ll ask before leaving. If anyone refuses, you’ll stay in camp."
+            if self.companions else "One outing a week. Get caught and you can’t sneak out next week."
+        )
+
+    def party_label(self):
+        if not self.companions:
+            return "Going alone"
+        return "With " + " and ".join(str(self.owner.all_cats[key].name) for key in self.companions
+                                       if key in self.owner.all_cats)
+
+    def refresh_companions(self):
+        friends = optional_callback(self.game, "weekly.territory.friends")
+        options = friends(self.owner, self.game, self.period)
+        free = {cat.ID for cat, _ in options}
+        self.companions = [key for key in self.companions if key in free]
+        return options
+
+    def draw_friends(self):
+        options = self.refresh_companions()
+        self.text((22, 53, 711, 38), "Who can keep a secret?", centered=True, bold=True)
+        self.text((30, 99, 700, 84),
+                  "Choose up to two close friends or siblings who are free at this time. "
+                  "Only kits and apprentices can come. Someone who disapproves might tell an adult.")
+        self.text((20, 176, 710, 44), self.party_label(), centered=True, bold=True)
+        pages = max(1, ceil(len(options) / 10))
+        self.page = min(self.page, pages - 1)
+        if not options:
+            self.text((30, 254, 700, 70), "No close friends or siblings are free to sneak out with you just now.", centered=True)
+        for i, (cat, sibling) in enumerate(options[self.page * 10:self.page * 10 + 10]):
+            selected = cat.ID in self.companions
+            label = ("Remove " if selected else "") + str(cat.name) + (" (sibling)" if sibling else "")
+            self.named_button((20 + i % 2 * 360, 224 + i // 2 * 41, 345, 34), label,
+                              ("friend", cat.ID), selected or len(self.companions) < 2)
+        if pages > 1:
+            self.pagination(435, pages)
+        self.button((176, 490, 180, 35), "Go alone", ("alone",), bool(self.companions))
+        self.button((387, 490, 180, 35), "Done", ("back",))
+
+    def draw_whisper(self):
+        pending = optional_callback(self.game, "weekly.territory.invitation")
+        if not pending or pending(self.owner, self.game) != self.invite:
+            self.text((25, 130, 710, 70), "That invitation is no longer open.", centered=True)
+            return
+        sender = self.owner.all_cats[self.invite["sender"]]
+        self.text((25, 73, 710, 45), f"{sender.name} wants to sneak out", centered=True, bold=True)
+        self.text((50, 154, 665, 124), self.invite["words"])
+        self.text((50, 295, 665, 94), "Choose a trail together or stay in camp. "
+                  "If you tell an adult, your friend will be watched and may trust you less.")
+        for i, (key, label) in enumerate((("join", "Choose a trail"), ("decline", "Stay in camp"), ("tell", "Tell an adult"))):
+            self.button((25 + i * 241, 415, 225, 36), label, ("whisper", key))
+
     def draw(self):
         from scripts.game_structure.game.settings import game_setting_get
 
@@ -213,6 +302,13 @@ class TerritoryWindow:
             self.button((290, 560, 160, 35), "Close", ("close",))
             self.focus_action(self.keyboard_choice)
             return
+        if self.mode in ("friends", "whisper"):
+            if self.mode == "friends":
+                self.draw_friends()
+            else:
+                self.draw_whisper()
+            self.footer(game_setting_get("keybinds"))
+            return
         if self.mode == "result":
             # Survey results can contain a whole habitat's prey and herb lists.
             self.text((20, 55, 710, 495), self.notice + "\n\n")
@@ -232,29 +328,71 @@ class TerritoryWindow:
                 if site["discovered"]
                 and site["category"] not in (*REALM_SITES, "meeting")
             ]
-            per_page = 11
-            pages = max(1, ceil(len(sites) / per_page))
-            self.page = max(0, min(self.page, pages - 1))
-            prompt = "Choose a place to see its resources, routes and recent visits."
+            from scripts.clan_resources.herb.herb import HERBS
+            from wilder_worlds_core.field_conditions import LEVELS
+            from .territory_details import resources
+
+            habitats = sorted({site["category"] for site in sites})
+            if self.habitat not in habitats:
+                self.habitat = None
+            choices = [None, *habitats]
+            columns = min(6, ceil(len(choices) / 2) if len(choices) > 6 else len(choices))
+            width = 740 // columns
+            for index, key in enumerate(choices):
+                row, col = divmod(index, columns)
+                label = key.replace("_", " ").title() if key else "All habitats"
+                self.named_button((14 + col * width, 43 + row * 34, width - 3, 31),
+                                  label, ("habitat", key), self.habitat != key)
+            if self.habitat:
+                sites = [site for site in sites if site["category"] == self.habitat]
+            header = 48 + 34 * ceil(len(choices) / columns)
+            self.text((15, 5, 170, 32), self.clan.current_season.capitalize(), bold=True)
+            if (scope.get("kind", "home") == "home" and str(self.clan.biome).casefold() == "plains"
+                    and self.clan.camp_bg == "camp6"):
+                self.text((505, 5, 222, 32), "Plains • City camp", centered=True)
+            prompt = ""
+            outing = self.secret_option()
+            if outing:
+                blocks = [outing(self.owner, self.game, period=period) for period in surveys.PERIODS]
+                if all(blocks):
+                    prompt = blocks[0] if len(set(blocks)) == 1 else "There’s no free time to slip out today."
+                else:
+                    prompt = (f"{self.party_label()} • Choose a familiar trail." if self.companions
+                              else "Choose a familiar trail and a free time to sneak out of camp.")
             if place:
                 prompt = f"You are in {place[0]}, near {place[1]}."
-            self.text((20, 43, 740, 30), prompt if sites else "You haven’t mapped any places here yet.", centered=True)
-            for x, width, title in ((22, 260, "Location"), (293, 125, "Region" if outside else "Habitat"),
-                                    (430, 226, "Access"), (664, 84, "Visits")):
-                self.text((x, 77, width, 30), title, bold=True, centered=True)
+            if not sites:
+                prompt = "You haven’t mapped any places here yet."
+            if prompt:
+                self.text((15, header, 740, 30), prompt, centered=True)
+                header += 36
+            per_page = max(1, (516 - header - 32) // 33)
+            pages = max(1, ceil(len(sites) / per_page))
+            self.page = max(0, min(self.page, pages - 1))
+            headings = ((12, 187, "Location"), (200, 101, "Region" if outside else "Habitat"),
+                        (301, 88, "Prey"), (389, 88, "Herbs"), (477, 102, "Predators"),
+                        (579, 126, "Last visit"), (705, 55, "Visits"))
+            for x, width, title in headings:
+                self.text((x, header, width, 31), title, bold=True, centered=True)
             offset = self.page * per_page
+            clock = Calendar.load(self.clan.age, self.clan._ww_weekly_clock)
             for n, site in enumerate(sites[offset:offset + per_page]):
-                y = 110 + n * 36
-                self.named_button((22, y, 260, 31), site["name"], ("site", site["id"]))
-                self.text((293, y, 125, 32), site.get("region") or site["category"].replace("_", " ").title(), centered=True)
-                access = "Closed" if not site["available"] else (
-                    flood_routes.restriction(self.game, self.snapshot, site) or "Open")
-                if place and site.get("region") and site["region"] != place[0] and access == "Open":
-                    access = "Travel there"
-                self.text((430, y, 226, 32), access, centered=True)
-                self.text((664, y, 84, 32), str(len(site["visits"])), centered=True)
+                y = header + 32 + n * 33
+                name = site["name"]
+                if site["category"] == "border" and not outside:
+                    name = name.replace(" border - ", " - ").replace(" border – ", " - ")
+                self.named_button((12, y, 187, 30), name, ("site", site["id"]))
+                habitat = site.get("region") or site["category"].replace("_", " ").title()
+                restriction = flood_routes.restriction(self.game, self.snapshot, site) if site["available"] else None
+                levels = resources(self.clan, self.snapshot, site, HERBS)["levels"]
+                labels = [LEVELS[level] if level is not None else "-" for level in levels]
+                cells = (habitat, *labels, visit_label(site, clock, restriction, place), str(len(site["visits"])))
+                for (x, width, _), value in zip(headings[1:], cells):
+                    self.text((x, y, width, 32), value, centered=True)
             if pages > 1:
                 self.pagination(516, pages)
+            else:
+                self.text((15, 521, 740, 32), "Choose a location and open Resources for seasonal signs and likely catches.", centered=True)
             scope = self.snapshot.get("residence_scope")
             if not self.player.dead and (
                 scope is None or scope.get("kind") == "foreign"
@@ -311,6 +449,13 @@ class TerritoryWindow:
                 or self.player.moons < 6
                 or rank(self.player).endswith("apprentice")
             )
+            if not closure and site["category"] not in ("camp", "moonplace"):
+                outing = self.secret_option()
+                if outing:
+                    self.draw_location(site)
+                    self.draw_secret(site, outing)
+                    self.footer(game_setting_get("keybinds"))
+                    return
             if not SURVEYS_ENABLED:
                 wait = bool(closure)
             read_only = not SURVEYS_ENABLED and not closure and site["category"] not in ("water", "moonplace")
@@ -464,11 +609,16 @@ class TerritoryWindow:
         self.footer(game_setting_get("keybinds"))
 
     def footer(self, keybinds):
+        if self.mode == "friends":
+            self.focus_action(self.keyboard_choice)
+            return
         if self.mode != "result":
             self.draw_notice()
         self.button((180, 575, 170, 35), "Back" if self.mode != "map" else "Close", ("back",))
         if self.mode != "map":
             self.button((390, 575, 170, 35), "Close", ("close",))
+        if self.mode == "map" and not keybinds:
+            self.text((10, 625, 750, 32), "Barren  •  Little  •  Moderate  •  High  •  Abundant       A dash means it doesn’t apply.", centered=True)
         if keybinds:
             self.text(
                 (20, 620, 710, 35),
@@ -478,6 +628,9 @@ class TerritoryWindow:
         self.focus_action(self.keyboard_choice)
 
     def draw_notice(self):
+        # The location list uses the notice area for its page controls.
+        if self.mode == "map":
+            return
         self.text(
             (
                 20,
@@ -488,7 +641,7 @@ class TerritoryWindow:
             "North is at the top. Territory sizes are not to scale.\n"
             "Your Clan is shown in bold."
             if self.mode == "overview"
-            else "" if self.mode == "map" or self.long_visit_report() else self.notice,
+            else "" if self.long_visit_report() else self.notice,
         )
 
     def long_visit_report(self):
@@ -752,8 +905,11 @@ class TerritoryWindow:
             self.close()
             return True
         if kind == "back":
-            if self.mode == "result":
-                self.mode, self.notice = "visit", ""
+            if self.mode == "friends":
+                self.mode, self.notice, self.page = "visit", "", self.map_page
+                focus = ("friends",)
+            elif self.mode == "result":
+                self.mode, self.notice = ("visit" if self.site_id else "map"), ""
                 focus = ("actors",)
             elif self.mode == "overview":
                 self.mode, self.page = "map", self.map_page
@@ -764,6 +920,9 @@ class TerritoryWindow:
             else:
                 self.mode, self.page = "map", self.map_page
                 focus = ("site", self.site_id)
+        elif kind == "habitat":
+            self.habitat, self.page = action[1], 0
+            focus = ("habitat", None) if self.habitat else None
         elif kind == "page":
             self.page += action[1]
             if self.mode == "actors":
@@ -790,9 +949,37 @@ class TerritoryWindow:
                 ),
                 None,
             )
+        elif kind == "friends":
+            self.mode, self.notice, self.page = "friends", "", 0
+        elif kind == "friend":
+            if action[1] in self.companions:
+                self.companions.remove(action[1])
+            elif len(self.companions) < 2:
+                self.companions.append(action[1])
+            focus = action
+        elif kind == "alone":
+            self.companions.clear()
+        elif kind == "whisper":
+            try:
+                if action[1] == "join":
+                    if self.invite != optional_callback(self.game, "weekly.territory.invitation")(self.owner, self.game):
+                        raise ValueError("That invitation is no longer open.")
+                    self.period = self.invite["period"]
+                    self.companions = [self.invite["sender"]]
+                    self.mode, self.notice = "map", ""
+                else:
+                    reply = optional_callback(self.game, "weekly.territory.reply")
+                    self.notice = reply(self.owner, self.game, self.invite, action[1] == "tell")
+                    self.mode = "result"
+                    self.on_change()
+            except ValueError as error:
+                self.notice = str(error)
         elif kind == "period":
             self.period, self.notice = action[1], ""
-            focus = ("actors",)
+            if self.companions:
+                self.companions.clear()
+                self.notice = "You changed the time. Invite your companions again before you leave."
+            focus = ("sneak", "explore") if ("sneak", "explore") in self.actions.values() else ("actors",)
         elif kind == "overview":
             self.map_page, self.mode, self.page = self.page, "overview", 0
             focus = ("back",)
@@ -802,6 +989,26 @@ class TerritoryWindow:
         elif kind == "actor":
             self.actor_id, self.mode, self.notice = action[1], "visit", ""
             focus = ("actors",)
+        elif kind == "sneak":
+            if not self.is_current():
+                self.close()
+                return True
+            try:
+                outing = self.secret_option()
+                state = self.provider("territory-read")()
+                site = state["sites"].get(self.site_id)
+                if (not outing or not site or state != self.snapshot
+                        or flood_routes.restriction(self.game, state, site)):
+                    raise ValueError("The route has changed. Check the map before leaving.")
+                self.notice = outing(self.owner, self.game, site, self.period, action[1], self.companions)
+                self.mode = "result"
+                focus = ("back",)
+                self.on_change()
+            except ValueError as error:
+                self.notice = str(error)
+                if self.companions:
+                    self.refresh_companions()
+                    self.on_change()
         elif kind == "act":
             if not SURVEYS_ENABLED and action[1] in ("observe", "scout"):
                 return
@@ -840,7 +1047,7 @@ class TerritoryWindow:
         return True
 
 
-def open_from_hub(screen):
+def open_from_hub(screen, *, period="daytime", companions=(), invite=None):
     from scripts.game_structure import game
     from scripts.screens.enums import GameScreen
 
@@ -852,6 +1059,7 @@ def open_from_hub(screen):
         player.dead,
         player.status.group,
         player.status.group_ID,
+        dict(period=period, companions=tuple(companions), invite=invite),
     )
     screen.change_screen(GameScreen.CAMP)
 
@@ -895,7 +1103,7 @@ def install_camp(screen_class):
             )
         request = game.__dict__.pop("_ww_territory_map_request", None)
         player = game.clan.your_cat
-        if request == (
+        if isinstance(request, tuple) and request[:-1] == (
             game.clan,
             player,
             game._wilder_worlds_runtime,
@@ -904,7 +1112,7 @@ def install_camp(screen_class):
             player.status.group_ID,
         ):
             screen._ww_territory_window = TerritoryWindow(
-                game, on_change=screen.save_button.reset_save
+                game, on_change=screen.save_button.reset_save, **request[-1]
             )
         return result
 

@@ -195,6 +195,23 @@ def bonus(patrol, game, prepare):
     return SURVEY_BONUS if found is not None else 0
 
 
+def resource_adjustment(route, outcome, event, game):
+    """Only modify ordinary catches or herb finds. Story encounters keep their own stakes."""
+    if (route.get("category") != "clangen" or route.get("expedition")
+            or not route.get("site") or getattr(event, "patrol_id", "").startswith("brook_wild_")):
+        return 0
+    gathering = route.get("kind") == "med" and getattr(outcome, "herbs", None)
+    hunting = route.get("kind") == "hunting" and getattr(outcome, "prey", None)
+    if not (gathering or hunting):
+        return 0
+    from scripts.clan_resources.herb.herb import HERBS
+    from .territory_details import resources
+
+    stock = resources(game.clan, {"residence_scope": route.get("residence_scope")}, route["site"], HERBS)
+    level = stock["levels"][1 if gathering else 0]
+    return 0 if level is None else (level - 2) * 4
+
+
 def chance_adjustment(chance, boost):
 
     return min(boost, max(0, 119 - chance)) if chance < 120 else 0

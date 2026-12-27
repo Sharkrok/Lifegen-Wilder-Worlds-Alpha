@@ -1,7 +1,8 @@
 from copy import deepcopy
 
 from wilder_worlds_core.herb_habitats import rarity
-from wilder_worlds_core.wildlife_habitats import profile, fishing, site_water
+from wilder_worlds_core.wildlife_habitats import profile, site_water
+from wilder_worlds_core import field_conditions as conditions
 from .herbs import habitat_herbs
 from .patrol_locations import site_fits
 
@@ -52,15 +53,11 @@ LANDMARKS = {
 def hunting_prey(site, local, season):
     if not site_fits(site, "hunting"):
         return []
-    prey = list(local["prey"]) if local else []
-    prey.extend(fishing(site_water(site, local), season))
-    return sorted(set(prey))
+    field = conditions.wildlife(site, local, season)
+    return sorted(set(field["land"] + list(field["fish"])))
 
 
-def build(world, state, site, herb_info, *, weather=None, warnings=()):
-
-    if state.get("sites", {}).get(site["id"]) != site or not site.get("discovered"):
-        raise ValueError("Choose a known location from the current territory.")
+def resources(world, state, site, herb_info):
     scope = state.get("residence_scope") or {}
     group = (
         scope.get("group", "1")
@@ -74,13 +71,6 @@ def build(world, state, site, herb_info, *, weather=None, warnings=()):
     )
     if scope.get("kind") == "foreign" and territory is None:
         raise ValueError("The location owner is no longer registered.")
-    owner = str(
-        getattr(territory, "displayname", None)
-        or getattr(territory, "name", "")
-        or scope.get("group_type", "Current residence").replace("_", " ").title()
-    )
-    if territory is not None and not owner.endswith("Clan"):
-        owner += "Clan"
     biome = site["biome"].casefold()
     camp = str(getattr(territory, "camp_bg", "") or "")
     if str(getattr(territory, "biome", "")).casefold() != biome:
@@ -89,14 +79,41 @@ def build(world, state, site, herb_info, *, weather=None, warnings=()):
         camp = site.get("habitat_camp", camp)
     season = str(world.current_season).casefold()
     local = profile(biome, camp)
-    body = site_water(site, local)
-    prey = hunting_prey(site, local, season)
+    field = conditions.wildlife(site, local, season)
+    hunt = site_fits(site, "hunting")
+    gather = (site["available"] and scope.get("group_type") != "household"
+              and (site["category"] == "water" or site_fits(site, "med")
+                   and (scope.get("kind") != "outside" or site.get("region") == "Farm")))
     herbs = [
         name
         for name in habitat_herbs(site, herb_info)
         if isinstance(herb_info.get(name), dict)
         and rarity(herb_info[name], biome, season) > 0
-    ]
+    ] if gather else []
+    return dict(territory=territory, group=group, biome=biome, camp=camp, season=season,
+                water=site_water(site, local), field=field, herbs=herbs,
+                prey=sorted(set(field["land"] + list(field["fish"]))) if hunt else [],
+                levels=(field["prey_level"] if hunt else None,
+                        conditions.herb_level(len(herbs), season) if gather else None,
+                        field["risk"] if site["available"] and (hunt or gather or site["category"] in ("training", "border")) else None))
+
+
+def build(world, state, site, herb_info, *, weather=None, warnings=()):
+
+    if state.get("sites", {}).get(site["id"]) != site or not site.get("discovered"):
+        raise ValueError("Choose a known location from the current territory.")
+    scope = state.get("residence_scope") or {}
+    stock = resources(world, state, site, herb_info)
+    group, territory = stock["group"], stock["territory"]
+    biome, camp, season = stock["biome"], stock["camp"], stock["season"]
+    body, prey, herbs = stock["water"], stock["prey"], stock["herbs"]
+    owner = str(
+        getattr(territory, "displayname", None)
+        or getattr(territory, "name", "")
+        or scope.get("group_type", "Current residence").replace("_", " ").title()
+    )
+    if territory is not None and not owner.endswith("Clan"):
+        owner += "Clan"
     terrain = list(site.get("terrain", ()))
     if site["category"] == "cave":
         terrain.append(
@@ -168,6 +185,8 @@ def build(world, state, site, herb_info, *, weather=None, warnings=()):
         weather=weather_text,
         prey=sorted(set(prey)),
         herbs=herbs,
+        field=stock['field'],
+        levels=stock['levels'],
         terrain=terrain,
         reports=reports,
         art=art,
@@ -239,15 +258,30 @@ def resource_text(details):
     names = lambda rows: (
         ", ".join(name.replace("_", " ") for name in rows) or "None listed."
     )
-    return (
-        "Potential prey\n"
-        + names(details["prey"])
-        + "\n\nGatherable this season\n"
-        + names(details["herbs"])
-        + "\n\n"
-        + details["seasonal_note"]
-        + "\n\nThese are habitat pools, not guaranteed catches or counted herb patches."
-    )
+    field = details["field"]
+    prey, herbs, risk = details["levels"]
+    overview, notes = [], []
+    if prey is not None:
+        line = "Prey • " + conditions.LEVELS[prey]
+        if details["prey"]:
+            sizes = sorted(conditions.SIZES.index(conditions.size(animal, field)) for animal in details["prey"])
+            typical = conditions.SIZES[sizes[len(sizes) // 2]].replace("_", " ")
+            line += f"\nExpect mostly {typical}, {field['condition']} catches."
+            notes.append("Hunting\n" + conditions.behaviour(field, False) + "\n" + names(details["prey"]))
+        overview.append(line)
+    if herbs is not None:
+        overview.append("Herbs • " + conditions.LEVELS[herbs])
+        notes.append("Gathering\n" + (names(details["herbs"]) if herbs else "No harvest this season."))
+    if risk is not None:
+        overview.append("Predators • " + conditions.LEVELS[risk] + " (wildlife only)")
+        if field["hazards"]:
+            notes.append("Other animal hazards\n" + names(field["hazards"]))
+        if field["predators"]:
+            notes.append("Predator signs\n" + conditions.behaviour(field, True) + "\n" + names(field["predators"]))
+    if not overview:
+        return "No hunting or gathering here."
+    notes.append("These are seasonal signs. Catches and sightings are not guaranteed.")
+    return "\n".join(overview) + "\n\n" + "\n\n".join(notes)
 
 
 def survey_text(details):
