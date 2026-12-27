@@ -60,11 +60,15 @@ def choice_key(value):
     )
 
 
-def select(screen, group, owner):
+def select(screen, group, owner, player=None):
     group = group_key(group)
     screen.current_group = group
     screen.death_status = "dead"
-    screen.full_cat_list = [cat for cat in owner.all_cats_list if roster_group(cat) == group]
+    rows = [cat for cat in owner.all_cats_list if roster_group(cat) == group]
+    if group in NATIVE_GROUPS and not getattr(screen, "_ww_show_ancestors", False):
+        from wilder_worlds_core.starting_families import family_tree_only
+        rows = [cat for cat in rows if not family_tree_only(cat, player)]
+    screen.full_cat_list = rows
 
 
 def restore_context(screen, game):
@@ -78,16 +82,16 @@ def restore_list(screen, game, owner):
     group = group_key(game.last_list_forProfile)
     if group not in LABELS and group == game.last_list_forProfile:
         return False
-    select(screen, group, owner)
+    select(screen, group, owner, getattr(getattr(game, "clan", None), "your_cat", None))
     return True
 
 
-def refresh(screen, owner):
+def refresh(screen, owner, player=None):
     if screen.death_status != "dead":
         return
     group = group_key(screen.current_group)
     if group in LABELS or group in NATIVE_GROUPS:
-        select(screen, group, owner)
+        select(screen, group, owner, player)
 
 
 def heading(screen):

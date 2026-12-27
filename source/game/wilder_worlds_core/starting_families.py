@@ -133,10 +133,12 @@ def archival_ancestor(cat):
 
 
 def family_tree_only(cat, player):
-    if cat is player or str(cat.status.group_ID) != "3" or not archival_ancestor(cat):
+    """Keep generated family roots out of rosters until they have an afterlife story."""
+    if cat is player or str(cat.status.group_ID) not in {"2", "3", "4"} or not archival_ancestor(cat):
         return False
-    history = getattr(cat.status, "group_history", ())
-    return not any(str(entry["group"]) in ("2", "3", "4") for entry in history[:-1])
+    history = getattr(cat.status, "group_history", ()) or ()
+    return not any(str(entry.get("group")) in {"2", "3", "4"}
+                   for entry in history[:-1] if isinstance(entry, dict))
 
 
 def age_at_start(cat):
@@ -678,6 +680,19 @@ def staging(owner, game):
         raise
 
 
+def first_family_thoughts(owner, ancestors):
+    # These cats joined the roster after the initial pass. Wait for family
+    # relationships, and keep cosmetic choices out of the next world rolls.
+    state = random.getstate()
+    try:
+        for identifier in ancestors:
+            cat = owner.all_cats[identifier]
+            if not (cat.thought or "").strip():
+                cat.get_new_thought()
+    finally:
+        random.setstate(state)
+
+
 def initialize(clan, owner, game):
     if ACTIVE.get() != (id(clan), id(owner)) or clan is not game.clan:
         raise ValueError(
@@ -728,8 +743,12 @@ def initialize(clan, owner, game):
             ancestors=sorted(set(owner.all_cats) - old),
             boundary="one_generated_ancestral_layer_for_unlinked_initial_roster",
         )
+        from .ancestor_lives import remember
+
         value["seal"] = news.seal(value)
         setattr(clan, WORLD, value)
+        remember(clan, owner, founding=True)
+        first_family_thoughts(owner, value["ancestors"])
     return True
 
 
@@ -777,5 +796,16 @@ def install(cls, owner, game):
         finally:
             ACTIVE.reset(token)
 
+    load = cls.load_clan_json
+
+    @wraps(load)
+    def restore_ancestors(*args, **kwargs):
+        from .ancestor_lives import remember
+
+        version = load(*args, **kwargs)
+        remember(game.clan, owner)
+        return version
+
+    cls.load_clan_json = restore_ancestors
     cls.create_clan = create
     cls._ww_starting_households = True

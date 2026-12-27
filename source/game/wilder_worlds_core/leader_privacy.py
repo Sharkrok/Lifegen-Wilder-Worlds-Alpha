@@ -28,13 +28,41 @@ def foreign(cat, game):
     return group is not None and group != current_group(viewer, world)
 
 
+def quiet_thought(cat):
+    """Give an empty profile a stable thought without rolling a new event on view."""
+    from random import Random
+
+    if cat.dead:
+        return "Is trying to remember a familiar voice."
+    if getattr(cat, "moons", 6) < 6:
+        return "Is listening to the soft sound of paws nearby."
+    if cat.status.is_outsider:
+        if rank(cat) == "kittypet":
+            return "Wishes the birds would come a little closer to the window."
+        options = (
+            "Wonders who else has been hunting along the trail.",
+            "Is looking for a dry place to sleep tonight.",
+            "Can still smell the mouse that slipped away earlier.",
+            "Is listening for pawsteps behind them.",
+        )
+    else:
+        options = (
+            "Is trying to remember the end of a dream.",
+            "Wonders where the wind will blow the clouds next.",
+            "Is hoping for a little peace and quiet.",
+        )
+    return Random(f"{cat.ID}|{getattr(cat, 'moons', 6)}|profile").choice(options)
+
+
 def thought(cat, game):
-    original = cat.thought
+    original = getattr(cat, "thought", None)
     if isinstance(original, str) and original.startswith("Feels disgruntled about tick duty"):
         return "Feels disgruntled about tick duty."
     plain = (
         unescape(re.sub(r"<[^>]*>", "", original)) if isinstance(original, str) else ""
     )
+    if not plain.strip():
+        return quiet_thought(cat)
     return (
         PRIVATE_THOUGHT if foreign(cat, game) and LIFE_LOSS.search(plain) else original
     )

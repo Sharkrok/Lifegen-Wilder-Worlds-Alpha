@@ -298,6 +298,11 @@ def arrange_profile(screen):
                 ("brook_partner_kits", "flirt", "talk", "insult", "ww_spend",
                  "leader_ceremony", "queen", "half_moon", "exile_return", "story")]
     center_controls(controls, 148)
+    mark = screen.profile_elements.get("ww_request_mark")
+    if alive(mark):
+        from integration.core_features.spend_time_ui import mark_request
+
+        mark_request(screen, mark.request_action)
 
 
 def history_tabs(screen):
@@ -483,6 +488,15 @@ def install(cls, game):
     def build_profile(screen, *args, **kwargs):
         close(screen)
         result = build(screen, *args, **kwargs)
+        if getattr(game, "_ww_roster_profile_view", None) and not getattr(game, "_echoes_profile_context", None):
+            from scripts.screens.enums import GameScreen
+            from .clan_roster import profile_neighbors
+
+            if game.last_screen_forProfile == GameScreen.LIST and screen.the_cat is not None:
+                neighbors = profile_neighbors(game, screen.the_cat, game.cat_class)
+                if neighbors is not None:
+                    screen.next_cat, screen.previous_cat = neighbors
+                    screen.update_previous_next_cat_buttons()
         sync(screen)
         return result
 

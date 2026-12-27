@@ -124,6 +124,27 @@ def select(screen, key, game, owner):
     return True
 
 
+def profile_neighbors(game, cat, owner):
+    """Return (next, previous) in the group search that opened this profile."""
+    state = getattr(game, "_ww_roster_profile_view", None)
+    if (not state or state["clan"] is not game.clan or state["player"] is not game.clan.your_cat
+            or state["group"] != game.last_list_forProfile or state["all_cats"]):
+        return None
+
+    ids = []
+    for ident, group_id, dead in state.get("results", ()):
+        current = owner.all_cats.get(ident)
+        if (current is not None and not current.faded and current.moons >= 0
+                and current.dead == dead and current.status.group_ID == group_id):
+            ids.append(ident)
+    # A deliberate link to a relative or another cat can lead outside the list.
+    if cat.ID not in ids:
+        return None
+    index = ids.index(cat.ID)
+    return (ids[index + 1] if index + 1 < len(ids) else 0,
+            ids[index - 1] if index else 0)
+
+
 def restore(screen, key, game, owner):
     return select(
         screen, game.last_list_forProfile if key is None else key, game, owner

@@ -364,12 +364,18 @@ def complete(kits, owner, game):
         raise ValueError("The completed starting family is inconsistent.")
     history_beginning(actor)[KEY] = result
     history_beginning(actor).pop(LITTERMATES, None)
+    from .cosmetic_inventory import nest_items
+    if nest_items(actor):
+        from .nest_play import introduce
+        introduce(actor, owner, result, game)
 
 
 def prepare_world(owner, game):
     actor = getattr(game.clan, "your_cat", None)
     if actor is None or actor.moons not in (-1, 0) or actor.dead or actor.faded:
         return
+    from .cosmetic_inventory import put_aside
+    put_aside(actor, starting=True)
     if (
         "ww_weekly_player_birth" in (news.history(actor) or {})
         or read(actor, game) is not None

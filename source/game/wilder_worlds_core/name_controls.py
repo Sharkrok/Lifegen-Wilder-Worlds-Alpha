@@ -139,8 +139,41 @@ def install_type(cls):
     cls._ww_name_controls_installed = True
 
 
+def install_scrollbars(cls):
+    """Give short text panels a usable slider when the arrows would fill the track."""
+    if cls.__dict__.get("_ww_compact_scrollbars", False):
+        return
+    rebuild = cls.rebuild
+
+    def fitted(method):
+        @wraps(method)
+        def fit(bar, *args, **kwargs):
+            result = method(bar, *args, **kwargs)
+            # Image scrollbars have their own buttons and sizing rules.
+            if type(bar) is not cls:
+                return result
+            if bar.enable_arrow_buttons and bar.scrollable_height <= 5:
+                bar._ww_restore_arrows = True
+                bar.enable_arrow_buttons = False
+                rebuild(bar)
+            elif (getattr(bar, "_ww_restore_arrows", False)
+                  and bar.background_rect.height > 2 * bar.button_height + 5):
+                bar._ww_restore_arrows = False
+                bar.enable_arrow_buttons = True
+                rebuild(bar)
+            return result
+
+        return fit
+
+    cls.rebuild = fitted(rebuild)
+    cls.set_dimensions = fitted(cls.set_dimensions)
+    cls._ww_compact_scrollbars = True
+
+
 def install():
-    from pygame_gui.elements import UILabel, UIButton
+    from pygame_gui.elements import UILabel, UIButton, UIVerticalScrollBar
+
+    install_scrollbars(UIVerticalScrollBar)
 
     install_type(UILabel)
     install_type(UIButton)
