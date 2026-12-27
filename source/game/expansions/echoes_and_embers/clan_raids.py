@@ -74,15 +74,18 @@ def plan(leader, group, target, kind, owner, game, rng, *, patrol=None):
     return dict(clan_group=group, opponent_group=target, kind=kind, leader_id=leader.ID, patrol_ids=[cat.ID for cat in party], defender_ids=[cat.ID for cat in defenders], kit_ids=[cat.ID for cat in chosen], moon=game.clan.age)
 
 def casualties(cats, opponents, owner, game, rng, details, reckless):
+    from wilder_worlds_core.border_conflict import raid_risk
     injured, dead = ([], [])
     for cat in cats:
         if cat.dead:
             continue
-        if rng.random() < (0.08 if reckless else 0.02) and (not cat.status.is_leader) and (cat is not game.clan.your_cat):
+        if rng.random() < raid_risk(game.clan, reckless) and (not cat.status.is_leader) and (cat is not game.clan.your_cat):
             killer = rng.choice([other for other in opponents if not other.dead] or opponents)
             text = f'{cat.name} was killed while fighting {killer.name} during a Clan raid.'
             cat.history.add_death(text, other_cat=killer)
             cat.die()
+            if not cat.dead:
+                continue
             dead.append(cat.ID)
             state.emit(owner, game, [cat, killer], 'clan_raid_death', text, dict(details, public=True))
         elif rng.random() < (0.85 if reckless else 0.55):
@@ -116,7 +119,7 @@ def execute(book, request, owner, game, rng):
     mentorship.require(official(owner, game.clan, group, 'leader') is leader and party[0] is leader and all((working(cat, group, game) for cat in party)) and all((working(cat, target, game) for cat in defenders)) and all((cat in kits(owner, target) for cat in chosen)), 'The raid participants are no longer available')
     intelligence = max(0, min(1, float(getattr(leader, 'intelligence', 0)) / 20))
     trait = str(leader.personality.trait).lower()
-    stealth = trait in ('cunning', 'sneaky', 'careful', 'methodical') or (intelligence >= 0.65 and rng.random() < intelligence)
+    stealth = bool(kind == 'kits' and request.get('cover')) or trait in ('cunning', 'sneaky', 'careful', 'methodical') or (intelligence >= 0.65 and rng.random() < intelligence)
     reckless = leader.personality.stability <= 4 or trait in ('reckless', 'bold', 'daring', 'spontaneous')
     attack, defense = (strength(party), strength(defenders))
     chance = max(0.12, min(0.88, 0.5 + (attack - defense) / max(attack + defense, 1) * 0.55 + intelligence * 0.15 + (0.15 if stealth else -0.12 if reckless else 0)))
@@ -124,6 +127,13 @@ def execute(book, request, owner, game, rng):
     approach = 'planned stealth raid' if stealth else 'reckless assault' if reckless else 'coordinated raid'
     details = dict(deepcopy(request), attack_strength=attack, defense_strength=defense, success_chance=chance, success=success, approach=approach, public=True)
     text = f'{leader.name} leads a {approach} against {state.label(game, target)} to ' + dict(kits='steal kits', prey='steal prey', territory='seize hunting ground')[kind] + '. '
+    if kind == "kits" and request.get("cover") and success:
+        from .envoys import conceal
+        return conceal(book, details, party, chosen, owner, game, rng)
+    from wilder_worlds_core.warrior_code import incident
+    for culprit in party:
+        incident(culprit, group, "kits" if kind == "kits" else "trespass",
+                 text.strip(), game, defenders, public=True)
     clan_relations.change(game, group, target, -30)
     if not (success and stealth):
         details['relationship_changes'] = fighting(party, defenders, text)

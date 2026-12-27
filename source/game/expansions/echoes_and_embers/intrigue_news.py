@@ -1,10 +1,12 @@
 from wilder_worlds_core.clan_relations import groups
 
-PUBLIC = {"evil_clan_raid", "stolen_cat_recovery", "territory_counterraid"}
+PUBLIC = {"evil_clan_raid", "stolen_cat_recovery", "territory_counterraid", "kit_theft_exposed"}
 
 
 def collect(owner, game, facts, announced):
     registered = groups(game.clan)
+    from .envoys import news
+    news(owner, game, facts, announced)
     notices = {}
     for cat in owner.all_cats_list:
         for row in (cat.history.beginning or {}).get("brook_life_events", ()):

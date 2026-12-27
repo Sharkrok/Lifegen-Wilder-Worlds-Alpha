@@ -124,6 +124,9 @@ def _window_class():
                     tooltip="Choose how to handle each disputed border until the next moon.",
                 )
             if role == "leader":
+                if "echoes-and-embers" in getattr(getattr(game, "_wilder_worlds_runtime", None), "selected", ()):
+                    self.button((510, 136, 155, 36), "Envoys", ("mode", "envoys"),
+                                selected=self.mode == "envoys", tooltip="Send word to another Clan or lead a patrol yourself.")
                 from .homecoming import petitions
 
                 requests = petitions(owner, game)
@@ -152,6 +155,11 @@ def _window_class():
                 from .homecoming_ui import draw
 
                 draw(self, previous, requests)
+                return
+            if self.mode == "envoys" and role == "leader":
+                from expansions.echoes_and_embers.envoy_ui import draw
+
+                draw(self, previous)
                 return
             if self.mode == "rivals" and rivals:
                 rivals("draw", self, previous)
@@ -196,7 +204,7 @@ def _window_class():
                 detail += (
                     "\n\nYour deputy handles routine patrol coverage. Use This week to review assignments and opportunities."
                     if optional_callback(game, "native.territory.work")
-                    else "\n\nClan focus and ordinary patrols are available from the Warriors’ Den."
+                    else "\n\nChoose Clan focus in the leader’s den. You can organise ordinary patrols from Patrols."
                 )
             else:
                 origin = (
@@ -393,9 +401,15 @@ def _window_class():
                     self.kill()
                 elif action[0] in ("mode", "rules"):
                     self.review_index = None
+                    self.dispatch_report = None
+                    self.plotting = False
                     self.mode = "customs" if action[0] == "rules" else action[1]
                     self.notice = ""
                     self.draw()
+                elif action[0] == "envoy":
+                    from expansions.echoes_and_embers.envoy_ui import handle
+
+                    handle(self, action)
                 elif action[0] in ("review", "answer"):
                     from .clan_customs import answer
 
@@ -534,7 +548,10 @@ def install(cls):
         result = original(screen)
         if getattr(screen, "_ww_hearing_visit", None) is None:
             screen.screen_elements["ww_clan_business"] = ui.button(
-                None, (324, 25, 195, 30), "Clan business"
+                None, (154, 25, 185, 30), "Clan business"
+            )
+            screen.screen_elements["ww_clan_focus"] = ui.button(
+                None, (347, 25, 173, 30), "Clan focus"
             )
         return result
 
@@ -543,11 +560,15 @@ def install(cls):
         view = getattr(screen, "_ww_clan_business", None)
         if view is not None and view.alive():
             return
-        if value.type == pygame_gui.UI_BUTTON_START_PRESS and getattr(
-            value, "ui_element", None
-        ) is screen.screen_elements.get("ww_clan_business"):
-            open_window(screen, Cat, game)
-            return
+        if value.type == pygame_gui.UI_BUTTON_START_PRESS and getattr(value, "ui_element", None) is not None:
+            if value.ui_element is screen.screen_elements.get("ww_clan_business"):
+                open_window(screen, Cat, game)
+                return
+            if value.ui_element is screen.screen_elements.get("ww_clan_focus"):
+                from .warrior_den_work import open_focus
+
+                open_focus(screen, Cat, game)
+                return
         return handle(screen, value)
 
     @wraps(exiting)

@@ -77,7 +77,7 @@ def write(state, owner, game):
         history_beginning(cat)[KEY] = deepcopy(state)
 
 
-def emit(owner, game, cats, kind, text, details, *, record=None):
+def emit(owner, game, cats, kind, text, details, *, record=None, player_text=None):
     from scripts.event_class import Single_Event
     from wilder_worlds_core.life_events import brook_record_life
 
@@ -91,7 +91,7 @@ def emit(owner, game, cats, kind, text, details, *, record=None):
         details.get("opponent_group"),
     ):
         game.cur_events_list.append(
-            Single_Event(text, ["other_clans", "relation"], [cat.ID for cat in cats])
+            Single_Event(player_text or text, ["other_clans", "relation"], [cat.ID for cat in cats])
         )
 
 

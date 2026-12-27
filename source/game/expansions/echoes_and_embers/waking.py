@@ -39,7 +39,7 @@ def after_patrol(patrol, receipt, game):
             or not remember(actor, game, "training")):
         return ""
     return ("You wake with your claws caught in the moss. "
-            "Open Clan stories in your Cat records to decide what to do.")
+            "On your profile, open History, Cat records, then Clan stories. Choose After the dream within four weeks.")
 
 
 def teachers(cat, owner, game):

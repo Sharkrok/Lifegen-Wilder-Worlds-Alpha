@@ -41,6 +41,9 @@ def recoveries(owner, game, rng):
         info = stolen_kits.origin(cat)
         if info is None:
             continue
+        from . import envoys
+        if envoys.hidden(info) and game.clan.age < info.get('next_attempt', info['theft_moon'] + 3):
+            continue
         offer = stolen_kits.offer(cat, owner, game)
         if offer is None:
             if info.get("pending_recovery"):
@@ -59,6 +62,8 @@ def recoveries(owner, game, rng):
             if rng.random() >= 0.12:
                 continue
             rescuers = rng.sample(rescuers, k=2)
+            if envoys.hidden(info):
+                envoys.discover(cat, rescuers, owner, game)
             guards = rng.sample(guards, k=min(2, len(guards)))
             attack, defense = raids.strength(rescuers), raids.strength(guards)
             chance = max(
@@ -241,20 +246,30 @@ def advance(owner, game, rng=random):
             for other in targets
         ]
         target = rng.choices(targets, weights=masses, k=1)[0]
-        kinds = ["kits"] if raids.kits(owner, target) else []
+        from . import envoys
+        kinds = ["kits"] if leader is not game.clan.your_cat and envoys.can_plot(
+            leader, group, target, book, owner, game) else []
         if raids.prey(game, target) > 0:
             kinds.append("prey")
         if raids.plots(book, group, target) < 3:
             kinds.append("territory")
         if not kinds:
             continue
-        request = raids.plan(leader, group, target, rng.choice(kinds), owner, game, rng)
+        kind = rng.choice(kinds)
+        if kind == "kits":
+            crew = rng.sample(envoys.accomplices(leader, group, owner, game), 2)
+            request = envoys.plot(leader, group, target, crew, rng.choice(tuple(envoys.COVERS)),
+                                  book, owner, game, rng)
+        else:
+            request = raids.plan(leader, group, target, kind, owner, game, rng)
         if leader is game.clan.your_cat:
             with state.atomic(owner, game, rng):
                 book["pending_raid"] = request
                 state.write(book, owner, game)
         else:
             run_raid(book, request, owner, game, rng)
+    from .envoys import send_messages
+    send_messages(book, owner, game, rng)
     with state.atomic(owner, game, rng, history_only=True):
         book["processed_moon"] = game.clan.age
         pending = book.get("pending_raid")

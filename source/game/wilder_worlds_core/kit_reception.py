@@ -306,9 +306,14 @@ def describe(text, kits, owner, game, choose, change, *, group=None, patrol=None
             key: getattr(observer.relationships.get(target.ID), key, 0)
             for key in effects
         }
-        change([target], [observer], log=line, **effects)
+        # The relationship service requires both cats to have taken part.
+        # This exchange is between the returning carer and one witness.
+        change([target], [observer], participants=(observer, target), log=line, **effects)
+        bond = observer.relationships.get(target.ID)
+        if bond is None:
+            continue
         actual = {
-            key: getattr(observer.relationships[target.ID], key) - before[key]
+            key: getattr(bond, key) - before[key]
             for key in effects
         }
         outcome["changes"].append(

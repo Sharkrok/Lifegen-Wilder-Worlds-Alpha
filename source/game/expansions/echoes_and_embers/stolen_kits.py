@@ -30,10 +30,13 @@ def origin(cat):
     return info
 
 
-def background(cat):
+def background(cat, viewer=None):
     info = origin(cat)
     if info is None:
         return None
+    from .envoys import hidden
+    if hidden(info) and getattr(viewer, "ID", None) not in info["abductor_ids"]:
+        return f"The story told in the nursery when {cat.name} arrived was, “{info['cover']}”"
     text = (
         f"{cat.name} was stolen from {info['origin_name']} at {info['age_at_theft']} moons old "
         f"and taken to {info['captor_name']} to be raised there. The move was an abduction."
@@ -45,7 +48,7 @@ def background(cat):
     return text
 
 
-def mark(cat, first, second, abductors, owner, game):
+def mark(cat, first, second, abductors, owner, game, *, cover=None):
     info = origin(cat)
     if info is not None:
         return info
@@ -72,6 +75,10 @@ def mark(cat, first, second, abductors, owner, game):
         recovered=False,
     )
     history_beginning(cat)[KEY] = info
+    if cover:
+        info['cover'] = cover
+        info['missing_name'] = str(cat.name)
+        return info
     state.emit(
         owner,
         game,
