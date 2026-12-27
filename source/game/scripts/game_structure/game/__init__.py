@@ -194,7 +194,8 @@ def reset_used_group_IDs():
         # LG
         if group_type not in (CatGroup.PLAYER_CLAN, CatGroup.STARCLAN, CatGroup.DARK_FOREST, CatGroup.UNKNOWN_RESIDENCE, CatGroup.ROGUE_GROUP, CatGroup.LONER_GROUP, CatGroup.HOUSEHOLD):
             used_group_IDs.pop(ID)
-pygame.display.set_caption('Clan Generator')
+pygame.display.set_icon(pygame.image.load("resources/images/icon.png"))
+pygame.display.set_caption('Lifegen Wilder Worlds')
 toggle_fullscreen(fullscreen=game_setting_get('fullscreen'), show_confirm_dialog=False, ingame_switch=False)
 from integration.clean_bootstrap import install as _ww_install
 _ww_install(__import__('sys').modules[__name__], selected=['beyond-the-borders', 'interwoven-fates', 'echoes-of-the-clans', 'a-thousand-moons', 'the-warriors-path', 'echoes-and-embers', 'beneath-silverpelt'])
