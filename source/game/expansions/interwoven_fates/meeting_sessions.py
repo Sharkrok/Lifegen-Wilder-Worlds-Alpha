@@ -10,6 +10,7 @@ from . import courtship, weekly_meetings as meetings, meeting_scenes, cross_clan
 from .courtship_controller import _opinions, _apply
 from .joining_native import _event, _credit_exchange
 from .transfer_transaction import moving
+from . import visit_evening as evening
 
 KEY = "meeting_session"
 POWER_TRAITS = frozenset(
@@ -393,17 +394,40 @@ def family_farewell(saved, first, second, row, *, interrupted=False):
     )
 
 
+def _home(owner, game, row, saved, first, second, rng, *, farewell="", parted=False):
+    lines = list(saved.get("exchange", []))
+    if not saved.get("answered"):
+        if not saved.get("prompt_logged"):
+            lines.append(saved["scene"]["prompt"].format(partner=str(second.name)))
+        farewell = family_farewell(saved, first, second, row, interrupted=True)
+    last_exchange = max(0, len(lines) - 1)
+    if farewell:
+        lines.append(farewell)
+    elif not parted and evening.hour(saved) == 8:
+        lines.append(f"A bird calls. In the grey light you can see every whisker on {second.name}’s face. "
+                     "“It’s dawn!” You hurry home, your paws heavy with lost sleep.")
+    elif not parted and evening.over(saved):
+        lines.append("The last light fades. You part before the night’s duties begin.")
+    elif not parted:
+        lines.append(f"You say goodnight to {second.name} and head home.")
+    shared = "\n\n".join(lines)
+    if saved.get("elapsed"):
+        lines.extend(evening.return_home(saved, owner, game, first, second, row, rng))
+    saved["goodbye"] = "\n\n".join(lines[last_exchange:])
+    return _finish(owner, game, row, met=True, text="\n\n".join([saved["departure"], *lines]),
+                   shared_text=shared, effects=saved.get("visit_changes"))
+
+
 def step(owner, game, row, choice, *, revision=None, rng=random):
     saved, context, first, second = _people(owner, game, row)
     if revision is not None and revision != saved["revision"]:
         raise ValueError("That response belongs to an earlier part of the meeting.")
-    with moving(game, owner, rng=rng):
+    scope = evening.topic_participants(owner, row, choice)
+    with moving(game, owner, rng=rng, participants=scope):
         if choice == "end" and saved["phase"] == "conversation":
-            lines = [*saved.get("exchange", []), saved["scene"]["prompt"].format(partner=str(second.name))]
-            farewell = family_farewell(saved, first, second, row, interrupted=True)
-            lines.append(farewell or f"You say goodnight to {second.name} and head home.")
-            text = "\n\n".join(lines)
-            return _finish(owner, game, row, met=True, text=saved["departure"] + "\n\n" + text, shared_text=text)
+            if saved.pop("question", None):
+                evening.advance(saved)
+            return _home(owner, game, row, saved, first, second, rng)
         if choice == "end":
             return _finish(
                 owner,
@@ -434,7 +458,11 @@ def step(owner, game, row, choice, *, revision=None, rng=random):
                 raise ValueError(
                     "The camp guard is no longer available. End the attempt and review the plans."
                 )
-            account = "You leave quietly for " + context["place"]["name"] + "."
+            place_name = context["place"]["name"]
+            border, _, neighbor_name = place_name.partition(" - ")
+            if border.lower().endswith(" border") and neighbor_name.endswith("Clan"):
+                place_name = f"the {border.lower()} with {neighbor_name}"
+            account = f"You slip out of camp and follow the trail to {place_name}."
             if choice in ("ask", "dismiss"):
                 if guard is None:
                     raise ValueError("There is no assigned guard to address.")
@@ -582,6 +610,10 @@ def step(owner, game, row, choice, *, revision=None, rng=random):
                 if selected is None:
                     selected = choices[int.from_bytes(seed[:4], "big") % len(choices)]
                 selected = meeting_scenes.opening(selected, context, second, first)
+            from wilder_worlds_core.bond_bars import values
+            saved["starting_opinion"] = values(second, first)
+            if not context["night"]:
+                saved["return_by_night"] = evening.night_booking(game, first, second)
             saved.update(
                 phase="conversation",
                 scene=deepcopy(selected),
@@ -589,12 +621,6 @@ def step(owner, game, row, choice, *, revision=None, rng=random):
             )
             return deepcopy(saved)
         scene = saved["scene"]
-        answer = next(
-            (answer for answer in scene["replies"] if answer["id"] == choice), None
-        )
-        if answer is None:
-            raise ValueError("Choose one of the current conversation responses.")
-
         other_away = any(
             callback(second)
             for name, callback in getattr(game, "_ww_optional_callbacks", {}).items()
@@ -618,6 +644,19 @@ def step(owner, game, row, choice, *, revision=None, rng=random):
             or other_away
         ):
             raise ValueError("Your companion cannot continue. End the meeting instead.")
+        if choice.startswith("topic:") or choice in ("ask_more", "topic_listen"):
+            evening.topic_turn(saved, choice, first, second)
+            if evening.over(saved):
+                return _home(owner, game, row, saved, first, second, rng)
+            return deepcopy(saved)
+        extended = choice.startswith("stay:") or bool(saved.get("topics"))
+        choice = choice.removeprefix("stay:")
+        answer = next((item for item in scene["replies"] if item["id"] == choice), None)
+        if answer is None or saved.get("answered") or saved.get("question"):
+            raise ValueError("Choose one of the current conversation responses.")
+        if extended:
+            saved.pop("latest", None)
+            evening.advance(saved)
         if scene["id"] in ("border_friend", "border_apology"):
             if scene != border_friends.reunion(first, second, game):
                 raise ValueError("That conversation has changed. End the visit and try again.")
@@ -635,6 +674,8 @@ def step(owner, game, row, choice, *, revision=None, rng=random):
         )
         if (intimate or (scene["id"], choice) == ("home", "miss")) and meeting_scenes.strained(context, second, first):
             follow = meeting_scenes.pause()
+        elif scene.get("personal_question") and answer["text"]:
+            follow = meeting_scenes.visit_moment(scene, answer, context, second, first)
         elif scene["id"] == "news_from_home":
             if scene != meeting_scenes.after_disclosure(first, second, pair, owner, game):
                 raise ValueError("Things have changed at home. End the visit and talk again next time.")
@@ -644,17 +685,21 @@ def step(owner, game, row, choice, *, revision=None, rng=random):
             follow = family_plans.advance(first, second, game, scene["id"], answer)
         else:
             follow = meeting_scenes.continue_talk(choice, context, second, first)
+        prompt = "" if saved.pop("prompt_logged", False) else scene["prompt"].format(partner=str(second.name))
         if follow is not None:
-            saved.setdefault("exchange", []).append(scene["prompt"].format(partner=str(second.name)))
+            if prompt:
+                saved.setdefault("exchange", []).append(prompt)
             saved["log"].append(dict(scene=scene["id"], choice=choice))
             saved.update(scene=follow, revision=saved["revision"] + 1)
+            if extended and evening.over(saved):
+                return _home(owner, game, row, saved, first, second, rng)
             return deepcopy(saved)
-        conversation = (
-            scene["prompt"].format(partner=str(second.name))
-            + "\n\n"
-            + answer["text"].format(partner=str(second.name))
-        )
-        conversation = "\n\n".join([*saved.get("exchange", []), conversation])
+        reply = answer["text"].format(partner=str(second.name))
+        conversation = prompt + "\n\n" + reply if prompt else reply
+        if extended:
+            saved.setdefault("exchange", []).append(conversation)
+            saved.update(answered=True, latest=reply)
+        conversation = "\n\n".join(saved["exchange"] if extended else [*saved.get("exchange", []), conversation])
         text = saved["departure"] + "\n\n" + conversation
         opinions = _opinions(first, second)
         for index, values in enumerate(opinions):
@@ -679,6 +724,14 @@ def step(owner, game, row, choice, *, revision=None, rng=random):
                 and {getattr(first, "gender", None), getattr(second, "gender", None)} == {"male", "female"}):
             from .cross_clan_pregnancy import private_visit
             private_visit(pair, first, second, owner, game, rng, courtship_attempt=courtship_attempt)
+        if extended:
+            evening.record_changes(saved, effects)
+            parted = (choice in ("go", "stay_friends") or scene["id"] in ("pause", "broken_confidence")
+                      or choice == "space" and scene["id"] == "romance_declined")
+            if farewell or parted or evening.over(saved) or (choice == "space" and scene["id"] in meeting_scenes.WAR_SCENES):
+                return _home(owner, game, row, saved, first, second, rng, farewell=farewell, parted=parted)
+            saved["revision"] += 1
+            return deepcopy(saved)
         return _finish(
             owner,
             game,

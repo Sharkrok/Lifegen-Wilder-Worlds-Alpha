@@ -1,12 +1,13 @@
 from copy import deepcopy
 
-from . import patrol_conversations
+from . import outing_memories, patrol_conversations, rival_talk
 from .services import history_beginning, rank
 
 
 KEY = "ww_personal_friend_stories"
 ACTIONS = {
     **patrol_conversations.ACTIONS,
+    **outing_memories.ACTIONS,
     "story_tip": "Try a different approach",
     "story_repeat": "Keep our tradition",
     "story_retire": "Let the tradition end",
@@ -31,6 +32,7 @@ ACTIONS = {
     "story_rival_apology": "Apologize for your part in the disagreement",
     "story_rival_space": "Agree to give each other space",
     "story_rival_pushback": "Stand your ground",
+    "story_rival_truce": "Call a patrol truce for three moons",
 }
 PROMISES = {
     "story_company": "quick_company",
@@ -430,18 +432,129 @@ def rival(actor, other):
             and min(edge.like, edge.trust) <= -15)
 
 
+def appointment(row):
+    """Only promises with an agreed meeting date wait for an actual opening."""
+    return (row["kind"] == "rivalry" and bool(row.get("truce"))
+            or row["kind"] == "friendship" and bool(row.get("tradition")))
+
+
+def can_repeat(actor, other):
+    from .mate_time import mates
+
+    edge = other.relationships.get(actor.ID)
+    return edge is not None and min(edge.like, edge.trust) >= 10 and not mates(actor, other)
+
+
+def tradition_question(other, row, late):
+    from dialogue.voices import temperament
+
+    joke = row["tradition"] == "quick_joke"
+    if late:
+        return ("“It’s been ages since we traded stories. Think you can keep a straight face?”" if joke else
+                "“I’ve missed our quiet spells together. Do you have a moment now?”")
+    turn = row["stage"] % 4
+    if turn == 0:
+        return ("“A whole moon to practise my mouse voice. You’re going to laugh.”" if joke else
+                "“It’s our day again. Can I have the warm side this time?”")
+    if turn == 1:
+        return ("“I’ve got a riddle for you. No laughing until I finish.”" if joke else
+                "“Let’s see who can hear the faintest sound this time. Close your eyes.”")
+    if turn == 3:
+        return ("“I bet I can make you laugh without saying a word. Ready?”" if joke else
+                "“I’ve been looking forward to this all moon. Come sit by me?”")
+    questions = {
+        "quiet": ("“Want to try making each other laugh? Just us, though.”",
+                  "“I’ve run out of things to say today. Can we sit together anyway?”"),
+        "blunt": ("“Your turn. Make me laugh. You’ve had a whole moon to think of something.”",
+                  "“I’m done talking for a while. Want to keep me company?”"),
+        "wry": ("“One moon to come up with a story. First one to laugh loses. Ready?”",
+                "“I’ve saved you a spot. It’s just the size of your tail. We can squeeze.”"),
+        "plain": ("“Your turn to make me laugh. I’ve been saving my best story all moon.”",
+                  "“It’s been a moon already. Shall we find a quiet spot again?”"),
+    }
+    return questions[temperament(other)][0 if joke else 1]
+
+
+def tradition_visit(other, row, *, isolated=False):
+    name = other.name
+    turn = row["stage"] % 4
+    if row["promise"] == "quick_joke":
+        if turn == 0:
+            moment = f"“Help!” squeaks {name}. “A cat!” You look around. “Where?” The mouse voice dissolves into wheezes."
+        elif turn == 1:
+            moment = f"“What has four paws and no sense?” asks {name}. You stare pointedly at their paws. “That wasn’t the answer!”"
+        elif turn == 3:
+            moment = f"{name} flattens both ears and does a perfect impression of a frog swallowing a bee. You last two heartbeats."
+        else:
+            moment = (f"“So the mouse asks to join the Clan,” you begin. “Oh, good,” {name} interrupts. "
+                      "“We need someone to teach us how to hunt.” Neither of you gets any further.")
+    elif isolated:
+        moment = (
+            f"{name} blinks slowly at you through a gap in the brambles. You blink back. Neither of you needs to say a word.",
+            f"A beetle climbs the thorn between you. You and {name} watch it get all the way to the tip and turn around.",
+            f"You twitch one ear. Across the gap, {name} copies you. It takes three tries to get both ears going together.",
+            f"You can just make out the tips of {name}’s ears above the brambles. Every so often one turns your way.",
+        )[turn]
+    elif turn == 0:
+        moment = f"You tuck your tail around {name}’s paws. They fold theirs over yours. Now you both have the warm side."
+    elif turn == 1:
+        moment = f"You listen for the smallest sound in camp. A beetle’s steps almost win, until {name} whispers, “Your whiskers.”"
+    elif turn == 3:
+        moment = f"You lean against {name}. A soft purr starts up. After a while you realise it’s yours."
+    else:
+        moment = (f"{name} nudges a tiny scrap of moss toward you. You bat it back. "
+                  "It travels between your paws for a long time without a single word.")
+    return f'{moment} “Same time next moon?”'
+
+
+def unfinished(row, now):
+    if not row or row.get("closed"):
+        return False
+    if appointment(row):
+        return row.get("reminder_tick", now) >= now
+    return now <= row["next_tick"] + 4
+
+
+def offered(actor, other, story, now):
+    # Count only specific invitations that made it into Requests. Leave the
+    # truce's end date alone, even if the conversation happens much later.
+    if story["kind"] == "outing":
+        outing_memories.read(actor, other)["offered"] = now
+        return
+    if not appointment(story):
+        return
+    prior = read(actor, other)
+    if not prior or "reminder_tick" in prior:
+        return
+    if "first_offer_tick" in prior and now < prior["first_offer_tick"] + 4:
+        return
+    key = "reminder_tick" if "first_offer_tick" in prior else "first_offer_tick"
+    store(actor, other, dict(prior, **{key: now}))
+
+
+def rival_patrol_options(row):
+    if (row.get("duty") and not row["resolved"] and not row.get("truce")
+            and "story_rival_truce" not in row["choices"]):
+        return dict(row, choices=(*row["choices"], "story_rival_truce"))
+    return row
+
+
 def proposal(actor, other, now, rng, *, continuing=False, patrols=()):
     from . import mate_time
 
     mate = mate_time.mates(actor, other)
     edge = other.relationships.get(actor.ID)
     previous = read(actor, other)
+    if previous and previous.get("tradition") and not can_repeat(actor, other):
+        previous = None
     if previous and (previous["kind"] in MATE_STORIES and not mate or previous["kind"] == "rivalry" and mate):
         previous = None
     if previous and previous["kind"] == "mate_parenthood" and not shared_child(actor, other, previous.get("child")):
         previous = None
-    if previous and not previous.get("closed") and now <= previous["next_tick"] + 4:
+    if unfinished(previous, now):
         if now < previous["next_tick"]:
+            return None
+        if "first_offer_tick" in previous and now < previous["first_offer_tick"] + 4:
             return None
         row = deepcopy(previous)
         kind = row["kind"]
@@ -453,12 +566,8 @@ def proposal(actor, other, now, rng, *, continuing=False, patrols=()):
                      if healed else
                      "“It's taking longer to recover than I'd hoped. I'm glad I can talk to you about it.”")
             words = spoken(other, "recovery_done" if healed else "recovery_wait", words, stage=row["stage"], condition=wound)
-        elif kind == "friendship" and row.get("tradition") and not mate:
-            if edge is None or min(edge.like, edge.trust) < 10:
-                return None
-            row["words"] = ("“Your turn to make me laugh. I’ve been saving my best story all moon.”"
-                            if row["tradition"] == "quick_joke" else
-                            "“It’s been a moon already. Shall we find a quiet spot again?”")
+        elif kind == "friendship" and row.get("tradition"):
+            row["words"] = tradition_question(other, row, now > row["next_tick"])
             row["choices"] = ("story_repeat", "story_retire")
             return row
         elif kind == "training":
@@ -532,17 +641,14 @@ def proposal(actor, other, now, rng, *, continuing=False, patrols=()):
                 return None
             row["resolved"] = (min(edge.trust, edge.like) >= -5
                                and (edge.trust > row["old_trust"] + 4 or edge.like > row["old_like"] + 4))
-            if row.get("intent") == "story_rival_space":
-                row["words"] = "“I've been keeping my distance like we agreed. Do you still want us to leave each other alone?”"
-            elif row["resolved"]:
-                row["words"] = "“Things have been easier between us since we talked. I think I'm starting to see you differently.”"
-            elif row.get("intent") == "story_rival_pushback":
-                row["words"] = "“I haven't changed my mind. But I'm getting tired of us snapping at each other every time we speak.”"
+            if row.get("truce") and now > row["next_tick"]:
+                row["late_truce"] = True
+                row["words"] = rival_talk.late_truce(other, row)
             else:
-                row["words"] = "“I've thought about what you said. I'd like to get along better, but it's going to take a while.”"
+                row["words"] = rival_talk.revisit(other, row)
             row["choices"] = (("story_rival_listen", "story_rival_space") if row["resolved"]
                               else ("story_rival_listen", "story_rival_apology", "story_rival_space", "story_rival_pushback"))
-            return row
+            return rival_patrol_options(row)
         else:
             fulfilled = row.get("fulfilled", False)
             row["resolved"] = fulfilled
@@ -552,11 +658,13 @@ def proposal(actor, other, now, rng, *, continuing=False, patrols=()):
             words = spoken(other, "friend_done" if fulfilled else "friend_wait", words, stage=row["stage"])
         row["words"] = words
         row["choices"] = ("story_listen", "story_encourage")
-        if (kind == "friendship" and not mate and row["resolved"]
+        if (kind == "friendship" and row["resolved"] and can_repeat(actor, other)
                 and row.get("promise") in ("quick_company", "quick_joke")):
             row["choices"] = ("story_repeat", "story_listen")
         return row
-    if continuing or previous and now - previous.get("last_tick", now) < 8:
+    if continuing:
+        return outing_memories.proposal(actor, other, now)
+    if previous and now - previous.get("last_tick", now) < 8:
         return None
     if edge is None:
         return None
@@ -615,12 +723,7 @@ def proposal(actor, other, now, rng, *, continuing=False, patrols=()):
         patrol_conversations.offer(row, latest, practice, previous.get("topic") if previous else None)
         return row
     if rival(actor, other) and rng.random() < .55:
-        from dialogue.voices import temperament
-
-        style = temperament(other)
-        words = ("“We don't seem to get along. I'd rather tell you to your face than keep grumbling about it.”" if style == "blunt" else
-                 "“I know things haven't been easy between us. Could we talk for a little while?”" if style == "quiet" else
-                 "“Every time we end up together, one of us gets upset. Can we work out how to stop that?”")
+        words = rival_talk.opening(other, edge, now)
         row.update(kind="rivalry", old_like=edge.like, old_trust=edge.trust, words=words,
                    choices=("story_rival_listen", "story_rival_apology", "story_rival_space", "story_rival_pushback"))
         return row
@@ -653,12 +756,12 @@ def proposal(actor, other, now, rng, *, continuing=False, patrols=()):
 def valid(actor, other, row, now):
     if not isinstance(row, dict) or row.get("actor") != actor.ID or row.get("partner") != other.ID:
         return False
+    if row.get("kind") == "outing":
+        return outing_memories.valid(actor, other, row, now)
     if row.get("kind") == "patrol" and not patrol_conversations.valid(row):
         return False
     if "story_repeat" in row.get("choices", ()):
-        from .mate_time import mates
-
-        if mates(actor, other) or row.get("promise") not in ("quick_company", "quick_joke"):
+        if not can_repeat(actor, other) or row.get("promise") not in ("quick_company", "quick_joke"):
             return False
     if row.get("kind") in MATE_STORIES:
         from .mate_time import mates
@@ -673,6 +776,8 @@ def valid(actor, other, row, now):
         if mates(actor, other):
             return False
     prior = read(actor, other)
+    if prior and prior.get("tradition") and not can_repeat(actor, other):
+        prior = None
     if prior and prior["kind"] == "mate_parenthood" and not shared_child(actor, other, prior.get("child")):
         prior = None
     if prior and prior["kind"] in MATE_STORIES and row.get("kind") not in MATE_STORIES:
@@ -683,20 +788,20 @@ def valid(actor, other, row, now):
     elif prior and prior["kind"] == "rivalry" and row.get("kind") in MATE_STORIES:
         prior = None
     if row["stage"] == 0:
-        return not prior or prior.get("closed") or prior["next_tick"] + 4 < now
+        return not unfinished(prior, now)
     return (prior is not None and not prior.get("closed") and prior["stage"] == row["stage"]
             and prior["last_tick"] == row["last_tick"])
 
 
 def outcome(other, row, action):
     name = other.name
+    if row["kind"] == "outing":
+        return outing_memories.answer(other, row, action)
     if action == "story_tip" and exercise(row):
         tip = exercise(row)[2]
         return {"respect": 2, "comfort": 2}, f'“{tip}” you suggest. {name} tries the movement beside you.'
     if action == "story_repeat":
-        activity = ("swap ridiculous stories until one of you snorts"
-                    if row["promise"] == "quick_joke" else "settle side by side and watch camp grow quiet")
-        return {"comfort": 4, "trust": 2}, f'You and {name} {activity}. “Same time next moon?”'
+        return {"comfort": 4, "trust": 2}, tradition_visit(other, row)
     if action == "story_retire":
         return {"respect": 2}, f'“We can still find each other when we feel like it,” {name} says.'
     if row["kind"] == "mate_parenthood":
@@ -709,15 +814,7 @@ def outcome(other, row, action):
             return {"trust": 4, "respect": 3}, f"You and {name} talk about how to be there for {child} as they grow more independent."
         return {"comfort": -3, "trust": -2}, f"You tell {name} they're spending too much time worrying about {child}. They draw away, disappointed."
     if row["kind"] == "rivalry":
-        if action == "story_rival_apology":
-            return {"trust": 5, "like": 2}, f"You acknowledge that you've contributed to the tension between you. {name} lets out a breath. “I needed to hear that.”"
-        if action == "story_rival_space":
-            return {"respect": 3}, f"You and {name} agree to give each other room, even when you're both in camp."
-        if action == "story_rival_pushback":
-            return {"like": -3, "trust": -3}, f"You tell {name} that you still think you've been treated unfairly. They flatten their ears, and the conversation ends abruptly."
-        if row["resolved"]:
-            return {"like": 3, "comfort": 3}, f"You tell {name} you've noticed the difference too. For the first time in a while, the two of you part without tension."
-        return {"trust": 4, "comfort": 2}, f"You let {name} finish speaking before explaining how you've felt. They listen, and you part a little less frustrated with one another."
+        return rival_talk.answer(other, row, action)
     if row["kind"] == "patrol":
         from dialogue.voices import temperament
 
@@ -791,10 +888,19 @@ def store(actor, other, row):
 
 
 def resolve(actor, other, row, action, now):
+    if row["kind"] == "outing":
+        outing_memories.read(actor, other)["answer"] = action
+        return
     updated = deepcopy(row)
+    for key in ("first_offer_tick", "reminder_tick", "late_truce"):
+        updated.pop(key, None)
     updated.update(last_tick=now, next_tick=now + 1, stage=row["stage"] + 1)
     if action == "story_tip":
         updated["advice"] = True
+    if action == "decline_invitation" and row.get("tradition"):
+        updated.update(stage=row["stage"], next_tick=now + 4)
+        store(actor, other, updated)
+        return
     if action == "story_repeat":
         updated.update(tradition=row["promise"], next_tick=now + 4, resolved=False, closed=False)
         store(actor, other, updated)
@@ -810,7 +916,19 @@ def resolve(actor, other, row, action, now):
     if action == "story_patrol_plan":
         updated.update(promise="patrol", fulfilled=False, next_tick=now + 2)
     if row["kind"] == "rivalry":
-        updated.update(intent=action, next_tick=now + 2 if action == "story_rival_space" else now + 1)
+        if action == "story_rival_truce":
+            updated.update(intent=action, next_tick=now + 12, signal=False,
+                           truce=dict(patrols=0, worked=0, last=None))
+            updated.pop("duty", None)
+            store(actor, other, updated)
+            return
+        updated.pop("truce", None)
+        if row.get("duty") and action == "story_rival_listen":
+            updated["signal"] = True
+        elif action != "story_rival_listen":
+            updated.pop("signal", None)
+        updated.pop("duty", None)
+        updated.update(intent=action, next_tick=now + rival_talk.delay(other, action))
         if action == "story_rival_space" and row.get("intent") == "story_rival_space":
             updated["closed"] = True
     if row["kind"] == "mate_parenthood":

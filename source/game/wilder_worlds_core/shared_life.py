@@ -198,7 +198,7 @@ class Month:
             return False
         if role.endswith("apprentice"):
             mentor_slot = None
-            if (key in ("general5", "general6", "general7", "general29", "assertive38")
+            if (key in ("general5", "general6", "general7", "general15", "general29", "assertive38")
                     or tag in ("apprentice.assertive35", "mediator apprentice.rare20")):
                 mentor_slot = 0
             if key in ("upstanding57", "neurotic79", "neurotic14", "neurotic16", "neurotic28", "unabashed117"):
@@ -430,6 +430,10 @@ def rank_words(tag, player, parts):
         return text
     speaker = parts[0]
     cold = disposition(speaker, player) in COLD
+    if tag == "apprentice.general15" and cold:
+        return "You’re waiting for r_c:0 before dawn. “You’re early.” You prick your ears, hoping for a word of praise. “Try to keep it up.”"
+    if tag == "apprentice.assertive42" and (cold or disposition(player, speaker) in COLD):
+        return "From the edge of the clearing you watch r_c:0 practice a tricky turn. You wait until no one’s looking before you try it yourself."
     if tag == "apprentice.general2":
         if cold:
             return "“I’ll hunt over there,” r_c:0 says when you suggest a contest. “You stay on this side.”"

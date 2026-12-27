@@ -1,5 +1,4 @@
 from functools import wraps
-from html import escape
 from wilder_worlds_core import feature_ui as ui
 from . import activities, activity_native
 
@@ -103,64 +102,8 @@ class MeetingWindow:
         self.actions = {}
         row = activities.plan(self.game, self.identifier)
         saved = activities.meeting_provider(self.game, "session")(row)
-        context = saved["context"]
-        partner = self.owner.all_cats[context["partner"]]
-        self.revision = row["revision"]
-        self.session_revision = saved["revision"]
-        self.button((530, 9, 150, 32), "Save", ("save",))
-        ui.visit_scene(self, row, saved, partner)
-        panel = ui.panel(self.window, (20, 168, 660, 230))
-        self.widgets.append(panel)
-        if saved["phase"] == "approach":
-            guard = self.owner.all_cats.get(context["guard"])
-            body = ui.leaving_camp(partner, guard)
-            self.button((20, 418, 660, 34), "Leave quietly", ("choose", "quiet"))
-            if guard is not None:
-                self.button((20, 460, 660, 34), "Speak to the guard", ("choose", "ask"))
-            if context["can_dismiss"]:
-                self.button(
-                    (20, 502, 660, 34),
-                    "Order the guard to bed early",
-                    ("choose", "dismiss"),
-                )
-        elif saved["phase"] == "conversation":
-            scene = saved["scene"]
-            body = (
-                (escape(saved["departure"]) + "<br><br>" if not saved.get("exchange") else "")
-                + escape(scene["prompt"].format(partner=str(partner.name))).replace("\n", "<br>")
-            )
-            for index, answer in enumerate(scene["replies"]):
-                self.button(
-                    (20, 420 + index * 44, 660, 36),
-                    answer["label"].strip("“”").replace("’", "'"),
-                    ("choose", answer["id"]),
-                )
-        else:
-            body = escape(saved["result"]).replace("\n", "<br>")
-        if self.confirm and saved["phase"] != "completed":
-            leaving = saved["phase"] == "conversation"
-            body = ("Head home now?<br><br>You’ll remember what you’ve said so far. This time is already spent."
-                    if leaving else "Turn back before you meet?<br><br>You won’t get this time back.")
-            for control, action in self.actions.items():
-                if action[0] == "choose":
-                    control.hide()
-            self.button((20, 420, 320, 36), "Head home" if leaving else "Turn back", ("choose", "end"))
-            self.button((360, 420, 320, 36), "Continue the visit", ("keep",))
-        if self.notice:
-            body += "<br><br>" + escape(self.notice)
-        self.details = ui.text(panel, (14, 8, 630, 212), body)
-        kits = (saved.get("scene") or {}).get("kit_ids")
-        if kits:
-            from wilder_worlds_core.name_cards import set_context
-
-            litter = [self.owner.all_cats[key] for key in kits if key in self.owner.all_cats]
-            set_context(self.details, [partner, *litter], whole=False)
-        self.widgets.append(self.details)
-        if saved["phase"] != "completed":
-            self.button((225, 595, 280, 32), "End visit early", ("end",))
-        self.button((20, 595, 180, 32), "Weekly plans", ("plans",))
-        self.button((530, 595, 150, 32), "Close", ("close",))
-        ui.focus(self.actions, None, fallback=("close",))
+        from expansions.interwoven_fates import visit_scene_ui
+        visit_scene_ui.draw(self, row, saved)
 
     def handle(self, event):
         import pygame, pygame_gui
@@ -197,29 +140,8 @@ class MeetingWindow:
             if action[0] == "close":
                 self.close()
                 return True
-            if action[0] == "save":
-                from scripts.game_structure.game.switches import (
-                    Switch,
-                    switch_get_value,
-                )
-
-                self.screen.save_button.save_game(self.screen)
-                self.notice = (
-                    "Visit progress saved."
-                    if switch_get_value(Switch.saved_clan)
-                    else "The save did not complete. Check the save message."
-                )
-            elif action[0] == "plans":
-                self.close()
-                from .activity_ui import WeeklyActivities
-
-                view = WeeklyActivities(self.screen, self.owner, self.game)
-                view.meetings = True
-                view.period = "night"
-                view.selected = self.identifier
-                view.draw()
-                self.screen._ww_activity_window = view
-                return True
+            if action[0] == "menu":
+                self.topics = action[1]
             elif action[0] == "end":
                 self.confirm = True
             elif action[0] == "keep":
@@ -234,6 +156,8 @@ class MeetingWindow:
                     self.session_revision,
                 )
                 self.confirm = False
+                self.topics = None
+                self.notice = ""
                 self.screen.save_button.reset_save()
         except ValueError as error:
             self.notice = str(error)

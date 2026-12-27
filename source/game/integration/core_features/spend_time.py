@@ -256,9 +256,11 @@ def reason(game, invitation, action):
         return 'This activity is for cats living outside the Clans.'
     if one is two:
         return 'Choose another cat to spend time with.'
-    refusal = journey_refusal(game, invitation)
-    if refusal:
-        return refusal
+    # A reply rechecks both cats' physical presence in pending() below.
+    if action not in camp_social_invites.ACTIONS:
+        refusal = journey_refusal(game, invitation)
+        if refusal:
+            return refusal
     runtime = game._wilder_worlds_runtime
     duty = runtime.get('the-warriors-path.duty-active') if 'the-warriors-path.duty-active' in runtime.capabilities else None
     for cat in (one, two):
@@ -274,6 +276,10 @@ def reason(game, invitation, action):
     if str(two.ID) not in one.relationships or str(one.ID) not in two.relationships:
         return 'Both cats need a relationship record. Check their Profile before trying again.'
     saved = state(game)
+    if not outside and action not in camp_social_invites.ACTIONS:
+        from wilder_worlds_core.medical_care import contagious
+        if contagious(one) or contagious(two):
+            return "Keep a safe distance while a cat is in isolation."
     if action in QUICK_ACTIONS:
         return quick_reason(game, invitation, action)
     if action in camp_social_invites.ACTIONS:
@@ -699,7 +705,7 @@ def commit(game, invitation, action, *, practice=None, visit=None, comfort=None,
             if invited:
                 for cat, _ in outside_histories:
                     cat.history.beginning = deepcopy(cat.history.beginning)
-                camp_social_invites.resolve(one, two, game, accepted, action)
+                camp_social_invites.resolve(one, two, game, accepted, action, reply=text)
             if (quick or invited or date) and accepted:
                 from wilder_worlds_core.relationship_options import remember_conversation
 

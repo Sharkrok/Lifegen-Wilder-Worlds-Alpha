@@ -24,6 +24,8 @@ def menu(options, *, player=None):
         choices["lesson"] = choice(options["lesson"]["label"], "lesson")
     if "practice" in options:
         choices["practice"] = choice(options["practice"]["label"], "practice")
+    if "plans" in options:
+        choices["plans"] = choice("What’s planned for today?", "plans")
     if "camp_company" in options:
         choices["camp_company"] = choice("Spend time together.", "camp_company")
     if "faith_reflection" in options:
@@ -53,8 +55,6 @@ def menu(options, *, player=None):
         choices[destination] = choice(label, destination)
     if "personal" in options:
         choices["personal"] = choice("How are you doing?", "personal")
-    if "plans" in options:
-        choices["plans"] = choice("What are your plans this week?", "plans")
     if "company" in options:
         choices["company"] = choice("About the Gathering...", "company")
     if "arrival" in options:
@@ -941,6 +941,8 @@ def install_dialogue(cls, game, owner):
         check.pop("_ww_supplemental_response_id", None)
         if not plain(key, check, PROTECTED_KEYS) and not (
             ("household" in offered or "private_sighting" in offered or "concern" in offered
+             or ("plans" in offered and not check.get("insult_withheld"))
+             or offered.get("practice", {}).get("mode") == "playmate"
              or offered.get("lesson", {}).get("shared_lesson"))
             and household_talk.can_offer_alongside(key, check, PROTECTED_KEYS)
         ):

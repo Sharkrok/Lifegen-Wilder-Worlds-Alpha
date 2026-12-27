@@ -849,6 +849,48 @@ def boundary_prompt(partner, actor, mates):
     return None
 
 
+# Let the cats finish the activity they came for before the player changes the subject.
+VISIT_MOMENTS = {
+    "parallel_hunt": (
+        "“There!” you whisper. Two bright eyes stare back at you. The mouse darts away.\n\n“Think it heard us?” {partner} asks.\n“Only when you started purring.”\n“I thought that was you.”",
+        "A beetle trundles out from under a leaf. You stare at it.\n\n“All that for a beetle?”\n“Shh,” {partner} whispers. “You’ll hurt its feelings.” Neither of you can keep a straight face.",
+        "“Again?” you ask.\n\n{partner} crouches, then sits up with a sheepish look. “I was hoping you’d say that. I’m running out of excuses to keep you here.”",
+    ),
+    "patrol_tales": (
+        "By the time you’ve traded a few more stories, you’ve forgotten to keep your voice down. You both stop to listen.\n\n“Just the wind,” {partner} murmurs. “Go on. What did your patrol do next?”",
+        "“I’ll have to remember that one for the elders,” you say.\n\n“And when they ask who told you?”\nYou twitch a whisker. “I’ll have to be the one who did it.”",
+    ),
+    "childhood": (
+        "“I wish I’d known you then,” you say.\n\n“We’d have been in trouble every day.” {partner} looks pleased at the thought. “Imagine us sharing a den.”",
+        "“Would we have got along?” you ask.\n\n{partner} gives you a good long look. “I’d have let you play with my favourite moss ball. Once.”",
+    ),
+    "healer": (
+        "“You can shut your eyes if you want,” you offer. “I’ll listen for patrols.”\n\nFor a while you think {partner} really has fallen asleep. Then you hear a soft purr. “I like being here with you.”",
+        "You pick a scrap of leaf from your fur. {partner} starts to name it, catches your eye and groans.\n\n“Don’t you dare ask me what it’s good for.”\n“Keeping you talking?”",
+    ),
+    "quiet_company": (
+        "A moth settles on your nose. You hold still until your whiskers start to quiver.\n\n“I was wondering how long you’d last,” {partner} murmurs when you finally sneeze.",
+        "“You’re easy to sit with,” you say after a while.\n\n{partner} gives a sleepy blink. “Is that a nice way of saying I’m boring?”\n“It means I don’t have to think of something clever to say.”",
+    ),
+    "familiar": (
+        "“I knew it was you before I saw you,” {partner} tells you.\n\n“My scent?”\n“The way you stop and listen, then take two quick steps. You do it every time.”",
+        "You start telling {partner} about your day. Halfway through, they finish your sentence for you.\n\n“Have I told you this already?”\n“No. I just know you.”",
+    ),
+}
+
+
+def visit_moment(opening, answer, context, partner, actor):
+    options = VISIT_MOMENTS[opening["id"]]
+    turn = context["tick"] + sum(map(ord, str(partner.ID)))
+    words = answer["text"] + "\n\n" + options[turn % len(options)]
+    replies = [reply("stay_friends", "Stay a little longer, then say goodnight",
+                     "You let the conversation wander until it’s time to go. Halfway home, you catch yourself smiling.",
+                     **answer["effects"])]
+    if not strained(context, partner, actor):
+        replies.append(opening["personal_question"])
+    return scene("a_moment_together", words, *replies)
+
+
 def opening(original, context, partner, actor):
     from dialogue.voices import disposition
 
@@ -881,6 +923,8 @@ def opening(original, context, partner, actor):
             and len(replies) < 4 and not original["id"].startswith("romance_")):
         replies.append(reply("romantic_interest",
                              "Tell them how you feel" if context.get("courting") else "Tell them you might have feelings for them", ""))
+    if original["id"] in VISIT_MOMENTS and replies[-1]["id"] in ("romantic_interest", "ask_mates"):
+        original = dict(original, personal_question=replies.pop())
     if (len(replies) < 4 and not tense and context.get("comfortable")
             and original["id"] != "make_plans"):
         replies.append(reply("plan_visit", "Arrange another visit", ""))

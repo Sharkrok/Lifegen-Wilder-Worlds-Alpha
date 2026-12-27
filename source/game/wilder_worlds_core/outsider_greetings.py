@@ -22,6 +22,11 @@ EVENT_KEY = "ww_outside_greeting_receipt"
 
 
 def family(first, second, owner):
+    # Display visibility can only remove links from this tree. Most pairs in
+    # an event pool are unrelated, so rule them out before reading save data.
+    if not _related(first, second, owner, public_parents):
+        return False
+
     def parents(cat):
         from integration.core_features.family_visibility import (
             public_parents as visible,
@@ -29,6 +34,10 @@ def family(first, second, owner):
 
         return set(public_parents(cat)) & set(visible(cat))
 
+    return _related(first, second, owner, parents)
+
+
+def _related(first, second, owner, parents):
     a, b = parents(first), parents(second)
     aa = {
         i

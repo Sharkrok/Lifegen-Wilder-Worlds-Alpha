@@ -73,7 +73,6 @@ class PrivateVisitsWindow:
         for widget in self.widgets:
             widget.kill()
         self.widgets, self.actions = [], {}
-        self.button((530, 9, 150, 32), "Save", ("save",))
         saved = None
         if self.selected is not None:
             try:
@@ -84,6 +83,7 @@ class PrivateVisitsWindow:
         if progress is not None:
             self.draw_visit(saved, progress)
             return
+        self.button((530, 9, 150, 32), "Save", ("save",))
         self.text((22, 5, 485, 42), "<b>Private visits</b>", heading=True)
         self.text(
             (22, 53, 650, 66),
@@ -206,61 +206,8 @@ class PrivateVisitsWindow:
         )
 
     def draw_visit(self, saved, progress):
-        context = progress["context"]
-        partner = self.owner.all_cats[context["partner"]]
-        self.revision = saved["revision"]
-        self.session_revision = progress["revision"]
-        ui.visit_scene(self, saved, progress, partner)
-        panel = ui.panel(self.window, (20, 180, 660, 220))
-        self.widgets.append(panel)
-        if progress["phase"] == "approach":
-            guard = self.owner.all_cats.get(context["guard"])
-            body = ui.leaving_camp(partner, guard)
-            self.button((20, 418, 660, 34), "Leave quietly", ("choose", "quiet"))
-            if guard is not None:
-                self.button((20, 460, 660, 34), "Speak to the guard", ("choose", "ask"))
-            if context["can_dismiss"]:
-                self.button(
-                    (20, 502, 660, 34),
-                    "Order the guard to bed early",
-                    ("choose", "dismiss"),
-                )
-        elif progress["phase"] == "conversation":
-            scene = progress["scene"]
-            body = (
-                (escape(progress["departure"]) + "<br><br>" if not progress.get("exchange") else "")
-                + escape(scene["prompt"].format(partner=str(partner.name))).replace("\n", "<br>")
-            )
-            for index, answer in enumerate(scene["replies"]):
-                self.button(
-                    (20, 420 + index * 44, 660, 36),
-                    answer["label"].strip("“”").replace("’", "'"),
-                    ("choose", answer["id"]),
-                )
-        else:
-            body = escape(progress["result"]).replace("\n", "<br>")
-        if self.confirm and progress["phase"] != "completed":
-            leaving = progress["phase"] == "conversation"
-            body = ("Head home now?<br><br>You’ll remember what you’ve said so far. This time is already spent."
-                    if leaving else "Turn back before you meet?<br><br>You won’t get this time back.")
-            for widget, action in self.actions.items():
-                if action[0] == "choose":
-                    widget.hide()
-            self.button((20, 420, 320, 36), "Head home" if leaving else "Turn back", ("choose", "end"))
-            self.button((360, 420, 320, 36), "Continue the visit", ("keep",))
-        if self.notice:
-            body += "<br><br>" + escape(self.notice)
-        self.details = self.text((14, 8, 630, 202), body, container=panel)
-        kits = (progress.get("scene") or {}).get("kit_ids")
-        if kits:
-            from wilder_worlds_core.name_cards import set_context
-
-            litter = [self.owner.all_cats[key] for key in kits if key in self.owner.all_cats]
-            set_context(self.details, [partner, *litter], whole=False)
-        if progress["phase"] != "completed":
-            self.button((235, 595, 230, 32), "End visit early", ("end",))
-        self.button((20, 595, 180, 32), "Visit plans", ("plans",))
-        self.button((530, 595, 150, 32), "Close", ("close",))
+        from . import visit_scene_ui
+        visit_scene_ui.draw(self, saved, progress)
 
     def handle(self, event):
         import pygame, pygame_gui
@@ -321,7 +268,10 @@ class PrivateVisitsWindow:
                 if rules.row(self.game, self.selected)["status"] == "planned":
                     rules.choose(self.owner, self.game, self.selected, self.revision)
                 self.notice = ""
+            elif action[0] == "menu":
+                self.topics = action[1]
             elif action[0] == "choose":
+                self.topics = None
                 rules.choose(
                     self.owner,
                     self.game,
@@ -334,9 +284,6 @@ class PrivateVisitsWindow:
                 self.notice = ""
             elif action[0] == "resume":
                 self.selected = rules.pending(self.game)["id"]
-                self.notice = ""
-            elif action[0] == "plans":
-                self.selected = None
                 self.notice = ""
             elif action[0] == "end":
                 self.confirm = True
@@ -359,7 +306,7 @@ class PrivateVisitsWindow:
                 "close",
                 "partner",
                 "period",
-                "plans",
+                "menu",
                 "end",
                 "keep",
                 "resume",

@@ -208,6 +208,10 @@ def reserve(owner, game, partner, period):
     )
     value["rows"].append(saved)
     _write(game, value)
+    from wilder_worlds_core.event_records import finish_prompt
+
+    finish_prompt(game, actor.ID, value["tick"], f"visit:{partner}",
+                  f"You set aside time to see {other.name} at {period}.")
     return saved
 
 
@@ -238,7 +242,8 @@ def choose(
         raise ValueError("Finish the current private visit first.")
     from wilder_worlds_core.leadership_journey import savepoint
 
-    with savepoint(owner, game, rng):
+    scope = sessions.evening.topic_participants(owner, saved, choice)
+    with savepoint(owner, game, rng, participants=scope, history_participants=scope):
         if choice is None:
             result = sessions.start(owner, game, saved)
         else:

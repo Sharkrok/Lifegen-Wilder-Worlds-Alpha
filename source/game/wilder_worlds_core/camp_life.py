@@ -446,17 +446,18 @@ def competition_skill(first, second):
 
 def context(first, second):
     from .close_gifts import known_family
+    from .early_training import training_age
 
     if first is second or first.dead or second.dead:
         return None
-    if first.moons < 6 and second.moons < 6:
+    if not training_age(first) and not training_age(second):
         return "nursery"
     if first.not_working() or second.not_working():
         if first.not_working() or first.moons < 12 or second.moons < 6:
             return None
         close = affinity(first, second)[0] >= 25 or known_family(first, second) or second.ID in first.mate
         return "care" if close else None
-    if str(getattr(first, "mentor", "")) == second.ID and first.moons >= 6:
+    if str(getattr(first, "mentor", "")) == second.ID and training_age(first):
         if rank(first) == "medicine cat apprentice" and rank(second) == "medicine cat":
             return "herbs"
         if rank(first) == "apprentice":
@@ -881,6 +882,14 @@ def advance_group(world, book, tick, owner, game, native, group, roster, threads
     results = []
     pending = []
     observed = 0
+    if local and (book.get("story_game") or len(roster) >= 3 and can_see):
+        from .story_circle import in_camp
+
+        session = in_camp(world, book, tick, roster, group, native, game, player if can_see else None, factory)
+        if session:
+            used.update(session["actors"])
+            results.append(session)
+            observed += int(can_see)
 
     def perform(thread, first, second):
         nonlocal observed

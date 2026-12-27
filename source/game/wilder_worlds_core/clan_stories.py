@@ -137,6 +137,19 @@ def delivered_insult(actor, cat, game, rng=random):
     return reaction
 
 
+def rival_insult(actor, cat, game, story):
+    """Link an opening quarrel to last week's words, never to a later insult."""
+    if story.get("kind") != "rivalry":
+        return
+    week = story.get("insult_week")
+    if week is None and story.get("stage") == 0 and type(story.get("last_tick")) is int:
+        week = story["last_tick"] - 1
+    row = _hurt(actor, cat)
+    if (row and row["week"] == week and not row.get("mentor") and not row.get("code")
+            and row["group"] == current_group(actor, game.clan) == current_group(cat, game.clan)):
+        return row
+
+
 def _apology(actor, cat, game):
     row = _hurt(actor, cat)
     if (not row or row.get("answered") or row["group"] != current_group(actor, game.clan)
@@ -156,7 +169,15 @@ def _apology(actor, cat, game):
 
 
 def _make_amends(actor, cat, owner, game, incident):
+    from . import camp_social_invites as invites
+
     row = _hurt(actor, cat)
+    if invites.KEY in (actor.history.beginning or {}):
+        request = invites.pending(actor, cat, game)
+        if (request and "story_rival_apology" in invites.choices(request)
+                and rival_insult(actor, cat, game, request["story"]) is row):
+            invites.resolve(actor, cat, game, True, "story_rival_apology")
+            return row["reply"]
     if isinstance(incident, tuple):
         from .clan_customs import answer, recent, _key
 

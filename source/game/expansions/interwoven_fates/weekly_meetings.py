@@ -57,6 +57,38 @@ def invite_from_border(first, second, game, *, site=None, rng=None):
     return f'Before leaving, {second.name} asks quietly, “Would you like to meet {location} at {period} next week, if you can?”'
 
 
+def visit_menu(game):
+    if "the-warriors-path" in game._wilder_worlds_runtime.selected:
+        return "Clan activities, then Private visits"
+    return "Private visits"
+
+
+def free_period(owner, game, other, preferred):
+    from . import private_visits
+
+    periods = (preferred, "dusk" if preferred == "night" else "night")
+    if private_visits.enabled(game):
+        for period in periods:
+            try:
+                private_visits.reservation(owner, game, other.ID, period)
+            except ValueError:
+                continue
+            return period
+        return None
+
+    from expansions.the_warriors_path import activities
+
+    rows = (activities.current(game) or {}).get("plans", ())
+    for period in periods:
+        for row in rows:
+            if (row["kind"] == "meeting" and row.get("partner") == other.ID
+                    and row["period"] == period and row["status"] == "planned"
+                    and game.clan.your_cat.ID not in row["requests"]
+                    and not activities.request_error(owner, game, row)):
+                return period
+    return None
+
+
 def remind(owner, game):
     from scripts.event_class import Single_Event
 
@@ -71,13 +103,28 @@ def remind(owner, game):
         other = next((owner.all_cats.get(identifier) for identifier in pair["cats"] if identifier != actor.ID), None)
         if other is None or other.dead or not courtship.valid(actor, other):
             continue
-        if plan.get("invited"):
-            location = f" at {plan['location']}" if plan.get("location") else " near the border"
-            words = f"You remember that {other.name} invited you to meet{location} at {plan['period']} this week. You could arrange a private visit if you wish."
+        period = None
+        if getattr(actor, "illnesses", None) or actor.not_working():
+            words = f"You were hoping to see {other.name} this week. From your nest, you wonder how long it’ll be before you can go to the border again."
         else:
-            words = f"You remember your promise to see {other.name} at {plan['period']} this week. You hope you'll both find the time."
+            period = free_period(owner, game, other, plan["period"])
+            location = f" at {plan['location']}" if plan.get("location") else " near the border"
+            if not period:
+                words = f"You’d hoped to meet {other.name}{location}, but neither dusk nor night works for both of you this week."
+            elif period != plan["period"]:
+                words = f"You can’t meet {other.name}{location} at {plan['period']} as planned. Perhaps you could slip away at {period} instead."
+            elif plan.get("invited"):
+                words = f"You remember that {other.name} invited you to meet{location} at {period} this week."
+            else:
+                words = f"You remember your promise to see {other.name}{location} at {period} this week."
         event = Single_Event(escape(words), ["misc"], [actor.ID], {"y_c": actor})
         event._ww_event_unknown_fields = {"ww_private_thought": actor.ID}
+        if period:
+            from wilder_worlds_core.event_records import weekly_prompt
+
+            event.text += f"<br><i>Open {visit_menu(game)} and choose {period.title()}.</i>"
+            weekly_prompt(event, actor.ID, plan["due"], f"visit:{other.ID}",
+                          f"You’d hoped to see {other.name} near the border that week.")
         game.cur_events_list.append(event)
 
 

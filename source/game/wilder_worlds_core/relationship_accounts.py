@@ -39,14 +39,38 @@ _ACTIONS = {
     "walks": "walk", "chats": "chat", "wants": "want", "decides": "decide",
     "vents": "vent", "praises": "praise", "thanks": "thank", "greets": "greet",
     "looks": "look", "hears": "hear", "learns": "learn", "remembers": "remember",
+    "carries": "carry", "worries": "worry", "cries": "cry", "quizzes": "quiz",
+    "isn't": "aren't", "isn’t": "aren’t", "wasn't": "weren't", "wasn’t": "weren’t",
 }
+# Restrict inflections to actions used by the interaction templates. For
+# instance, the word following the player's name can also be a noun.
+_ACTIONS.update({verb + "es": verb for verb in (
+    "brush confess crash discuss fix flinch guess hiss mess punish relax snitch "
+    "squash teach wish witness"
+).split()})
+_ACTIONS.update({verb + "s": verb for verb in (
+    "accuse acknowledge act admire admit agree answer apologize appoint appreciate argue associate "
+    "assume avoid back bask bat beg believe bestow bicker blackmail blurt bristle bump call calm "
+    "challenge charm cheer chomp chuckle claim clear come comfort complain confide confuse consider "
+    "convince cower daydream debate decorate defend depend destroy dispel distract divide doubt draw "
+    "dream drop eat enforce enlist enjoy ensnare explain fall follow forget get giggle grind grin "
+    "growl grumble hate heckle hide hope hum hurt ignore imagine include insist insult interrupt "
+    "invite join jump keep know leave let lift like listen lose meow mention mew mimic misinterpret "
+    "mock motivate move nod nudge nuzzle observe offend overhear overthink panic plan play plead "
+    "point pose pray preen pretend prevent promise protect puff purr put quiet race realize reconsider "
+    "recruit refuse reject remind respect reveal roll run save scoff scold seem seethe send settle "
+    "shift shiver shoo show shudder side sigh skip smack smell snap snarl sneak snicker soothe stand "
+    "stare stay stick stiffen stop strive strut struggle stumble sulk surprise suspect swap swear "
+    "talk tease tend threaten train trip trust turn urge use value volunteer wail wake warn wave "
+    "whine win wonder work yawn"
+).split()})
 
 
 def interaction_view(text, event, viewer, owner):
     if not isinstance(text, str):
         return text
     name = str(getattr(viewer, "name", ""))
-    if not name or name not in text or any(c in text for c in '“”"<>'):
+    if not name or name not in text or "<" in text or ">" in text:
         return text
     cast = {str(c.ID): c for c in (getattr(event, "cat_dict", {}) or {}).values()
             if hasattr(c, "ID")}
@@ -57,6 +81,21 @@ def interaction_view(text, event, viewer, owner):
         not cat or str(getattr(cat, "name", "")) == name
         for key, cat in cast.items() if key != str(viewer.ID)
     ):
+        return text
+
+    if any(c in text for c in '“”"'):
+        # Leave quotations alone. This exchange has a fixed spoken opening
+        # followed by narration from the point of view of either participant.
+        if "interaction" in event.types and text.startswith("“Shh!” ") and len(cast) == 2:
+            other = next(str(getattr(c, "name", "")) for key, c in cast.items() if key != str(viewer.ID))
+            if not other:
+                return text
+            for lead, account in ((f"{name} nudges {other}", f"You nudge {other}"),
+                                  (f"{other} nudges {name}", f"{other} nudges you")):
+                line = f"“Shh!” {lead}. One look at each other and they’re both howling with laughter again."
+                if text.startswith(line):
+                    return (f"“Shh!” {account}. You catch each other’s eye and burst out laughing again."
+                            + text[len(line):])
         return text
 
     if "interaction" not in event.types:
@@ -90,15 +129,28 @@ def interaction_view(text, event, viewer, owner):
         if not word:
             return pronoun
         if word in _ACTIONS:
-            return pronoun + " " + _ACTIONS[word]
+            return pronoun + " " + (match["adverb"] or "") + _ACTIONS[word]
         if start and word.endswith("s") and word not in ("as", "always", "sometimes"):
             return match[0]
-        return pronoun + " " + word
+        return pronoun + " " + (match["adverb"] or "") + word
 
-    pattern = rf"(?<!\w){re.escape(name)}(?!\w)(?:(?P<possessive>['’]s\b)| (?P<next>[\w’']+))?"
+    pattern = (rf"(?<!\w){re.escape(name)}(?!\w)(?:(?P<possessive>['’]s\b)| "
+               r"(?P<adverb>(?:always|often|sometimes|never|playfully|gently|hesitantly|guiltily|"
+               r"accidentally|quickly|calmly|really|immediately|publicly|reluctantly) )?(?P<next>[\w’']+))?")
     scene = re.sub(pattern, address, text)
     if scene == text:
         return text
+    scene = scene.replace("suggests that putting in more effort into your training would be beneficial for you.",
+                          "thinks you could put a little more effort into your training.")
+    scene = re.sub(r"(You always go to .+? first) when (?:he|she|they) needs? advice", r"\1 when you need advice", scene)
+    scene = re.sub(r"stole your catch right out from under (?:his|her|their) claws\b",
+                   "snatched your catch right out from under your claws", scene)
+    scene = re.sub(r"You won't back down when defending (.+?) on something\.",
+                   r"You stick up for \1, even when the others argue.", scene)
+    scene = scene.replace("won't back down when defending you on something.",
+                          "stands up for you and won’t back down.")
+    scene = re.sub(r"^You wonder what (?:he|she|they) did to make (.+?) so rude towards (?:him|her|them) today\.",
+                   r"You wonder what you did to put \1 in such a foul mood today.", scene)
     scene = scene.replace("tries to have a conversation with you but it ends up awkward when neither of them speak up",
                           "opens their mouth to speak, then looks away. You can’t think of anything to say either")
     scene = scene.replace("says something vulnerable to you", "draws you aside. It takes a few tries to get the words out, but at last they tell you what’s weighing on them")

@@ -4,12 +4,14 @@ from html import escape
 from integration.quarter_moon.clock import Calendar
 from .hearing_jurisdiction import current_group, member
 from .services import history_beginning
-from . import mate_time, personal_friend_stories
+from . import mate_time, personal_friend_stories, rival_talk
 
 
 KEY = "ww_camp_social_invite"
 MAX_INVITATIONS = 3
+REPLY_HINT = "<br><i>Open Clan activities and choose Requests to reply.</i>"
 ACTIONS = {"accept_invitation": "Spend time with them",
+           "quiet_visit": "Sit quietly",
            "decline_invitation": "Politely decline",
            **mate_time.ANNIVERSARY_ACTIONS,
            **personal_friend_stories.ACTIONS}
@@ -22,10 +24,10 @@ OPENINGS = {
         "“I kept hoping you’d come over. Do you have some time for me?”",
     ),
     "friend": (
-        "“I have a story I wanted to tell you. Got a moment?”",
+        "“I saved you a spot. Will you come sit with me?”",
         "“I was just looking for you. Feel like sitting with me for a little while?”",
         "“I've been itching for a good conversation. Help me out?”",
-        "“Feel like trading stories? I’ve been saving a good one for you.”",
+        "“Fancy sharing tongues before we get called away again?”",
         "“Do you have a moment to catch up? I’d like that.”",
     ),
     "family": (
@@ -62,14 +64,14 @@ INVITATION_VOICES = {
     },
     "friend": {
         "quiet": ("Would you like some company? I was hoping to sit with a friend for a while.",
-                  "I thought of something I wanted to tell you, but only if you have time.",
-                  "I’ve got a story for you. I’d rather tell it where it’s quiet.",
+                  "I was going to sit in the shade for a bit. Want to join me?",
+                  "There’s a quiet spot beside the den. Shall we share it?",
                   "There’s room for two over here, if you want a break from the noise."),
         "blunt": ("Come sit with me. I’m curious how your week went.",
-                  "I’ve got something to get off my chest. Are you free for a chat?",
-                  "I want your opinion on something. Have you got a moment?",
+                  "My paws are aching. Come sit down with me for a bit.",
+                  "We’ve barely seen each other all week. Have you got time now?",
                   "Come sit down. We keep getting interrupted, and I want to hear the rest."),
-        "wry": ("I have a story to tell you, and I refuse to waste it on a cat who won’t laugh.",
+        "wry": ("Come sit beside me. I promise I’ve picked all the burrs out this time.",
                 "Come keep me company before I start arguing with the prey pile.",
                 "I need a friend who can keep a straight face. You’ll do in a pinch.",
                 "Quick, come sit with me before someone finds us something useful to do."),
@@ -179,8 +181,8 @@ ORDINARY_REPLIES = {
             "You trace a meandering path in the dust as {name} talks. When you pause, they reach over and carry the line on.",
         ),
         "blunt": (
-            "{name} tells you exactly what’s been on their mind this week. You trade opinions and leave in good spirits.",
-            "{name} cuts straight to the question they’ve been saving for you. You argue both sides until the light shifts across the clearing.",
+            "“I swear my paws have gone flat,” {name} complains. You hold yours up for comparison and the two of you start to laugh.",
+            "“Just for a moment,” you tell {name}. By the time you’ve finished picking burrs out of each other’s fur, the shadows have shifted halfway across the clearing.",
             "You barely get a word in at first. Then {name} stops mid-sentence. “Hang on. What do you think?” They wait for your answer.",
         ),
         "wry": (
@@ -283,7 +285,175 @@ def tick(game):
     return Calendar.load(game.clan.age, game.clan._ww_weekly_clock).tick
 
 
+def resting(cat):
+    return bool(getattr(cat, "illnesses", None) or any(
+        name != "pregnant" or row.get("severity") != "minor"
+        for name, row in getattr(cat, "injuries", {}).items()
+    ))
+
+
+def _after_patrol(actor, target, row):
+    # A morning invitation can be answered after a shared duty. Keep the
+    # delivered words and respect choices already removed from the offer.
+    story = row.get("story")
+    if (isinstance(story, dict) and story.get("kind") == "rivalry"
+            and story.get("stage") and not story.get("truce")):
+        current = personal_friend_stories.read(actor, target)
+        duty = current and current.get("duty")
+        if (isinstance(duty, dict) and duty.get("week") == row["tick"] and current["kind"] == "rivalry"
+                and current["stage"] == story["stage"] and current["last_tick"] == story["last_tick"]
+                and duty != story.get("duty")):
+            updated = personal_friend_stories.rival_patrol_options(dict(story, duty=duty))
+            return dict(row, story=updated)
+    return row
+
+
+def bedside(actor, target, row, *, turns=None):
+    """Adapt even a pending request made before the player was hurt."""
+    from .medical_care import contagious
+
+    isolated = row.get("isolation") or contagious(actor) or contagious(target)
+    if not isolated and not row.get("bedside") and not resting(actor):
+        return _after_patrol(actor, target, row)
+    story = row.get("story", {})
+    if isolated:
+        row = dict(row, bedside=True, isolation=True)
+    if story.get("kind") == "rivalry" and story.get("truce"):
+        question, reply = rival_talk.truce_visit(target, story, isolated=isolated)
+        return dict(row, bedside=True, words=question, reply=reply)
+    if isolated:
+        row["words"] = {
+            "quick_joke": "“I’ve saved a joke for you. Can you hear me through there?”",
+            "quick_company": "“It’s our quiet time. Can you see me if I sit on this side of the brambles?”",
+        }.get(story.get("tradition"), "“Can you hear me from there? We could talk for a little while.”")
+        return row
+    if story.get("tradition"):
+        question = ("“Are you up for our usual jokes? I’ll try to keep the laughing quiet.”"
+                    if story["tradition"] == "quick_joke" else
+                    "“Can we have our quiet time here by your nest? You can sleep if you like.”")
+        return dict(row, bedside=True, words=question)
+    if row.get("bedside"):
+        return row
+    from dialogue.voices import temperament
+
+    if mate_time.mates(actor, target):
+        category = "mate"
+        lines = (
+            ("I missed waking up beside you. Can I stay a little while?",
+             "You tell {cat} how strange it feels to sleep here. “I keep turning over to tell you things,” they admit."),
+            ("I brought news from camp. Or I could just be quiet for once.",
+             "You ask for the news. By the time {cat} gets to the best bit, you’re both trying to stifle your laughter."),
+            ("Have you got room for me? I pulled in the sides of our nest last night. It still felt too big.",
+             "“I thought you wanted more room,” you tease. {cat} squeezes in beside you. “I changed my mind.”"),
+            ("I keep finding things I meant to tell you. I was up to four before I came in.",
+             "You help {cat} remember three of them. The fourth comes back just as you’re falling asleep. “I love you, too,” you mumble."),
+        )
+    elif row["kind"] == "family":
+        category = "family"
+        lines = (
+            ("Before you ask, everyone’s fine. How are you, really?",
+             "You tell {cat} what’s been keeping you awake. It’s a relief to say it out loud."),
+            ("I thought you might like to hear what happened at home this morning.",
+             "{cat} tells you about a quarrel over a particularly fat thrush. You can guess who won before they finish."),
+            ("I found a feather in the bedding. Remember how we used to tuck them under the moss?",
+             "You show {cat} where to hide the feather. “You know I’ll forget it’s there and frighten myself awake.” That earns you a purr."),
+            ("I was going to ask if you needed anything. Then I thought you might just want someone from home.",
+             "You ask {cat} to tell you something ordinary. Somehow a long complaint about a leaky roof is exactly what you wanted."),
+        )
+    elif row.get("story", {}).get("kind") == "rivalry":
+        category = "rival"
+        lines = (
+            ("I know we’ve had our differences. I wanted to see how you were.",
+             "You and {cat} manage a whole conversation without an argument. For once, neither of you needs the last word."),
+            ("It’s too quiet without you picking holes in everything I say.",
+             "“Everything?” you ask. {cat} gives you a sidelong look. “There. That’s what I missed.”"),
+            ("I was going to wait until you were back on your paws. That seemed a long time to leave things between us.",
+             "You hear {cat} out. You still disagree about most of it, but at least now you know why."),
+        )
+    elif getattr(target, "mentor", None) == actor.ID:
+        category = "student"
+        lines = (
+            ("I’ve been practising. Want to guess how many times I fell over?",
+             "“Fewer than yesterday?” you venture. {cat} puffs out their chest. “One fewer!”"),
+            ("I got stuck on something you showed me. Can I ask you about it?",
+             "Halfway through explaining the problem, {cat} stops. “Oh. I know what I did.” You purr. “Tell me anyway.”"),
+        )
+    elif getattr(actor, "mentor", None) == target.ID:
+        category = "mentor"
+        lines = (
+            ("Are you worrying about falling behind? I know I did when I was your age.",
+             "You admit you’ve been counting the days you’ve missed. {cat} promises to go over the last lesson with you when you’re ready."),
+            ("I came to see you. I can give you a full report on the weather if you’re tired of talking about yourself.",
+             "You demand a very thorough report. {cat} starts with the first cloud of the morning and gets as far as the second before you both start laughing."),
+        )
+    else:
+        lines = (
+            ("Have you heard about the mouse that got away twice?",
+             "“Twice?” you ask. By the time {cat} finishes the story, you suspect the mouse got away a third time."),
+            ("I thought you might be tired of everyone asking how you feel. Want to hear some gossip?",
+             "{cat} tells you who’s been sharing prey lately. You have a bit of news of your own to trade."),
+            ("You awake? I can stay and talk if you like.",
+             "You and {cat} swap hunting stories until you lose your place halfway through a yawn. “Save the rest for tomorrow.”"),
+            ("I could use some company. How about you?",
+             "You ask {cat} how their day went. It takes a while for them to get to what’s really bothering them, but you’ve got time."),
+        )
+        style = temperament(target)
+        category = style
+        special = {
+            "quiet": ("Is it all right if I come in? I’ve walked past three times already.",
+                      "“I know. I could see the tip of your tail.” {cat} glances back at it in dismay, and you make room for them."),
+            "blunt": ("Be honest. What’s the first thing you want to do when you get out of here?",
+                      "You admit you’d like to sleep in your own nest. “Good,” says {cat}. “I’ve been keeping everyone else out of it.”"),
+            "wry": ("Would you like to hear how I managed to lose a fight with a clump of moss?",
+                    "You ask for every detail. {cat} insists the moss had help from a particularly treacherous root."),
+        }.get(style)
+        if special:
+            lines += (special,)
+    rng = Random(f"{row['tick']}|{target.ID}|visit")
+    turn = next_turn(turns, "visit", category, rng) if turns is not None else rng.randrange(len(lines))
+    question, reply = lines[turn % len(lines)]
+    if row["kind"] == "anniversary":
+        question = "You didn’t think I’d forget our anniversary, did you? Have you got a little time for me?"
+        reply = "You and {cat} spend your anniversary remembering the first time you shared a nest."
+    return dict(row, bedside=True, words=f"“{question}”", reply=reply)
+
+
+def response_button(row):
+    """Only an actual conversation with its own replies belongs on Talk."""
+    if row and not row.get("bedside"):
+        if row["kind"] == "story" and row["story"]["kind"] != "mate_date":
+            return "Talk"
+        return "Spend Time"
+
+
+def can_answer(actor, target, game):
+    from .hearing_jurisdiction import shunned
+    from .services import optional_callback
+
+    runtime = getattr(game, "_wilder_worlds_runtime", None)
+    key = "the-warriors-path.duty-active"
+    duty = runtime.get(key) if key in getattr(runtime, "capabilities", ()) else None
+    # A later lesson still leaves time to answer someone in the clearing.
+    presence = optional_callback(game, "native.camp.physical-presence")
+    here = presence() if presence else None
+    away = None if here else optional_callback(game, "native.camp.away_on_journey")
+    return (actor is not target and actor.status.group_ID == target.status.group_ID
+            and target.ID in actor.relationships and actor.ID in target.relationships
+            and all(not cat.dead and not getattr(cat, "faded", False)
+                    and getattr(cat, "in_camp", True) and cat.moons >= 6
+                    and not getattr(cat.status, "is_outsider", False)
+                    and not (getattr(cat.status, "is_lost", lambda group: False)(actor.status.group_ID))
+                    and not shunned(cat, actor.status.group_ID)
+                    and (here(cat) if here else not (away and away(cat))) and not (duty and duty(cat, game))
+                    for cat in (actor, target)))
+
+
 def pending(actor, target, game):
+    row = _waiting(actor, target, game)
+    return bedside(actor, target, row) if row else None
+
+
+def _waiting(actor, target, game):
     state = (actor.history.beginning or {}).get(KEY, {})
     now = tick(game)
     if not isinstance(state, dict) or state.get("tick") != now:
@@ -295,6 +465,8 @@ def pending(actor, target, game):
         if (not isinstance(row, dict) or row.get("tick") != now or row.get("status") != "pending"
                 or row.get("partner") != target.ID):
             continue
+        if not can_answer(actor, target, game) or not str(row.get("words", "")).strip():
+            return None
         if row.get("kind") == "mate" and not mate_time.mates(actor, target):
             return None
         if row.get("kind") in OPENINGS:
@@ -303,7 +475,10 @@ def pending(actor, target, game):
             occasion = mate_time.anniversary(actor, target, now)
             if occasion and occasion["year"] == row.get("year") and occasion["started"] == row.get("started"):
                 return row
-        if row.get("kind") == "story" and personal_friend_stories.valid(actor, target, row.get("story"), now):
+        story = row.get("story")
+        if (row.get("kind") == "story" and isinstance(story, dict)
+                and story.get("choices") and all(key in personal_friend_stories.ACTIONS for key in story["choices"])
+                and personal_friend_stories.valid(actor, target, story, now)):
             return row
 
 
@@ -325,18 +500,32 @@ def requests(owner, game):
                 or cat.status.group_ID != player.status.group_ID
                 or not isinstance(row.get("words"), str)):
             continue
-        if pending(player, cat, game) is row:
-            result[cat.ID] = (cat, row)
+        if _waiting(player, cat, game) is row and getattr(cat, "in_camp", True):
+            result[cat.ID] = (cat, bedside(player, cat, row))
     return list(result.values())[:MAX_INVITATIONS]
 
 
 def choices(row):
     if row is None:
         return {}
+    if row.get("isolation") and not row.get("story", {}).get("tradition"):
+        return {"accept_invitation": "Talk from a distance", "quiet_visit": "Stay within sight",
+                "decline_invitation": "Another time"}
+    if row.get("story", {}).get("tradition"):
+        return {"story_repeat": ACTIONS["story_repeat"], "story_retire": ACTIONS["story_retire"],
+                "decline_invitation": "I need to rest" if row.get("bedside") else "Skip this visit"}
+    if row.get("bedside"):
+        return {"accept_invitation": "Stay and talk", "quiet_visit": ACTIONS["quiet_visit"], "decline_invitation": "I need to rest"}
     if row["kind"] == "anniversary":
         return {**mate_time.ANNIVERSARY_ACTIONS, "decline_invitation": ACTIONS["decline_invitation"]}
     if row["kind"] == "story":
-        return {key: ACTIONS[key] for key in (*row["story"]["choices"], "decline_invitation")}
+        options = {key: ACTIONS[key] for key in (*row["story"]["choices"], "decline_invitation")}
+        if "story_repeat" in options:
+            options["story_repeat"] = "Make this a tradition"
+        if row["story"].get("duty") and "story_rival_listen" in options:
+            options["story_rival_listen"] = ("Practice your patrol signal" if row["story"]["duty"].get("signal")
+                                               else "Agree on a patrol signal")
+        return options
     return {key: ACTIONS[key] for key in ("accept_invitation", "decline_invitation")}
 
 
@@ -354,7 +543,7 @@ def new_patrol_topic(story, discussed, now):
 
 
 def offer(owner, game):
-    from .sneaking import present
+    from .sneaking import in_camp
     from .affectionate_gifts import public_parents
     from dialogue.voices import temperament
 
@@ -363,7 +552,7 @@ def offer(owner, game):
         return
     group = current_group(player, game.clan)
     if (player.moons < 6 or group is None
-            or not present(player, owner, game)):
+            or not in_camp(player, owner, game)):
         return
     now = tick(game)
     previous = (player.history.beginning or {}).get(KEY, {})
@@ -380,6 +569,12 @@ def offer(owner, game):
         return
     recent = {key: when for key, when in prior.items()
               if type(when) is int and now - when < 4}
+    # Unanswered approaches need a pause too. The actual conversation
+    # only enters the relationship history when the player answers.
+    last = previous.get("rival_visits", {})
+    visits = {key: entry for key, entry in last.items()
+              if isinstance(entry, list) and len(entry) == 2 and type(entry[0]) is int
+              and 0 <= now - entry[0] < 24} if isinstance(last, dict) else {}
     rng = Random(f"{game.clan.name}|camp-company|{player.ID}|{now}")
     candidates = []
     anniversaries = []
@@ -391,7 +586,7 @@ def offer(owner, game):
     player_parents = public_parents(player)
     for cat in owner.all_cats.values():
         if (cat is player or cat.moons < 6 or not member(cat, group)
-                or not present(cat, owner, game)):
+                or not in_camp(cat, owner, game)):
             continue
         edge = cat.relationships.get(player.ID)
         if edge is None or cat.ID not in player.relationships:
@@ -406,7 +601,11 @@ def offer(owner, game):
         conflict = personal_friend_stories.rival(player, cat)
         prior_story = personal_friend_stories.read(player, cat)
         ongoing_conflict = prior_story and prior_story["kind"] == "rivalry" and not prior_story.get("closed")
-        if not company and not conflict and not ongoing_conflict:
+        if (prior_story and prior_story["kind"] == "rivalry" and not mate
+                and prior_story.get("intent") == "story_rival_space" and now < prior_story["next_tick"]):
+            continue
+        tradition = prior_story and prior_story.get("tradition") and not prior_story.get("closed")
+        if not company and not conflict and not ongoing_conflict and not tradition:
             continue
         if story := personal_friend_stories.proposal(player, cat, now, rng, continuing=True, patrols=patrols):
             continuing.append((cat, story))
@@ -417,7 +616,10 @@ def offer(owner, game):
             elif story and story["kind"] == "patrol":
                 patrol_stories.append((cat, story))
             elif story and story["kind"] == "rivalry":
-                rivalries.append((cat, story))
+                approach = rival_talk.approach(cat, edge, now, visits.get(cat.ID))
+                if approach:
+                    story["words"] = approach
+                    rivalries.append((cat, story))
         if not company or conflict:
             continue
         kind = ("resting" if cat.not_working() else "mate" if mate else "family" if family else "friend")
@@ -440,16 +642,31 @@ def offer(owner, game):
                  if type(when) is int and 0 <= now - when <= 2} if isinstance(prior_topics, dict) else {}
 
     def invite(cat, kind, words, **details):
-        if cat.ID in used or len(offers) >= MAX_INVITATIONS:
+        if cat.ID in used or len(offers) >= MAX_INVITATIONS or not can_answer(player, cat, game):
             return
+        story = details.get("story")
+        if story and story["kind"] == "rivalry":
+            from .clan_stories import rival_insult
+
+            hurt = rival_insult(player, cat, game, story)
+            if hurt and hurt.get("answered"):
+                story["choices"] = tuple(k for k in story["choices"] if k != "story_rival_apology")
+            elif hurt and not story["stage"]:
+                story["insult_week"] = hurt["week"]
+                words = story["words"] = rival_talk.hurt_words(cat)
         if kind == "story" and details["story"]["kind"] == "friendship" and not details["story"]["stage"]:
             words = friend_plan(cat, words, turns)
             details["story"]["words"] = words
-        if any(row["words"] == words for row in offers):
+        request = bedside(player, cat, dict(tick=now, partner=cat.ID, kind=kind, status="pending", words=words, **details), turns=turns)
+        if any(row["words"] == request["words"] for row in offers):
             return
-        if not new_patrol_topic(details.get("story", {}), discussed, now):
+        if not request.get("bedside") and not new_patrol_topic(details.get("story", {}), discussed, now):
             return
-        offers.append(dict(tick=now, partner=cat.ID, kind=kind, status="pending", words=words, **details))
+        offers.append(request)
+        if story:
+            personal_friend_stories.offered(player, cat, story, now)
+        if request.get("story", {}).get("kind") == "rivalry" and not request.get("bedside"):
+            visits[cat.ID] = [now, request['words']]
         used.add(cat.ID)
         recent[cat.ID] = now
 
@@ -497,12 +714,12 @@ def offer(owner, game):
                 elif player.ID in public_parents(cat) and cat.moons < 12:
                     lines = (
                         "Can we sit together? I’d rather the others didn’t hear.",
-                        "I was hoping you’d be here. Can I tell you something?",
+                        "Can I curl up beside you like I used to?",
                         "Will you stay with me for a bit? I’ve missed you.",
                     ) if cat.relationships[player.ID].trust >= 15 else (
                         "Will you let me finish before you tell me what I ought to do?",
-                        "I want to tell you something. Can you promise you won’t laugh?",
-                        "Can we talk? Please don’t tell the others what I say.",
+                        "Can we sit together for a bit without talking about training?",
+                        "I could use a little time away from my denmates. Can I sit with you?",
                     )
                     words = f'“{lines[turn % len(lines)]}”'
                 elif player_parents & public_parents(cat):
@@ -518,12 +735,21 @@ def offer(owner, game):
                     words = f'“{lines[turn % len(lines)]}”'
             invite(cat, kind, words, turn=turn)
     history_beginning(player)[KEY] = dict(tick=now, recent=recent, offers=offers,
-                                          patrol_topics=discussed, turns=turns)
+                                          patrol_topics=discussed, turns=turns, rival_visits=visits)
     from scripts.event_class import Single_Event
 
     for index, row in enumerate(offers):
         cat = owner.all_cats[row["partner"]]
-        if cat.not_working():
+        if row.get("isolation"):
+            approach = f"{cat.name} raises their voice so you can hear through the brambles."
+        elif row.get("bedside"):
+            approach = (f"From a nearby nest in the medicine den, {cat.name} calls softly to you."
+                        if cat.not_working() else (
+                            f"{cat.name} comes to visit you in the medicine den.",
+                            f"You hear {cat.name} at the entrance to the medicine den.",
+                            f"{cat.name} peers into the medicine den and catches your eye.",
+                        )[(now + index) % 3])
+        elif cat.not_working():
             approach = f"{cat.name} calls you over to their nest."
         elif row["kind"] == "anniversary":
             approach = f"{cat.name} catches your eye in the clearing."
@@ -534,13 +760,92 @@ def offer(owner, game):
                 f"{cat.name} settles beside you and lowers their voice.",
             )[(now + index) % 3]
         words = escape(f"{approach} {row['words']}", quote=False)
-        if row is offers[0]:
-            words += "<br><i>Open Clan activities and choose Requests to reply.</i>"
+        from .event_records import weekly_prompt
+
         event = Single_Event(words, ["misc", "relation"], [player.ID, cat.ID])
+        weekly_prompt(event, player.ID, now, "camp-invite|" + cat.ID, f"{approach} {row['words']}")
         game.cur_events_list.append(event)
 
 
+def quiet_visit(row, actor, visitor):
+    from dialogue.voices import disposition, temperament
+
+    name = str(visitor.name)
+    if row["kind"] == "anniversary":
+        return f"“Stay?” You tuck your tail around {name}’s. It’s a quiet way to spend your anniversary, and just what you wanted."
+    if mate_time.mates(actor, visitor):
+        lines = (
+            f"You make room for {name}. For the first time since you came to the den, you fall asleep without having to find a comfortable spot first.",
+            f"“Just for a little while,” you whisper. {name} settles beside you. Every time you start to drift off, you feel a nose brush your ear.",
+            f"You rest your chin on {name}’s paws. A familiar purr starts up under your cheek, just as you’d hoped.",
+        )
+    elif row.get("story", {}).get("kind") == "rivalry" or disposition(visitor, actor) in ("hostile", "guarded"):
+        lines = (
+            f"“You can stay if we don’t have to talk.” {name} sits a tail-length away. After a while you stop waiting for an argument.",
+            f"You nod to a patch of moss beside you. {name} hesitates, then sits. By the time they leave, you’ve both let your fur lie flat.",
+        )
+    elif getattr(visitor, "mentor", None) == actor.ID:
+        lines = (
+            f"You nod to the moss beside you. {name} settles down so carefully that you barely feel the nest move.",
+            f"{name} catches you watching them practise balancing on three paws. You hold your tail out for balance. They copy you, beaming.",
+        )
+    elif getattr(actor, "mentor", None) == visitor.ID:
+        lines = (
+            f"“No lessons today?” you ask. {name} shakes their head and settles down to keep you company.",
+            f"You can’t keep your eyes open. When you wake, {name} is still there, patiently teasing a knot out of your fur.",
+        )
+    elif row["kind"] == "family":
+        lines = (
+            f"You shut your eyes. {name} hums a few notes of a nursery song, then gives up at the exact spot you always forget, too.",
+            f"{name} tucks a loose edge of moss under your chin. For a moment the den smells like home.",
+        )
+    elif temperament(visitor) == "wry":
+        lines = (
+            f"You ask {name} to stay quietly. They sit up very straight, tail neatly curled. Only the tip betrays how hard they’re trying.",
+            f"{name} draws a mouse in the dust. You add whiskers. By the time you fall asleep it has six legs and a magnificent tail.",
+        )
+    else:
+        lines = (
+            f"“I’m too tired to talk. Will you stay anyway?” {name} settles where you can see them without lifting your head.",
+            f"You and {name} watch the light creep across the den floor. You hadn’t realised how much you missed having someone beside you.",
+            f"You ask {name} to sit with you for a bit. The bustle outside seems a little farther away with a friend beside your nest.",
+        )
+    return lines[row["tick"] % len(lines)]
+
+
 def outcome(row, actor, other, accept, action="accept_invitation"):
+    if row.get("isolation"):
+        story = row.get("story", {})
+        if not accept:
+            if story.get("tradition"):
+                return {}, f"“Next moon instead?” you call. “Next moon,” {other.name} agrees."
+            return {}, f"“Another time,” you call back. {other.name} nods."
+        if action == "quiet_visit":
+            return {"trust": 1, "comfort": 4}, f"You and {other.name} stay in sight of each other through the brambles until one of you dozes off."
+        if action == "story_retire":
+            return {}, f"You and {other.name} agree to stop counting the days between visits."
+        if story.get("truce"):
+            reply = row["reply"].format(cat=other.name)
+        elif story.get("tradition"):
+            reply = personal_friend_stories.tradition_visit(other, story, isolated=True)
+        else:
+            reply = (f"You trade news from a safe distance. “You’re sure it was one mouse?” you ask. "
+                     f"“One mouse,” {other.name} insists, “and six elders trying to catch it.”")
+        return {"trust": 2, "comfort": 3}, reply
+    if row.get("story", {}).get("tradition"):
+        if not accept:
+            return {}, f'“Next moon instead?” you ask. {other.name} nods. “I’ll remember.”'
+        return personal_friend_stories.outcome(other, row["story"], action)
+    if row.get("bedside"):
+        if not accept:
+            return {}, (
+                f"“I’m half asleep,” you murmur. {other.name} nods. “Rest, then. We can talk another time.”",
+                f"You try to sit up and yawn instead. “That answers that,” {other.name} whispers, backing out of the den.",
+                f"“Another time?” you ask. {other.name} dips their head and leaves you to sleep.",
+            )[row["tick"] % 3]
+        if action == "quiet_visit":
+            return {"trust": 1, "comfort": 5}, quiet_visit(row, actor, other)
+        return {"trust": 2, "comfort": 4}, row["reply"].format(cat=other.name)
     turn = row.get("turn") if type(row.get("turn")) is int else 0
     if not accept:
         if row["kind"] == "anniversary":
@@ -565,14 +870,30 @@ def outcome(row, actor, other, accept, action="accept_invitation"):
     return {"like": 4, "comfort": 3}, ordinary_reply(other, "friend", turn)
 
 
-def resolve(actor, target, game, accept, action="accept_invitation"):
-    row = pending(actor, target, game)
-    if row is None:
+def resolve(actor, target, game, accept, action="accept_invitation", *, reply=None):
+    original = _waiting(actor, target, game)
+    if original is None:
         raise ValueError("That invitation has already passed.")
+    row = bedside(actor, target, original)
     if action not in choices(row):
         raise ValueError("Choose an available response to this invitation.")
     if row["kind"] == "anniversary":
-        mate_time.celebrate(actor, target, row, action)
-    elif row["kind"] == "story":
+        mate_time.celebrate(actor, target, row, "anniversary_quiet" if row.get("bedside") and accept else action)
+    elif (row.get("bedside") and accept and action == "accept_invitation"
+          and row.get("story", {}).get("truce")):
+        personal_friend_stories.resolve(actor, target, row["story"], "story_rival_listen", tick(game))
+    elif row["kind"] == "story" and (not row.get("bedside") or row["story"].get("tradition")):
+        if action == "story_rival_apology":
+            from .clan_stories import rival_insult
+
+            hurt = rival_insult(actor, target, game, row["story"])
+            if hurt:
+                if hurt.get("answered"):
+                    raise ValueError("You already apologized for those words.")
+                _, reply = rival_talk.answer(target, row["story"], action)
+                hurt.update(answered="apology", reply=reply, apology_week=tick(game))
+                row["story"]["insult_week"] = hurt["week"]
+                actor.history.beginning["ww_last_conversation"] = tick(game)
         personal_friend_stories.resolve(actor, target, row["story"], action, tick(game))
-    row["status"] = "accepted" if accept else "declined"
+    original.update(row, status="accepted" if accept else "declined",
+                    original_words=original["words"], feed_reply=reply)

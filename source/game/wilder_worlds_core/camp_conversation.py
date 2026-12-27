@@ -146,4 +146,7 @@ def install_talk(cls):
         return handle(screen, event)
 
     cls.handle_event = event
+    if hasattr(cls, "screen_switches"):
+        from . import bond_bars
+        bond_bars.install_talk(cls, game)
     cls._ww_camp_talk_return_installed = True

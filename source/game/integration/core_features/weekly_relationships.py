@@ -17,6 +17,7 @@ def maintain(registry):
     children_by_parent = defaultdict(list)
     mentor_students = defaultdict(list)
     missing_mentors = []
+    displaced = []
     retained = {}
     parents = {}
     pairs = set()
@@ -32,6 +33,8 @@ def maintain(registry):
         if (mentor is not None and mentor.ID in living and mentor is not cat and not cat.status.is_outsider
                 and not cat.status.is_shunned(cat.status.group_ID) and cat.is_valid_mentor(mentor)):
             mentor_students[mentor.ID].append(identifier)
+        elif mentor is not None and mentor.status.group_ID != cat.status.group_ID and not mentor.faded:
+            displaced.append(cat)
         elif mentor is not None:
 
             if cat.moons > 6 and mentor is not cat and not mentor.faded:
@@ -58,6 +61,11 @@ def maintain(registry):
         if mates != cat.mate:
             cat.mate = mates
             changed_mates.append(cat)
+
+    # Rebuild rosters first so the normal assignment path sees free teachers
+    # and can distinguish real transfers from stale cross-Clan links.
+    for cat in displaced:
+        cat.update_mentor()
 
     if missing_mentors:
         from scripts.cat.save_load import get_faded_ids

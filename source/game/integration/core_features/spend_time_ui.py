@@ -32,7 +32,7 @@ class SpendTime(Panel):
     def __init__(self, owner, invitation, *, result=None, practice=None, visit=None,
                  comfort=None, search=None, stones=None, walk=None, gathering=None,
                  submenu=None, error='', keyboard_choice=None):
-        self.refusal = camp_refusal(invitation) if result is None else ''
+        self.refusal = camp_refusal(invitation) if result is None and submenu != 'invitation' else ''
         self.start(owner, (130, 245, 540, 190) if self.refusal else (130, 70, 540, 560))
         self.invitation, self.result, self.error = invitation, result, error
         self.practice = None if self.refusal else practice
@@ -68,14 +68,19 @@ class SpendTime(Panel):
             self.practice, self.visit, self.comfort, self.search, self.stones, self.walk, self.gathering))
 
     def draw(self):
-        if self.result is None and not self.refusal and camp_refusal(self.invitation):
+        if (self.result is None and self.submenu != 'invitation'
+                and not self.refusal and camp_refusal(self.invitation)):
             self.kill()
             self.owner._ww_spend_time_window = SpendTime(self.owner, self.invitation)
             return
         self.clear()
         self.actions = {}
         self.reading = None
-        self.heading((20, 12, 475, 36), f'Spend Time with {self.invitation.target.name}')
+        title = 'Spend Time'
+        if self.submenu == 'invitation' and self.result is None:
+            row = camp_social_invites.pending(self.invitation.actor, self.invitation.target, game)
+            title = camp_social_invites.response_button(row) or 'Visit'
+        self.heading((20, 12, 475, 36), f'{title} with {self.invitation.target.name}')
         if self.refusal:
             self.text((20, 58, 500, 62), self.refusal)
             self.done = self.add_button((190, 134, 160, 32), 'Close')
@@ -122,7 +127,9 @@ class SpendTime(Panel):
         elif self.submenu == 'invitation':
             row = camp_social_invites.pending(self.invitation.actor, self.invitation.target, game)
             prompt = row['words'] if row else 'That invitation has already passed.'
-            self.add_choices(camp_social_invites.choices(row), 175, 62, self.entry_reason, intro=(
+            choices = camp_social_invites.choices(row)
+            top, step = (154, 58) if len(choices) > 5 else (175, 62)
+            self.add_choices(choices, top, step, self.entry_reason, intro=(
                 (20, 58, 500, 94), prompt))
         elif self.submenu == 'dates':
             self.add_choices(mate_time.options(game, self.invitation), 158, 62, self.entry_reason, intro=(
@@ -390,9 +397,10 @@ class SpendTime(Panel):
     def act(self, action):
         if not self.invitation.current(game, self.owner.the_cat):
             raise ValueError('The cat or week changed. Reopen Spend Time.')
-        refusal = spend_time.journey_refusal(game, self.invitation)
-        if refusal:
-            raise ValueError(refusal)
+        if action not in camp_social_invites.ACTIONS:
+            refusal = spend_time.journey_refusal(game, self.invitation)
+            if refusal:
+                raise ValueError(refusal)
         if action == 'visit':
             from .visit_records import open_session
 
@@ -550,6 +558,8 @@ class SpendTime(Panel):
             if self.gathering is not None:
                 return
         self.result = spend_time.commit(game, self.invitation, action)
+        if action in camp_social_invites.ACTIONS:
+            mark_request(self.owner, None)
 
     def dismiss(self):
         if self.active:
@@ -617,7 +627,9 @@ class SpendTime(Panel):
         return pair if pair and (min(one.moons, two.moons) >= 6 or child_pair(game, *pair)) else None
 
     def kit_pair(self):
-        return all(1 <= cat.moons < 6 for cat in (self.invitation.actor, self.invitation.target))
+        from wilder_worlds_core.services import rank
+        return all(1 <= cat.moons < 6 and rank(cat) == "kitten"
+                   for cat in (self.invitation.actor, self.invitation.target))
 
     def shared_reason(self, action):
         one, two = self.invitation.actor, self.invitation.target
@@ -667,6 +679,32 @@ def close(screen):
             setattr(screen, name, None)
 
 
+def mark_request(screen, action):
+    """Use the same alert as unread Events, anchored to the visible profile control."""
+    from scripts.game_structure import image_cache
+    from scripts.game_structure.screen_settings import MANAGER
+
+    elements = screen.profile_elements
+    mark = elements.get('ww_request_mark')
+    if action == 'Talk':
+        button = elements.get('compact_talk_menu') or elements.get('talk')
+    else:
+        button = elements.get('ww_spend') if action == 'Spend Time' else None
+    if button is None or not button.alive() or not button.visible:
+        if mark is not None:
+            elements.pop('ww_request_mark').kill()
+        return
+    if mark is None or not mark.alive():
+        rect = ui_scale(pygame.Rect(0, 0, 4, 18))
+        image = image_cache.load_image('resources/images/alert_mark.png')
+        mark = pygame_gui.elements.UIImage(rect, pygame.transform.scale(image, rect.size), manager=MANAGER)
+        elements['ww_request_mark'] = mark
+    mark.request_action = action
+    pos = (button.rect.centerx - mark.rect.width // 2, button.rect.top - mark.rect.height - 2)
+    if mark.rect.topleft != pos:
+        mark.set_position(pos)
+
+
 def add_entry(screen):
     if getattr(game, '_echoes_profile_context', None) is not None:
         from .family_names import reason, roles
@@ -696,14 +734,17 @@ def add_entry(screen):
             entry = button((465, 106, 122, 32), 'Spend Time', tooltip=tip)
             screen.profile_elements['ww_spend'] = entry
         screen._ww_spend_time_button = entry
+        action = None
         # Looking at a profile must not create relationships or use a turn.
         try:
             invitation = spend_time.Invitation(clan, clan.your_cat, target, spend_time.calendar(game))
-            blocked = camp_refusal(invitation)
+            # A later assignment can block an outing while both cats are still here.
+            action = camp_social_invites.response_button(camp_social_invites.pending(clan.your_cat, target, game))
+            blocked = '' if action == 'Spend Time' else camp_refusal(invitation)
             if not blocked and not invitation.region and (not target.in_camp or not clan.your_cat.in_camp):
                 blocked = "Spend Time is available when both cats are back at camp."
-            if not blocked and camp_social_invites.pending(clan.your_cat, target, game):
-                tip = "You have an invitation from this cat. Open Spend Time to answer."
+            if action == 'Spend Time':
+                tip = "Choose Spend Time to answer this cat’s invitation."
         except ValueError as error:
             blocked = str(error)
         if blocked:
@@ -711,6 +752,17 @@ def add_entry(screen):
         else:
             entry.enable()
         entry.set_tooltip(blocked or tip or "")
+        mark_request(screen, action)
+
+
+def open_request(screen, action):
+    row = camp_social_invites.pending(game.clan.your_cat, screen.the_cat, game)
+    if camp_social_invites.response_button(row) != action:
+        mark_request(screen, None)
+        return False
+    invitation = spend_time.Invitation.open(game, screen.the_cat)
+    screen._ww_spend_time_window = SpendTime(screen, invitation, submenu='invitation')
+    return True
 
 
 def open_shortcut(event):
@@ -773,6 +825,11 @@ def install(owner):
             if event.type == pygame.KEYDOWN and game_setting_get('keybinds'):
                 window.handle_key(event)
             return None
+        mark = screen.profile_elements.get('ww_request_mark')
+        talk = screen.profile_elements.get('talk')
+        if (mark is not None and mark.request_action == 'Talk' and talk is not None and talk.visible
+                and event.type == pygame_gui.UI_BUTTON_START_PRESS and event.ui_element is talk):
+            return open_request(screen, 'Talk')
         entry = getattr(screen, '_ww_spend_time_button', None)
         if (entry is not None and entry.is_enabled and entry.visible
                 and ((event.type == pygame_gui.UI_BUTTON_START_PRESS and event.ui_element is entry)
@@ -785,7 +842,9 @@ def install(owner):
             except ValueError:
 
                 return None
-            screen._ww_spend_time_window = SpendTime(screen, invitation)
+            row = camp_social_invites.pending(invitation.actor, invitation.target, game)
+            menu = 'invitation' if camp_social_invites.response_button(row) == 'Spend Time' else None
+            screen._ww_spend_time_window = SpendTime(screen, invitation, submenu=menu)
             return None
         return native_handle(screen, event)
 

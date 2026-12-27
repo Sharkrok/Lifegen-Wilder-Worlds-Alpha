@@ -1,4 +1,20 @@
 RANK_SCENES = {
+    "apprentice.general15": (
+        "42551079c3478cffe7cd337917937cabdcec4456903e65ccea0f7d4a2b2099fe", "camp",
+        "You’re up before r_c:0 for once. You’re halfway through a long, loud stretch beside your mentor’s nest when a whisker twitches. “All right, all right. I’m awake.”",
+    ),
+    "apprentice.general21": (
+        "3010ffbe6240da2d114dccf50799a1da70be4891983a987196c5abb22601eb37", "camp",
+        "You and r_c:0 watch the dawn patrol leave. “How far do you think they’ve gone?” you ask. “About three tail-lengths,” r_c:1 calls back.",
+    ),
+    "apprentice.assertive42": (
+        "ab64b3e3d0f2f0caaeb058e6a35111944e73fbbc790cef7ee561f91aab84862a", "camp",
+        "“Bet I can get past you.” You feint left, dart right and tumble over r_c:0 in a heap. “Does that count?” you ask through a mouthful of fur.",
+    ),
+    "medicine cat apprentice.unlawful29": (
+        "fcb5053fa50cf36cd0301f059c477e623d2bfa8e6f06ff57f617cadff57374a6", "camp",
+        "You wake in the dark, certain you’ve left a bundle of herbs outside. You’re at the den entrance before you remember tucking it behind the cobwebs.",
+    ),
     "apprentice.general2": (
         "d9c8f4d6f6729e6702fc537bfdf6c7b1d90bc53ba5a9bfe4d69c52111033913d", "hunt",
         "“First one to catch something wins,” you whisper to r_c:0. “Wins what?” You hadn’t thought that far ahead.",
