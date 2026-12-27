@@ -612,6 +612,34 @@ def _outdoor_fields(raw):
     return accepted
 
 
+def _weekly_prompt_record(raw):
+    prompt = raw.get("ww_weekly_prompt")
+    if not isinstance(prompt, dict) or set(prompt) != {"actor", "tick", "action", "recap"}:
+        return False
+    if (type(prompt["tick"]) is not int or prompt["tick"] < 0
+            or not isinstance(prompt["recap"], str) or not prompt["recap"].strip()
+            or not isinstance(prompt["action"], str) or not _participants(raw)):
+        return False
+    cats = raw["cats_involved"]
+    if prompt["actor"] not in cats:
+        return False
+    action = prompt["action"]
+    kinds = raw.get("types")
+    if action == "moonplace":
+        return kinds == ["health"] and len(cats) == 1
+    if action == "circle" or (action.startswith("visit:") and action[6:].strip()):
+        return kinds == ["misc"] and len(cats) == 1
+    if len(cats) != 2:
+        return False
+    if action.startswith("family:") and action[7:].strip():
+        return kinds == ["relation", "misc"]
+    if prompt["actor"] != cats[0]:
+        return False
+    if action == "sneak":
+        return kinds == ["relation"]
+    return action == "camp-invite|" + cats[1] and kinds == ["misc", "relation"]
+
+
 def review_for_game(game):
 
     runtime = getattr(game, "_wilder_worlds_runtime", None)
@@ -636,6 +664,15 @@ def review_for_game(game):
             accepted.add("ww_player_ceremony")
         origin = raw.get(ORIGIN)
         kinds = raw.get("types")
+        if _weekly_prompt_record(raw):
+            accepted.add("ww_weekly_prompt")
+        # A personal recap can describe two other cats without listing the
+        # observer as one of the participants in their conversation.
+        if (kinds == ["relation"] and _participants(raw) and len(raw["cats_involved"]) == 2
+                and valid_origin(origin) and raw.get("cat_dict") == {}
+                and isinstance(raw.get(VIEWPOINT), str) and raw[VIEWPOINT].strip()
+                and isinstance(raw.get("text"), str) and raw["text"].strip()):
+            accepted.add(VIEWPOINT)
         if (_participants(raw) and valid_origin(origin) and isinstance(kinds, list) and "health" in kinds
                 and "birth_death" not in kinds
                 and valid_public_injuries(raw.get(PUBLIC_INJURIES), raw["cats_involved"], origin["groups"])):
