@@ -158,7 +158,7 @@ def handle(owner, event):
         if queued:
             button.set_tooltip("Mate / Kits · You’re already planning to ask when you meet.")
         elif result.get("outcome") == "planned":
-            button.set_tooltip("Mate / Kits · You’ve already chosen to try for kits this moon.")
+            button.set_tooltip("Mate / Kits · You’ve already asked this cat this week.")
         else:
             button.set_tooltip("You’ve already invited this cat this week.")
     except ValueError as error:

@@ -1,15 +1,17 @@
 from copy import deepcopy
 import random
 
-from .hearing_jurisdiction import current_group
-from .services import history_beginning
-from .young_parenthood import tick, present, adjust, record
+from .hearing_jurisdiction import current_group, member
+from .services import history_beginning, physically_in_camp
+from .young_parenthood import tick, adjust, record
 
 KEY = "ww_partner_kits"
 
 
 def state(cat):
-    return history_beginning(cat).setdefault(KEY, dict(attempts={}, intent=None))
+    value = history_beginning(cat).setdefault(KEY, {})
+    value.setdefault("attempts", {})
+    return value
 
 
 def direct(first, second):
@@ -92,6 +94,24 @@ def cross_request(first, second, game, *, commit=False):
     return callback(first, second, game, commit=commit) if callback else None
 
 
+def invitation_block(game, cat, group):
+    you = cat is game.clan.your_cat
+    if not member(cat, group):
+        return "You need to be in the same Clan to ask here."
+    if cat.status.is_lost(group) or not physically_in_camp(game, cat):
+        return "Return to camp first." if you else f"Wait for {cat.name} to return to camp."
+    if cat.status.is_shunned(group):
+        return "You’re being shunned." if you else f"The Clan is shunning {cat.name}."
+    from .medical_care import contagious
+    if contagious(cat):
+        return "You’re in isolation." if you else f"{cat.name} is in isolation."
+    if cat.not_working():
+        if cat.illnesses or cat.injuries:
+            return "You need time to recover." if you else f"{cat.name} needs time to recover."
+        return "You can’t resume your duties yet." if you else f"{cat.name} can’t resume normal duties yet."
+    return ""
+
+
 def reason(first, second, game, pregnancy, settings):
     if (
         first is None
@@ -101,15 +121,19 @@ def reason(first, second, game, pregnancy, settings):
     ):
         return "Both cats must be at least fourteen moons old."
     invitation = cross_request(first, second, game)
+    value = (first.history.beginning or {}).get(KEY, {})
+    receipt = value.get("attempts", {}).get(second.ID, {})
+    old = value.get("intent")
+    if receipt.get("tick") == tick(game) or (
+            isinstance(old, dict) and old.get("created_tick") == tick(game)
+            and old.get("partner") == second.ID):
+        return f"You’ve already asked {second.name} about kits this week."
     if invitation is not None:
         return invitation
     group = current_group(first, game.clan)
-    if (
-        group is None
-        or not present(game, first, group)
-        or not present(game, second, group)
-    ):
-        return "Both cats must be available in the same camp."
+    for cat in (first, second):
+        if blocked := invitation_block(game, cat, group):
+            return blocked
     if not (
         first.is_dateable(second, age_restriction=False)
         and second.is_dateable(first, age_restriction=False)
@@ -118,8 +142,6 @@ def reason(first, second, game, pregnancy, settings):
     if any(cat.ID in game.clan.pregnancy_data for cat in (first, second)):
         return "One of these cats is already expecting kits."
     if direct(first, second):
-        if active_intent(game):
-            return "You have already chosen to try for kits."
         single, allow_affair = settings("single parentage"), settings("affair")
     else:
         if affair(first, second) and not settings("affair"):
@@ -138,16 +160,12 @@ def reason(first, second, game, pregnancy, settings):
             first, second
         ):
             return "This cat has not agreed to an affair with you."
-        if (first.history.beginning or {}).get(KEY, {}).get("attempts", {}).get(
-            second.ID, {}
-        ).get("tick") == tick(game):
-            return "You have already invited this cat this week."
         single, allow_affair = False, True
     for cat in (first, second):
         if getattr(cat, "no_kits", False):
-            return "Kits are turned off for one of you. Check Cat Settings."
+            return f"Kits are turned off for {cat.name}. Check Cat Settings on that profile."
         if getattr(cat, "birth_cooldown", 0) > 0 or "recovering from birth" in getattr(cat, "injuries", {}):
-            return "One of you needs more time to recover after having kits."
+            return f"{cat.name} needs more time to recover after having kits."
     if not pregnancy.check_if_can_have_kits(first, single, True, allow_affair):
         return "You cannot try for kits at the moment."
     allowed, adopted = pregnancy.check_second_parent(
@@ -184,6 +202,12 @@ def acceptance(second, first):
         "strict",
     ):
         chance -= 0.15
+    if trait in ("strict", "righteous", "responsible", "loyal"):
+        from .family_reputation import reputation
+
+        history = reputation(first)
+        if history["partners"] > 1:
+            chance = max(.05, chance - min(.18, .03 * history["score"]))
     return chance, bond, trait
 
 
@@ -208,32 +232,11 @@ def refusal(first, second, bond, trait, severe):
     return f"{second.name} refuses {first.name}’s invitation. " + reply
 
 
-def fertility(first, second, pregnancy, game, rng):
-    mother = (
-        first
-        if first.gender == "female"
-        else second
-        if second.gender == "female"
-        else first
-    )
-    father = second if mother is first else first
-    inverse = max(
-        1,
-        int(
-            pregnancy.get_balanced_kit_chance(
-                mother, father, affair(first, second), game.clan
-            )
-        ),
-    )
-    rolled = rng.randint(1, inverse) == 1
-    before = set(game.clan.pregnancy_data)
-    if rolled:
-        pregnancy.handle_zero_moon_pregnant(mother, father, game.clan)
-    return dict(
-        inverse_chance=inverse,
-        conception_roll=rolled,
-        pregnancy_created=bool(set(game.clan.pregnancy_data) - before),
-    )
+def plan_invitation(first, second, game):
+    from . import weekly_litters
+
+    weekly_litters.add(first, second, game, "invitation")
+    return dict(planned_week=tick(game))
 
 
 def note_affair(game, first, second, discovered):
@@ -317,7 +320,7 @@ def local_affair(first, second, game, pregnancy, rng):
         )
     note_affair(game, first, second, not success)
     if success:
-        result = fertility(first, second, pregnancy, game, rng)
+        result = plan_invitation(first, second, game)
         return (
             f"You and {second.name} slip back into camp separately. No one seems to have missed you.",
             result,
@@ -358,24 +361,21 @@ def attempt(
     if blocked:
         raise ValueError(blocked)
     if cross_request(first, second, game, commit=True) is not None:
+        state(first)["attempts"][second.ID] = dict(tick=tick(game), outcome="queued")
         switch_set_value(Switch.saved_clan, False)
         return dict(outcome="queued", text=f"Next time you see {second.name}, you can ask about having kits together.")
     value = state(first)
     if direct(first, second):
-        value["intent"] = dict(
-            partner=second.ID,
-            group=current_group(first, game.clan),
-            created_tick=tick(game),
-            due_tick=(tick(game) // 4 + 1) * 4,
-            resolved=False,
-        )
-        switch_set_value(Switch.have_kits, True)
+        from . import weekly_litters
+
+        weekly_litters.add(first, second, game, "mate")
+        value["attempts"][second.ID] = dict(tick=tick(game), outcome="planned")
+        old = value.get("intent")
+        if isinstance(old, dict) and old.get("partner") == second.ID:
+            old["resolved"] = True
         switch_set_value(Switch.saved_clan, False)
-        return dict(
-            outcome="planned",
-            text=f"You and {second.name} have chosen to try for kits at the next moon. "
-            "You’re more likely to have kits together, but it may take more than one try.",
-        )
+        return dict(outcome="planned",
+                    text=f"You and {second.name} agree to try for kits this week.")
     from . import affair_replies
 
     speech_context = affair_replies.context(first, second, game)
@@ -442,7 +442,7 @@ def attempt(
         receipt.update(
             outcome="accepted",
             changes=changes,
-            **fertility(first, second, pregnancy, game, rng),
+            **plan_invitation(first, second, game),
         )
         game.cur_events_list.append(
             Single_Event(text, ["relation"], [first.ID, second.ID])
@@ -473,6 +473,9 @@ def fertility_chance(native, first, second, is_affair, clan, game):
         switch_set_value,
     )
 
+    from . import weekly_litters
+
+    pending = weekly_litters.participating(game, first, second)
     refresh_intent(game)
     old = switch_get_value(Switch.have_kits)
     current = active_intent(game)
@@ -480,8 +483,12 @@ def fertility_chance(native, first, second, is_affair, clan, game):
         planned = {game.clan.your_cat.ID, current[1].ID}
         pair = {cat.ID for cat in (first, second) if cat is not None}
         switch_set_value(Switch.have_kits, pair == planned)
+    if pending is not None:
+        switch_set_value(Switch.have_kits, pending == "mate")
     try:
-        return native(first, second, is_affair, clan)
+        inverse = native(first, second, is_affair, clan)
+        weekly_litters.monthly_pair(game, first, second, inverse)
+        return inverse
     finally:
         switch_set_value(Switch.have_kits, old)
 

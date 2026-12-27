@@ -203,7 +203,8 @@ def decide(
 
 
 class ParentageWindow(QPRWindow):
-    def __init__(self, target, *, resume=None):
+    def __init__(self, target, *, resume=None, gathering_partner=None):
+        self.gathering_partner = gathering_partner
         self.index = resume.get("case_index", 0) if resume else 0
         self.case = None
         from scripts.cat.cats import Cat
@@ -213,7 +214,9 @@ class ParentageWindow(QPRWindow):
 
         self.reply_to = resume.get("reply_to") if resume else None
         talking = aside(target, Cat, game) or self.reply_to
-        self.compact = bool(talking or next(questions(target, Cat, game), None)) and not known_cases(target, Cat, game)
+        self.compact = gathering_partner is not None or (
+            bool(talking or next(questions(target, Cat, game), None)) and not known_cases(target, Cat, game)
+        )
         self.shift = (70 if talking else 160) if self.compact else 0
         rect = (100, 50 + self.shift // 2, 600, 590 - self.shift)
         self.open_window(target, rect, "Family secrets", resume=resume)
@@ -251,12 +254,21 @@ class ParentageWindow(QPRWindow):
         lines = []
         try:
             from .cross_clan_pregnancy import questions
-            cases = known_cases(self.actor, Cat, game)
-            pending = list(questions(self.actor, Cat, game))
+            from .family_plans import aside, gathering_aside
+
+            if self.gathering_partner is not None:
+                # Never open unrelated family records on another cat's Gathering profile.
+                cases, pending = [], []
+                self.aside = deepcopy(gathering_aside(self.actor, self.gathering_partner, Cat, game))
+                if not self.aside and not self.reply_to and not self.message:
+                    self.close()
+                    return
+            else:
+                cases = known_cases(self.actor, Cat, game)
+                pending = list(questions(self.actor, Cat, game))
+                self.aside = deepcopy(aside(self.actor, Cat, game))
             count = len(cases) + len(pending)
             self.index %= max(1, count)
-            from .family_plans import aside
-            self.aside = deepcopy(aside(self.actor, Cat, game))
             if self.aside:
                 page = self.aside["page"]
                 other = Cat.all_cats[self.aside["partner"]]

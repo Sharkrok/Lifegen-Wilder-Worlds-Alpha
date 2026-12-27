@@ -29,6 +29,10 @@ def install(owner,game):
     @wraps(original)
     def conceive(cat,other_cat=None,clan=None):
         clan=game.clan if clan is None else clan
+        from wilder_worlds_core import weekly_litters
+
+        if clan is game.clan and weekly_litters.defer_monthly(game, cat, other_cat):
+            return
         before=set(clan.pregnancy_data)
         result=original(cat,other_cat,clan)
         if enabled(game):
@@ -51,7 +55,11 @@ def install(owner,game):
 
 def advance(game,owner,cats):
     if not enabled(game):raise ValueError('Weekly health must be enabled first')
-    current=tick(game);planned=[]
+    current=tick(game)
+    from wilder_worlds_core import weekly_litters
+
+    weekly_litters.resolve(game, owner, cats)
+    planned = []
     for identifier,row in game.clan.pregnancy_data.items():
         value=state(row,current)
         if current-value['last_tick']>1:raise ValueError('Gestation skipped a weekly step')
@@ -71,4 +79,12 @@ def advance(game,owner,cats):
             if injury and HEALTH_KEY in injury:
                 meta=metadata(injury);course=Recovery.load(meta['recovery'])
                 meta['recovery']=replace(course,severity=injury['severity']).encode()
-        if elapsed>=9:owner.handle_two_moon_pregnant(cat,game.clan)
+        if elapsed >= 9:
+            if "ww_unconfirmed_visit" in row:
+                row["ww_private_visit_family"] = row.pop("ww_unconfirmed_visit")
+            before = set(cats)
+            owner.handle_two_moon_pregnant(cat, game.clan)
+            if row.get("second_parent") and identifier not in game.clan.pregnancy_data:
+                from wilder_worlds_core.family_reputation import birth
+
+                birth(game, cats, cat, row, [kit for key, kit in cats.items() if key not in before])

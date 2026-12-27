@@ -144,8 +144,8 @@ class AffairScreen(Screens):
             _ww_week_reward_apply(game, game.clan.your_cat.relationships.get(affair_cat.ID), 'romance', randint(affair_relationship_chance_lb, affair_relationship_chance_ub))
             ceremony_txt = self.adjust_txt(choice(self.mu_txt['success']), affair_cat)
             game.cur_events_list.insert(0, _ww_clan_notice(Single_Event(ceremony_txt, ['relation', 'misc'], [game.clan.your_cat.ID, affair_cat.ID]), game, game.clan.your_cat.status.group_ID))
-            if randint(1, constants.CONFIG['lifegen']['gen']['affair_success_pregnancy_chance']) == 1:
-                Pregnancy_Events.handle_zero_moon_pregnant(game.clan.your_cat, affair_cat, game.clan)
+            from wilder_worlds_core.weekly_litters import add
+            add(game.clan.your_cat, affair_cat, game, 'affair', inverse=constants.CONFIG['lifegen']['gen']['affair_success_pregnancy_chance'])
         else:
             ceremony_txt = self.adjust_txt(choice(self.mu_txt['fail']), affair_cat)
             game.cur_events_list.insert(0, _ww_clan_notice(Single_Event(ceremony_txt, ['relation', 'misc'], [game.clan.your_cat.ID, affair_cat.ID]), game, game.clan.your_cat.status.group_ID))

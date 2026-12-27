@@ -62,7 +62,8 @@ def allowed(first, second, clan):
     )
 
 
-def conceive(pair, first, second, owner, game, rng, *, courtship_attempt=False):
+def conceive(pair, first, second, owner, game, rng, *, courtship_attempt=False,
+             selected=False, uncertain=False):
 
     from scripts.events_module.relationship.pregnancy_events import (
         Pregnancy_Events as pregnancy,
@@ -101,7 +102,7 @@ def conceive(pair, first, second, owner, game, rng, *, courtship_attempt=False):
         return False
     if any(cat.ID in game.clan.pregnancy_data for cat in (first, second)):
         return False
-    if _draw(rng) >= 0.06:
+    if not selected and _draw(rng) >= 0.06:
         return False
     mother = first if first.gender == "female" else second
     father = second if mother is first else first
@@ -145,6 +146,8 @@ def conceive(pair, first, second, owner, game, rng, *, courtship_attempt=False):
     if not label.endswith("Clan"):
         label += "Clan"
 
+    if uncertain:
+        return True
     _record(
         [mother, father],
         game.clan.age,
@@ -165,7 +168,8 @@ def conceive(pair, first, second, owner, game, rng, *, courtship_attempt=False):
 VISIT = "ww_private_visit_family"
 
 
-def private_visit(pair, actor, partner, owner, game, rng, *, courtship_attempt=False):
+def private_visit(pair, actor, partner, owner, game, rng, *, courtship_attempt=False,
+                  selected=False, uncertain=False):
     """Only the final romantic reply calls this, inside the meeting transaction."""
     kind = pair.get("ww_meeting_kind")
     if courtship_attempt:
@@ -182,8 +186,15 @@ def private_visit(pair, actor, partner, owner, game, rng, *, courtship_attempt=F
         if not (actor.ID in partner.mate and partner.ID in actor.mate):
             return False
         pair = dict(pair, stage="secret_mates")
+    if (not selected and getattr(game, "_ww_weekly_health_enabled", False)
+            and not any(cat.ID in game.clan.pregnancy_data for cat in (actor, partner))):
+        from wilder_worlds_core.weekly_litters import add
+
+        add(actor, partner, game, "courtship" if courtship_attempt else "visit")
+        return False
     start = len(game.cur_events_list)
-    if not conceive(pair, actor, partner, owner, game, rng, courtship_attempt=courtship_attempt):
+    if not conceive(pair, actor, partner, owner, game, rng, courtship_attempt=courtship_attempt,
+                    selected=selected, uncertain=uncertain):
         return False
     from .native import tick
 
@@ -204,7 +215,7 @@ def private_visit(pair, actor, partner, owner, game, rng, *, courtship_attempt=F
             if (getattr(event, "cat_dict", {}).get("m_c") is mother
                     and "birth_death" in event.types):
                 event.text = " ".join([
-                    "You’re expecting kits. For a heartbeat, you forget there’s a border between you and the one cat you want to tell.",
+                    "You’re expecting kits." if uncertain else "You’re expecting kits. For a heartbeat, you forget there’s a border between you and the one cat you want to tell.",
                     *(item["text"] for item in reactions),
                 ])
     row[VISIT] = dict(mother=mother.ID, actor=actor.ID, partner=partner.ID, onset=tick(game), answer="")

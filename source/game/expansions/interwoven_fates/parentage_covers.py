@@ -366,7 +366,8 @@ def discover(plan, owner, game, rng):
         f"{records.name(mother)} and {records.name(father)} are the parents."
     )
     if witness is game.clan.your_cat:
-        text += " Open Family secrets on your profile to decide who to tell."
+        text += (" To decide who to tell, open Relations on your own profile "
+                 "and choose Family secrets under Bonds & family.")
     records.emit(
         owner,
         game,

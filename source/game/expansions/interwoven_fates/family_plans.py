@@ -658,7 +658,8 @@ def finish(actor, mate, game):
         "quiet": "You promised to keep their parentage secret.",
     }.get(story.get("promise"), "You haven’t agreed on what to tell the Clans.")
     story["prompt"] += " What will you do?"
-    notify(game, actor, "You can decide what to tell your Clan in Family secrets.", story, "decide")
+    notify(game, actor, ("To decide what to tell your Clan, open Relations on your own profile "
+                         "and choose Family secrets under Bonds & family."), story, "decide")
 
 
 def consequence(story, actor, mate, choice, game):
@@ -759,8 +760,12 @@ def external(actor, mate, game, owner, venue):
         return False
     book(actor, write=True)["aside"] = dict(week=now, partner=mate.ID, page=page, venue=venue,
                                            context=aside_context(actor, mate, game))
-    notify(game, actor, f"You have a moment alone with {mate.name}. Open Family secrets on your profile before the week ends.",
-           dict(partner=mate.ID, onset=now), venue)
+    if venue == "Gathering":
+        note = f"You found a moment alone with {mate.name} at the Gathering."
+    else:
+        note = (f"You have a moment alone with {mate.name}. Before the week ends, open Relations "
+                "on your own profile and choose Family secrets under Bonds & family.")
+    notify(game, actor, note, dict(partner=mate.ID, onset=now), venue)
     return True
 
 
@@ -782,6 +787,13 @@ def aside(actor, owner, game):
     if "context" in saved and saved["context"] != aside_context(actor, mate, game):
         return None
     return saved
+
+
+def gathering_aside(actor, partner, owner, game):
+    saved = aside(actor, owner, game)
+    if saved and saved["venue"] == "Gathering" and owner.all_cats.get(saved["partner"]) is partner:
+        return saved
+    return None
 
 
 def respond(actor, owner, game, expected, choice):
