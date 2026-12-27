@@ -364,7 +364,7 @@ def _one_moon_impl():
         _ww_gathering_after_turn(game)
     # Clear all the loaded event dicts.
     # autosave
-    if not _ww_week_processing(game) and (get_clan_setting('autosave') and game.clan.age % 5 == 0):
+    if not _ww_week_processing(game) and (get_clan_setting('autosave') and _ww_autosave_due(game.clan.age)):
         try:
             save_cats(switch_get_value(Switch.clan_name), Cat, game)
             game.clan.save_clan()
@@ -2721,6 +2721,8 @@ def handle_outbreaks(cat):
             continue
         chance = cat.illnesses[illness]['infectiousness']
         chance += len(meds) * 7
+        if _ww_isolated(cat) and cat.in_camp:
+            chance *= 3
         if illness == 'fleas':
             chance = _ww_flea_outbreak_rate(game, cat, chance)
             if not chance:
@@ -3067,3 +3069,7 @@ from integration.quarter_moon.exposure import outbreak_rate as _ww_flea_outbreak
 # check if the Clan has sufficient med cats
 # early return if the ratio of apps would be too high
 # check if the medicine cats are old
+
+from wilder_worlds_core.play_options import autosave_due as _ww_autosave_due
+
+from wilder_worlds_core.medical_care import contagious as _ww_isolated

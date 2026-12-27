@@ -9,12 +9,14 @@ def register(display):
 
     from .clan_colors import ENABLED
 
+    display["clan"].setdefault("other", {}).setdefault(AUTOSAVE_PERIOD, list(AUTOSAVE_LABELS))
+
     general = display["clan"]["general"]
     general.setdefault(HOVER_NAMES, False)
-    i18n.add_translation("settings." + HOVER_NAMES, "Hover Names at Gatherings", locale="en")
+    i18n.add_translation("settings." + HOVER_NAMES, "Hover Names", locale="en")
     i18n.add_translation(
         "settings." + HOVER_NAMES + "_tooltip",
-        "Hover over a cat at Fourtrees to see their name and ID.",
+        "Show names and IDs above cats’ thoughts in camp and at Gatherings. Turn off to see just their thoughts.",
         locale="en",
     )
     general.setdefault("broader clan news", False)
@@ -90,6 +92,72 @@ def register(display):
     )
 
 
+AUTOSAVE_PERIOD = "autosave weeks"
+AUTOSAVE_LABELS = {4: "Every 4 weeks", 8: "Every 8 weeks", 20: "Every 5 moons"}
+
+
+def autosave_period(value):
+    return value if type(value) is int and value in AUTOSAVE_LABELS else 4
+
+
+def autosave_due(moon):
+    from scripts.clan_package.settings import get_clan_setting
+    from integration.quarter_moon.clock import WEEKS_PER_MOON
+
+    return moon * WEEKS_PER_MOON % autosave_period(get_clan_setting(AUTOSAVE_PERIOD)) == 0
+
+
+def install_autosave(screen_type):
+    import pygame_gui
+    from scripts.clan_package.settings import get_clan_setting, switch_clan_setting
+    from scripts.ui.scale import ui_scale_value
+    from .feature_ui import button
+
+    refresh = screen_type.refresh_checkboxes
+    handle = screen_type.handle_event
+
+    def caption():
+        return AUTOSAVE_LABELS[autosave_period(get_clan_setting(AUTOSAVE_PERIOD))]
+
+    def draw(screen):
+        refresh(screen)
+        if "autosave" not in screen.checkboxes:
+            return
+        label = screen.checkboxes_text["autosave"]
+        label.set_text("Autosave")
+        label.set_dimensions((ui_scale_value(150), label.relative_rect.height))
+        screen.checkboxes["autosave"].set_tooltip("Save automatically at the chosen interval.")
+        control = button(
+            screen.checkboxes_text["container_" + screen.sub_menu],
+            (397, 0, 208, 32), caption(), enabled=get_clan_setting("autosave"),
+            tooltip="Click to switch between 4 weeks, 8 weeks and 5 moons.",
+        )
+        control.set_relative_position((ui_scale_value(397), label.relative_rect.y + ui_scale_value(3)))
+        screen.checkboxes_text[AUTOSAVE_PERIOD] = control
+
+    def respond(screen, event):
+        control = screen.checkboxes_text.get(AUTOSAVE_PERIOD)
+        if (control is not None and event.type == pygame_gui.UI_BUTTON_START_PRESS
+                and event.ui_element is control):
+            if get_clan_setting("autosave"):
+                switch_clan_setting(AUTOSAVE_PERIOD)
+                control.set_text(caption())
+                screen.settings_changed = True
+            return
+        result = handle(screen, event)
+        if event.type == pygame_gui.UI_BUTTON_START_PRESS:
+            control = screen.checkboxes_text.get(AUTOSAVE_PERIOD)
+            if control is not None:
+                if get_clan_setting("autosave"):
+                    control.enable()
+                else:
+                    control.disable()
+        return result
+
+    screen_type.refresh_checkboxes = draw
+    screen_type.handle_event = respond
+
+
 def auto_train():
     return _enabled(AUTO_TRAIN)
 
@@ -104,6 +172,19 @@ def _enabled(setting):
     except ImportError:
         return False
     return get_clan_setting(setting, default=False) is True
+
+
+def sprite_tip(cat, thought, *, names=None):
+    """Keep the original Clan preference so existing saves need no migration."""
+    from html import escape
+
+    if names is None:
+        names = _enabled(HOVER_NAMES)
+    words = str(thought or "").strip()
+    if not names:
+        return words or None
+    title = f"<b>{escape(str(cat.name))}</b> (ID {escape(str(cat.ID))})"
+    return title + "<br>" + words if words else title
 
 
 def queens():

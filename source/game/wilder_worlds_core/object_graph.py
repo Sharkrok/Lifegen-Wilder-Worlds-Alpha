@@ -33,6 +33,22 @@ class Graph:
         for key, value in beginning.items():
             if key == "brook_life_events" and isinstance(value, list):
                 self.shallow(value)
+            elif key == "brook_gatherings" and isinstance(value, dict):
+                # Patrols publish new evidence by replacing the list. The
+                # current Gathering and pending news can still change in place.
+                self.shallow(value)
+                for field, records in value.items():
+                    if field in ("patrol_reports", "reports") and type(records) is list:
+                        self.shallow(records)
+                        if field == "reports" and records:
+                            self.visit(records[-1])
+                    else:
+                        self.visit(records)
+            elif key == "ww_known_deaths" and type(value) is dict:
+                self.shallow(value)  # Each learned death adds a new receipt.
+            elif key == "ww_contact_baseline" and type(value) is dict and value.keys() == {"prior"}:
+                self.shallow(value)
+                self.shallow(value["prior"])  # First impressions are set once.
             elif (key in ("brook_pois", "ww_residence_maps", "brook_personal_knowledge")
                   and isinstance(value, dict) and value.get("version") == 1):
                 self.shallow(value)

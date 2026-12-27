@@ -46,7 +46,8 @@ def save_cats(clanname, cat_class: Type['Cat'], game: 'Game'):
         save_faded_cats(clanname, cat_class, game)
         clan_cats = []
         from wilder_worlds_core.save_transaction import cat_files
-        written_histories = []
+        history_dir.mkdir(exist_ok=True)
+        cold_histories = [cat for cat in cat_class.all_cats.values() if cat._history is None]
         with cat_files(safe_save, ujson.dumps, relationships_dir) as save_file:
             for inter_cat in cat_class.all_cats.values():
                 cat_data = inter_cat.get_save_dict()
@@ -54,10 +55,10 @@ def save_cats(clanname, cat_class: Type['Cat'], game: 'Game'):
                 inter_cat.save_condition()
                 if inter_cat.history:
                     inter_cat.save_history(history_dir, save_file=save_file)
-                    written_histories.append(inter_cat)
+                    # Keep the active history through the save.
                 inter_cat.save_relationship_of_cat(relationships_dir, save_file=save_file)
         # Fades cat and saves them, if needed
-        for actor in written_histories:
+        for actor in cold_histories:
             # after saving, dump the history info
             actor.history = None
         safe_save(f'{get_save_dir()}/{clanname}/clan_cats.json', clan_cats)

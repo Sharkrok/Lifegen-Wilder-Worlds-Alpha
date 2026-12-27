@@ -108,6 +108,13 @@ def scopes(values):
     return result
 
 
+def _inventory_files(scope, root, directory, names, batch):
+    for name in names:
+        relative = (directory / name).relative_to(root).as_posix()
+        path = checked(root, relative)
+        batch.append(dict(scope=scope, relative=relative, sha256=digest(path)))
+
+
 def inventory(values):
     def unreadable(error):
         # A skipped folder would look like a deletion during rollback.
@@ -128,18 +135,24 @@ def inventory(values):
         if not root.is_dir():
             raise ValueError("Expected a save directory")
         for current, directories, files in os.walk(root, onerror=unreadable, followlinks=False):
-            for name in directories + files:
-                path = Path(current) / name
-                checked(root, path.relative_to(root).as_posix())
-            for name in sorted(files):
-                path = Path(current) / name
-                result.append(
-                    dict(
-                        scope=scope["name"],
-                        relative=path.relative_to(root).as_posix(),
-                        sha256=digest(path),
-                    )
-                )
+            directory = Path(current)
+            # Validate every directory before allowing the walk to descend.
+            for name in directories:
+                checked(root, (directory / name).relative_to(root).as_posix())
+            if len(files) < 48:
+                _inventory_files(scope["name"], root, directory, files, result)
+                continue
+            # Keep the three independent reads of the save. Parallelise only
+            # within this directory, with a private result list for each job.
+            batches = []
+            with file_batch(workers=4) as schedule:
+                for start in range(0, len(files), 16):
+                    batch = []
+                    batches.append(batch)
+                    schedule(_inventory_files, scope["name"], root, directory,
+                             files[start:start + 16], batch)
+            for batch in batches:
+                result.extend(batch)
     return sorted(result, key=lambda row: (row["scope"], row["relative"]))
 
 
@@ -186,7 +199,8 @@ def _pump_window():
 
 
 @contextmanager
-def file_batch():
+def file_batch(*, workers=12, consume=None):
+    """Run bounded file jobs and consume results in order on the caller's thread."""
     from concurrent.futures import ThreadPoolExecutor, wait
     from collections import deque
 
@@ -199,7 +213,9 @@ def file_batch():
             wait((job,), timeout=0.08)
             if not job.done():
                 _pump_window()
-        job.result()
+        result = job.result()
+        if consume is not None:
+            consume(result)
 
     def schedule(callback, *args):
         if len(pending) >= 24:
@@ -208,7 +224,7 @@ def file_batch():
 
     # All disk writes must stop before the surrounding transaction can
     # compare files or put the original save back after an error.
-    with ThreadPoolExecutor(max_workers=12, thread_name_prefix="ClanSave") as pool:
+    with ThreadPoolExecutor(max_workers=workers, thread_name_prefix="ClanSave") as pool:
         try:
             yield schedule
             while pending:
@@ -287,14 +303,30 @@ def locked(parent):
 def _save_snapshot(folder, values, rows):
     from zipfile import ZipFile
 
+    # Only the caller writes to the archive. Keep at most 24 small reads
+    # in flight and stream larger files, including unrecognized save data.
+    limit = 256 * 1024
+
+    def read_entry(index, row):
+        source = io_path(source_path(values, row))
+        with source.open("rb") as handle:
+            payload = handle.read(limit + 1)
+        return str(index), source, payload if len(payload) <= limit else None
+
+    def append_entry(entry):
+        name, source, payload = entry
+        if payload is None:
+            archive.write(source, name)
+        else:
+            archive.writestr(name, payload)
+
     # Manual saves discard the backup on success. One uncompressed file
     # lets the disk commit the whole snapshot in a single flush.
     path = io_path(checked(folder, "snapshot.zip"))
     with path.open("xb") as stream:
-        with ZipFile(stream, "w") as archive:
+        with ZipFile(stream, "w") as archive, file_batch(workers=4, consume=append_entry) as schedule:
             for index, row in enumerate(rows):
-                _pump_window()
-                archive.write(io_path(source_path(values, row)), str(index))
+                schedule(read_entry, index, row)
         stream.flush()
         os.fsync(stream.fileno())
     with ZipFile(path) as archive:

@@ -379,3 +379,6 @@ def clan_totals():
         elif cat.status.rank.is_baby():
             kits += 1
     return {'living': str(living_cats), 'starclan': str(starclan), 'darkforest': str(df), 'unknownresidence': str(ur), 'medcats': str(med_cats), 'medcatapps': str(med_cat_apprentices), 'warriors': str(warriors), 'apps': str(warrior_apprentices), 'mediators': str(mediators), 'mediatorapps': str(mediator_apprentices), 'elders': str(elders), 'queens': str(queens), 'queensapps': str(queens_apprentices), 'kits': str(kits), 'faded': str(faded_cats)}
+
+from wilder_worlds_core.play_options import install_autosave
+install_autosave(ClanSettingsScreen)
