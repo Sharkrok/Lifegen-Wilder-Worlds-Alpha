@@ -270,7 +270,7 @@ def one_week(game, events, monthly):
         from wilder_worlds_core.den_life import weekly_news
 
         weekly_news(Cat, game)
-        if following.week == 0 and _ww_autosave_due(following.moon):
+        if birth_events or (following.week == 0 and _ww_autosave_due(following.moon)):
             from scripts.clan_package.settings import get_clan_setting
             if get_clan_setting('autosave'):
                 from scripts.cat.save_load import save_cats
