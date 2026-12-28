@@ -1,18 +1,18 @@
-# Lifegen Wilder Worlds | Public Alpha v0.1.3 Hotfix 1
+# Lifegen Wilder Worlds | Public Alpha v0.1.3 Hotfix 2
 
 Created by Sharkrok dba Kelpclaw Studios · Based on LifeGen v0.7.7.5 and ClanGen
 
-[**Play on Windows**](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/releases/download/v0.1.3-alpha-hotfix.1/WW-0.1.3-Hotfix-1-Windows.zip) · [**Play on Mac**](#playing-on-mac) · [**Download the source**](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/releases/download/v0.1.3-alpha-hotfix.1/Lifegen-Wilder-Worlds-v0.1.3-Hotfix-1-Source.zip) · [What's new](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/releases/tag/v0.1.3-alpha-hotfix.1) · [Wilder Worlds Discord](https://discord.gg/26ccZuJUK)
+[**Play on Windows**](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/releases/download/v0.1.3-alpha-hotfix.2/WW-0.1.3-Hotfix-2-Windows.zip) · [**Play on Mac**](#playing-on-mac) · [**Download the source**](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/releases/download/v0.1.3-alpha-hotfix.2/Lifegen-Wilder-Worlds-v0.1.3-Hotfix-2-Source.zip) · [What's new](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/releases/tag/v0.1.3-alpha-hotfix.2) · [Wilder Worlds Discord](https://discord.gg/26ccZuJUK)
 
 **Updating from a previous Alpha?** Save and close the game, back up your Clans and extract the update into a new folder. [Read the full update](game/changelog.txt).
 
-**If you're just here to play on Windows**, the [Windows ZIP](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/releases/download/v0.1.3-alpha-hotfix.1/WW-0.1.3-Hotfix-1-Windows.zip) has everything you need. Extract it, keep the `_internal` folder next to `Lifegen Wilder Worlds.exe` and double-click the game.
+**If you're just here to play on Windows**, the [Windows ZIP](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/releases/download/v0.1.3-alpha-hotfix.2/WW-0.1.3-Hotfix-2-Windows.zip) has everything you need. Extract it, keep the `_internal` folder next to `Lifegen Wilder Worlds.exe` and double-click the game.
 
 ## I want to run the game from source
 
 ### Getting the files
 
-1. [Download the source ZIP](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/releases/download/v0.1.3-alpha-hotfix.1/Lifegen-Wilder-Worlds-v0.1.3-Hotfix-1-Source.zip) and extract the whole thing. On Windows, right-click it and select **Extract All**. A short folder like `C:\Games\WWSource` helps if you get a file length error.
+1. [Download the source ZIP](https://github.com/Sharkrok/Lifegen-Wilder-Worlds-Alpha/releases/download/v0.1.3-alpha-hotfix.2/Lifegen-Wilder-Worlds-v0.1.3-Hotfix-2-Source.zip) and extract the whole thing. On Windows, right-click it and select **Extract All**. A short folder like `C:\Games\WWSource` helps if you get a file length error.
 2. Open the folder containing **run.bat**, **requirements.txt** and **game**. If you used the green **Code** button on GitHub, open **source** first.
 3. If you're using VS Code, use **File → Open Folder** and select that folder. The file that starts the game is **game/main.py**. You can leave the `launcher` folder alone.
 

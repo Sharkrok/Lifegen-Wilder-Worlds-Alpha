@@ -22,7 +22,7 @@ class ChangelogWindow(GameWindow):
         )
 
         self.changelog_popup_subtitle = UITextBoxTweaked(
-            'Public Alpha v0.1.3 Hotfix 1 | 2026.12.28',
+            'Public Alpha v0.1.3 Hotfix 2 | 2026.12.28',
             ui_scale(pygame.Rect((0, 35), (500, -1))),
             line_spacing=1,
             object_id="#changelog_popup_subtitle",
@@ -30,7 +30,7 @@ class ChangelogWindow(GameWindow):
             anchors={"centerx": "centerx"},
         )
 
-        file_cont = '<b>Nursery memories and littermates</b><br><br>Fixed a crash when you opened Memories after answering a nursery event. You can switch between This week and Memories after either choice.<br><br>With autosave on, the game now saves your kit and their littermates together at the end of the birth week. Your usual autosave schedule continues afterward.<br><br>Choose Save to keep a new nursery answer before quitting. The reminder and save confirmation now appear below the memory list.<br><br>This update cannot restore missing family links in an older save. Keep a backup of your Clan before updating.<br><br><b>Credits</b><br>Wilder Worlds is based on LifeGen v0.7.7.5 and ClanGen. Thank you to the developers, artists and players who made this update possible. Full credits are included with the game.'
+        file_cont = '<b>Reply to requests in Clan activities</b><br><br>Open Clan activities, choose Requests and select Reply beside a Clanmate. You can read the choices and go back without answering.<br><br>After you answer, you’ll see the result and can return to the other requests. View profile still works, and answering either way clears the same request.<br><br>This download includes the Nursery Memories crash fix and the birth-week autosave from Hotfix 1.<br><br><b>Credits</b><br>Wilder Worlds is based on LifeGen v0.7.7.5 and ClanGen. Thank you to the developers, artists and players who made this update possible. Full credits are included with the game.'
 
         self.changelog_text = UITextBoxTweaked(
             file_cont,
