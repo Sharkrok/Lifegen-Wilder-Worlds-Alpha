@@ -101,7 +101,7 @@ CHAPTERS = {
          "Open Clan activities in camp or on Events. This week shows your next duty. Choose Dawn, Day, Dusk or Night to check the plans for that part of the day.",
          "Select an activity to see who’s going, what’s expected of you and whether you can join. Afterward, check its report. Last week lets you catch up on outings you missed.",
          "When a Clanmate is due to go out, try Talk and choose What’s planned for today? Ask about the route, what they’ll try first or how the group gets along. You only ask to join if you choose to.",
-         "Open Requests to see who wants a word. Open their profile and use the marked Talk or Spend Time button to answer. If you’re recovering, you can talk or sit quietly with a visitor here. You can also ask to rest without hurting anyone’s feelings."),
+         "In Clan activities, open Requests and choose Reply. You can read the choices and go back without answering. View profile still lets you answer through the marked Talk or Spend Time button. If you’re recovering, you can talk or sit quietly with a visitor here. You can also ask to rest without hurting anyone’s feelings."),
         ("Time and risk", "Before you go",
          "Once you’ve finished your duties, pick a free time and add yourself to the patrol. Go alone or add Clanmates and ask them to come along.",
          "Choose the time and type of patrol. A busy or recovering cat may have to stay home. Try another time or a different crew.",
