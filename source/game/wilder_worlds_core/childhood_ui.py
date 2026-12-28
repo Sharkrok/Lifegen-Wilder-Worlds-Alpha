@@ -467,7 +467,7 @@ class NurseryLife:
                             + escape(memory["title"]) + "<br><i>"
                             + escape(memory["choice"]) + "</i>"
                         )
-            if self.notice:
+            if self.notice and not self.past and self.proposal and not self.proposal["completed"]:
                 body += "<br><br>" + escape(self.notice)
         except childhood.ChildhoodError as error:
             body = escape(str(error))
@@ -544,12 +544,15 @@ class NurseryLife:
                 else:
                     rect = (20, 440 + min(index, 1) * 44, 660, 36)
                 self.button(rect, choice["label"], ("choose", index))
-        elif self.past:
+        elif self.past or self.notice:
+            message = escape(self.notice)
+            if self.past:
+                message += ("<br>" if message else "") + "Select This week to go back to the nursery."
             self.widgets.append(
                 ui.text(
                     self.window,
                     (22, 443, 650, 73),
-                    "Select This week to go back to the nursery.",
+                    message,
                 )
             )
         callback = getattr(self.screen, "_ww_open_clan_activities", None)
@@ -727,7 +730,7 @@ class NurseryLife:
                 if hasattr(self.screen, "update_events_display"):
                     self.screen.update_display_events_lists()
                     self.screen.update_events_display()
-                self.notice = ""
+                self.notice = "Choose Save to keep this memory when you leave the game."
             except childhood.ChildhoodError as error:
                 self.notice = str(error)
         self.draw(action)
