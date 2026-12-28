@@ -492,6 +492,12 @@ def refresh_entry(screen, route, owner, game):
         )
 
 
+def request_key(row):
+    from wilder_worlds_core.camp_social_invites import choices
+
+    return row["partner"], row["tick"], row["words"], tuple(choices(row).items())
+
+
 class WeeklyActivities:
     def __init__(self, screen, owner, game, saved=None, *, advancing=False):
         import pygame
@@ -689,12 +695,27 @@ class WeeklyActivities:
         ui.focus(self.actions, ("search_back",))
 
     def draw_requests(self, requests):
-        from wilder_worlds_core.camp_social_invites import choices, response_button
+        from wilder_worlds_core.camp_social_invites import choices
 
         self.row_buttons = {}
-        if getattr(self, "visit_reply", ""):
-            self.text((24, 58, 655, 80), escape(self.visit_reply))
-        elif self.secret_invite:
+        self.details = None
+        reading = getattr(self, "reading_request", None)
+        if reading or getattr(self, "visit_reply", ""):
+            selected = next(((cat, row) for cat, row in requests if request_key(row) == reading), None)
+            if selected:
+                cat, row = selected
+                self.details = self.text((26, 65, 640, 140), f"<b>{escape(str(cat.name))}</b><br>{escape(row['words'])}")
+                for n, (action, label) in enumerate(choices(row).items()):
+                    self.button((50, 225 + n * 50, 590, 36), label, ("answer", reading, action))
+            else:
+                reply = getattr(self, "visit_reply", "") or "That request has changed. Check the list again."
+                self.details = self.text((26, 65, 640, 480), escape(reply))
+            back = bool(requests or self.secret_invite)
+            route = ("requests",) if back else ("plans",)
+            self.button((20, 606, 185, 32), "Back to requests" if back else "Back to plans", route)
+            ui.focus(self.actions, None, fallback=route)
+            return
+        if self.secret_invite:
             sender = self.owner.all_cats[self.secret_invite["sender"]]
             when = time_slots.LABELS[self.secret_invite["period"]]
             self.text((24, 58, 458, 78), f"<b>A secret invitation • {when}</b><br>{escape(str(sender.name))} wants to sneak out with you.")
@@ -702,19 +723,18 @@ class WeeklyActivities:
         elif any(row.get("bedside") for _, row in requests):
             self.text((24, 58, 655, 75), "<b>Medicine den visits</b><br>Talk or sit quietly together. Asking to rest won’t hurt anyone’s feelings.")
         else:
-            self.text((24, 58, 655, 65), "<b>Requests this week</b><br>Open a profile and look for the ! above Talk or Spend Time. Looking costs no time.")
-        self.details = None
+            self.text((24, 58, 655, 65), "<b>Requests this week</b><br>Choose Reply to answer here. Reading a request costs no time.")
         for index, (cat, row) in enumerate(requests):
             y = 140 + index * 154
             top = y + (18 if row.get("bedside") else 0)
             self.text((26, top, 458, 126), f"<b>{escape(str(cat.name))}</b><br>{escape(row['words'])}")
             if row.get("bedside"):
                 for n, (action, label) in enumerate(choices(row).items()):
-                    self.button((500, y + 34 * n, 175, 30), label, ("bedside", cat.ID, action, row["tick"]))
+                    self.button((500, y + 34 * n, 175, 30), label, ("answer", request_key(row), action))
                 self.button((500, y + 102, 175, 30), "View profile", ("sender", cat.ID))
             else:
-                self.text((500, y, 175, 28), "<b>" + response_button(row) + "</b>", small=True)
-                self.button((500, y + 28, 175, 34), "View profile", ("sender", cat.ID))
+                self.button((500, y + 4, 175, 34), "Reply", ("read_request", request_key(row)))
+                self.button((500, y + 48, 175, 34), "View profile", ("sender", cat.ID))
         self.button((20, 606, 170, 32), "Back to plans", ("plans",))
         ui.focus(self.actions, None, fallback=("plans",))
 
@@ -1309,25 +1329,28 @@ class WeeklyActivities:
                     self.close(focus=False)
                     open_map(self.screen, invite=self.secret_invite)
                 return True
-            if action[0] in ("requests", "plans"):
+            if action[0] in ("requests", "plans", "read_request"):
                 self.visit_reply = ""
-                self.show_requests = action[0] == "requests"
+                self.reading_request = action[1] if action[0] == "read_request" else None
+                self.show_requests = action[0] != "plans"
                 self.draw()
                 return True
-            if action[0] == "bedside":
+            if action[0] == "answer":
                 from integration.core_features import spend_time
                 from wilder_worlds_core import camp_social_invites
 
+                self.reading_request = None
                 target = next((cat for cat, row in camp_social_invites.requests(self.owner, self.game)
-                               if cat.ID == action[1] and row.get("bedside") and row["tick"] == action[3]), None)
+                               if request_key(row) == action[1] and action[2] in camp_social_invites.choices(row)), None)
                 if target is None:
-                    self.visit_reply = "That visit has ended."
+                    self.visit_reply = "That request has changed. Check the list again."
                 else:
                     clan = self.game.clan
                     try:
                         invitation = spend_time.Invitation(clan, clan.your_cat, target, spend_time.calendar(self.game))
                         self.visit_reply = spend_time.commit(self.game, invitation, action[2])
-                        self.screen.save_button.reset_save()
+                        if getattr(self.screen, "save_button", None):
+                            self.screen.save_button.reset_save()
                     except (ValueError, RuntimeError) as error:
                         self.visit_reply = str(error)
                 self.draw()
