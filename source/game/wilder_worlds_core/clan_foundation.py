@@ -104,6 +104,12 @@ def calendar_moon(clan, moon):
     return moon + getattr(clan, NEIGHBOR_KEY, {}).get(group, 0)
 
 
+def report_date(when, precision="week", *, clan):
+    moon, week = divmod(when, 4)
+    label = f"Moon {calendar_moon(clan, moon)}"
+    return label + (f", Week {week + 1}" if precision == "week" else " · week not recorded")
+
+
 def current_age(clan, cats):
     group = current_group(clan.your_cat, clan)
     if group in (None, FOUNDING_GROUP):

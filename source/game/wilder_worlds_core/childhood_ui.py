@@ -4,7 +4,8 @@ from .services import optional_callback
 
 
 def memories(game, owner):
-    from .hub_reports import date, reports
+    from .clan_foundation import report_date
+    from .hub_reports import reports
     from .name_mentions import recorded_text
 
     rows = childhood.read(game.clan.your_cat)["moments"]
@@ -30,7 +31,7 @@ def memories(game, owner):
         entries.append((-1, escape(str(error))))
     else:
         for row in glimpses:
-            when = date(row["tick"], row.get("precision", "week"), clan=game.clan)
+            when = report_date(row["tick"], row.get("precision", "week"), clan=game.clan)
             words = recorded_text(row["text"], owner.all_cats, row["cats"], row.get("names", {}))
             entries.append((row["tick"], f"<b>{escape(row['title'])} — {when}</b><br>" + words))
     entries.sort(key=lambda item: item[0], reverse=True)
